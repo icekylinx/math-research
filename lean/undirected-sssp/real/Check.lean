@@ -24,6 +24,13 @@ import ReferenceShadows
 import NativeReadyActivation
 import NativeExteriorPrices
 import NativeGeometryFacts
+import NativeGeometryWords
+import NativeRoleWords
+import NativeRoleAddresses
+import NativeHighCatchup
+import NativePassiveDeltas
+import NativeRadialAttenuation
+import ReferenceOwnerCoverage
 import NativeEntryRelease
 import NativeLastWrites
 import NativeBodyWork
@@ -602,3 +609,18 @@ import Discovery
 #print axioms UndirectedSSSP.NativeReadyActivation.ReadySend.mature_terminal
 #print axioms UndirectedSSSP.NativeExteriorPrices.same_root_entry
 #print axioms UndirectedSSSP.NativeGeometryWords.owners_exact
+#print axioms UndirectedSSSP.NativeRoleWords.geometry_bounds
+#print axioms UndirectedSSSP.NativeRoleAddresses.physical_word
+#print axioms UndirectedSSSP.NativeRoleAddresses.common
+#print axioms UndirectedSSSP.NativeHighCatchup.same_container_step
+#print axioms UndirectedSSSP.NativeHighCatchup.unready_sentinel_phase
+#print axioms UndirectedSSSP.NativePassiveDeltas.deliver_exact
+#print axioms UndirectedSSSP.NativePassiveDeltas.sweep_exact
+#print axioms UndirectedSSSP.NativePassiveDeltas.continueWork_exact
+#print axioms UndirectedSSSP.NativeRadialAttenuation.geometry
+#print axioms UndirectedSSSP.NativeRadialAttenuation.attenuation
+#print axioms UndirectedSSSP.NativeRadialAttenuation.stems_checked
+#print axioms UndirectedSSSP.ReferenceOwnerCoverage.cut_retained_walks
+#print axioms UndirectedSSSP.ReferenceOwnerCoverage.complete
+#print axioms UndirectedSSSP.ReferenceOwnerCoverage.crossing_registered
+#print axioms UndirectedSSSP.NativeGeometryWords.tight_step

@@ -24,6 +24,13 @@ import ReferenceShadows
 import NativeReadyActivation
 import NativeExteriorPrices
 import NativeGeometryFacts
+import NativeGeometryWords
+import NativeRoleWords
+import NativeRoleAddresses
+import NativeHighCatchup
+import NativePassiveDeltas
+import NativeRadialAttenuation
+import ReferenceOwnerCoverage
 import NativeEntryRelease
 import NativeLastWrites
 import NativeBodyWork
