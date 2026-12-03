@@ -49,6 +49,14 @@ import NativeSoftBudgets
 import ReferenceDetourLedger
 import NativeCutPatches
 import ReferenceArmMinimax
+import NativeGroupedSolve
+import NativeRawSelection
+import NativeReadyRegistration
+import NativePatchedCallback
+import ReferenceRadialArms
+import ReferenceFineArms
+import ReferenceRadialNamed
+import ReferenceRadialPipeline
 import NativeEntryRelease
 import NativeLastWrites
 import NativeBodyWork
@@ -700,3 +708,19 @@ import Discovery
 #print axioms UndirectedSSSP.ReferenceArmMinimax.route_radius_le
 #print axioms UndirectedSSSP.ReferenceArmMinimax.recovered_radius_le
 #print axioms UndirectedSSSP.NativeDemandInduction.cover_of_supply
+#print axioms UndirectedSSSP.NativeGroupedSolve.solve_checked
+#print axioms UndirectedSSSP.NativeRawSelection.finite_selection
+#print axioms UndirectedSSSP.NativeRawSelection.layout_protected
+#print axioms UndirectedSSSP.NativeReadyRegistration.registered_send
+#print axioms UndirectedSSSP.NativeReadyRegistration.dispatch
+#print axioms UndirectedSSSP.NativePatchedCallback.work_after_visit
+#print axioms UndirectedSSSP.NativePatchedCallback.act_exact
+#print axioms UndirectedSSSP.ReferenceRadialArms.owner_bounds
+#print axioms UndirectedSSSP.ReferenceFineArms.radial_bounds
+#print axioms UndirectedSSSP.ReferenceFineArms.radial_scale
+#print axioms UndirectedSSSP.ReferenceFineArms.Fine.lifted_records_le
+#print axioms UndirectedSSSP.ReferenceRadialNamed.full_job_price
+#print axioms UndirectedSSSP.ReferenceRadialNamed.compiled_named
+#print axioms UndirectedSSSP.ReferenceRadialPipeline.host_arm
+#print axioms UndirectedSSSP.ReferenceRadialPipeline.owner_change
+#print axioms UndirectedSSSP.ReferenceRadialPipeline.compiled_no_peak

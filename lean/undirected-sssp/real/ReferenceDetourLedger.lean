@@ -199,7 +199,7 @@ private theorem original_endpoints (edges : NativeRoles.Edges n m) (i : Fin m)
   have eq : edges.get i=row := Option.some.inj read
   rwa [eq]
 
-private theorem same_numbered_endpoints (edges : NativeRoles.Edges n m) (i : Fin m)
+theorem same_numbered_endpoints (edges : NativeRoles.Edges n m) (i : Fin m)
     {x y a b : Fin n} {w t : ℝ≥0}
     (orig : Incident (OriginalRows.graph edges) i x w y)
     (copy : Incident (OriginalRows.graph edges) i a t b) :
@@ -212,20 +212,24 @@ private theorem same_numbered_endpoints (edges : NativeRoles.Edges n m) (i : Fin
   · exact .inr ⟨a0.symm.trans y0,b0.symm.trans x0⟩
   · exact .inl ⟨a0.symm.trans x0,b0.symm.trans y0⟩
 
-private theorem support_ends (factor : ℝ≥0)
+private theorem support_data (factor : ℝ≥0)
     (inc : ∀ x, OriginalMarks.selected p x=true → g.stage.hard.get x=true) :
     let ref := HostReference.compile g factor inc
     ∀ i : Fin ref.rows.length, ∀ op,
       (ref.entries.get i).origin=.support op →
       HostReference.site ref.index (ref.edges.get i).left=((NativeRoles.table g).get op.tail.site).host ∧
-      HostReference.site ref.index (ref.edges.get i).right=((NativeRoles.table g).get op.head.site).host := by
+      HostReference.site ref.index (ref.edges.get i).right=((NativeRoles.table g).get op.head.site).host ∧
+      (ref.edges.get i).weight=((NativeRoles.table g).get op.tail.site).radius+((HardeningPipeline.edges es).get op.id).weight+
+        ((NativeRoles.table g).get op.head.site).radius := by
   intro ref i op originEq
   let row := ref.entries.get i
   have present : row∈ref.rows := List.getElem_mem i.isLt
   have atEdge : ref.edges.get i=row.edge := ref.edge_at i
   rw [atEdge]
   change HostReference.site ref.index row.left=((NativeRoles.table g).get op.tail.site).host ∧
-    HostReference.site ref.index row.right=((NativeRoles.table g).get op.head.site).host
+    HostReference.site ref.index row.right=((NativeRoles.table g).get op.head.site).host ∧
+    row.price=((NativeRoles.table g).get op.tail.site).radius+((HardeningPipeline.edges es).get op.id).weight+
+        ((NativeRoles.table g).get op.head.site).radius
   rcases List.mem_append.mp present with support | spoke
   · obtain ⟨old,registered,picked⟩ := List.mem_filterMap.mp support
     change HostReference.support ref.index (NativeRoles.table g) rfl old=some row at picked
@@ -237,7 +241,7 @@ private theorem support_ends (factor : ℝ≥0)
     subst op
     rw [←actualRow]
     exact ⟨HostReference.site_address _ _ (NativeRoles.host_sound g old.tail.site).1,
-      HostReference.site_address _ _ (NativeRoles.host_sound g old.head.site).1⟩
+      HostReference.site_address _ _ (NativeRoles.host_sound g old.head.site).1,rfl⟩
   · obtain ⟨slot,_,picked⟩ := List.mem_filterMap.mp spoke
     change HostReference.spoke ref.index (HostReference.oldHosts g) rfl inc slot=some row at picked
     simp only [HostReference.spoke] at picked
@@ -262,14 +266,27 @@ theorem owner_hard (out : Result) (h : Host out) :
   exact congrArg (fun j => (ReferenceDetours.pivotSites out).get (ReferenceOwnerCoverage.arm out j).owner)
     (HostReference.address_site out.reference.index h)
 
+/-- Endpoints and support price of a full row, recovered from its
+literal numbered operation rather than from a later representative. -/
+theorem support_data_of_ref (ref : HostReference.Reference g) (factor : ℝ≥0)
+    (inc : ∀ x, OriginalMarks.selected p x=true → g.stage.hard.get x=true)
+    (same : ref=HostReference.compile g factor inc)
+    (i : Fin ref.rows.length) {op} (tagged : (ref.entries.get i).origin=.support op) :
+    HostReference.site ref.index (ref.edges.get i).left=((NativeRoles.table g).get op.tail.site).host ∧
+      HostReference.site ref.index (ref.edges.get i).right=((NativeRoles.table g).get op.head.site).host ∧
+      (ref.edges.get i).weight=((NativeRoles.table g).get op.tail.site).radius+((HardeningPipeline.edges es).get op.id).weight+
+        ((NativeRoles.table g).get op.head.site).radius := by
+  subst ref
+  exact support_data factor inc i op tagged
+
 private theorem support_ends_of_ref (ref : HostReference.Reference g) (factor : ℝ≥0)
     (inc : ∀ x, OriginalMarks.selected p x=true → g.stage.hard.get x=true)
     (same : ref=HostReference.compile g factor inc)
     (i : Fin ref.rows.length) {op} (tagged : (ref.entries.get i).origin=.support op) :
     HostReference.site ref.index (ref.edges.get i).left=((NativeRoles.table g).get op.tail.site).host ∧
       HostReference.site ref.index (ref.edges.get i).right=((NativeRoles.table g).get op.head.site).host := by
-  subst ref
-  exact support_ends factor inc i op tagged
+  have proved := support_data_of_ref ref factor inc same i tagged
+  exact ⟨proved.1,proved.2.1⟩
 
 private theorem endpoint_owner (out : Result) (factor : ℝ≥0)
     (same : out.reference=HostReference.compile g factor included) (i : FullId out)
@@ -285,7 +302,7 @@ private theorem endpoint_owner (out : Result) (factor : ℝ≥0)
     support_ends_of_ref out.reference factor included same i tagged
   exact ⟨ends.1 ▸ owner_hard out _,ends.2 ▸ owner_hard out _⟩
 
-private theorem native_support (ref : HostReference.Reference g) (factor : ℝ≥0)
+theorem native_support (ref : HostReference.Reference g) (factor : ℝ≥0)
     (inc : ∀ x, OriginalMarks.selected p x=true → g.stage.hard.get x=true)
     (same : ref=HostReference.compile g factor inc) (id : Fin m) (x y : Fin n) (w : ℝ≥0)
     (original : Incident (OriginalRows.graph (HardeningPipeline.edges es)) id x w y)
@@ -311,7 +328,7 @@ private theorem native_support (ref : HostReference.Reference g) (factor : ℝ�
   obtain ⟨id,held⟩ := full_index ref kept
   exact ⟨id,op,held.symm ▸ origin,opId,src,dst⟩
 
-private theorem differing_owner_registered (out : Result) (factor : ℝ≥0)
+theorem differing_owner_registered (out : Result) (factor : ℝ≥0)
     (same : out.reference=HostReference.compile g factor included) (positive : ∀ i,0<(es i).cost)
     (id : Fin m) {x y : Fin n} {w : ℝ≥0}
     (original : Incident (OriginalRows.graph (HardeningPipeline.edges es)) id x w y)

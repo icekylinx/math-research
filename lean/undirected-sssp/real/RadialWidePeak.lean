@@ -472,7 +472,8 @@ the owner-change inequality for every contiguous portion. -/
 theorem owner_change_of_paths (g : HardeningPipeline.Geometry es p) (positive : ∀ i,0<(es i).cost)
     (params : Parameters) (detours : Vector ℝ≥0 m) (J : Fin n → ℝ≥0) (owner : Fin n → Fin n)
     (paid : PivotDetours g params detours owner)
-    (arm : ∀ q,∃ cost,OriginalOutput.OriginalWalk (OriginalRows.graph (HardeningPipeline.edges es)) q (owner q) cost ∧ cost≤J q)
+    (arm : ∀ v,∃ cost,OriginalOutput.OriginalWalk (OriginalRows.graph (HardeningPipeline.edges es))
+      (host g v) (owner (host g v)) cost ∧ cost≤J (host g v))
     (dist : Fin n → ℝ≥0)
     (metric : ∀ x,OriginalOutput.IsDistance (OriginalRows.graph (HardeningPipeline.edges es)) s x (dist x))
     (site : Nat → Fin n) (w c : Nat → ℝ≥0) {last : Nat}
@@ -491,8 +492,8 @@ theorem owner_change_of_paths (g : HardeningPipeline.Geometry es p) (positive : 
   intro x y ordered ending
   obtain ⟨mid,detour,midCost⟩ := join x (y-x) (by omega)
   rw [Nat.add_sub_of_le ordered] at detour
-  obtain ⟨a,left,ac⟩ := arm (host g (site x))
-  obtain ⟨b,right,bc⟩ := arm (host g (site y))
+  obtain ⟨a,left,ac⟩ := arm (site x)
+  obtain ⟨b,right,bc⟩ := arm (site y)
   have shortest := (metric (host g (site y))).2 _
     (((metric (host g (site x))).1.append (left.append detour)).append (HostReference.reverse_walk right))
   have A : (a:ℝ)≤J (host g (site x)) := by exact_mod_cast ac

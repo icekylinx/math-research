@@ -49,6 +49,14 @@ import NativeSoftBudgets
 import ReferenceDetourLedger
 import NativeCutPatches
 import ReferenceArmMinimax
+import NativeGroupedSolve
+import NativeRawSelection
+import NativeReadyRegistration
+import NativePatchedCallback
+import ReferenceRadialArms
+import ReferenceFineArms
+import ReferenceRadialNamed
+import ReferenceRadialPipeline
 import NativeEntryRelease
 import NativeLastWrites
 import NativeBodyWork
