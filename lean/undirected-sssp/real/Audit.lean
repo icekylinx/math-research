@@ -9,6 +9,12 @@ import NativeProtectedWords
 import ReferencePivots
 import ReferenceCorridors
 import NativeRadialEnvelope
+import NativeActivePropagation
+import NativeLowActivation
+import NativeDemandInduction
+import IndexedPassiveRetirement
+import RadialCondensation
+import ReferenceDetours
 import NativeEntryRelease
 import NativeLastWrites
 import NativeBodyWork

@@ -9,6 +9,12 @@ import NativeProtectedWords
 import ReferencePivots
 import ReferenceCorridors
 import NativeRadialEnvelope
+import NativeActivePropagation
+import NativeLowActivation
+import NativeDemandInduction
+import IndexedPassiveRetirement
+import RadialCondensation
+import ReferenceDetours
 import NativeEntryRelease
 import NativeLastWrites
 import NativeBodyWork
@@ -551,3 +557,20 @@ import Discovery
 #print axioms UndirectedSSSP.NativeRadialEnvelope.envelope_exact
 #print axioms UndirectedSSSP.NativeRadialEnvelope.envelope_cost
 #print axioms UndirectedSSSP.NativeRadialEnvelope.compiled_bounds
+#print axioms UndirectedSSSP.NativeActivePropagation.observe_active_paid
+#print axioms UndirectedSSSP.NativeActivePropagation.observe_exterior_hard
+#print axioms UndirectedSSSP.NativeActivePropagation.observe_exterior_direct
+#print axioms UndirectedSSSP.NativeLowActivation.observe_low
+#print axioms UndirectedSSSP.NativeLowActivation.mature_low
+#print axioms UndirectedSSSP.NativeDemandInduction.hardStep_of_placement
+#print axioms UndirectedSSSP.NativeDemandInduction.supplies
+#print axioms UndirectedSSSP.NativeDemandInduction.finish_checked
+#print axioms UndirectedSSSP.IndexedPassiveRetirement.Cursor.run_exact
+#print axioms UndirectedSSSP.IndexedPassiveRetirement.resume_exact
+#print axioms UndirectedSSSP.IndexedPassiveRetirement.work_exact
+#print axioms UndirectedSSSP.RadialCondensation.sweep_exact
+#print axioms UndirectedSSSP.RadialCondensation.comparisons
+#print axioms UndirectedSSSP.RadialCondensation.compile_agrees
+#print axioms UndirectedSSSP.ReferenceDetours.detour_physical
+#print axioms UndirectedSSSP.ReferenceDetours.cut_barrier
+#print axioms UndirectedSSSP.ReferenceDetours.Barrier.detour_bound
