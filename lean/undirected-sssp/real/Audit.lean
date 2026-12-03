@@ -44,6 +44,11 @@ import NativePendingPriority
 import NativeCalibratedWindows
 import ReferenceOwnerRadii
 import ReferenceRadialReplay
+import ForcedCrossingEarly
+import NativeSoftBudgets
+import ReferenceDetourLedger
+import NativeCutPatches
+import ReferenceArmMinimax
 import NativeEntryRelease
 import NativeLastWrites
 import NativeBodyWork

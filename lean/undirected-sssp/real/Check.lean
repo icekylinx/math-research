@@ -44,6 +44,11 @@ import NativePendingPriority
 import NativeCalibratedWindows
 import ReferenceOwnerRadii
 import ReferenceRadialReplay
+import ForcedCrossingEarly
+import NativeSoftBudgets
+import ReferenceDetourLedger
+import NativeCutPatches
+import ReferenceArmMinimax
 import NativeEntryRelease
 import NativeLastWrites
 import NativeBodyWork
@@ -678,3 +683,20 @@ import Discovery
 #print axioms UndirectedSSSP.ReferenceRadialReplay.J_original
 #print axioms UndirectedSSSP.NativeShellBudgets.geometry_envelope_bounds
 #print axioms UndirectedSSSP.NativeShellBudgets.body_envelopes_mono_lipschitz
+#print axioms UndirectedSSSP.ForcedCrossingEarly.actual_crossing
+#print axioms UndirectedSSSP.ForcedCrossingEarly.clock_polarity
+#print axioms UndirectedSSSP.NativeSoftBudgets.compiled_caps
+#print axioms UndirectedSSSP.NativeSoftBudgets.deadline_high
+#print axioms UndirectedSSSP.NativeSoftBudgets.container_catchup
+#print axioms UndirectedSSSP.NativeSoftBudgets.low_to_sentinel
+#print axioms UndirectedSSSP.NativeSoftBudgets.early_raw
+#print axioms UndirectedSSSP.NativeSoftBudgets.late_raw
+#print axioms UndirectedSSSP.ReferenceDetourLedger.compiled_paid
+#print axioms UndirectedSSSP.ReferenceDetourLedger.same_owner_zero
+#print axioms UndirectedSSSP.ReferenceDetourLedger.job_value
+#print axioms UndirectedSSSP.NativeCutPatches.run_exact
+#print axioms UndirectedSSSP.NativeCutPatches.run_advances
+#print axioms UndirectedSSSP.NativeCutPatches.scope_of_patch
+#print axioms UndirectedSSSP.ReferenceArmMinimax.route_radius_le
+#print axioms UndirectedSSSP.ReferenceArmMinimax.recovered_radius_le
+#print axioms UndirectedSSSP.NativeDemandInduction.cover_of_supply

@@ -147,6 +147,16 @@ theorem supplies (C : Context g) (dist : Fin n → ℝ≥0) (deadline : Deadline
     obtain ⟨sent⟩ := (prior cross.tail cross.earlier).2 incoming
     exact steps.softStep req cross incoming head id (fun q oq h => (prior q h).1 oq) sent
 
+theorem erase_supply (C : Context g) (dist : Fin n → ℝ≥0) (deadline : Deadline (g := g) dist)
+    {v : Fin n} (rated : Supply C dist deadline v) : NativeDemandInduction.Supply C dist v := by
+  constructor
+  · intro marked
+    obtain ⟨known⟩ := rated.1 marked
+    exact ⟨known.toHardRead⟩
+  · intro req
+    obtain ⟨sent⟩ := rated.2 req
+    exact ⟨sent.writer,sent.permitted⟩
+
 theorem finish_checked (C : Context g) (dist : Fin n → ℝ≥0) (deadline : Deadline (g := g) dist)
     (metric : ∀ v, IsDistance (graph es) s v (dist v))
     (positive : ∀ i, 0<(es i).cost)
@@ -154,14 +164,7 @@ theorem finish_checked (C : Context g) (dist : Fin n → ℝ≥0) (deadline : De
     (source : g.owner.get s=none) (start : Nonempty (TimedHardRead C dist s))
     (steps : Local C dist deadline) : OutputChecker.check C.finish s = true := by
   have rated := supplies C dist deadline metric positive owners source start steps
-  apply NativeDemandInduction.finish_of_supply C dist metric positive owners source
-  intro v
-  constructor
-  · intro marked
-    obtain ⟨known⟩ := (rated v).1 marked
-    exact ⟨known.toHardRead⟩
-  · intro req
-    obtain ⟨sent⟩ := (rated v).2 req
-    exact ⟨sent.writer,sent.permitted⟩
+  exact NativeDemandInduction.finish_of_supply C dist metric positive owners source
+    (fun v => erase_supply C dist deadline (rated v))
 
 end UndirectedSSSP.NativeDemandPrices

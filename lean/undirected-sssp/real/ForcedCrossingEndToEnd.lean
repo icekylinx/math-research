@@ -71,7 +71,7 @@ variable {W G A multiplier : ℝ≥0} (long : 1 ≤ W) (scale : ℝ≥0 → ℝ�
 def geometry :=
   reindexGeometry (ForcedCrossingMarks.original_eq_numbered W) (ForcedCrossingMarks.geometry W G A multiplier long scale)
 
-private theorem marked (bridge : 4*G < W) (v : Fin 7) :
+theorem marked (bridge : 4*G < W) (v : Fin 7) :
     IsHard (geometry (G := G) (A := A) (multiplier := multiplier) long scale) v ↔ ForcedCrossingRegression.hard v :=
   (reindex_hard _ _ v).trans (ForcedCrossingMarks.geometry_hard W G A multiplier long bridge scale v)
 
@@ -95,12 +95,23 @@ private theorem owners (bridge : 4*G < W) (v : Fin 7) :
   · exact hard_no_owner (ForcedCrossingMarks.oldPrepared W) (ForcedCrossingMarks.all_positive W long)
       (by decide) 2 (by decide) G A multiplier scale v
 
-private theorem apart (bridge : 4*G < W) :
+theorem apart (bridge : 4*G < W) :
     (geometry (G := G) (A := A) (multiplier := multiplier) long scale).owner.get 1 ≠
       (geometry (G := G) (A := A) (multiplier := multiplier) long scale).owner.get 2 := by
   rw [geometry,reindex_apart]
   obtain ⟨i,j,left,right,different⟩ := ForcedCrossingMarks.geometry_crossing_owners W G A multiplier long bridge scale
   exact fun eq => different (Option.some.inj (left.symm.trans (eq.trans right)))
+
+private theorem reindex_radius {n m k : Nat} {s : Fin n} {a b : OriginalMarks.Original n m}
+    (eq : a = b) {p : OriginalMarks.Prepared a s k} (g : HardeningPipeline.Geometry a p) (v : Fin n) :
+    (reindexGeometry eq g).stage.radii.label v = g.stage.radii.label v := by
+  cases eq
+  rfl
+
+theorem radius (bridge : 4*G < W) (v : Fin 7) :
+    (geometry (G := G) (A := A) (multiplier := multiplier) long scale).stage.radii.label v =
+      ForcedCrossingMarks.price v := by
+  rw [geometry,reindex_radius,ForcedCrossingMarks.geometry_radii W G A multiplier long bridge scale]
 
 private theorem indexed_templates {k : Nat} {p : OriginalMarks.Prepared (numbered W) (0 : Fin 7) k}
     (g : HardeningPipeline.Geometry (numbered W) p) :

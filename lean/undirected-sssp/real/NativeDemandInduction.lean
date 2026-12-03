@@ -151,12 +151,11 @@ theorem supplies (metric : ∀ v, IsDistance (graph es) s v (dist v))
 
 /-- The constructed witnesses are real output writes and exact hard
 slots, so the general output checker accepts the native execution. -/
-theorem finish_of_supply (metric : ∀ v, IsDistance (graph es) s v (dist v))
+theorem cover_of_supply (metric : ∀ v, IsDistance (graph es) s v (dist v))
     (positive : ∀ i, 0<(es i).cost)
     (owners : ∀ x, g.owner.get x=none ↔ g.stage.hard.get x=true)
     (source : g.owner.get s=none)
-    (ready : ∀ v, Supply C dist v) : OutputChecker.check C.finish s = true := by
-  apply NativeLastWrites.finish_checked C
+    (ready : ∀ v, Supply C dist v) : NativeLastWrites.Cover C := by
   refine ⟨?_,?_⟩
   · intro v d h best
     obtain ⟨read⟩ := (ready v).1 h
@@ -188,6 +187,13 @@ theorem finish_of_supply (metric : ∀ v, IsDistance (graph es) s v (dist v))
     · simpa only [headRel,idRel] using eligible
     · change dist cross.tail+weight es cross.id+cross.rest=d
       rw [sameWeight,cross.first,cross.length,dEq]
+
+theorem finish_of_supply (metric : ∀ v, IsDistance (graph es) s v (dist v))
+    (positive : ∀ i, 0<(es i).cost)
+    (owners : ∀ x, g.owner.get x=none ↔ g.stage.hard.get x=true)
+    (source : g.owner.get s=none)
+    (ready : ∀ v, Supply C dist v) : OutputChecker.check C.finish s = true :=
+  NativeLastWrites.finish_checked C (cover_of_supply C dist metric positive owners source ready)
 
 theorem finish_checked (metric : ∀ v, IsDistance (graph es) s v (dist v))
     (positive : ∀ i, 0<(es i).cost)
