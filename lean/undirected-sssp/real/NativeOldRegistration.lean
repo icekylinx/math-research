@@ -125,36 +125,59 @@ def Rows (F : Fibers n c trees) (ε : ℝ) (factor : ℝ≥0) (cache : Table n b
 
 /-- The selected old donor and receiver copies are retained with the
 original ordinal. A host hook occurs in the actual scalar batch list. -/
-def Installed (F : Fibers n c trees) (container : Copy n c → Nat) (ε : ℝ) (factor : ℝ≥0)
+def InstalledAt (F : Fibers n c trees) (placement : Placement n c) (ε : ℝ) (factor : ℝ≥0)
     (cache : Table n b) (pick : Address n → Fin c) : Demand edges → Prop
   | .original i op =>
     (⟨i,op,pick (base op.tail),pick (base op.head),pick (base op.tail)⟩ : Registered edges c) ∈
-      NativeCopiedRows.register (NativeRoles.operations edges cache factor) (F.placement container)
+      NativeCopiedRows.register (NativeRoles.operations edges cache factor) placement
         (permits F ε factor cache)
   | .host w =>
     let x : Copy n c := ⟨⟨w.host,.hard⟩,pick ⟨w.host,.hard⟩⟩
     let y : Copy n c := ⟨⟨w.guest,.late⟩,pick ⟨w.guest,.late⟩⟩
-    ⟨x,.direct x.index.val,[.hostWake (NativeCopiedRows.fire cache (F.placement container) y) w.beta]⟩ ∈
-      (NativeCopiedRows.compiled (edges := edges) cache factor (F.placement container)
+    ⟨x,.direct x.index.val,[.hostWake (NativeCopiedRows.fire cache placement y) w.beta]⟩ ∈
+      (NativeCopiedRows.compiled (edges := edges) cache factor placement
         (permits F ε factor cache)).batches
+
+abbrev Installed (F : Fibers n c trees) (container : Copy n c → Nat) (ε : ℝ) (factor : ℝ≥0)
+    (cache : Table n b) (pick : Address n → Fin c) (e : Demand edges) :=
+  InstalledAt F (F.placement container) ε factor cache pick e
+
+def Demand.fromRole : Demand edges → Address n
+  | .original _ op => op.tail
+  | .host w => ⟨w.host,.hard⟩
+
+def Demand.toRole : Demand edges → Address n
+  | .original _ op => op.head
+  | .host w => ⟨w.guest,.late⟩
+
+theorem installed_at (F : Fibers n c trees) (placement : Placement n c)
+    (ε : ℝ) (factor : ℝ≥0) (cache : Table n b) (pick : Address n → Fin c)
+    (e : Demand edges) (generated : e.Generated factor cache)
+    (fromLive : placement.live ⟨e.fromRole,pick e.tail⟩ = true)
+    (toLive : placement.live ⟨e.toRole,pick e.head⟩ = true)
+    (yes : test (e.fee ε factor cache) (F.location e.tail (pick e.tail))
+      (F.location e.head (pick e.head)) = true) : InstalledAt F placement ε factor cache pick e := by
+  cases e with
+  | original i op =>
+    apply (NativeCopiedRows.register_exact _ _ _ _).mpr
+    refine ⟨generated,fromLive,toLive,?_,yes⟩
+    change (match op.dispatch with
+      | .passive | .direct _ => decide (pick (base op.tail) = pick (base op.tail))
+      | .terminal _ | .ready => true) = true
+    cases op.dispatch <;> simp
+  | host w =>
+    exact NativeCopiedRows.compiled_wake _ _ _ _ generated _ _ fromLive toLive
+
+
 
 theorem installed_of_test (F : Fibers n c trees) (container : Copy n c → Nat)
     (ε : ℝ) (factor : ℝ≥0) (cache : Table n b) (pick : Address n → Fin c)
     (live : ∀ v, pick v ≤ F.last v) (e : Demand edges) (generated : e.Generated factor cache)
     (yes : test (e.fee ε factor cache) (F.location e.tail (pick e.tail))
       (F.location e.head (pick e.head)) = true) : Installed F container ε factor cache pick e := by
-  cases e with
-  | original i op =>
-    apply (NativeCopiedRows.register_exact _ _ _ _).mpr
-    refine ⟨generated,decide_eq_true (live _),decide_eq_true (live _),?_,yes⟩
-    change (match op.dispatch with
-      | .passive | .direct _ => decide (pick (base op.tail) = pick (base op.tail))
-      | .terminal _ | .ready => true) = true
-    cases op.dispatch <;> simp
-  | host w =>
-    exact NativeCopiedRows.compiled_wake _ _ _ _ (generated) _ _
-      (decide_eq_true (live _)) (decide_eq_true (live _))
-
+  apply installed_at F (F.placement container) ε factor cache pick e generated _ _ yes
+  · cases e <;> exact decide_eq_true (live _)
+  · cases e <;> exact decide_eq_true (live _)
 
 /-- Fix the initial slot at zero even when the source has other live copies. -/
 def capacity (F : Fibers n c trees) (source v : Address n) :=

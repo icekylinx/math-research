@@ -30,3 +30,4 @@ import SSSP
 #print axioms UndirectedSSSP.AddressRelaxation.sweep_spec
 #print axioms UndirectedSSSP.WarmDepths.transition_work
 #print axioms UndirectedSSSP.WarmDepths.transition_once
+#print axioms UndirectedSSSP.WarmCursor.registered_replay

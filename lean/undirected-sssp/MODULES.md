@@ -10,6 +10,10 @@ The section numbers refer to [Four Iterated Logarithms for Undirected Shortest P
 
 [`NativeReference`](real/NativeReference.lean) composes source-component traversal, zero contraction, a single native root on the packed quotient, and recovery on the original edge IDs. `solve_checked` proves acceptance for every finite undirected nonnegative input and source. `solve_exact` certifies each finite label by its original-edge parent walk, and `solve_unreachable` characterizes missing labels. The reference execution uses a single MST-based root and reference priority scans.
 
+## Copied solver on every input
+
+[`NativeCopiedRounds.solve`](real/NativeCopiedRounds.lean) builds its own copied forest on the positive source quotient. [`NativeUnitBlock.hard`](real/NativeUnitBlock.lean) proves that a unit postorder block makes all quotient vertices hard. Each vertex gets a fresh copy in each round. The jobs fire in a fixed order, and a numbered edge may write to a later root. Strict growth along a tight predecessor selects an increasing sequence of rounds in the proof. The construction uses the quotient size and the source to schedule the jobs. For `h` quotient vertices, `job_count` gives exactly `h(h+1)` singleton jobs. `execution_counts` proves that the measured executor opens exactly that many roots and records exactly that many callback firings. `solve_checked`, `solve_exact` and `solve_unreachable` apply to arbitrary original inputs. [`NativeCopiedSourceStar`](real/NativeCopiedSourceStar.lean) also verifies a two-copy, single-source callback when each non-source edge stays inside one soft body or is a loop.
+
 ## Main proof modules
 
 | Paper | Modules | Representative results |
@@ -72,6 +76,16 @@ The section numbers refer to [Four Iterated Logarithms for Undirected Shortest P
 
 [`NativeCopiedReceipts`](real/NativeCopiedReceipts.lean) derives checked original-edge output from a source-zero labeling satisfying the Bellman inequalities, observed writes at the non-source hard vertices, and one exterior write or tight in-body predecessor per soft vertex. Strict positivity on the quotient lets `Local.reached` reconstruct the last-entry suffixes. `read_after` verifies a later callback's read of a tight write at the same full copy address.
 
+## Old fibers, compressed trees and warm regions
+
+[`NativeOldFibers`](real/NativeOldFibers.lean) walks the old roots in order and buckets their leaf registrations by logical role. The resulting physical live mask includes exactly the occupied old copies. `common_registered` sends the common choices into this table, including at hard-host hooks.
+
+[`NativeVirtualTree`](real/NativeVirtualTree.lean) embeds the compressed tree on an arbitrary occupied roster into the old root. It preserves order and moved barriers for front, rear and interior addresses. [`NativeVirtualRosters`](real/NativeVirtualRosters.lean) recovers the compressed nodes from consecutive registered leaves and their LCAs. [`NativeVirtualParents`](real/NativeVirtualParents.lean) builds their parent pointers by an interval stack and proves that their transitive closure is exactly compressed-tree ancestry. `forest_fourth_log` charges sorting, duplicate tests and stack comparisons over actual occupied body/root groups under the block and body-size bounds.
+
+[`NativeClockLCA`](real/NativeClockLCA.lean) builds an Euler-tour index for each old clock tree. A query at two leaf offsets returns their least common ancestor and its barrier unit. For a tree with `s` leaves, the tour contains `4s−3` entries and the range-minimum tables use at most `160s` setup cells.
+
+[`WarmDepths`](SSSP/WarmDepths.lean) proves each reached depth enters and leaves the warm interval once. [`WarmCursor`](SSSP/WarmCursor.lean) obtains the still-pending maximum from registered depth multiplicities as callbacks arrive. [`NativeWarmRegistration`](real/NativeWarmRegistration.lean) proves agreement on covered job executions, with at most the number of observations plus the static path width in bucket probes. [`NativeWarmPaths`](real/NativeWarmPaths.lean) identifies the common admission cut of the cold suffix. [`NativeWarmProjection`](real/NativeWarmProjection.lean) proves chronological order of projected positions on the actual dynamic sweep, including tied values at left, right and central exits. [`NativeWarmBrackets`](real/NativeWarmBrackets.lean) proves that when deeper exits bracket a shallower callback, its cut admits the earlier key and excludes the later key. For two occupied cells in a common clipped frame it also identifies the boundary used by the aligned child.
+
 ## Seven-vertex regression
 
 [`ForcedCrossingMarks`](real/ForcedCrossingMarks.lean) checks the postorder marking and the native hardening and body partition on a tree with edges `0–1–2–3` of weights `1,W,1` and three unit leaves at vertex `3`. For `W>4*G₀` and `W≥1`, the hard points are `0,3` and `1,2` occupy different singleton bodies. [`ForcedCrossingRegression`](real/ForcedCrossingRegression.lean) verifies the shortest labels and forces the last entry into vertex `2` to come from vertex `1`. It checks each of the two restrictions of `ForwardCover` against that geometry.
@@ -82,6 +96,6 @@ The section numbers refer to [Four Iterated Logarithms for Undirected Shortest P
 
 ## Theorem 1.1
 
-[`NativeGroupedSolve`](real/NativeGroupedSolve.lean) verifies the original-input output checker for a supplied certified grouped compiler. [`NativeCopiedSolve`](real/NativeCopiedSolve.lean) executes a supplied layout with separate clock and memory copies and recovers the tree on the original edge IDs. The full claim still requires compiling the clock layout from the geometric hierarchy and proving that the common address copies satisfy the timing bounds for every selected demand. The general time bound also requires charging all localized priority updates, warm-region projection, and their transfers to the global ledger. The four Prim passes, body completion, radial SCCs, and inter-root archive maintenance already have measured bounds.
+[`NativeGroupedSolve`](real/NativeGroupedSolve.lean) verifies the original-input output checker for a supplied certified grouped compiler. [`NativeCopiedSolve`](real/NativeCopiedSolve.lean) executes a supplied layout with separate clock and memory copies and recovers the tree on the original edge IDs. [`NativeCopiedRounds`](real/NativeCopiedRounds.lean) discharges the layout and receipt premises on all inputs using its explicit round schedule. For the paper’s grouped schedule one must construct the geometric old forest with bounded word lifts, derive the paid timing bounds of its common copies, and schedule their callbacks. The general time bound also requires charging all localized priority updates, warm-region projection, and their transfers to the global ledger. The four Prim passes, body completion, radial SCCs, and inter-root archive maintenance already have measured bounds.
 
 Both `Check.lean` files list representative results. Both `Audit.lean` files check the transitive axiom dependencies of project declarations.

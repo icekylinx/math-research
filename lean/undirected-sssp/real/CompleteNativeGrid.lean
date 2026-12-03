@@ -50,7 +50,8 @@ private theorem clip_cut {origin width lo : ℝ} {index : Nat} {hi cap : Cut ℝ
   · intro z hz
     simpa only [clipped, meet_iff] using (equiv z).mp hz
 
-private theorem clip_crosses {origin width lo : ℝ} {index : Nat} {hi cap : Cut ℝ}
+/-- If both outer caps admit the next nominal boundary, this cell ends at its open grid cut. -/
+theorem clip_crosses {origin width lo : ℝ} {index : Nat} {hi cap : Cut ℝ}
     (more : (meet hi cap).Admits (origin + (index : ℝ) * width + width)) :
     (clipped origin width index lo hi cap).rightCut =
       lowerCut (origin + (index : ℝ) * width + width) := by

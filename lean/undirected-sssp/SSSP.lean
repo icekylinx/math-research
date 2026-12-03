@@ -26,3 +26,4 @@ import SSSP.ScaleAccounting
 import SSSP.OwnerIndex
 import SSSP.AddressRelaxation
 import SSSP.WarmDepths
+import SSSP.WarmCursor
