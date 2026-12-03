@@ -2,7 +2,7 @@
 
 Preprints by Yilin Liu in algorithms, algebra, and number theory.
 
-[Browse all preprints](CONTENTS.md) · [Hexagon author page](https://hexagonmath.org/users/user_c7922ffb-c26e-4d9d-a8c5-11f0391f573c)
+[Browse all preprints](CONTENTS.md) · [Research archive](archive/) · [Hexagon author page](https://hexagonmath.org/users/user_c7922ffb-c26e-4d9d-a8c5-11f0391f573c)
 
 ## Selected preprints
 

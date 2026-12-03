@@ -1,6 +1,6 @@
 # Preprint catalogue
 
-[Math Research](README.md) · [Hexagon author page](https://hexagonmath.org/users/user_c7922ffb-c26e-4d9d-a8c5-11f0391f573c)
+[Math Research](README.md) · [Research archive](archive/) · [Hexagon author page](https://hexagonmath.org/users/user_c7922ffb-c26e-4d9d-a8c5-11f0391f573c)
 
 [Algorithms and optimization](#algorithms-and-optimization) · [Algebraic complexity](#algebraic-complexity) · [Algebraic geometry and tensor rank](#algebraic-geometry-and-tensor-rank) · [Number theory](#number-theory)
 
