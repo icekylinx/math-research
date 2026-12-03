@@ -342,6 +342,20 @@ private theorem Embedding.finish [DecidableEq V] [DecidableEq W] {f : V→W}
     (Comparison.ordered large (b.members.map f)) = _
   rw [E.ordered,E.ordered,E.sweep]
 
+theorem blocks_rename [DecidableEq V] [DecidableEq W] {f : V→W}
+    (E : Embedding f small large) (rows : ∀ x, other (f x) = (adj x).map f)
+    (d : Nat) (seeds : List V) :
+    (regions large other d (seeds.map f).length (seeds.map f)).flatMap (Tree.blocks none none) =
+      ((regions small adj d seeds.length seeds).flatMap (Tree.blocks none none)).map (Block.rename f) := by
+  rw [List.length_map,E.regions rows]
+  generalize regions small adj d seeds.length seeds = forest
+  induction forest with
+  | nil => rfl
+  | cons t ts ih =>
+    have one := blocks_map f t none none
+    change (t.rename f).blocks none none = (t.blocks none none).map (Block.rename f) at one
+    simp [one,ih]
+
 /-- Full output transport for the executable comparison-only grouping. This
 includes FIFO admissions and rejects, median purchases, final endpoint choices,
 and the local sorted two-list scan. The injected names may be semantic ranks. -/
@@ -351,14 +365,9 @@ theorem run_rename [DecidableEq V] [DecidableEq W] {f : V→W}
     run large other d (seeds.map f) = (run small adj d seeds).rename f := by
   let forest := regions small adj d seeds.length seeds
   let bs := forest.flatMap (Tree.blocks none none)
-  have leaves : (forest.map (Tree.rename f)).flatMap (Tree.blocks none none) = bs.map (Block.rename f) := by
-    unfold bs
-    induction forest with
-    | nil => rfl
-    | cons t ts ih =>
-      have one := blocks_map f t none none
-      change (t.rename f).blocks none none = (t.blocks none none).map (Block.rename f) at one
-      simp [one,ih]
+  have leaves := blocks_rename E rows d seeds
+  rw [List.length_map,E.regions rows] at leaves
+  change (forest.map (Tree.rename f)).flatMap (Tree.blocks none none) = bs.map (Block.rename f) at leaves
   have buys : (forest.map (Tree.rename f)).flatMap Tree.pivots = (forest.flatMap Tree.pivots).map f := by
     induction forest with
     | nil => rfl

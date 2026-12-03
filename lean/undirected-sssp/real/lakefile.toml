@@ -1,6 +1,6 @@
 name = "RealApplication"
 version = "0.1.0"
-defaultTargets = ["RealWeights", "Envelopes", "Bottleneck", "MarkTree", "PhysicalPrices", "Kruskal", "MultiGrid", "PathBound", "RadialPaths", "OrderedCuts", "RealGroupingGuard", "MatchingBatches", "DictionaryFailures", "DyadicTable", "BallSpanner", "PaddedBalls", "DistanceEstimate", "FiniteMetric", "Discovery", "OriginalSSSP", "HeapTail", "TreeUpper", "ProxyCalendar", "BandContraction", "ThresholdComponents", "MetricBalls", "MetricPadding", "NearestMarks", "ScaleCover", "BandOracle", "NearGraph", "GraphMarks", "PhysicalSpanner", "MatchingSlots", "ShadowCycles", "CalendarIndex", "NearCalendar", "NativeSchedule", "GateSweep", "MarkOctaves", "MarkArms", "ShadowCompiler", "ScalarExecution", "TransferAccounting", "SupportNames", "ForestExecution", "BatchSupport", "MarkVolumes", "BoxVolume", "TruncatedPrim", "PhysicalBusiness", "PermanentBands", "TrimmedMetric", "WindowExhaustion", "SparseBands", "MailboxCursor", "SparseActivation", "BandWindows", "ProbeTrace", "ReceiptBank", "DictionaryProbe", "DictionaryRun", "NativeAlignment", "ClosedPhysicalRoot", "BandSites", "MatchingProgram", "MSTTreeBuilder", "MSTCutReplacement", "CoarseDictionary", "LocalArms", "DistortedRadial", "ExteriorWrites", "GraphForest", "SupportVolume", "MarkedMST", "DictionaryStretch", "FailureSchedule", "LocalCopies", "LocalPlacement", "NativeGrid", "RoleBaselines", "FailureDensity", "RangeMin", "RankedUnionFind", "SignBlocks", "EulerRMQ", "LocalAdmission", "LocalWords", "GraphActivation", "RegisteredReceivers", "ArchiveRoot", "RMQSize", "EulerTree", "EulerAncestors", "NativePrices", "EulerLCA", "PostorderMarks", "AutomaticMarkedMST", "ReadyItems", "IndexedLCA", "OwnerPrim", "RootCertificate", "OwnerForest", "ForestCuts", "DirectReceipts", "EnteredRoles", "SpanningForest", "OriginalMarks", "OriginalLocal", "CertifiedLabels"]
+defaultTargets = ["RealWeights", "Envelopes", "Bottleneck", "MarkTree", "PhysicalPrices", "Kruskal", "MultiGrid", "PathBound", "RadialPaths", "OrderedCuts", "RealGroupingGuard", "MatchingBatches", "DictionaryFailures", "DyadicTable", "BallSpanner", "PaddedBalls", "DistanceEstimate", "FiniteMetric", "Discovery", "OriginalSSSP", "HeapTail", "TreeUpper", "ProxyCalendar", "BandContraction", "ThresholdComponents", "MetricBalls", "MetricPadding", "NearestMarks", "ScaleCover", "BandOracle", "NearGraph", "GraphMarks", "PhysicalSpanner", "MatchingSlots", "ShadowCycles", "CalendarIndex", "NearCalendar", "NativeSchedule", "GateSweep", "MarkOctaves", "MarkArms", "ShadowCompiler", "ScalarExecution", "TransferAccounting", "SupportNames", "ForestExecution", "BatchSupport", "MarkVolumes", "BoxVolume", "TruncatedPrim", "PhysicalBusiness", "PermanentBands", "TrimmedMetric", "WindowExhaustion", "SparseBands", "MailboxCursor", "SparseActivation", "BandWindows", "ProbeTrace", "ReceiptBank", "DictionaryProbe", "DictionaryRun", "NativeAlignment", "ClosedPhysicalRoot", "BandSites", "MatchingProgram", "MSTTreeBuilder", "MSTCutReplacement", "CoarseDictionary", "LocalArms", "DistortedRadial", "ExteriorWrites", "GraphForest", "SupportVolume", "MarkedMST", "DictionaryStretch", "FailureSchedule", "LocalCopies", "LocalPlacement", "NativeGrid", "RoleBaselines", "FailureDensity", "RangeMin", "RankedUnionFind", "SignBlocks", "EulerRMQ", "LocalAdmission", "LocalWords", "GraphActivation", "RegisteredReceivers", "ArchiveRoot", "RMQSize", "EulerTree", "EulerAncestors", "NativePrices", "EulerLCA", "PostorderMarks", "AutomaticMarkedMST", "ReadyItems", "IndexedLCA", "OwnerPrim", "RootCertificate", "OwnerForest", "ForestCuts", "DirectReceipts", "EnteredRoles", "SpanningForest", "OriginalMarks", "OriginalLocal", "CertifiedLabels", "OriginalRows", "NativeGrouping", "TightTreeRecovery", "ExecutableFrontend", "ExecutableEnvelopes", "ExecutionBridge", "BodyAssembly", "GlobalCost", "NativeHardening", "EndToEndOutput", "GroupingFIFO", "IndexedGroupingFinish", "RecordedCalendar", "GlobalIncidences"]
 
 [[require]]
 name = "UndirectedSSSP"
@@ -340,3 +340,45 @@ name = "OriginalLocal"
 
 [[lean_lib]]
 name = "CertifiedLabels"
+
+[[lean_lib]]
+name = "OriginalRows"
+
+[[lean_lib]]
+name = "NativeGrouping"
+
+[[lean_lib]]
+name = "TightTreeRecovery"
+
+[[lean_lib]]
+name = "ExecutableFrontend"
+
+[[lean_lib]]
+name = "ExecutableEnvelopes"
+
+[[lean_lib]]
+name = "ExecutionBridge"
+
+[[lean_lib]]
+name = "BodyAssembly"
+
+[[lean_lib]]
+name = "GlobalCost"
+
+[[lean_lib]]
+name = "NativeHardening"
+
+[[lean_lib]]
+name = "EndToEndOutput"
+
+[[lean_lib]]
+name = "GroupingFIFO"
+
+[[lean_lib]]
+name = "IndexedGroupingFinish"
+
+[[lean_lib]]
+name = "RecordedCalendar"
+
+[[lean_lib]]
+name = "GlobalIncidences"

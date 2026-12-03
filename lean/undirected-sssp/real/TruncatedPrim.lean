@@ -200,10 +200,30 @@ private theorem bank_nodup (g : Graph n m W) (ds : List (Dart m)) (nd : ds.Nodup
     · exact List.nodup_cons.mpr ⟨fun present => absent ((bank_member g ds x d).mp present).1,ih rest⟩
     · exact ih rest
 
-def rows (g : Graph n m W) : Rows g where
-  row x := (buildBank g (allDarts m))[x.val]'x.isLt
-  belongs x d := by rw [bank_member]; simp [all_mem]
-  single x := bank_nodup g _ (all_unique m) x
+def rowsOn (g : Graph n m W) (darts : List (Dart m))
+    (complete : ∀ d, d ∈ darts) (distinct : darts.Nodup) : Rows g :=
+  let bank := buildBank g darts
+  { row := fun x => bank[x.val]'x.isLt
+    belongs := by
+      intro x d
+      change d ∈ (buildBank g darts)[x.val]'x.isLt ↔ tail g d = x
+      rw [bank_member]
+      simp [complete]
+    single := fun x => bank_nodup g _ distinct x }
+
+theorem rowsOn_order (g : Graph n m W) (darts : List (Dart m))
+    (complete : ∀ d, d ∈ darts) (distinct : darts.Nodup) (x : Site n) :
+    (rowsOn g darts complete distinct).row x = darts.filter (fun d => decide (tail g d = x)) := by
+  show (buildBank g darts)[x.val]'x.isLt = _
+  clear complete distinct
+  induction darts with
+  | nil => simp [buildBank]
+  | cons d ds ih =>
+    rw [buildBank, bank_read, ih]
+    by_cases h : tail g d = x <;> simp [h]
+
+def rows (g : Graph n m W) : Rows g :=
+  rowsOn g (allDarts m) all_mem (all_unique m)
 
 def scanned [LinearOrder W] (g : Graph n m W) (A : Rows g) (S : Finset (Site n))
     (t : Table n m) (v : Site n) : Table n m :=
