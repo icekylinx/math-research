@@ -7,5 +7,5 @@ Checks the inequalities certifying the exponent in the paper using rational inte
 Run from the repository root with Python assertions enabled.
 
 ```sh
-python3 preprints/min-plus-matrix-multiplication/source/anc/verify.py
+python3 preprints/min-plus-matrix-multiplication/v1/source/anc/verify.py
 ```

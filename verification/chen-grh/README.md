@@ -8,5 +8,5 @@ Run from the repository root with Python assertions enabled.
 
 ```sh
 python3 -m pip install numpy==2.3.5 mpmath==1.3.0
-python3 preprints/chen-grh/source/anc/verify.py
+python3 preprints/chen-grh/v1/source/anc/verify.py
 ```

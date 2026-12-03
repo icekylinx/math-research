@@ -7,5 +7,5 @@ Reconstructs the two Boolean systems defined in the paper and replays their reve
 Run from the repository root with Python assertions enabled.
 
 ```sh
-python3 preprints/five-row-permanent-border-rank/source/anc/verify.py
+python3 preprints/five-row-permanent-border-rank/v1/source/anc/verify.py
 ```
