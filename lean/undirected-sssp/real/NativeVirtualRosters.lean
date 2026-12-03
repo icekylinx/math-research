@@ -149,15 +149,19 @@ repeated roles and repeated candidates before deduplication. -/
 def nodeRoster (query : Site g → Site g → Container g) (xs : List (Site g)) : List (Container g) :=
   xs.map Container.leaf ++ neighborNodes query xs
 
-theorem nodeRoster_size (query : Site g → Site g → Container g) (xs : List (Site g)) :
-    (nodeRoster query xs).length = xs.length + (xs.length - 1) := by
-  have count (first : Site g) (tail : List (Site g)) : (neighborsFrom query first tail).length = tail.length := by
+theorem neighborNodes_length (query : α → α → β) (xs : List α) :
+    (neighborNodes query xs).length = xs.length - 1 := by
+  have count (first : α) (tail : List α) : (neighborsFrom query first tail).length = tail.length := by
     induction tail generalizing first with
     | nil => rfl
     | cons next rest ih => exact congrArg Nat.succ (ih next)
   cases xs with
   | nil => rfl
-  | cons first tail => simp [nodeRoster,neighborNodes,count]; omega
+  | cons first tail => exact count first tail
+
+theorem nodeRoster_size (query : Site g → Site g → Container g) (xs : List (Site g)) :
+    (nodeRoster query xs).length = xs.length + (xs.length - 1) := by
+  simp only [nodeRoster,List.length_append,List.length_map,neighborNodes_length]
 
 /-- On a DFS-ordered input roster the sparse pass lists exactly the old
 nodes of the virtual tree. This includes the empty/one-base boundary and

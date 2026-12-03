@@ -129,9 +129,66 @@ def candidates {edges : Edges n m} (ops : List (Operation edges)) (c : Nat) : Li
       (List.finRange c).flatMap fun y =>
         (List.finRange c).map fun launch => ⟨pair.2,pair.1,x,y,launch⟩
 
+/-- Direct and passive rows use their donor slot as their only launch.
+Ready and terminal rows retain all independent launch slots. -/
+def launchSlots (dispatch : NativeRoles.Dispatch n) (fromSlot : Fin c) : List (Fin c) :=
+  match dispatch with
+  | .direct _ | .passive => [fromSlot]
+  | .ready | .terminal _ => List.finRange c
+
+private theorem launchSlots_exact {edges : Edges n m} (op : Operation edges) (ordinal : Nat) (x y : Fin c) :
+    launchSlots op.dispatch x = (List.finRange c).filter
+      (fun k => (Registered.mk ordinal op x y k).launchFits) := by
+  cases dispatch : op.dispatch <;>
+    simp [launchSlots,Registered.launchFits,dispatch,List.filter_eq]
+
+def liveSlots (layout : Placement n c) (a : Address n) : List (Fin c) :=
+  (List.finRange c).filter fun i => layout.live ⟨a,i⟩
+
+/-- Expand only occupied endpoints and valid launch slots, in their original
+order. The numbered rows in this list receive one permission test each. -/
+def physicalCandidates {edges : Edges n m} (layout : Placement n c) (op : Operation edges)
+    (ordinal : Nat) : List (Registered edges c) :=
+  let sources := liveSlots layout op.tail
+  let targets := liveSlots layout op.head
+  sources.flatMap fun x => targets.flatMap fun y =>
+    (launchSlots op.dispatch x).map fun k => ⟨ordinal,op,x,y,k⟩
+
 def register {edges : Edges n m} (ops : List (Operation edges)) (layout : Placement n c)
     (permits : Registered edges c → Bool) : List (Registered edges c) :=
-  (candidates ops c).filter (allowed layout permits)
+  ops.zipIdx.flatMap fun pair => (physicalCandidates layout pair.1 pair.2).filter permits
+
+private theorem flatMap_filtered (xs : List α) (p : α → Bool) (f : α → List β) :
+    (xs.filter p).flatMap f = xs.flatMap (fun x => if p x then f x else []) := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih => cases h : p x <;> simp [h,ih]
+
+/-- Exact list equality preserves original operation numbers, copy addresses,
+dispatch order and duplicates, for every permission predicate. -/
+theorem register_eq_filter {edges : Edges n m} (ops : List (Operation edges)) (layout : Placement n c)
+    (permits : Registered edges c → Bool) :
+    register ops layout permits = (candidates ops c).filter (allowed layout permits) := by
+  unfold register candidates physicalCandidates liveSlots
+  simp only [List.filter_flatMap,flatMap_filtered]
+  apply List.flatMap_congr
+  intro pair _
+  apply List.flatMap_congr
+  intro x _
+  cases hx : layout.live ⟨pair.1.tail,x⟩ with
+  | false =>
+    simp [hx,allowed,Registered.tail,Registered.head,List.filter_map,Function.comp_def]
+  | true =>
+    simp only [ite_true,List.filter_flatMap]
+    apply List.flatMap_congr
+    intro y _
+    cases hy : layout.live ⟨pair.1.head,y⟩ with
+    | false =>
+      simp [hx,hy,allowed,Registered.tail,Registered.head,List.filter_map,Function.comp_def]
+    | true =>
+      simp only [hy,ite_true,launchSlots_exact pair.1 pair.2 x y,List.filter_map,
+        List.filter_filter,Function.comp_def,allowed,Registered.tail,Registered.head,hx,Bool.true_and]
+      simp [Bool.and_comm]
 
 theorem candidates_exact {edges : Edges n m} (ops : List (Operation edges)) (row : Registered edges c) :
     row ∈ candidates ops c ↔ (row.op,row.ordinal) ∈ ops.zipIdx := by
@@ -151,7 +208,7 @@ theorem register_exact {edges : Edges n m} (ops : List (Operation edges))
     (layout : Placement n c) (permits : Registered edges c → Bool) (row : Registered edges c) :
     row ∈ register ops layout permits ↔ (row.op,row.ordinal) ∈ ops.zipIdx ∧
       layout.live row.tail=true ∧ layout.live row.head=true ∧ row.launchFits=true ∧ permits row=true := by
-  simp only [register,List.mem_filter,candidates_exact,allowed,Bool.and_eq_true,and_assoc]
+  simp only [register_eq_filter,List.mem_filter,candidates_exact,allowed,Bool.and_eq_true,and_assoc]
 
 private theorem flatLength {α β : Type*} (xs : List α) (f : α → List β) (k : Nat)
     (sizes : ∀ x∈xs, (f x).length=k) : (xs.flatMap f).length=xs.length*k := by
@@ -162,9 +219,28 @@ private theorem flatLength {α β : Type*} (xs : List α) (f : α → List β) (
       List.length_cons,Nat.succ_mul,ih (fun y h => sizes y (List.mem_cons_of_mem _ h))]
     omega
 
+/-- The physical register pays one launch candidate for direct and passive
+dispatch and all clock slots for ready and terminal dispatch. Empty endpoint
+fibers eliminate the operation before permission tests. -/
+theorem physicalCandidates_count {edges : Edges n m} (layout : Placement n c)
+    (op : Operation edges) (ordinal : Nat) :
+    (physicalCandidates layout op ordinal).length =
+      (liveSlots layout op.tail).length * (liveSlots layout op.head).length *
+        (match op.dispatch with | .direct _ | .passive => 1 | .terminal _ | .ready => c) := by
+  let launches := match op.dispatch with | .direct _ | .passive => 1 | .terminal _ | .ready => c
+  have choices (x : Fin c) : (launchSlots op.dispatch x).length = launches := by
+    cases eq : op.dispatch <;> simp [launchSlots,launches,eq]
+  unfold physicalCandidates
+  rw [flatLength _ _ ((liveSlots layout op.head).length * launches),Nat.mul_assoc]
+  intro x _
+  apply flatLength
+  intro y _
+  simpa only [List.length_map] using choices x
+
 theorem register_count {edges : Edges n m} (ops : List (Operation edges))
     (layout : Placement n c) (permits : Registered edges c → Bool) :
     (register ops layout permits).length ≤ ops.length*c*c*c := by
+  rw [register_eq_filter]
   refine (List.length_filter_le _ _).trans ?_
   unfold candidates
   rw [flatLength ops.zipIdx _ (c*(c*c)),List.length_zipIdx,Nat.mul_assoc,Nat.mul_assoc]
