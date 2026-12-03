@@ -237,7 +237,7 @@ theorem Input.peak_bound (input : Input n m) {x y : Fin n} {i : Fin m} {w : ℝ�
       · exact .inl ⟨congrArg f source.symm,congrArg f target.symm⟩
       · exact .inr ⟨congrArg f source.symm,congrArg f target.symm⟩
   have mst := MarkedMST.interface input.numbered input.marked input.mst
-    (TruncatedPrim.four (TruncatedPrim.tagged input.numbered) input.connected).witnessed
+    (MarkedMST.selectedCuts input.numbered input.connected)
   have replacement := mst.replacement reindexed
   have toWalk {a b : NearGraph.V input.weightedTree}
       (p : Bottleneck.Path (Bottleneck.Below (NearGraph.treeEdge input.weightedTree) w) a b) :

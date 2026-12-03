@@ -522,11 +522,11 @@ def oneGrowth [LinearOrder W] (g : Graph n m W) (A : Rows g) (prior : Finset (Si
 the empty universe without any exception in the pass definitions. -/
 def Connected (g : Graph n m W) := ∀ S : Finset (Site n), S.Nonempty → S≠univ → ∃d,eligible g S d
 
-private def paint (a : Vector (Site n) n) (r : Site n) : List (Site n) → Vector (Site n) n
+def paint (a : Vector (Site n) n) (r : Site n) : List (Site n) → Vector (Site n) n
   | [] => a
   | v::vs => paint (a.set v.val r v.isLt) r vs
 
-private theorem paint_read (a : Vector (Site n) n) (r : Site n) (sites : List (Site n)) (x : Site n) :
+theorem paint_read (a : Vector (Site n) n) (r : Site n) (sites : List (Site n)) (x : Site n) :
     (paint a r sites)[x.val]'x.isLt=if x∈sites then r else a[x.val]'x.isLt := by
   induction sites generalizing a with
   | nil => simp [paint]
@@ -565,7 +565,7 @@ structure PassState [LinearOrder W] (g : Graph n m W) (B : Nat) where
 def start [LinearOrder W] (g : Graph n m W) (B : Nat) : PassState g B :=
   ⟨∅,∅,[],[],0,0,by simp,by simp,by simp,by simp [incidences],by simp,by simp,by simp,by simp,by simp,by simp,⟨Vector.ofFn id,by simp,by simp⟩,by simp⟩
 
-private def nextRoots (r : Finset (Site n)) (s : Site n) : Finish n→Finset (Site n)
+def nextRoots (r : Finset (Site n)) (s : Site n) : Finish n→Finset (Site n)
   | .attached _ => r
   | .overflow => insert s r
   | .exhausted => insert s r
@@ -576,7 +576,7 @@ private theorem old_roots (r : Finset (Site n)) (s : Site n) (f : Finish n) : r�
 /-- Every vertex in a completed growth receives one representative-vector write;
 previously scanned vertices keep their original root, including the attachment
 point. Its input IDs are explicitly recorded by the scanning loop. -/
-private def nextLabels [LinearOrder W] (g : Graph n m W) (c : PassState g B) (seed : Site n)
+def nextLabels [LinearOrder W] (g : Graph n m W) (c : PassState g B) (seed : Site n)
     (batch : Growth g c.seen B seed) :
     Labels g (batch.members∪c.seen) (nextRoots c.roots seed batch.stop) (batch.kept++c.edges) := by
   let name := match batch.stop with
@@ -841,11 +841,11 @@ private theorem roster_size (r : Finset (Site n)) : (roster r).length=r.card := 
   ext x; simp [roster]
 
 /-- Precompute dense quotient addresses in a single pass over the root IDs. -/
-private def numberRoots (a : Vector Nat n) (first : Nat) : List (Site n)→Vector Nat n
+def numberRoots (a : Vector Nat n) (first : Nat) : List (Site n)→Vector Nat n
   | [] => a
   | x::xs => numberRoots (a.set x.val first x.isLt) (first+1) xs
 
-private theorem numbered (a : Vector Nat n) (first : Nat) (xs : List (Site n)) (nd : xs.Nodup) (x : Site n) :
+theorem numbered (a : Vector Nat n) (first : Nat) (xs : List (Site n)) (nd : xs.Nodup) (x : Site n) :
     (numberRoots a first xs)[x.val]'x.isLt = if x∈xs then first+xs.idxOf x else a[x.val]'x.isLt := by
   induction xs generalizing a first with
   | nil => simp [numberRoots]

@@ -1,3 +1,12 @@
+import HeapDeleteCost
+import HandledPrimMST
+import HeapReadiness
+import HeapOfferReadiness
+import HeapDegreeHistory
+import HandledPrimInvariant
+import HandledPrimPass
+import NativeRootReceipts
+import NativeSelectedPaths
 import ScaleStarts
 import BodyRootVolume
 import HandledPrimGrowth

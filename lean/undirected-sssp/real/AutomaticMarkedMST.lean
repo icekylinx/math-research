@@ -207,7 +207,7 @@ noncomputable def automatic (es : MarkedMST.Original n m) (conn : Connected (tag
   let r := MarkedMST.selectedTree es conn s
   let pick := select (shape r.tree .nil .nil) s k hk
   let bits (v : Fin n) := pick.bits[v.val]'v.isLt
-  let out := MarkedMST.withMarks es bits r (four (tagged es) conn).witnessed
+  let out := MarkedMST.withMarks es bits r (MarkedMST.selectedCuts es conn)
   refine ⟨pick.bits,out,pick.source,?_,?_⟩
   · simpa only [←shape_size r] using pick.count
   · exact surviving_size es r k bits (fun v mem => (pick.agreement v).mpr (Or.inr mem))

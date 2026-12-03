@@ -1,4 +1,4 @@
-import MSTTreeBuilder
+import HandledPrimMST
 import MSTCutReplacement
 
 /-! The actual four-pass original-ID MST, rooted at an original source and
@@ -399,12 +399,12 @@ structure Output (es : Original n m) (mark : TruncatedPrim.Site n→Bool) (s : T
 /-- The one shared original-ID spanning tree, assembled before either
 nearest-mark run. -/
 noncomputable def selectedTree (es : Original n m) (conn : Connected (tagged es)) (s : Fin n) :
-    Rooted (tagged es) (four (tagged es) conn).kept s := by
-  let g := tagged es
-  let f := four g conn
-  have positive : 0<n := by have h := s.isLt; omega
-  have span : ∀x y,TruncatedPrim.Walk g f.kept x y := (four_passes g conn positive).2.1
-  exact rooted g (rows g) f.kept s (span s)
+    Rooted (tagged es) (HandledPrimMST.four (tagged es) conn).kept s :=
+  HandledPrimMST.rooted (tagged es) conn s
+
+theorem selectedCuts (es : Original n m) (conn : Connected (tagged es))
+    (i : Fin m) (mem : i∈(HandledPrimMST.four (tagged es) conn).kept) : CutWitness (tagged es) i :=
+  (HandledPrimMST.four (tagged es) conn).witnessed i mem
 
 /-- Refill the mark bits on an already assembled physical tree. All cuts
 refer to the same retained original edge IDs for every marking. -/
@@ -428,6 +428,6 @@ source and mark bits. The output is ready for `NearGraph.original_minimax`.
 Original parallel-edge positions, equal real weights, and loops are retained. -/
 noncomputable def generate (es : Original n m) (conn : Connected (tagged es))
     (s : TruncatedPrim.Site n) (mark : TruncatedPrim.Site n→Bool) : Output es mark s :=
-  withMarks es mark (selectedTree es conn s) (four (tagged es) conn).witnessed
+  withMarks es mark (selectedTree es conn s) (selectedCuts es conn)
 
 end UndirectedSSSP.MarkedMST

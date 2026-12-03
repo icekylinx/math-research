@@ -1,3 +1,12 @@
+import HeapDeleteCost
+import HandledPrimMST
+import HeapReadiness
+import HeapOfferReadiness
+import HeapDegreeHistory
+import HandledPrimInvariant
+import HandledPrimPass
+import NativeRootReceipts
+import NativeSelectedPaths
 import ScaleStarts
 import BodyRootVolume
 import HandledPrimGrowth
@@ -411,3 +420,15 @@ import Discovery
 #print axioms UndirectedSSSP.HandledPrimGrowth.step_spec
 #print axioms UndirectedSSSP.NativeRootForest.activated_handle
 #print axioms UndirectedSSSP.NativeRootForest.roles_priced
+#print axioms UndirectedSSSP.HeapReadiness.finish_ready
+#print axioms UndirectedSSSP.HeapOfferReadiness.decrease_invariant
+#print axioms UndirectedSSSP.HeapDegreeHistory.Certified.plan_no_extra_of_live_le
+#print axioms UndirectedSSSP.HandledPrimInvariant.clear_good
+#print axioms UndirectedSSSP.HandledPrimGrowth.oneGrowth_certified
+#print axioms UndirectedSSSP.HandledPrimPass.checked_pass
+#print axioms UndirectedSSSP.HandledPrimPass.checked_row_work
+#print axioms UndirectedSSSP.NativeRootReceipts.exact_cross_root
+#print axioms UndirectedSSSP.NativeSelectedPaths.soft_entry_step
+#print axioms UndirectedSSSP.NativeSelectedPaths.finish_checked
+#print axioms UndirectedSSSP.HandledPrimMST.exact_forest
+#print axioms UndirectedSSSP.HeapDeleteCost.actualDeleteWork_amortized

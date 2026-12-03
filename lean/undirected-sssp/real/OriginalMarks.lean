@@ -99,7 +99,7 @@ structure Prepared (es : Original n m) (s : Fin n) (k : Nat) where
 noncomputable def prepare (es : Original n m) (conn : Connected (tagged es)) (s : Fin n) (k : Nat) (hk : 0<k) :
     Prepared es s k := by
   let r := MarkedMST.selectedTree es conn s
-  exact ⟨_,r,(four (tagged es) conn).witnessed,AutomaticMarkedMST.select _ s k hk⟩
+  exact ⟨_,r,(MarkedMST.selectedCuts es conn),AutomaticMarkedMST.select _ s k hk⟩
 
 def selected {es : Original n m} {s : Fin n} {k : Nat} (p : Prepared es s k) (v : Fin n) :=
   p.pick.bits[v.val]'v.isLt

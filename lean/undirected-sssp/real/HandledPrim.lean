@@ -198,6 +198,20 @@ def pull (s : State n m W) (capacity : Nat) : Option (Dart m × State n m W) :=
   | some removed =>
     (read s.darts removed.handle).map (fun d => (d,retireAt s removed.handle removed.remaining))
 
+
+theorem pull_touched (s : State n m W) (capacity : Nat) {d : Dart m} {next : State n m W}
+    (h : pull s capacity = some (d,next)) : next.touched = s.touched := by
+  unfold pull at h
+  split at h
+  · contradiction
+  · rename_i removed _
+    cases stored : read s.darts removed.handle with
+    | none => simp [stored] at h
+    | some q =>
+      simp only [stored,Option.map_some,Option.some.injEq,Prod.mk.injEq] at h
+      rw [← h.2]
+      rfl
+
 def Ready (s : State n m W) : Prop :=
   ∀ v, s.queue.minimum=some v → HeapDeleteMin.Ready s.queue v
 
@@ -244,6 +258,24 @@ private theorem minimum_stored {g : Graph n m W} {s : State n m W} (h : Agrees g
   cases entry : read s.darts v with
   | none => simp [entry] at key
   | some d => exact ⟨d,rfl⟩
+
+
+theorem pull_agrees {g : Graph n m W} {s next : State n m W} (agree : Agrees g s)
+    (ready : Ready s) (capacity : Nat) (d : Dart m) (h : pull s capacity = some (d,next)) :
+    Agrees g next := by
+  cases selected : s.queue.minimum with
+  | none => simp [pull,HeapDeleteMin.deleteMin,selected] at h
+  | some x =>
+    cases key : s.queue.key.get x with
+    | none => simp [pull,HeapDeleteMin.deleteMin,selected,key] at h
+    | some w =>
+      cases stored : read s.darts x with
+      | none => simp [pull,HeapDeleteMin.deleteMin,selected,key,stored] at h
+      | some q =>
+        simp only [pull,HeapDeleteMin.deleteMin,selected,key,stored,Option.map_some,
+          Option.some.injEq,Prod.mk.injEq] at h
+        rw [← h.2]
+        exact retire_agrees agree x q stored capacity (ready x selected)
 
 structure PullResult (g : Graph n m W) (P : Dart m→Prop) (previous : State n m W)
     (d : Dart m) (next : State n m W) : Prop where
@@ -401,7 +433,31 @@ private theorem clearSlots_read (s : State n m W) (sites : List (Site n)) (v : S
     by_cases same : v=x <;> by_cases later : v∈xs <;>
       simpa [clearSlots,clearSlot,read_write,get_set,same,later] using tail
 
-private theorem clear_reads {g : Graph n m W} {s : State n m W} (h : Agrees g s) (v : Site n) :
+
+omit [LinearOrder W] in
+private theorem clearSlots_topology (s : State n m W) (sites : List (Site n)) (v : Site n) :
+    let result := (clearSlots s sites).queue.forest
+    let prior := s.queue.forest
+    result.parent.get v = (if v∈sites then none else prior.parent.get v) ∧
+    result.firstChild.get v = (if v∈sites then none else prior.firstChild.get v) ∧
+    result.degree.get v = (if v∈sites then 0 else prior.degree.get v) := by
+  induction sites generalizing s with
+  | nil => simp [clearSlots]
+  | cons x xs ih =>
+    have tail := ih (clearSlot s x)
+    by_cases same : v=x <;> by_cases later : v∈xs <;>
+      simpa [clearSlots,clearSlot,get_set,same,later] using tail
+
+omit [LinearOrder W] in
+theorem clear_topology (s : State n m W) (v : Site n) :
+    let result := (clear s).queue.forest
+    let prior := s.queue.forest
+    result.parent.get v = (if v∈s.touched then none else prior.parent.get v) ∧
+    result.firstChild.get v = (if v∈s.touched then none else prior.firstChild.get v) ∧
+    result.degree.get v = (if v∈s.touched then 0 else prior.degree.get v) :=
+  clearSlots_topology s s.touched v
+
+theorem clear_reads {g : Graph n m W} {s : State n m W} (h : Agrees g s) (v : Site n) :
     read (clear s).darts v=none ∧ (clear s).queue.key.get v=none ∧
       (clear s).queue.forest.live.get v=false := by
   have result := clearSlots_read s s.touched v
