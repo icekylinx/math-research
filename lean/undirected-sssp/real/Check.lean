@@ -4,6 +4,11 @@ import NativeSelectedLegs
 import NativeJobChronology
 import NativeShortestDependencies
 import ReferenceMarkedForest
+import NativeSeenPrices
+import NativeProtectedWords
+import ReferencePivots
+import ReferenceCorridors
+import NativeRadialEnvelope
 import NativeEntryRelease
 import NativeLastWrites
 import NativeBodyWork
@@ -532,3 +537,17 @@ import Discovery
 #print axioms UndirectedSSSP.NativeShortestDependencies.height_wellFounded
 #print axioms UndirectedSSSP.ReferenceMarkedForest.full_reference_bottleneck
 #print axioms UndirectedSSSP.ReferenceMarkedForest.union_fixed
+
+#print axioms UndirectedSSSP.NativeSeenPrices.writer_precedes
+#print axioms UndirectedSSSP.NativeProtectedWords.Word.support_le
+#print axioms UndirectedSSSP.NativeProtectedWords.Word.length_le_original
+#print axioms UndirectedSSSP.ReferencePivots.Result.pivot_bound
+#print axioms UndirectedSSSP.ReferencePivots.Result.branch_bound
+#print axioms UndirectedSSSP.ReferencePivots.old_arm
+#print axioms UndirectedSSSP.ReferenceCorridors.compiled_request
+#print axioms UndirectedSSSP.ReferenceCorridors.compiled_count
+#print axioms UndirectedSSSP.ReferenceCorridors.compiled_physical
+#print axioms UndirectedSSSP.NativeRadialEnvelope.named_lipschitz
+#print axioms UndirectedSSSP.NativeRadialEnvelope.envelope_exact
+#print axioms UndirectedSSSP.NativeRadialEnvelope.envelope_cost
+#print axioms UndirectedSSSP.NativeRadialEnvelope.compiled_bounds

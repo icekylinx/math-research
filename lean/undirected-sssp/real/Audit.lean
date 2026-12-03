@@ -4,6 +4,11 @@ import NativeSelectedLegs
 import NativeJobChronology
 import NativeShortestDependencies
 import ReferenceMarkedForest
+import NativeSeenPrices
+import NativeProtectedWords
+import ReferencePivots
+import ReferenceCorridors
+import NativeRadialEnvelope
 import NativeEntryRelease
 import NativeLastWrites
 import NativeBodyWork
