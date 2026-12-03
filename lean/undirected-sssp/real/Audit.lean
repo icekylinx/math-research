@@ -31,6 +31,9 @@ import NativeHighCatchup
 import NativePassiveDeltas
 import NativeRadialAttenuation
 import ReferenceOwnerCoverage
+import ReferenceDetourIndex
+import ReferenceGateWindows
+import NativeBodyMemory
 import NativeEntryRelease
 import NativeLastWrites
 import NativeBodyWork

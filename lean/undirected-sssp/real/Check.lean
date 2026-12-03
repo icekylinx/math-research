@@ -31,6 +31,9 @@ import NativeHighCatchup
 import NativePassiveDeltas
 import NativeRadialAttenuation
 import ReferenceOwnerCoverage
+import ReferenceDetourIndex
+import ReferenceGateWindows
+import NativeBodyMemory
 import NativeEntryRelease
 import NativeLastWrites
 import NativeBodyWork
@@ -624,3 +627,14 @@ import Discovery
 #print axioms UndirectedSSSP.ReferenceOwnerCoverage.complete
 #print axioms UndirectedSSSP.ReferenceOwnerCoverage.crossing_registered
 #print axioms UndirectedSSSP.NativeGeometryWords.tight_step
+#print axioms UndirectedSSSP.ReferenceDetourIndex.index_key
+#print axioms UndirectedSSSP.ReferenceDetourIndex.index_present
+#print axioms UndirectedSSSP.ReferenceDetourIndex.price_exact
+#print axioms UndirectedSSSP.ReferenceGateWindows.name_cause
+#print axioms UndirectedSSSP.ReferenceGateWindows.atom_numerical
+#print axioms UndirectedSSSP.ReferenceGateWindows.compiled_gate
+#print axioms UndirectedSSSP.ReferenceGateWindows.compiled_registered
+#print axioms UndirectedSSSP.NativeBodyMemory.geometry_window
+#print axioms UndirectedSSSP.NativeBodyMemory.fromGeometry_logWork
+#print axioms UndirectedSSSP.NativeBodyMemory.operationVariants_count
+#print axioms UndirectedSSSP.NativeBodyMemory.numberedOperations_mem
