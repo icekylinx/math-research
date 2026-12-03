@@ -51,7 +51,7 @@ private theorem run_relaxed (rows : T → List (T × ℝ≥0)) (tickets : List T
     · exact ih _ (retire_relaxed rows bank old _ _)
 
 omit [DecidableEq A] in
-private theorem callback_relaxed (ports : Ports A T) (rows : GraphRows graph point) (cuts : A → Cut ℝ)
+theorem callback_relaxed (ports : Ports A T) (rows : GraphRows graph point) (cuts : A → Cut ℝ)
     (a : A) (key : ℝ) (book : Book A T) (old : Relaxed rows.internal book.physical.bank) :
     let next := (ClosedPhysicalRoot.work ports rows cuts a key book).1
     Relaxed rows.internal next.physical.bank ∧

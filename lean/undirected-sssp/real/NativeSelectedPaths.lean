@@ -1,6 +1,6 @@
 import NativeRootReceipts
 import RegisteredReceivers
-import BodyAssembly
+import HandledBodyAssembly
 
 /-! Follow selected original edges through the compiled role rows and the
 actual heterogeneous forest. A forward scalar row opens its cold receiving
@@ -416,10 +416,14 @@ private theorem ForwardCover.body_candidate {C : Context geometry} (cover : Forw
 book across all hard and exterior lookups. -/
 def Context.answer (C : Context geometry) : Fin n → Option ℝ≥0 :=
   let physical := C.run.book.physical
-  let owner := geometry.owner.get
-  let sites := BodyAssembly.bodySites owner
-  BodyAssembly.assemble (BodyAssembly.weightedRows (HardeningPipeline.edges es))
-    (fun v => physical.exterior (entry v)) (fun v => physical.direct (hard v)) owner sites
+  HandledBodyAssembly.assemble (HardeningPipeline.edges es)
+    (fun v => physical.exterior (entry v)) (fun v => physical.direct (hard v)) geometry.owner.get
+
+theorem Context.answer_eq (C : Context geometry) :
+    C.answer = BodyAssembly.assemble (BodyAssembly.weightedRows (HardeningPipeline.edges es))
+      (fun v => C.run.book.physical.exterior (entry v)) (fun v => C.run.book.physical.direct (hard v))
+      geometry.owner.get (BodyAssembly.bodySites geometry.owner.get) :=
+  funext (HandledBodyAssembly.assemble_eq (HardeningPipeline.edges es) _ _ _)
 
 /-- On selected forward hard routes and hard last crossings into soft
 bodies, the actual native forest and local body solves recover every
@@ -427,7 +431,7 @@ exact label. No exact raw write or callback receipt is assumed. -/
 theorem answer_exact (C : Context geometry) (cover : ForwardCover C) :
     (∀ v d, C.answer v = some d ↔ IsDistance (graph es) s v d) ∧
     (∀ v, C.answer v = none ↔ ¬ Reachable (graph es) s v) := by
-  unfold Context.answer
+  rw [C.answer_eq]
   refine BodyAssembly.assemble_spec le_antisymm (BodyAssembly.weightedRows_match _)
     (fun v => C.run.book.physical.direct (hard v)) s geometry.owner.get _
     ?_ ?_ ?_ ?_ ?_
