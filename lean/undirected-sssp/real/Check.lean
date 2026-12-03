@@ -1,3 +1,7 @@
+import NativeEntryRelease
+import NativeLastWrites
+import NativeBodyWork
+import IndexedAffordablePlacement
 import HandledBodyDijkstra
 import HandledBodyAssembly
 import NativeBodyPaths
@@ -504,3 +508,12 @@ import Discovery
 #print axioms UndirectedSSSP.ForcedCrossingEndToEnd.solve_checked
 #print axioms UndirectedSSSP.ForcedCrossingEndToEnd.second_entry
 #print axioms UndirectedSSSP.ForcedCrossingEndToEnd.labels_exact
+#print axioms UndirectedSSSP.NativeEntryRelease.paid_same_root
+#print axioms UndirectedSSSP.NativeEntryRelease.realized_terminal
+#print axioms UndirectedSSSP.NativeLastWrites.finish_checked
+#print axioms UndirectedSSSP.NativeExteriorWriters.exterior_retained
+#print axioms UndirectedSSSP.NativePassiveReceipts.job_sample_positioned
+#print axioms UndirectedSSSP.NativeBodyWork.geometry_work_le
+#print axioms UndirectedSSSP.IndexedAffordablePlacement.Index.place_spec
+#print axioms UndirectedSSSP.ForcedCrossingEndToEnd.forward_rejected
+#print axioms UndirectedSSSP.ForcedCrossingEndToEnd.hard_last_rejected

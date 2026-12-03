@@ -1,3 +1,7 @@
+import NativeEntryRelease
+import NativeLastWrites
+import NativeBodyWork
+import IndexedAffordablePlacement
 import HandledBodyDijkstra
 import HandledBodyAssembly
 import NativeBodyPaths

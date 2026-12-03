@@ -190,4 +190,56 @@ theorem into_hard (C : Context geometry) {x y : Fin n} {d : ℝ≥0} (writer : W
   have written := writer.written i .hard .direct edge rows.1
   exact ⟨⟨seen,writer.read_exact seen forward written tight⟩,writer.final_exact .hard .direct written tight⟩
 
+
+
+theorem Writer.walk {C : Context geometry} {x : Fin n} {d : ℝ≥0} (writer : Writer C x d) :
+    OriginalOutput.OriginalWalk (graph es) s x d := by
+  have valid := (NativeRootReceipts.honest C.rows C.seeds C.jobs (initial (s := s)) s
+    ⟨PhysicalBusiness.initial_sound (graph es) s Address.site (hard s) rfl,fun _ h => by contradiction⟩).2
+    writer.seen.record writer.seen.logged.sample
+  rcases writer.raw with ⟨_,got⟩ | ⟨_,got⟩
+  · exact valid.2.1 _ _ got
+  · exact valid.1.2 _ _ got
+
+/-- The final exterior slot retains the exact selected incoming price
+across roots or within one root. This write does not depend on the soft
+head having its own successful real observation. -/
+theorem exterior_retained (C : Context geometry) {x y : Fin n} {d : ℝ≥0} (writer : Writer C x d)
+    (i : Fin m) (edge : Incident (graph es) i x ((input es).get i).weight y)
+    (outside : NativeRoles.Boundary (cache geometry) x y) (soft : ((cache geometry).get y).hard = false)
+    (eligible : Eligible writer y ((input es).get i).weight)
+    (tight : IsDistance (graph es) s y (d+((input es).get i).weight)) :
+    C.run.book.physical.exterior (entry y) = some (d+((input es).get i).weight) :=
+  writer.final_exact .entry .exterior
+    (writer.written i .entry .exterior edge (NativeRoles.exterior_late_target
+      (cache geometry) C.factor i edge outside soft eligible).2.2) tight
+
+/-- Any later observation sees the exact direct slot from the actual
+exterior write. Serial order can be established within a root as well as
+by the ordering of different roots. -/
+theorem soft_direct_after (C : Context geometry) {x y : Fin n} {d : ℝ≥0} (writer : Writer C x d)
+    (i : Fin m) (edge : Incident (graph es) i x ((input es).get i).weight y)
+    (outside : NativeRoles.Boundary (cache geometry) x y) (soft : ((cache geometry).get y).hard = false)
+    (eligible : Eligible writer y ((input es).get i).weight)
+    (receiver : Seen C (late y)) (order : writer.seen.record.1.serial < receiver.record.1.serial)
+    (tight : IsDistance (graph es) s y (d+((input es).get i).weight)) :
+    receiver.record.2.direct (late y) = some (d+((input es).get i).weight) := by
+  have raw := writer.written i .late .direct edge
+    (NativeRoles.exterior_late_target (cache geometry) C.factor i edge outside soft eligible).1
+  exact NativeRootReceipts.exact_later C.rows C.seeds C.jobs s (hard s) rfl writer.seen.record receiver.record
+    writer.seen.logged.sample receiver.logged.sample order (late y) .direct _ raw tight
+
+theorem hard_direct_after (C : Context geometry) {x y : Fin n} {d : ℝ≥0} (writer : Writer C x d)
+    (i : Fin m) (edge : Incident (graph es) i x ((input es).get i).weight y)
+    (hardY : ((cache geometry).get y).hard = true) (eligible : Eligible writer y ((input es).get i).weight)
+    (receiver : Seen C (hard y)) (order : writer.seen.record.1.serial < receiver.record.1.serial)
+    (tight : IsDistance (graph es) s y (d+((input es).get i).weight)) :
+    receiver.record.2.direct (hard y) = some (d+((input es).get i).weight) ∧
+    C.run.book.physical.direct (hard y) = some (d+((input es).get i).weight) := by
+  have raw := writer.written i .hard .direct edge
+    (NativeRoles.exterior_hard_target (cache geometry) C.factor i edge hardY eligible).1
+  exact ⟨NativeRootReceipts.exact_later C.rows C.seeds C.jobs s (hard s) rfl writer.seen.record receiver.record
+    writer.seen.logged.sample receiver.logged.sample order (hard y) .direct _ raw tight,
+    writer.final_exact .hard .direct raw tight⟩
+
 end UndirectedSSSP.NativeExteriorWriters

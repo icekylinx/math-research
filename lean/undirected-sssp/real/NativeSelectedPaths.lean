@@ -65,6 +65,7 @@ structure Seen (C : Context geometry) (a : Address n) where
   firing : sample.reading.event ∈ rootRun.fires
   logged : Logged rootRun.job.location C.rows sample C.run.book
   home : rootRun.job.id = C.placed.root a
+  archived : sample ∈ rootRun.samples
 
 abbrev Seen.record {C : Context geometry} {a : Address n} (seen : Seen C a) : Fire × Body (Address n) :=
   (seen.sample.reading.event,seen.sample.snapshot)
@@ -118,11 +119,14 @@ theorem seen_of_enabled (C : Context geometry) (a : Address n) (cover : CoversSi
     List.mem_map.mpr ⟨sample.reading,reading,rfl⟩
   have ext : GraphActivation.Extension (r.job.run C.rows r.before).after C.run.book :=
     origin.2.1 ▸ origin.2.2.2
-  have actualFiring : sample.reading.event ∈ r.fires := by
-    rw [congrArg Executed.fires origin.2.1]
-    exact fired
-  exact ⟨⟨r,opened,sample,handle,actualFiring,
-    ⟨logged.assigned,ext.event _ logged.event,ext.sample _ logged.sample,logged.template,logged.passive⟩,home⟩⟩
+  let observed := r.job.run C.rows r.before
+  have actuallyOpened : observed ∈ C.run.opened := by
+    change r.job.run C.rows r.before ∈ C.run.opened
+    rw [← origin.2.1]
+    exact opened
+  exact ⟨⟨observed,actuallyOpened,sample,handle,fired,
+    ⟨logged.assigned,ext.event _ logged.event,ext.sample _ logged.sample,logged.template,logged.passive⟩,home,present⟩⟩
+
 
 private theorem honors (C : Context geometry) : RegisteredReceivers.Honors C.rows C.run.book :=
   NativeRootReceipts.preserves C.rows (RegisteredReceivers.Honors C.rows) C.seeds C.jobs

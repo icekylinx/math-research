@@ -117,7 +117,11 @@ private theorem honest (C : Context geometry) :
 
 /-- Exact finite labels and unreachable labels from the actual mixed
 exterior routes, followed by induced body solves. -/
-theorem answer_exact (C : Context geometry) (cover : Cover C) :
+theorem answer_of_receipts (C : Context geometry)
+    (hardReceipt : ∀ v d, geometry.owner.get v = none → IsDistance (graph es) s v d →
+      C.run.book.physical.direct (hard v) = some d)
+    (softReceipt : ∀ v (j : Fin geometry.bodyCount) d, geometry.owner.get v = some j → IsDistance (graph es) s v d →
+      LocalCandidate (graph es) geometry.owner.get (fun x => C.run.book.physical.exterior (entry x)) (some j) v d) :
     (∀ v d, C.answer v = some d ↔ IsDistance (graph es) s v d) ∧
     (∀ v, C.answer v = none ↔ ¬ Reachable (graph es) s v) := by
   rw [Context.answer_eq]
@@ -129,27 +133,38 @@ theorem answer_exact (C : Context geometry) (cover : Cover C) :
     exact ⟨q,OriginalSSSP.exact_label atV⟩
   · exact fun v d equal => (honest C).2.2 (entry v) d equal
   · intro v unowned d
-    have hardV := (cover.owner v).mp unowned
-    have exactAt : ∀ q, IsDistance (graph es) s v q → C.run.book.physical.direct (hard v) = some q := by
-      intro q best
-      simpa only [hardV,ite_true] using (cover.hardRoutes v q unowned best).exact.2
+    have exactAt := fun q => hardReceipt v q unowned
     refine ⟨?_,exactAt d⟩
     intro found
     have walk := (honest C).2.1 (hard v) d found
     obtain ⟨q,atV,_⟩ := OriginalSSSP.reachable_label walk
     have best := OriginalSSSP.exact_label atV
     exact Option.some.inj ((exactAt q best).symm.trans found) ▸ best
-  · exact fun _ _ _ owner best => cover_entry cover owner best
+  · exact softReceipt
 
-theorem finish_checked (C : Context geometry) (cover : Cover C) :
+
+theorem answer_exact (C : Context geometry) (cover : Cover C) :
+    (∀ v d, C.answer v = some d ↔ IsDistance (graph es) s v d) ∧
+    (∀ v, C.answer v = none ↔ ¬ Reachable (graph es) s v) := by
+  apply answer_of_receipts C _ (fun _ _ _ owner best => cover_entry cover owner best)
+  intro v d unowned best
+  have hardV := (cover.owner v).mp unowned
+  simpa only [hardV,ite_true] using (cover.hardRoutes v d unowned best).exact.2
+
+theorem finish_of_answer (C : Context geometry)
+    (answers : ∀ v d, C.answer v = some d ↔ IsDistance (graph es) s v d) :
     OutputChecker.check C.finish s = true := by
-  have answers := answer_exact C cover
   apply TightTreeRecovery.finish_checked _ le_antisymm
   constructor
   · intro v d found
-    exact (answers.1 v d).mp ((Vector.getElem_ofFn v.isLt).symm.trans found)
+    exact (answers v d).mp ((Vector.getElem_ofFn v.isLt).symm.trans found)
   · intro v d walk
     obtain ⟨q,atV,_⟩ := OriginalSSSP.reachable_label walk
-    exact ⟨q,(Vector.getElem_ofFn v.isLt).trans ((answers.1 v q).mpr (OriginalSSSP.exact_label atV))⟩
+    exact ⟨q,(Vector.getElem_ofFn v.isLt).trans ((answers v q).mpr (OriginalSSSP.exact_label atV))⟩
+
+
+theorem finish_checked (C : Context geometry) (cover : Cover C) :
+    OutputChecker.check C.finish s = true :=
+  finish_of_answer C (answer_exact C cover).1
 
 end UndirectedSSSP.NativeExteriorPaths

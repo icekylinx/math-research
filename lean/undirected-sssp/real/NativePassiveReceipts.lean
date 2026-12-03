@@ -175,16 +175,22 @@ private theorem chain_checked (p : Program rows src) {tree : MarkTree.Tree ℝ} 
     · exact hit.2
     · exact earlier _ tail
 
+/-- The exact state transitions of the compiled job, in its native serial
+order, retain the original input bank for each callback. -/
+theorem job_committed (job : Job A T) (rows : GraphRows g point) (book : Book A T) :
+    ScalarExecution.Chain (Committed job.location rows) book.next (job.initial book)
+      ((job.run rows book).readings.map NativeSchedule.Reading.event) (job.run rows book).result.1 := by
+  let template := NativeSchedule.compile (job.layout book) (job.opening book) (job.cap book) (job.window_bounds book)
+  let decorated := NativePhysicalCalendar.decorate job.location rows template id id
+  exact ScalarExecution.executed (Committed job.location rows) decorated
+    (committed job.location rows template id id) book.next (job.initial book)
+
 theorem job_exact (p : Program rows src) (job : Job A T) (book : Book A T)
     (adjust : ∀ x, Monotone (job.location.ports.adjust x)) (previous : p.Good book.physical)
     (checked : ∀ o ∈ (job.run rows book).samples, p.Paid job.location o) :
     p.Good (job.run rows book).after.physical ∧
-      ∀ o ∈ (job.run rows book).samples, p.Complete job.location o := by
-  let template := NativeSchedule.compile (job.layout book) (job.opening book) (job.cap book) (job.window_bounds book)
-  let decorated := NativePhysicalCalendar.decorate job.location rows template id id
-  have chain := ScalarExecution.executed (Committed job.location rows) decorated
-    (committed job.location rows template id id) book.next (job.initial book)
-  exact chain_checked p adjust chain previous checked (fun _ h => by contradiction)
+      ∀ o ∈ (job.run rows book).samples, p.Complete job.location o :=
+  chain_checked p adjust (job_committed job rows book) previous checked (fun _ h => by contradiction)
 
 /-- A paid cut closes the protected prefix. All earlier retirements
 of its tickets are proved exact by the same native forest induction. -/
@@ -216,6 +222,49 @@ theorem initial_good (p : Program rows src) (ticket : T) (source : point ticket 
   ⟨PhysicalBusiness.initial_sound g src point ticket source,
     fun _ _ _ _ _ absent => by contradiction,fun _ absent => by contradiction⟩
 
+
+
+/-- The recorded observation inherits the numerical interval and cut
+map of its original leaf. -/
+theorem job_sample_positioned (job : Job A T) (rows : GraphRows g point) (book : Book A T)
+    {o : Sample A T job.tree} (seen : o ∈ (job.run rows book).samples) :
+    NativeSchedule.Positioned (job.opening book) (job.cap book) o.reading := by
+  let template := NativeSchedule.compile (job.layout book) (job.opening book) (job.cap book) (job.window_bounds book)
+  let plan := NativePhysicalCalendar.decorate job.location rows template id id
+  let out := NativeSchedule.run plan book.next (job.initial book)
+  change o ∈ out.1.samples at seen
+  have history := NativePhysicalCalendar.decorate_run job.location rows template id id book.next
+    (job.initial book) rfl
+  have eq : out.1.samples.map Sample.reading = out.2.reverse := by
+    have pointwise : NativePhysicalCalendar.liftReading (id : Site job.tree → Site job.tree) id = id := by
+      funext x
+      cases x
+      rfl
+    have empty : (job.initial book).samples = [] := rfl
+    simpa only [pointwise, List.map_id, empty, List.map_nil, List.append_nil] using history.2
+  have listed : o.reading ∈ out.2 := by
+    apply List.mem_reverse.mp
+    rw [← eq]
+    exact List.mem_map.mpr ⟨o,seen,rfl⟩
+  exact NativeSchedule.positioned plan book.next (job.initial book) _ listed
+
+omit [DecidableEq A] [DecidableEq T] in
+/-- The geometric predecessor inequalities suffice on every actual cut.
+Only the input entry is checked against the recorded prior bank. -/
+theorem Program.paid_of_position (p : Program rows src) {tree : MarkTree.Tree ℝ}
+    (loc : Addressing A T tree) (o : Sample A T tree) {lo : ℝ} {hi : Cut ℝ}
+    (nonnegative : ProxyCalendar.ObservedForest.Nonnegative tree)
+    (positioned : NativeSchedule.Positioned lo hi o.reading)
+    (entry : ∀ {x}, p.seed x → admits loc o x (p.truth x) → o.before.bank.done x = none →
+      Covers (o.before.bank.raw x) (p.truth x))
+    (geometry : ∀ {x y w}, p.leg x w y →
+      loc.ports.ticketRoot x < loc.ports.ticketRoot y ∨
+        (loc.ports.ticketRoot x = loc.ports.ticketRoot y ∧
+          loc.ports.adjust x (p.truth x) + ProxyCalendar.ObservedForest.barrier
+            (loc.address (loc.ports.ticket x)) (loc.address (loc.ports.ticket y))
+              ≤ loc.ports.adjust y (p.truth y))) :
+    p.Paid loc o :=
+  ⟨entry,fun leg later => NativePhysicalCalendar.gate_predecessor loc nonnegative positioned (geometry leg) later⟩
 
 section Body
 
@@ -254,7 +303,6 @@ theorem terminal_exact (C : Context geometry) {v start : Fin n} {j : Fin geometr
     (walk : BodyWalk geometry j start v d) (positive : 0<d)
     (best : IsDistance (graph es) s v (base+d))
     {clock clone : Role} (terminal : IsTerminalClone clone) (seen : Seen C ⟨v,clock⟩)
-    (archive : seen.sample ∈ seen.rootRun.samples)
     (paid : ∀ r ∈ C.run.opened, ∀ o ∈ r.samples, (bodyProgram C entrySite dist metric).Paid r.job.location o)
     (due : admits seen.rootRun.job.location seen.sample ⟨v,clone⟩ (dist v)) :
     seen.sample.snapshot.bank.done ⟨v,clone⟩ = some (base+d) := by
@@ -266,7 +314,7 @@ theorem terminal_exact (C : Context geometry) {v start : Fin n} {j : Fin geometr
     exact fun x => NativeRoles.adjusted_mono (NativeRoles.table geometry) bottom x
   have sound := forest_exact p C.seeds C.jobs (NativeSelectedPaths.initial (s := s))
     (initial_good (A := Address n) p (NativeSelectedPaths.hard s) rfl) adjust paid
-  have closed := (sound.2 seen.rootRun seen.opened seen.sample archive).2 ⟨v,clone⟩
+  have closed := (sound.2 seen.rootRun seen.opened seen.sample seen.archived).2 ⟨v,clone⟩
     (NativeBodyPaths.terminal_prefix entered walk positive best terminal) due
   have eq : dist v = base+d := le_antisymm ((metric v).2 _ best.1) (best.2 _ (metric v).1)
   exact eq ▸ closed

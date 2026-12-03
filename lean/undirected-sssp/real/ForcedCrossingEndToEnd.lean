@@ -163,4 +163,34 @@ theorem labels_exact (bridge : 4*G < W) (compare : DecidableLE ℝ) (factor : �
   have exactPrice := le_antisymm upper (best.2 _ (valid.exact found).1)
   exact exactPrice ▸ found
 
+
+/-- The earlier restricted coverage proof is rejected on the same
+computed geometry and ordered jobs used by the indexed replay. -/
+theorem forward_rejected (bridge : 4*G < W) (factor : ℝ≥0) :
+    ¬ NativeSelectedPaths.ForwardCover
+      (ForcedCrossingJobs.context (geometry (G := G) (A := A) (multiplier := multiplier) long scale) factor) :=
+  ForcedCrossingRegression.rejects_hardRoute W _
+    (marked (A := A) (multiplier := multiplier) long scale bridge)
+
+private theorem reindex_singleton {n m k : Nat} {s : Fin n} {a b : OriginalMarks.Original n m}
+    (eq : a = b) {p : OriginalMarks.Prepared a s k} (g : HardeningPipeline.Geometry a p) (v : Fin n) :
+    (∃ j : Fin (reindexGeometry eq g).bodyCount, ∀ x, (reindexGeometry eq g).owner.get x = some j ↔ x = v) ↔
+      (∃ j : Fin g.bodyCount, ∀ x, g.owner.get x = some j ↔ x = v) := by
+  cases eq
+  rfl
+
+-- The soft-last condition by itself would require a hard predecessor
+-- for the exact entry into the singleton body of vertex 2.
+theorem hard_last_rejected (bridge : 4*G < W) (factor : ℝ≥0) :
+    ¬ NativeSelectedPaths.ForwardCover
+      (ForcedCrossingJobs.context (geometry (G := G) (A := A) (multiplier := multiplier) long scale) factor) := by
+  let g := geometry (G := G) (A := A) (multiplier := multiplier) long scale
+  obtain ⟨j,one⟩ : ∃ j : Fin g.bodyCount, ∀ x, g.owner.get x = some j ↔ x = 2 := by
+    unfold g geometry
+    apply (reindex_singleton _ _ _).mpr
+    obtain ⟨j,_,one⟩ := ForcedCrossingMarks.geometry_singleton W G A multiplier long bridge scale 2 rfl
+    exact ⟨j,one⟩
+  exact ForcedCrossingRegression.rejects_softLast W _
+    (marked (A := A) (multiplier := multiplier) long scale bridge) j one
+
 end UndirectedSSSP.ForcedCrossingEndToEnd
