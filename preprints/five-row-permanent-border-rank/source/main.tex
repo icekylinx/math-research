@@ -1,0 +1,156 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[a4paper,left=24.5mm,right=24.5mm,top=22mm,bottom=23mm]{geometry}
+\usepackage{xcolor}
+\usepackage[unicode,colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={The border rank of the five-row permanent},pdfauthor={Yilin Liu}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\br}{\underline{\mathrm R}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\F}{\mathbb F}
+\setlength{\emergencystretch}{1.2em}
+\clubpenalty=8000 \widowpenalty=8000 \displaywidowpenalty=7000
+\raggedbottom
+\title{The border rank of the five-row permanent}
+\author{Yilin Liu}\date{26 November 2026}
+\begin{document}
+\makeatletter
+\begin{center}{\LARGE\bfseries\@title\par}\vspace{.68em}{\large\@author\par}\vspace{.30em}{\small\@date\par}\end{center}
+\makeatother
+\begin{abstract}
+The five-row permanent has geometric Segre border rank sixteen in characteristic zero and in characteristic two. This settles the five-row case of a question of Han and Song. A degeneration of length fifteen would give compatible subspaces in a product of Grassmannians over the integers. In characteristic two the permanent becomes the determinant, so a common Borel subgroup fixes one such collection. The pair spaces admit six types. On the remaining slot sets, initial coordinates of the subspaces must satisfy implications induced by elementary substitutions and contractions. Two finite Boolean certificates exclude every pair assignment. Properness transfers the obstruction to characteristic zero.
+\end{abstract}
+
+\section{The five-row problem}
+For a field $F$ let $V=F^5$ with basis $e_1,\ldots,e_5$. With one tensor factor for each row, the permanent is
+\[
+ P=\per_5=\sum_{\sigma\in S_5}e_{\sigma(1)}\otimes\cdots\otimes e_{\sigma(5)}\in V^{\otimes5}.
+\]
+Its geometric border rank $\br_F(P)$ is the least $r$ such that $[P]$ lies on the $r$th secant variety of $(\mathbb PV)^5$ in its Segre embedding, after passing to an algebraic closure. The five vectors in each summand vary independently.
+\begin{theorem}\label{thm:main}
+If $F$ has characteristic zero or two, then $\br_F(\per_5)=16$. In characteristic two this also gives $\br_F(\det_5)=16$.
+\end{theorem}
+Han, Ju and Kim~\cite[Theorem~5.6]{hjk} obtained the lower bound fifteen in characteristic zero from a recursive Koszul flattening. Glynn's sign formula~\cite{glynn} gives an ordinary decomposition of length sixteen outside characteristic two. Han and Song~\cite[Theorem~A and Question~4.2]{hs} proved that the ordinary rank in characteristic zero is sixteen and asked whether the same is true of border rank. Han~\cite[Theorem~A and \S4.2]{han} computed the border Waring rank of $x_1\cdots x_n$, including the value sixteen at $n=5$. Theorem~\ref{thm:main} identifies the Segre and Veronese border ranks in this case in characteristic zero.
+
+The geometric upper bound sixteen has a common proof over all fields. Evaluate the row inputs in the affine chart $(z_1,z_2,z_3,z_4,1)$, multiply the five affine linear forms, and extract the coefficient of $z_1z_2z_3z_4$ modulo $z_i^2=0$. This gives exactly $P$. Deform to $z_i^2=t z_i$. The sixteen square-free monomials form a free basis over $F[t]$. For $t\ne0$ the algebra is the coordinate algebra of $\{0,t\}^4$, and the same coefficient functional is a linear combination of its sixteen evaluations. Its specialization at zero gives the required border decomposition.
+
+\section{A projective incidence over the integers}
+The border-apolarity method of Buczy\'nska and Buczy\'nski~\cite[Theorems~3.15 and~4.3]{bb} records limits of rank-one points using several homogeneous degrees. We use only the degrees specified by subsets of the slots. We give the construction over $\mathbb Z$ to keep track of specialization. A fixed-ideal computation for the complex four-row determinant appears in Han, Ju and Kim~\cite{hjkdet}.
+
+Let $N_1,\ldots,N_m$ be finite free $\mathbb Z$-modules, let $T\in\bigotimes_iN_i$, and fix $r$. For each nonempty $J\subseteq[m]$ put $L_J=\bigotimes_{i\in J}N_i$ and $h_J=\min(r,\operatorname{rank}L_J)$. Let $\mathcal Y_T$ parametrize subspaces $W_J$ of the prescribed dimensions satisfying
+\begin{align}
+ \operatorname{im}\!\left(T:\bigotimes_{i\notin J}N_i^*\longrightarrow L_J\right)&\subseteq W_J,\label{eq:contains}\\
+ \iota_{i,\ell}(W_J)&\subseteq W_{J\setminus\{i\}}\qquad(i\in J,\ |J|\ge2),\label{eq:contract}
+\end{align}
+where $\iota_{i,\ell}$ denotes contraction against a basis covector $\ell\in N_i^*$. More precisely, inside $\prod_J\Gr_{\mathbb Z}(h_J,L_J)$ these conditions are the vanishings of the indicated bundle maps to the corresponding tautological quotients. They define a projective scheme over $\mathbb Z$ and give the same equations after base change.
+
+\begin{lemma}\label{lem:proper}
+If $T$ has geometric border rank at most $r$ over an algebraically closed field $K$, then $\mathcal Y_{T,K}$ is nonempty. If it is empty over $\overline{\F}_p$ for some prime $p$, then $T$ has border rank greater than $r$ in characteristic zero and outside a finite set of positive characteristics.
+\end{lemma}
+\begin{proof}
+Take $r$ general Segre points. For every $J$ their projections span an $h_J$-plane. This follows from nondegeneracy of the projected Segre variety and the simultaneous openness of the finitely many maximal-rank conditions. Every tensor in their span satisfies \eqref{eq:contains} and \eqref{eq:contract} with the projected planes. Take the closure of the graph of these data in projective tensor space times the Grassmannians. Its projection is closed and contains a dense subset of the secant variety, hence contains the whole secant variety. The two incidence conditions persist on its fibers.
+
+The image of $\mathcal Y_T\to\operatorname{Spec}\mathbb Z$ is closed. If its geometric fiber over $(p)$ is empty, the image is a proper closed subset, a finite set of closed points. Thus the generic geometric fiber is empty, as are all but finitely many positive-characteristic fibers. The first assertion gives the lower bounds over their algebraically closed extensions.
+\end{proof}
+
+Apply the lemma to the integral tensor $P$ at $r=15$. In characteristic two, $P=\det_5$ is invariant under the common $\mathrm{SL}(V)$ action. For the rest of the proof take $F=\overline{\F}_2$. If the projective fiber $\mathcal Y_{P,F}$ is nonempty, the Borel fixed point theorem~\cite[Theorem~III.10.4]{borel} provides a point fixed by a common triangular subgroup $B\subset\mathrm{SL}(V)$. The family at this point satisfies
+\[
+ \dim W_J=\begin{cases}5&|J|=1,\\15&|J|\ge2,\end{cases}
+ \qquad \bigwedge^{|J|}V\subseteq W_J.
+\]
+Here $\bigwedge^jV$ is embedded by sending a set of $j$ different letters to the sum of its distinct orderings. These sums span precisely the images in \eqref{eq:contains}, as one sees by contracting a complementary word with the five-row determinant. We now exclude such a family.
+
+\section{Two cases for the pair spaces}
+Choose notation so $B$ contains the substitutions $e_i\mapsto e_i+t e_j$ for $i<j$. For a pair of slots $s,t$, consider the quotient map $V^{\otimes2}\to\Sym^2 V$. Its kernel is the ten-dimensional span of the exchanges $e_i\otimes e_j+e_j\otimes e_i$ for $i<j$, entirely contained in $W_{st}$. Thus $W_{st}$ is the inverse image of a $B$-stable five-dimensional subspace of $\Sym^2 V$.
+\begin{lemma}\label{lem:types}
+Write $ij$ for $e_i e_j$. The quotient of every pair space is the span of one row of the following table.
+\[
+\begin{array}{cl@{\qquad}cl}
+ A&15,25,35,45,55 & B&25,35,44,45,55\\
+ C&34,35,44,45,55 & D&33,35,44,45,55\\
+ E&22,33,44,45,55 & F&11,22,33,44,55 .
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+All fifteen quadratic weights restrict to distinct characters of the diagonal torus of $\mathrm{SL}_5$, since their total degrees agree. A stable space is therefore spanned by monomials. A square $ii$ forces the squares $jj$ with $j>i$, since $(e_i+t e_j)^2=e_i^2+t^2 e_j^2$. A product of two different letters forces every monomial obtained by raising either index, including squares. These rules suffice for stability under the elementary substitutions and the torus. Retaining the five-element subsets closed under them gives the six rows. The verifier repeats this enumeration directly on the $\binom{15}{5}$ subsets.
+\end{proof}
+
+Let $U_*$ be the union of all six rows and $U_X$ the union of the five rows other than $A$. If some pair has type $A$, permute slots so it is the first pair. In this case use the bound $U_{12}=A$ and put $U_{st}=U_*$ at every other pair. In case $X$, put $U_{st}=U_X$ at all pairs. For either choice, the actual $W_{st}$ lies in the inverse image of the span of $U_{st}$. The union bounds are sufficient; the certificate uses no individual type choices at the other pairs.
+
+For a nonempty $J$, fix a weight $\alpha$, a multiset of $|J|$ letters. Form a graph on the words of multiplicity $\alpha$ on the ordered slots of $J$. At slots $s,t$ with letters $a\ne b$, join a word to the word obtained by their transposition whenever $ab\notin U_{st}$. Discard each connected component containing a word with equal letters $a$ at $s,t$ and $aa\notin U_{st}$. Order the retained components by their lexicographically first words.
+
+\begin{lemma}\label{lem:words}
+The $\alpha$-weight space of $W_J$ lies in the span of the indicator sums of the retained components. The direct sum of these ambient spaces over the weights is stable under $B$, and single-slot contraction maps it into the corresponding smaller ambient space.
+\end{lemma}
+\begin{proof}
+The quotient of a two-slot tensor in $\Sym^2V$ has coefficient at $ab$, $a\ne b$, equal to the sum of the two ordered coefficients. In characteristic two, exclusion of $ab$ forces these coefficients to agree. Exclusion of $aa$ forces the diagonal coefficient to vanish. Contracting all other slots yields exactly the swap equalities and zero coordinates encoded by the graph. Conversely the component spans are the spaces cut out by these pair conditions. Each bound is the sum of $B$-stable quadratic spaces, so its inverse image is $B$-stable. The induced pair conditions are preserved under dropping a slot by contraction. This proves the assertions.
+\end{proof}
+
+\section{Initial coordinates and the certificate}
+A subspace of an ordered coordinate space has a well-defined set of initial coordinates, the possible positions of the first nonzero coordinate of a vector in it. Their number equals the dimension, by row reduction. For each $J$ and $\alpha$ use the indicator basis of Lemma~\ref{lem:words}. Introduce a Boolean variable $x_i$ for membership of the $i$th coordinate in the initial set of the true weight space. The torus preserves $W_J$, so the sums of these counts over all weights must give $h_J$. For a set of different letters, the first coordinate is present by the corresponding exterior tensor.
+
+\begin{lemma}\label{lem:pivot}
+Suppose a linear map $M$ between two ordered ambient spaces carries $W$ into $W'$. Let $c_i$ be its $i$th column and $P_i$ the initial set of the span of the later columns. Reduce $c_i$ by an echelon basis of that span. If the reduced column has first nonzero coordinate $h\notin P_i$, the initial-coordinate variables satisfy
+\[
+           x_i\quad\Longrightarrow\quad x'_h\ \lor\!\bigvee_{j\in P_i,\,j<h}x'_j .
+\]
+\end{lemma}
+\begin{proof}
+A vector witnessing $x_i$ can be scaled to have coordinate one at $i$. Its image lies in the coset of the reduced column modulo the later-column span. Adding a vector of that span either preserves its first nonzero coordinate $h$ or introduces an earlier one from $P_i$. Every such image is nonzero and belongs to $W'$.
+\end{proof}
+
+Apply the lemma to all single-slot contractions against basis covectors and to each coefficient of positive degree in the substitutions $e_a\mapsto e_a+t e_b$, $a<b$. Coefficient extraction maps the chosen weight to another weight of $W_J$ because all evaluations belong to $W_J$ and the field is infinite. On a word the $t^\ell$ coefficient is the sum over all choices of $\ell$ occurrences of $a$ to replace by $b$. Compute each column by applying this rule, or a contraction, to the indicator sum of its component. The resulting coefficients agree on every retained target component and vanish on every discarded component. The verifier checks these properties when it builds the matrices. Their entries lie in $\F_2$, and their echelon pivots are unchanged by extending the field. Consequently Lemma~\ref{lem:pivot} applies to the unknown subspaces over the algebraic closure.
+
+\begin{lemma}[Finite obstruction]\label{lem:finite}
+In each of cases $A$ and $X$, the prescribed dimensions, the required exterior initial coordinates, and the implications of Lemma~\ref{lem:pivot} are jointly inconsistent.
+\end{lemma}
+\begin{proof}
+The accompanying certificate consists of two clausal proofs. The table gives the size of each Boolean system and the number of certified additions, including the final empty clause.
+\begin{center}
+\begin{tabular}{lrrrr}\toprule
+Case & Initial coordinates & All variables & Clauses & Proof additions\\\midrule
+$A$ & $2\,157$ & $36\,450$ & $157\,651$ & $1\,747$\\
+$X$ & $2\,148$ & $36\,297$ & $157\,887$ & $2\,251$\\\bottomrule
+\end{tabular}
+\end{center}
+The additional variables enforce the dimensions. For a list $x_1,\ldots,x_q$ at a fixed slot set, let $d_{i,j}$ assert that at least $j$ among the first $i$ variables are true. For $1\le j\le h_J+1$ impose
+\[
+ d_{i,j}=d_{i-1,j}\lor(d_{i-1,j-1}\land x_i),\qquad
+ d_{i,0}=1,\qquad d_{0,j}=0\ \ (j>0).
+\]
+Require $d_{q,h_J}=1$ and $d_{q,h_J+1}=0$. Each recurrence is represented by the four elementary clauses for this Boolean identity. Together with the exterior unit clauses and the linear-map implications, these are all the axioms.
+
+The files for cases $A$ and $X$ in the source archive (directory \texttt{anc/}) use the positive-hint reverse-unit-propagation part of the LRAT format~\cite{lrat}. To verify any added clause, assume its negation and follow the indicated earlier clauses. At each step all but one literal are false, forcing the remaining one, until a fully falsified clause is reached. Thus the added clause follows from the earlier ones. Both traces give this derivation for every addition and end with the empty clause. Running \texttt{python3 anc/verify.py} from the extracted source directory regenerates the axioms, checks both traces and returns the counts above. It uses the Python standard library.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Lemma~\ref{lem:types} places every putative fixed family in one of the two cases of Lemma~\ref{lem:finite}. Lemmas~\ref{lem:words} and~\ref{lem:pivot} associate a satisfying assignment to that family, contrary to the finite obstruction. Thus the characteristic-two Grassmannian fiber is empty. Lemma~\ref{lem:proper} excludes border rank fifteen in characteristics two and zero. The sixteen-point upper bound proves equality. The same argument gives equality outside a finite set of odd characteristics.
+\end{proof}
+
+\appendix
+\section{A dual check of the finite obstruction}
+The linear-map clauses can also be reconstructed from rows. This gives an independent check on the use of the characteristic-two orbit bases. For a contraction map, insert the deleted letter at the specified position of a target representative word. Its resulting source component determines the corresponding matrix row, with zero for a discarded component. For the coefficient of $t^\ell$ in $e_a\mapsto e_a+t e_b$, start from a target representative word and change $\ell$ of its occurrences of $b$ back to $a$. Record the parity of the number of resulting words in each retained source component. These parities form the matrix row. In particular this computation does not require a choice of one preimage for each orbit.
+
+For a proposed source pivot $i$, restrict each row of $M$ to the coordinates $i,i+1,\ldots$ and read the rows from first to last. Record each row whose addition increases the rank of the row span. Stop as soon as the first coordinate functional $e_i^*$ belongs to this span. If it never belongs, the coset of possible images includes zero and this test gives no implication. Otherwise, exactly the recorded row indices can be the initial index of $M x$ among the choices with $x_i=1$ and $x_j=0$ for $j<i$. Indeed the preceding rows vanish on a space on which $e_i^*$ is still nonzero. A new independent row can be nonzero there together with $e_i^*$, and a dependent row vanishes there. Once $e_i^*$ is in the span, all subsequent first indices are excluded. This is row elimination on the dual of the affine coset in Lemma~\ref{lem:pivot}.
+
+The reverse construction and this row test independently validate all distinct clauses involving only initial-coordinate variables, $20\,510$ in case $A$ and $21\,322$ in case $X$. The unary-counter clauses can be checked against their four truth-table implications. Separate replay of each annotated proof then certifies the empty clause from these axioms.
+
+\par\medskip\noindent\textbf{Acknowledgment.}\enspace The author used OpenAI's GPT-6.2 Astra to develop and review the proofs, verify the computational certificate and prepare the manuscript.
+\begin{thebibliography}{99}\small\raggedright\setlength{\itemsep}{2pt}
+\bibitem{borel} A. Borel. \emph{Linear Algebraic Groups}, second edition. Springer, 1991.
+\bibitem{bb} W. Buczy\'nska and J. Buczy\'nski. \href{https://arxiv.org/abs/1910.01944}{Apolarity, border rank, and multigraded Hilbert scheme}. \emph{Duke Math. J.} 170 (2021), 3659--3702.
+\bibitem{lrat} L. Cruz-Filipe, M. Heule, W. A. Hunt Jr., M. Kaufmann and P. Schneider-Kamp. \href{https://doi.org/10.1007/978-3-319-63046-5_14}{Efficient certified RAT verification}. \emph{Lecture Notes in Computer Science} 10395 (2017), 220--236.
+\bibitem{glynn} D. G. Glynn. \href{https://doi.org/10.1016/j.ejc.2010.01.010}{The permanent of a square matrix}. \emph{European J. Combin.} 31 (2010), 1887--1891.
+\bibitem{han} J. I. Han. \href{https://arxiv.org/abs/2609.09141}{The border Waring rank of $x_1\cdots x_n$ is $2^{n-1}$}. 2026.
+\bibitem{hjk} J. I. Han, J.-H. Ju and Y. Kim. \href{https://arxiv.org/abs/2503.12032}{Recursive Koszul flattenings of determinant and permanent tensors}. 2025.
+\bibitem{hjkdet} J. I. Han, J.-H. Ju and Y. Kim. \href{https://arxiv.org/abs/2510.11051}{The border rank of the $4\times4$ determinant tensor is twelve}. 2025.
+\bibitem{hs} J. I. Han and J. Song. \href{https://arxiv.org/abs/2608.09708}{The rank of the $5\times5$ permanent tensor is sixteen}. 2026.
+\end{thebibliography}
+\end{document}

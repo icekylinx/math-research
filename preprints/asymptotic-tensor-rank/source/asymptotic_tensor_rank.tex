@@ -1,0 +1,321 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{microtype,tikz,xcolor}
+\usepackage[unicode,colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={A uniform exponent bound for asymptotic tensor rank},pdfauthor={Yilin Liu}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Rk}{\mathrm R}
+\newcommand{\arank}{\widetilde{\mathrm R}}
+\newcommand{\MM}{\mathrm{MM}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\setlength{\emergencystretch}{1.3em}
+\clubpenalty=8000\widowpenalty=8000\displaywidowpenalty=8000
+\title{A uniform exponent bound\\for asymptotic tensor rank}
+\author{Yilin Liu}\date{24 November 2026}
+\begin{document}
+\makeatletter
+\begin{center}
+{\LARGE\bfseries\@title\par}\vspace{.75em}
+{\large\@author\par}\vspace{.35em}{\small\@date\par}
+\end{center}
+\makeatother
+\begin{abstract}
+Over every field $\F$, a three-tensor with local ranks at most $d$ has asymptotic rank at most $d^{\omega_{\F}/\sqrt3}$, where $\omega_{\F}$ is the matrix multiplication exponent. This uniform improvement on Strassen's bound answers a question of Alman and Li. Using rectangular matrix multiplication, we show that the asymptotic rank equals the largest local rank $D$ whenever the other two are at most $D^{\sqrt5/4}$. In odd order $2m+1$ with all dimensions $d\ge2$, the worst-case exponent in base $d$ is $m+O(m^{-1/3})$. For any fixed tensor $T$, adjoining a rank-$q$ matrix on two new parties gives asymptotic rank $q(M(T)+o(1))$ as $q\to\infty$, where $M(T)$ is the largest flattening rank of $T$. The proofs use spectral duality and $\mathrm{CAT}(0)$ geometry.
+\end{abstract}
+
+\section{Introduction}
+Fix a field $\F$. Write $\Rk(T)$ for the rank of a $k$-party tensor $T$ and $\boxtimes$ for the Kronecker product, which groups factors by party. The asymptotic rank of $T$ is
+\[
+  \arank(T)=\lim_{n\to\infty}\Rk(T^{\boxtimes n})^{1/n}.
+\]
+The limit exists by submultiplicativity. Matrix rank is multiplicative, so each bipartition flattening bounds $\arank(T)$ from below. Single-party flattenings give the local ranks.
+
+Let $\omega_{\F}$ be the exponent of square matrix multiplication over $\F$. For $T\in(\F^d)^{\otimes 3}$, Strassen's reduction gives $\arank(T)\le d^{2\omega_{\F}/3}$ \cite{strassen,kaski}. Alman and Li improved this exponent for each fixed $d$ and asked whether the saving could be made uniform in $d$ \cite[Problem~41]{alman}.
+
+\begin{theorem}\label{th:cube}
+Over every field $\F$, a three-tensor $T$ with local ranks at most $d$ satisfies
+\begin{equation}\label{eq:cube}
+ \arank(T)\le d^{\omega_{\F}/\sqrt3}\le d^{3\sqrt3/4}.
+\end{equation}
+\end{theorem}
+
+Since $\omega_{\F}\ge2$, the exponent decreases by at least $4/3-2/\sqrt3$. The numerical exponent $3\sqrt3/4=1.299038\ldots$ follows from the $9/4$ matrix multiplication bound \cite{oai} over arbitrary fields \cite{avz,dlsw}. For unequal local ranks, Corollary~\ref{cor:exact} gives exact asymptotic ranks even in formats with strictly larger generic border rank.
+
+Let $U_{\F}(n_1,\ldots,n_k)$ be the supremum of the asymptotic ranks in format $(n_1,\ldots,n_k)$. Khoruzhii proved $U_{\F}\le(\prod_i n_i)^{1/2}$, with equality in even cubical formats \cite{khor}. We show that equality holds exactly when the dimensions split into two groups with equal products. In odd order $2m+1$ with all dimensions $d\ge2$,
+\begin{equation}\label{eq:odd}
+ m\le \log_d U_{\F}(\underbrace{d,\ldots,d}_{2m+1})\le m+O(m^{-1/3}),
+\end{equation}
+with an absolute constant. A full-rank $d^m\times d^{m+1}$ flattening gives the lower bound. Theorem~\ref{th:stabilize} recovers the largest flattening rank of a fixed tensor by adjoining a matrix on two new parties.
+
+\newpage
+\section{Spectral points and auxiliary parties}
+Write $\log$ for the base-two logarithm. A restriction applies a linear map at each party. The tensors $S_1,\ldots,S_h$ cover $T$ if $T$ is a sum of their restrictions. A relaxed spectral point is a nonnegative real-valued function $\phi$ that equals one on nonzero simple tensors, is multiplicative under $\boxtimes$, and satisfies $\phi(T)\le\sum_j\phi(S_j)$ for every cover of $T$ \cite[Definition~A.1]{claude}. A nonzero tensor restricts to the unit, so its value is at least one. For ordinary spectral points, which are additive under direct sums, Strassen's duality theorem gives $\arank(T)=\max_\phi\phi(T)$ \cite{strassen,wz}. Covering tensor powers by simple tensors gives $\phi(T)\le\arank(T)$ for every relaxed point.
+
+Write $E_{ij}(s)=\sum_{h=1}^s e_h\otimes e_h$ for the rank-$s$ matrix, or \emph{wire}, on parties $i,j$, with one-dimensional factors elsewhere. The wire distances $d_{ij}=\log\phi(E_{ij}(2))$, with $d_{ii}=0$, form a $[0,1]$-valued pseudometric and satisfy $\phi(E_{ij}(s))=s^{d_{ij}}$ \cite[Lemma~A.2]{claude}.
+
+\begin{lemma}\label{lem:hub}
+Let $T\ne0$ have local ranks $r_i$ on a finite set of parties $I$. For each relaxed spectral point $\phi$ on $I$, there are points $x_i$ in a complete $\mathrm{CAT}(0)$ space $X$ such that $d(x_i,x_j)=d_{ij}$ and
+\begin{equation}\label{eq:hub}
+ \log\phi(T)\le\inf_{y\in X}\sum_{i\in I}(\log r_i)d(x_i,y).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Apply the spectral extension theorem \cite[Proposition~A.7]{claude} with a new party $o$ assigned to $i$ or $j$ with equal probability. Each extended value is bounded by the geometric mean of its two assigned values, with equality at one prescribed tensor on the original parties. Prescribe the product of $T$ and all existing rank-two wires. The value of each factor is positive and cannot increase, so equality holds for each factor. Thus $d_{io},d_{jo}\le d_{ij}/2$, and the triangle inequality forces equality.
+
+At each stage insert midpoints between all current sites. Distances agree on overlaps, and every finite subset occurs at some stage. The resulting pseudometric is therefore a price in the sense of \cite[Definition~A.4]{claude}. After identifying points at distance zero, it embeds in a complete $\mathrm{CAT}(0)$ space \cite[Proposition~C.3]{claude}. Its closure $X$ contains its midpoints by continuity, hence its geodesics by dyadic subdivision. Thus $X$ is complete and $\mathrm{CAT}(0)$.
+
+At each constructed site $o$, the product of the wires $E_{io}(r_i)$ over $i\ne o$ restricts to $T$. In bases of the local supports, contract the wire ends at $o$ with the coefficient array of $T$, retaining its output at $o$ if $o\in I$. Passing to the closure gives~\eqref{eq:hub} by continuity.
+\end{proof}
+
+\section{Three parties and rectangular matrix multiplication}
+Index the edges of a triangle by the opposite vertex. For $c_i\ge0$, let $\omega_{\F}(c_1,c_2,c_3)$ be the rectangular matrix multiplication exponent with edge sizes $\lceil 2^{nc_i}\rceil$. The product of the three edge tensors is the rectangular matrix multiplication tensor. Spectral duality gives
+\begin{equation}\label{eq:mm}
+ \omega_{\F}(c_1,c_2,c_3)=\max_{\phi}\big(c_1d_{23}+c_2d_{31}+c_3d_{12}\big),
+\end{equation}
+where $\phi$ ranges over ordinary three-party spectral points \cite[Theorem~4.2 and Lemma~4.4]{avz}. Indeed, dividing the log asymptotic rank of the edge product by $n$ gives the right side up to a rounding error of at most $3/n$. In particular, $\omega_{\F}(1,1,1)=\omega_{\F}$.
+
+\begin{theorem}\label{th:triangle}
+Let $T\ne0$ have three local ranks $r_i$. Let $Q_1,Q_2,Q_3$ be the vertices of a possibly degenerate Euclidean triangle with opposite sides $w_i\ge\log r_i$. Then
+\begin{equation}\label{eq:tri}
+ \log\arank(T)\le\min_{z\in\conv\{Q_1,Q_2,Q_3\}}
+ \omega_{\F}\big(\norm{z-Q_1},\norm{z-Q_2},\norm{z-Q_3}\big).
+\end{equation}
+In particular, one may take $w_i=\log r_i$.
+\end{theorem}
+
+For a Euclidean triangle with sides $s_i$ opposite $P_i$ and weights $w_i\ge0$, write $F(w,s)=\min_y\sum_iw_i\norm{P_i-y}$ for the weighted Fermat minimum \cite{abi}.
+
+\begin{lemma}\label{lem:reciprocity}
+If both $w$ and $s$ are triples of triangle side lengths, then $F(w,s)=F(s,w)$.
+\end{lemma}
+\begin{proof}
+At a minimizer $y$ the subgradient condition gives vectors $f_i$ with $\sum_i f_i=0$, $\norm{f_i}\le w_i$, and $f_i\cdot(P_i-y)=w_i\norm{P_i-y}$. Thus $F(w,s)=\sum_iP_i\cdot f_i$. Write $f_i=V_{i+1}-V_{i+2}$ with cyclic indices, and let $Q_i$ be opposite side $w_i$. The map $Q_i\mapsto V_i$ is $1$-Lipschitz. For any $z$, Kirszbraun's theorem extends it to $z\mapsto v$ with $\norm{V_i-v}\le\norm{Q_i-z}$. Collecting terms gives
+\[
+ F(w,s)=\sum_i(P_{i+2}-P_{i+1})\cdot(V_i-v)
+       \le\sum_i s_i\norm{Q_i-z}.
+\]
+Minimizing over $z$ gives $F(w,s)\le F(s,w)$. Interchanging $s$ and $w$ gives equality.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:triangle}]
+Let $P_1,P_2,P_3$ be the vertices of the comparison triangle for the sites in Lemma~\ref{lem:hub}, with sides $s_i=d_{i+1,i+2}$. By the Lang--Schroeder theorem \cite{lang}, $P_i\mapsto x_i$ admits a $1$-Lipschitz extension to a minimizer of $F(w,s)$. Lemmas~\ref{lem:hub} and~\ref{lem:reciprocity} give
+\begin{equation}\label{eq:pointwise}
+ \log\phi(T)\le F(w,s)=F(s,w)\le\sum_i s_i\norm{z-Q_i}
+ \qquad(z\in\mathbb R^2).
+\end{equation}
+Maximize over ordinary spectral points and apply \eqref{eq:mm}. Projection onto the triangle can only decrease the three distances, giving \eqref{eq:tri}. Compression to the local supports gives $r_i\le r_{i+1}r_{i+2}$, so $\log r_i$ satisfy the triangle inequalities.
+\end{proof}
+
+For Theorem~\ref{th:cube}, take the center of an equilateral triangle of side $\log d$. Its circumradius $(\log d)/\sqrt3$ gives \eqref{eq:cube}. The objective in \eqref{eq:tri} is convex by \eqref{eq:mm} and invariant under rotations by $2\pi/3$, so the center is a minimizer. More precisely, \eqref{eq:pointwise} gives $\phi(T)^{\sqrt3}\le\phi(\MM_d)$ for every relaxed point, where $\MM_d$ denotes the $d\times d$ matrix multiplication tensor.
+
+\begin{corollary}\label{cor:resource}
+For each fixed three-tensor $T$ with local ranks at most $d\ge2$, there are integers $h_n$ with $h_n/n\to1/\sqrt3$ such that $T^{\boxtimes n}$ is a restriction of $\MM_d^{\boxtimes h_n}$.
+\end{corollary}
+\begin{proof}
+Assume $T\ne0$ and fix positive integers $a,b$ with $b/a>1/\sqrt3$. The pointwise bound and cover duality \cite[Theorem~A.6]{claude} cover $T^{\boxtimes aN}$ by $2^{o(N)}$ restrictions of $\MM_d^{\boxtimes bN}$. A sum of $K$ restrictions of $S$ is a restriction of $S\boxtimes\Delta_K$, where the $K$ diagonal entries of the three-party diagonal tensor $\Delta_K$ index the summands. Projecting each local index pair onto its diagonal restricts $\MM_d$ to $\Delta_d$. Thus $o(N)$ extra copies of $\MM_d$ absorb the cover. Take $N=\lceil n/a\rceil$ and contract surplus copies of $T$ to the unit. The least number $k_n$ of factors satisfies $\limsup_n k_n/n\le b/a$. Letting $b/a\downarrow1/\sqrt3$, we may take $h_n=\max\{k_n,\lceil n/\sqrt3\rceil\}$.
+\end{proof}
+
+Fix a binary operation $*$ on $d$ symbols. Coordinatewise convolution on words of length $N$ has structure tensor $T^{\boxtimes N}$, where $T_{abc}=\mathbf 1_{\{a*b=c\}}$. It takes $O_{*,\F,\varepsilon}((d^{\omega_{\F}/\sqrt3}+\varepsilon)^N)$ field operations for every $\varepsilon>0$. A rank-$r$ formula on a block of $h$ coordinates gives the recurrence $C_N\le r C_{N-h}+O_{d,h}(d^{N-h})$ by applying its linear maps to the remaining coordinates. Choose $h$ by \eqref{eq:cube} so that $r<(d^{\omega_{\F}/\sqrt3}+\varepsilon)^h$. The bound follows since $d<d^{\omega_{\F}/\sqrt3}+\varepsilon$.
+
+\subsection*{Exact asymptotic ranks}
+Write $g(u)=\sqrt{u^3(4-3u)}$ for $0\le u\le1$.
+\begin{corollary}\label{cor:exact}
+Suppose that $T$ has local ranks $D,r_2,r_3$, with $D\ge2$. If for some $u\in[0,1]$,
+\[
+  r_2\le D^{g(1-u)},\qquad r_3\le D^{g(u)},
+\]
+then $\arank(T)=D$. In particular it suffices that $r_2,r_3\le D^{\sqrt5/4}$.
+\end{corollary}
+\begin{proof}
+Measure lengths in units of $\log D$. Set $Q_2=(0,0)$, $Q_3=(1,0)$, $z=(u,0)$ and $c=u(1-u)$. Applying $\omega_{\F}(a,b,ab/(a+b))=a+b$ at $(a,b)=(u,1-u)$ gives $\omega_{\F}(u,1-u,c)=1$. Amanov, van den Berg and Zuiddam proved the identity over every field \cite[Theorem~1.2]{avz}, following Uzna\'nski's characteristic-zero result \cite{uzn}. Take
+\[
+ Q_1=\big(3u^2-2u^3,\ 2[u(1-u)]^{3/2}\big).
+\]
+Then $\norm{Q_1-z}=c$, $\norm{Q_1-Q_2}=g(u)$ and $\norm{Q_1-Q_3}=g(1-u)$. Theorem~\ref{th:triangle} gives $\arank(T)\le D$, with equality by the first flattening. At $u=1/2$ both exponents equal $\sqrt5/4$.
+\end{proof}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[font=\small, line cap=round, line join=round]
+\definecolor{rankblue}{RGB}{39,89,126}
+\begin{scope}[shift={(0cm,0.27cm)},x=5.3cm,y=5.3cm]
+ \fill[rankblue!8] (.5,0) circle[radius=1.325cm];
+ \draw[rankblue!55,dashed] (.5,0) circle[radius=1.325cm];
+ \draw[thick] (0,0)--(.5,.25)--(1,0)--cycle;
+ \draw[rankblue] (.5,0)--(.5,.25);
+ \foreach \p in {(0,0),(.5,0),(.5,.25),(1,0)}\fill \p circle (1.25pt);
+ \node[below left] at (0,0) {$Q_2$}; \node[below right] at (1,0) {$Q_3$};
+ \node[below] at (.5,0) {$z$};\node[above] at (.5,.25) {$Q_1$};
+ \node[right,rankblue] at (.5,.12) {$\tfrac14$};
+\end{scope}
+\begin{scope}[shift={(7.1cm,-1.05cm)},x=3.45cm,y=3.45cm]
+ \fill[rankblue!17] (0,1) plot[domain=0:1,samples=65]
+  ({sqrt(\x^3*(4-3*\x))},{sqrt((1-\x)^3*(1+3*\x))}) --cycle;
+ \draw[->] (0,0)--(1.13,0) node[below] {$a$};
+ \draw[->] (0,0)--(0,1.13) node[left] {$b$};
+ \draw[gray] (0,1)--(1,0);
+ \draw[rankblue,thick] plot[domain=0:1,samples=65]
+  ({sqrt(\x^3*(4-3*\x))},{sqrt((1-\x)^3*(1+3*\x))});
+ \fill[rankblue] (.559017,.559017) circle (1.45pt);
+ \node[anchor=west,font=\scriptsize,rankblue] at (.575,.61) {$(\sqrt5/4,\sqrt5/4)$};
+ \node[left] at (0,1) {$1$};\node[below] at (1,0) {$1$};
+\end{scope}
+\end{tikzpicture}
+\caption{The construction at $u=1/2$ (left) and the exact-rank region of Corollary~\ref{cor:exact} (right), with $a=\log_D r_3$ and $b=\log_D r_2$. The first flattening imposes $a+b\ge1$.}\label{fig:format}
+\end{figure}
+
+For example, every $64\times10\times10$ tensor of first local rank $64$ has asymptotic rank $64$. Over an algebraically closed field a generic tensor of this format has border rank at least $79$. Indeed, the affine cone of simple tensors has dimension $64+10+10-2=82$, so the closure of sums of $78$ simple tensors has dimension at most $6396<6400$. More generally, for fixed $1/2<t\le\sqrt5/4$ and $s=\lfloor D^t\rfloor$, a generic $D\times s\times s$ tensor has asymptotic rank $D$ and border rank $(1+o(1))s^2$ as $D\to\infty$. Its first flattening has full rank for large $D$, and the same dimension count gives the lower bound $Ds^2/(D+2s-2)$ against the basis-expansion upper bound $s^2$.
+
+
+
+\section{Nearly balanced formats}
+For $k\ge2$ and $n_i\ge1$, put $W=\sum_i\log n_i$. When $W>0$, define
+\[
+ a_i=\frac{\log n_i}{W},\qquad
+ \delta=\min_{A\subseteq[k]}\left|\frac12-\sum_{i\in A}a_i\right|,
+ \qquad K=\tfrac12-\delta .
+\]
+The largest attainable flattening rank is $2^{WK}$. When $W=0$, every nonzero tensor is simple.
+
+\begin{theorem}\label{th:balance}
+For $W>0$, one has $U_{\F}(n_1,\ldots,n_k)=2^{W/2}$ if and only if $\delta=0$. If $0<\delta\le1/2$, then for an absolute constant $C$,
+\begin{equation}\label{eq:balance}
+ K\le \frac{\log U_{\F}(n_1,\ldots,n_k)}{W}
+ \le \min\!\left\{\tfrac12-\tfrac\delta7,\ K+C\delta^{4/3}\right\}.
+\end{equation}
+For cubical tensors of order $2m+1$, this gives~\eqref{eq:odd} and the explicit upper exponent~$m+3/7$.
+\end{theorem}
+
+The wire distances satisfy, for any nonnegative $b_i$,
+\begin{equation}\label{eq:cop}
+ \sum_{i<j}b_i b_j d_{ij}\le\tfrac14\Big(\sum_i b_i\Big)^2 .
+\end{equation}
+This is the wire inequality for weighted graph tensors \cite[Section~5.1]{zhou}. For integer $b_i$, group $b_i$ vertices at site $i$ in the complete graph tensor with binary edges. Grouping preserves simple tensors, and internal wires become local vectors. Apply the complete graph upper bound $2^{(\sum b_i)^2/4}$ \cite[Theorem~3]{khor} to obtain \eqref{eq:cop}. Homogeneity and continuity give the general case.
+
+For sites $A,B$ with $D=d(A,B)=1-\eta$, write $p_i=d(A,x_i)$ and $q_i=d(B,x_i)$. Using weights $1,1,2v$ at $A,B,x_i$ in \eqref{eq:cop} gives $D+2v(p_i+q_i)\le(1+v)^2$. Taking $v=\sqrt\eta$, or letting $v\downarrow0$ when $\eta=0$, yields
+\begin{equation}\label{eq:length}
+ D\le p_i+q_i\le1+\sqrt\eta .
+\end{equation}
+\begin{lemma}\label{lem:thin}
+Suppose that $A,B$ attain the diameter $D=1-\eta\ge1/2$ of the finite set of sites. In the Euclidean comparison triangle for $A,B,x_i$, take the base to be $[0,D]$ and let $(s_i,y_i)$ be the third vertex, with $y_i\ge0$. Set $t_i=\min(p_i,q_i)$. Then $0\le s_i\le D$ and
+\begin{align}
+ d(x_i,h)^2&\le (h-s_i)^2+y_i^2 &&(h\in[0,D]),\label{eq:coords}\\
+ y_i^2&\le C t_i(\eta+\sqrt{\eta t_i}),&
+ t_i+t_j&\le C(1-d_{ij}+\eta),\label{eq:alt}
+\end{align}
+where $h$ on the left denotes the corresponding geodesic point and $C$ is absolute.
+\end{lemma}
+\begin{proof}
+Since both $p_i$ and $q_i$ are at most $D$, the foot $s_i=(D^2+p_i^2-q_i^2)/(2D)$ lies in the base segment. The first inequality is triangle comparison. To bound the altitude write $v=p_i-q_i$ and $b=1-v^2/D$. Since $D-|v|\le 2t_i$, we have $\eta\le b\le\eta+4t_i$. For $\eta>0$ put $t=\sqrt{\eta/b}\le1$ and $z=tv/D$. Apply \eqref{eq:cop} with masses $(1+z)/2,(1-z)/2,t$ at $A,B,x_i$. Expansion gives
+\[
+ 2t(p_i+q_i-1)\le \eta+t^2+Dz^2-2tzv=\eta+bt^2.
+\]
+Thus $p_i+q_i\le1+\sqrt{\eta b}$. Heron's identity gives
+\[
+ y_i^2=\frac{((p_i+q_i)^2-D^2)(D^2-v^2)}{4D^2}
+       \le C t_i(\eta+\sqrt{\eta t_i}).
+\]
+When $\eta=0$, \eqref{eq:length} gives $y_i=0$. In either case, Young's inequality gives $2y_i\le t_i/2+C\eta$. The smaller horizontal distance $\min(s_i,D-s_i)$ is at least $t_i-y_i$. Applying \eqref{eq:coords} at $h=s_i,s_j$ for the respective sites gives
+\[
+ d_{ij}\le |s_i-s_j|+y_i+y_j\le D-t_i-t_j+2(y_i+y_j).
+\]
+This proves the second bound in \eqref{eq:alt}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:balance}]
+Choose a cut realizing $K$ and reshape a full-rank rectangular matrix across it. This proves the lower bound. Fix a nonzero tensor in the format and a spectral point. Use the space in Lemma~\ref{lem:hub} and set
+\[
+ H=\inf_{y\in X}\sum_i a_i d(x_i,y),\qquad Q=\sum_{i<j}a_i a_j d_{ij}^2.
+\]
+Then $\log\phi(T)\le WH$ and $H^2\le Q$. For the latter, let $b$ be the barycenter minimizing $V(y)=\sum_i a_i d(x_i,y)^2$. The $\mathrm{CAT}(0)$ variance inequality $V(x)\ge V(b)+d(x,b)^2$, averaged at the $x_i$, gives $V(b)\le Q$. Cauchy--Schwarz gives $H^2\le V(b)$. The midpoint inequality makes minimizing sequences Cauchy. Strong convexity on $[b,x]$ gives the variance bound.
+
+Set $G=1/4-Q\ge0$, using $d_{ij}\le1$ and \eqref{eq:cop}. Then $H\le\sqrt Q\le1/2-G$. Also $\sum_{i<j}a_i a_j d_{ij}(1-d_{ij})\le G$. Averaging gives a site $A$ with $e=\sum_i a_i p_i(1-p_i)\le2G$. Let $S=\{i:p_i>2/3\}$ have mass $\beta$. If $\beta\le1/2$, then $\beta\le K$ and the star at $A$ costs at most $K+3e$. If $\beta>1/2$, set $\mu_i=a_i/\beta$ on $S$. In \eqref{eq:cop} put half the mass at $A$ and distribute half according to $\mu$. This gives $\sum_{i<j\in S}\mu_i\mu_j d_{ij}\le\sum_{i\in S}\mu_i(1-p_i)$. The average cost of a star centered according to $\mu$ is consequently at most $1-\beta+2\sum_{i\in S}a_i(1-p_i)\le K+3e$. Hence
+\[
+ H\le\min\{1/2-G,K+6G\}\le1/2-\delta/7.
+\]
+Together with the lower bound, this proves the equality criterion.
+
+For the second estimate take $\delta>0$ sufficiently small, since $H\le1/2$ suffices when $\delta$ is bounded below. Assume $H>K$ and choose a diametral pair $A,B$ of old sites. By \eqref{eq:cop}, $K^2<Q\le D/4$, so $\eta=1-D\le4\delta$ and $G\le\delta$. For each $i$, the sites $j$ with $d_{ij}>1/4$ have mass at least $K-1/4$, because the star centered at $i$ costs more than $K$. On these pairs $1-d_{ij}\le4d_{ij}(1-d_{ij})$. Multiply the last inequality of \eqref{eq:alt} by $a_i a_j$ and sum over these pairs. Since $K-1/4$ is bounded below, we get
+\begin{equation}\label{eq:ends}
+ \sum_i a_i t_i=O(G+\eta)=O(\delta).
+\end{equation}
+
+Let $s_*$ be a weighted median of the $s_i$ and write $B(h)=\sum_i a_i|s_i-h|$. Integrating the smaller mass on either side of each cut of $[0,D]$ gives $B(s_*)\le KD$, since this mass is at most $K$. If $\eta=0$, all altitudes vanish and $H\le B(s_*)\le K$. Otherwise put $\lambda=\eta^{1/4}$. Orient the base so that $s_*\le D/2$ and take
+\[
+ J=[\max(s_*,\lambda),\ \max(s_*,\lambda)+\lambda]\subseteq[\lambda,D-\lambda].
+\]
+For $h\in J$ let $v$ be the mass strictly to the right of $h$. Then $v\le K$, and the integral for $B(s_*)$ saves at least $(K-v)(D-h)$ on $[h,D]$ compared with $KD$. Moving from $s_*$ to $h$ increases the cost by at most $(1-2v)(h-s_*)$. Since $1-2v=2\delta+2(K-v)$, $h-s_*\le2\lambda$, and $2(h-s_*)\le D-h$ for small $\delta$, we obtain
+\begin{equation}\label{eq:line}
+ B(h)\le KD+O(\delta\lambda)\qquad(h\in J).
+\end{equation}
+
+Average \eqref{eq:coords} over $h\in J$ after taking square roots. For $t_i\le\lambda/2$, the foot is within $\lambda/2$ of an endpoint, so $|h-s_i|\ge\lambda/2$. The excess of $\sqrt{(h-s_i)^2+y_i^2}$ over $|h-s_i|$ is at most $2y_i^2/\lambda=O(\lambda t_i)$. For $t_i>\lambda/2$, \eqref{eq:alt} gives $y_i\le b_i=C_1\lambda t_i^{3/4}$. The excess is at most $\min(b_i,b_i^2/|h-s_i|)$. Integrating this even decreasing function of $|h-s_i|$ over an interval of length $\lambda$ gives an average at most
+\[
+ C_2\frac{b_i^2}{\lambda}\bigl(1+\log_+(\lambda/b_i)\bigr)
+ \le C_3\lambda t_i^{3/2}(1+|\log t_i|)\le C_4\lambda t_i,
+\]
+where $\log_+ u=\max(0,\log u)$. Summing with weights $a_i$ and using \eqref{eq:ends} and \eqref{eq:line} gives
+\[
+ H\le KD+C_5\delta\lambda=K-K\eta+C_5\delta\eta^{1/4}\le K+C_6\delta^{4/3}.
+\]
+The last inequality follows by maximizing $C_5\delta\eta^{1/4}-K\eta$ over $\eta\ge0$, using $K\ge1/4$. Spectral duality proves \eqref{eq:balance}. For $2m+1$ equal weights one has $\delta=1/(4m+2)$, giving \eqref{eq:odd}.
+\end{proof}
+
+\newpage
+\section{Matrix stabilization}
+For $T$ on $k\ge2$ parties, let $M(T)$ be its largest bipartition flattening rank. Let $E_q$ be a rank-$q$ matrix on two new parties, so the external product $T\otimes E_q$ has $k+2$ parties. Christandl, Jensen and Zuiddam~\cite{cjz} asked whether asymptotic rank is multiplicative under this product.
+
+\begin{theorem}\label{th:stabilize}
+For every field and every fixed tensor $T$,
+\begin{equation}\label{eq:stab}
+ \lim_{q\to\infty}\frac{\arank(T\otimes E_q)}{q}=M(T).
+\end{equation}
+For $q\ge2$ and $M=M(T)\ge1$, the logarithm of $\arank(T\otimes E_q)/(qM)$ lies between zero and $C(k\log M)^{4/3}(\log q)^{-1/3}$ for an absolute constant $C$.
+\end{theorem}
+\begin{proof}
+Placing the two matrix legs on opposite sides of a cut attaining $M$ gives the lower bound $qM$. For the upper bound take $T\ne0$ and a spectral point on the $k+2$ parties. In the $\mathrm{CAT}(0)$ realization of its wire metric \cite[Proposition~C.3]{claude}, let $A,B$ be the matrix sites and $D=d(A,B)=1-\eta$. For an original site $x$ at distances $p,q'$ from $A,B$, let $z$ lie at fraction $p/(p+q')$ along $[A,B]$, taking $z=A$ when $p+q'=0$. Triangle comparison and \eqref{eq:length} give
+\[
+ d(x,z)^2\le \frac{p q'}{(p+q')^2}\big((p+q')^2-D^2\big)
+             \le\tfrac54\sqrt\eta
+ \qquad(p+q'>0).
+\]
+Ordering the original sites by their points $z$ gives a path of length at most $D+\sqrt5(k-1)\eta^{1/4}$.
+
+In this order, let $L_j$ be the column space of the flattening onto the first $j$ factors. Then $L_j\subseteq L_{j-1}\otimes V_j$, with $L_0=\F$ and $L_k=\F T$. Expanding a basis at each inclusion gives a tensor train with bond dimensions $\dim L_j$ \cite{oseledets}. Its coefficient arrays restrict the product of the path wires to $T$. Each bond has dimension at most $M$, and the matrix wire has value $q^{1-\eta}$. Hence
+\[
+ \log\frac{\phi(T\otimes E_q)}{qM}
+ \le \sqrt5(k-1)(\log M)\eta^{1/4}-\eta\log q .
+\]
+Maximizing the right side over $\eta\ge0$ gives the stated rate. Spectral duality proves \eqref{eq:stab}. For the zero tensor both sides vanish.
+\end{proof}
+
+By flattening and submultiplicativity, $qM(T)\le\arank(T\otimes E_q)\le q\arank(T)$. Together with \eqref{eq:stab}, this gives $\arank(T\otimes E_q)=q\arank(T)$ for every $q$ exactly when $\arank(T)=M(T)$. For tensors on disjoint parties the cuts can be chosen independently, so $M(S\otimes T)=M(S)M(T)$. Thus asymptotic rank is multiplicative under all external products over $\F$ if and only if $\arank(T)=M(T)$ for every $T$ over $\F$. For $\MM_d$ with $d\ge2$, the largest flattening rank is $d^2$ and the asymptotic rank is $d^{\omega_{\F}}$. Hence $\arank(\MM_d\otimes E_q)=q\arank(\MM_d)$ for every $q$ if and only if $\omega_{\F}=2$.
+
+\par\medskip\noindent\textbf{Acknowledgment.}\enspace
+The author used OpenAI's GPT-6.2 Astra to formulate results, develop and review proofs, and prepare the manuscript.
+
+\clearpage
+\begin{thebibliography}{99}\small\raggedright\setlength{\itemsep}{2pt}
+\bibitem{abi} F. Abi-Khuzam. \href{https://doi.org/10.1007/s00022-014-0256-9}{Geometry of the weighted Fermat--Torricelli problem}. \emph{J. Geom.} 106 (2015), 443--453.
+\bibitem{alman} J. Alman and B. Li. \href{https://doi.org/10.4230/LIPIcs.CCC.2026.36}{Asymptotic rank speedup theorems, revisited}. \emph{CCC 2026}, LIPIcs 383, article 36.
+\bibitem{avz} A. Amanov, M. van den Berg and J. Zuiddam. \href{https://arxiv.org/abs/2610.30054}{Multiplying matrices via polynomials: exposition and barriers}. arXiv:2610.30054 (2026).
+\bibitem{cjz} M. Christandl, A. K. Jensen and J. Zuiddam. \href{https://doi.org/10.1016/j.laa.2017.12.020}{Tensor rank is not multiplicative under the tensor product}. \emph{Linear Algebra Appl.} 543 (2018), 125--139.
+\bibitem{claude} Claude (Anthropic). \href{https://hexagonmath.org/2611.00954v1}{VP $\ne$ VNP over every field}. Hexagon 2611.00954v1 (23 November 2026), Appendices A and C.
+\bibitem{dlsw} M. L. Do\u{g}an, V. Lysikov, K. Sakabe and M. Walter. \href{https://arxiv.org/abs/2611.09716}{Tensor value and the 9/4 bound for matrix multiplication}. arXiv:2611.09716 (2026).
+\bibitem{kaski} P. Kaski and M. Micha\l ek. \href{https://doi.org/10.4230/LIPIcs.ITCS.2025.64}{A universal sequence of tensors for the asymptotic rank conjecture}. \emph{ITCS 2025}, LIPIcs 325, article 64.
+\bibitem{khor} K. Khoruzhii. \href{https://lemmata.iol.berlin/tensor-rank}{A square-root bound for asymptotic tensor rank}. Lemmata 2610.00005, version 3 (2026).
+\bibitem{lang} U. Lang and V. Schroeder. \href{https://doi.org/10.1007/s000390050018}{Kirszbraun's theorem and metric spaces of bounded curvature}. \emph{Geom. Funct. Anal.} 7 (1997), 535--560.
+\bibitem{oai} OpenAI. \href{https://github.com/openai/math/tree/main/preprints/Matrix-Multiplication-Nine-Fourths-October-2-2026}{An upper bound of $9/4$ for the matrix multiplication exponent}. Preprint (2 October 2026).
+\bibitem{oseledets} I. V. Oseledets. \href{https://doi.org/10.1137/090752286}{Tensor-train decomposition}. \emph{SIAM J. Sci. Comput.} 33 (2011), 2295--2317.
+\bibitem{strassen} V. Strassen. \href{https://doi.org/10.1515/crll.1988.384.102}{The asymptotic spectrum of tensors}. \emph{J. Reine Angew. Math.} 384 (1988), 102--152.
+\bibitem{uzn} P. Uzna\'nski. \href{https://arxiv.org/abs/2610.10494}{Rectangular matrix multiplication from polynomial products}. arXiv:2610.10494 (2026).
+\bibitem{wz} A. Wigderson and J. Zuiddam. \href{https://doi.org/10.1090/bull/1880}{Asymptotic spectra: theory, applications, and extensions}. \emph{Bull. Amer. Math. Soc.} 63 (2026), 199--331.
+\bibitem{zhou} H. Zhou. \href{https://arxiv.org/abs/2610.34273}{Asymptotic rank of weighted graph tensors via completely positive bounds}. arXiv:2610.34273v3 (2026).
+\end{thebibliography}
+\end{document}

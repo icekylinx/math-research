@@ -1,0 +1,1276 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{microtype,xcolor,booktabs,array}
+\usepackage[unicode,colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\hypersetup{pdftitle={Chen's theorem for every even integer under GRH},pdfauthor={Yilin Liu},pdfkeywords={Chen's theorem, Goldbach problem, generalized Riemann hypothesis, sieve methods, explicit estimates}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\Reals}{\mathbb R}
+\newcommand{\V}{V}
+\newcommand{\Om}{\Omega}
+\newcommand{\wt}{\widehat}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\pos}[1]{\left(#1\right)_{+}}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\li}{li}
+\DeclareMathOperator{\lcm}{lcm}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\allowdisplaybreaks[1]
+\title{Chen's theorem for every even integer under GRH}
+\author{Yilin Liu}
+\date{1 December 2026}
+\begin{document}
+\makeatletter
+\begin{center}
+{\LARGE\bfseries\parbox{.99\linewidth}{\centering\@title}\par}
+\vspace{.8em}
+{\large\@author\par}
+\vspace{.4em}
+{\small\@date\par}
+\end{center}
+\makeatother
+\begin{abstract}
+Assuming the generalized Riemann hypothesis for Dirichlet \(L\)-functions,
+every even integer at least four is the sum of a prime and an integer
+with at most two prime factors, counted with multiplicity. The second
+summand is required to exceed one. The proof combines the published finite
+verification of the binary Goldbach conjecture with a positive weighted
+sieve valid throughout the remaining range. A compact smooth selector
+allows both large prime factors in the switching term to be estimated
+directly from GRH. Complete character orthogonality then treats every
+actual sieve modulus by the same inequality. A probabilistic bound for
+mixed Selberg denominators and positivity under conditioning give uniform
+control of the direct count and of the prime divisors of the target.
+The finite verification uses short interval computations; one monotone
+estimate covers the infinite range. A reproducing program accompanies
+the paper.
+\end{abstract}
+
+\section{Introduction}
+
+Write \(\Om(m)\) for the number of prime factors of \(m\), counted with
+multiplicity, and put
+\[
+ R_2(N)=\#\{p<N:p\text{ is prime},\ N-p\ge2,\ \Om(N-p)\le2\}.
+\]
+Chen's theorem asserts that \(R_2(N)>0\) for all sufficiently large even
+\(N\)~\cite{Chen}. Explicit versions of the theorem have been developed
+in~\cite{BJS,BS}. Under GRH, Bordignon and Starichkova obtained an explicit
+doubly exponential threshold~\cite{BS}; a recent parameter refinement is
+given in~\cite{Hubbard}. The result here covers the complete range.
+
+\begin{theorem}\label{thm:main}
+Assume GRH for every primitive Dirichlet \(L\)-function, including the
+Riemann zeta function. Every even integer \(N\ge4\) satisfies
+\(R_2(N)>0\). Moreover,
+\[
+ R_2(N)\ge \frac{N}{1000(\log N)^2}
+ \qquad(N\ge4\cdot10^{18},\quad N\text{ even}).
+\]
+\end{theorem}
+
+Thus the second summand can be prime, the product of two distinct primes,
+or the square of a prime. The published computation of Oliveira e Silva,
+Herzog and Pardi~\cite{OSP} supplies the range up to \(4\cdot10^{18}\).
+Above that point we prove a positive weighted lower bound uniformly in
+the target integer.
+
+The proof has a common analytic structure throughout. A fractional
+version of the usual switching selector leaves two genuinely smooth
+large-prime factors. Their GRH estimates can be squared before a complete
+character mean is taken over the actual sieve modulus. No partition by
+primitive conductor or inducing cofactor is needed. Target-dependent
+local factors are controlled by conditioning a nonnegative sieve
+polynomial. For the direct count, a positive two-coordinate recurrence
+uses exact character estimates together with a simple lower bound for a
+mixed Selberg denominator. These ingredients lead to a small continuous
+certificate and a separate monotone estimate on a half-line.
+
+The numerical certificate establishes inequalities for intervals of
+\(\log N\); it does not enumerate the remaining target integers. All
+auxiliary bounds, parameter choices and interval endpoints are specified
+in the ancillary files and checked by the program. The following sections
+prove the switching identity, local conditioning and the analytic error
+bounds.
+
+\section{A smooth positive selector}\label{sec:selector}
+
+Let \(N\) be an even target and set \(L=\log N\). All sums indexed by
+\(p,q,r,s\) are over primes. For \(x>2\), define
+\[
+ V_x(N)=\prod_{\substack{2<p<x\\p\nmid N}}
+       \left(1-\frac1{p-1}\right),\qquad
+ V(x)=\prod_{2<p<x}\left(1-\frac1{p-1}\right).
+\]
+Use the reflected weights, extended by zero outside the unit interval,
+\begin{equation}\label{eq:weights}
+ W_A(t)=\frac35t^2(1-t),\qquad
+ W_B(t)=\frac35t(1-t)^2=W_A(1-t).
+\end{equation}
+Both have integral \(M=1/20\) and supremum \(P=4/45\).
+Choose \(2<z<y<Y\) with \(y^3>N\). For \(a,h>0\), put
+\begin{equation}\label{eq:ramp}
+ Y=ye^h,\qquad
+ g_x(t)=\pos{1-(x/t)^a},\qquad
+ v(t)=\frac{g_y(t)-e^{-ah}g_Y(t)}{1-e^{-ah}}.
+\end{equation}
+Then \(v\) increases from zero to one on \([y,Y]\). Its complement is a
+positive average of sharp marks: if \(U\) has density
+\(ae^{-au}/(1-e^{-ah})\) on \([0,h]\), then
+\begin{equation}\label{eq:shared}
+ v(t)=\PP(ye^U\le t),\qquad
+ v(r)v(s)\le\min(v(r),v(s))=\PP(ye^U\le\min(r,s)).
+\end{equation}
+
+Let \(\Lambda_Y^N(b)\) equal \(\Lambda(b)\) when \(b\) is a power of a
+prime exceeding \(Y\) and not dividing \(N\), and zero otherwise.
+For a complement \(n=N-b\) that survives the active primes below \(z\),
+define
+\[
+ \nu_v(n)=\sum_{q\ge z}(1-v(q))
+             \bigl(\ind_{q\mid n}+\ind_{q^2\mid n}\bigr).
+\]
+The direct expression is
+\begin{equation}\label{eq:direct-expression}
+ \mathcal A_v=
+ \sum_{b<N}\Lambda_Y^N(b)W_A(b/N)
+ \ind_{(N-b,\,\prod_{2<p<z,\ p\nmid N}p)=1}
+ \left(1-\frac{\nu_v(N-b)}2\right).
+\end{equation}
+
+Let \(\mathcal P_N\) be a nonnegative upper sieve on the source variable,
+with all its sieve primes below \(y\). In particular
+\(\mathcal P_N(p)\ge1\) for a prime \(p>Y\). Define
+\begin{equation}\label{eq:switched}
+ \mathcal B_v=\frac12
+ \sum_{q\ge z}\sum_{r,s\ge y}
+ W_B(qrs/N)v(r)v(s)\mathcal P_N(N-qrs),
+\end{equation}
+where \((r,s)\) is ordered. All marked primes \(q\) are included, whether
+or not they divide~\(N\).
+
+\begin{lemma}[Positive switching]\label{lem:selector}
+With the preceding definitions,
+\begin{equation}\label{eq:master}
+ PLR_2(N)\ge
+ \mathcal A_v-\frac L2\mathcal B_v
+ -P\left(\frac{LN}{y-1}+L+(\log4)\sqrt N\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+A surviving source is a power of an odd prime not dividing \(N\), so
+\((N-b,N)=1\). Its complement is therefore odd and \(z\)-rough.
+If it has at least four
+prime factors, at least two occurrences are below \(y\), since otherwise
+three factors are at least \(y\) and their product exceeds~\(N\).
+The two marks count two occurrences even when the same small prime is
+repeated. Hence its direct coefficient is nonpositive.
+
+A complement with three factors has at least one factor below \(y\).
+Two small occurrences again give a nonpositive coefficient. In the
+remaining case it is \(qrs\), with \(q<y\le r,s\), and
+\[
+ 1-\frac{\nu_v(qrs)}2
+ =\frac{v(r)+v(s)-1}{2}
+ \le\frac{v(r)v(s)}2.
+\]
+The last inequality is \((1-v(r))(1-v(s))\ge0\), and holds also for
+\(r=s\). The support implies \(q\le N/y^2<y\), so the small prime is
+unique. For \(r\ne s\), the two orders in~\eqref{eq:switched}, together
+with \(\log p\le L\), pay its residual direct weight. The diagonal costs
+at most \(PL\sum_{j\ge y}N/j^2\le PLN/(y-1)\).
+
+The unit complement costs at most \(PL\). Since \(Y^3>N\), the only
+composite source powers that remain are squares. Their possible positive
+contribution is at most \(P\theta(\sqrt N)\le P(\log4)\sqrt N\).
+Every genuine prime source with a permitted complement contributes at
+most \(PL\). This proves~\eqref{eq:master}.
+\end{proof}
+
+The product \(v(r)v(s)\) in this proof is essential. The shared random
+threshold in~\eqref{eq:shared} will be used only for a positive ordinary
+main term. For a signed character sum we retain the two smooth factors
+separately.
+
+\section{The direct sieve}\label{sec:direct}
+
+We first record two estimates for the same filtered source. They provide
+independent lower and upper bounds at each stage of a positive recurrence.
+
+\subsection{Primitive character estimates}
+
+For a primitive character \(\chi\) of conductor \(f\), write
+\[
+ U(\chi)=\sum_{b<N}\Lambda_Y^N(b)W_A(b/N)\chi(b).
+\]
+The Mellin transform of \(W_A\) is
+\(\wt W_A(s)=(3/5)/((s+2)(s+3))\). Put
+\[
+ B=\sqrt{(5/2)(7/2)},\qquad s_0=\tfrac12+B.
+\]
+For a GRH zero \(\rho=1/2+i\gamma\),
+\begin{equation}\label{eq:source-kernel}
+ |\wt W_A(\rho)|\le\frac{3}{5B}
+                         \Re\frac1{s_0-\rho}.
+\end{equation}
+This follows by squaring, since
+\((\gamma^2+B^2)^2\le(\gamma^2+25/4)(\gamma^2+49/4)\).
+The logarithmic derivative identity for the completed \(L\)-function
+then gives constants \(c_1,c_0,c_P\) such that
+\begin{equation}\label{eq:source-bound}
+ |U(\chi)|\le\sqrt N(c_1\log f+c_0)\quad(\chi\ne1),\qquad
+ |U(1)-MN|\le\sqrt N(c_0+c_P).
+\end{equation}
+The explicit constants are enclosed in Appendix~\ref{app:verification}.
+Here and below conductor one denotes the zeta contribution.
+
+For completeness, the conductor coefficient before rounding is
+\(3/(10B)\). At a real \(s>1\), the needed logarithmic derivative is
+bounded by
+\[
+ |L'/L(s,\chi)|\le
+ 2^{-s}\log2+2^{1-s}
+ \left(\frac{\log2}{s-1}+\frac1{(s-1)^2}\right).
+\]
+The digamma inequality \(\psi(x)<\log x\) bounds the gamma factor.
+For zeta, include its poles at zero and one and use
+\(\zeta'/\zeta(s)<0\). Shift the weighted explicit formula to
+\(\Re s=-1/2\); the functional equation gives a remainder bounded by
+\(2(\log f+100)/\sqrt N\). The possible trivial residue at zero is
+bounded separately. Deleting the first two powers of primes at most
+\(Y\) costs at most
+\[
+ \frac{3\log4}{5N^2}(Y^3+Y^5).
+\]
+The remaining deleted powers cost at most
+\[
+ P\log4\left(N^{1/3}+\frac{L}{\log2}N^{1/4}\right),
+\]
+and primes dividing \(N\) cost at most \(PL^2/\log2\). The enclosed
+zero constants have enough slack to pay these deletions, the shifted
+line and the trivial residue uniformly. Their precise domain and
+single combined allowance are recorded in the appendix. These estimates
+prove~\eqref{eq:source-bound}.
+The completed-function identity is used in the standard form
+of~\cite{LLS}; the kernel estimate and all subsequent constants are
+as above.
+
+\subsection{A mixed Selberg denominator}
+
+For a finite set \(H\) of odd primes, put
+\[
+ V_H=\prod_{p\in H}\frac{p-2}{p-1},\qquad
+ G_H(R)=\sum_{d\le R}\mu(d)^2
+                     \prod_{p\mid d}\frac{\nu(p)}{p-\nu(p)},
+\]
+where \(\nu(p)=2\) on \(H\) and \(\nu(p)=1\) otherwise.
+
+\begin{lemma}\label{lem:selberg}
+For \(R\ge1\), let the independent variables \(I_p\), \(p\in H\), have
+Bernoulli means \(1/(p-1)\). Then
+\begin{equation}\label{eq:selberg-jensen}
+ V_HG_H(R)\ge
+ \EE\pos{\log R-\sum_{p\in H}I_p\log p}
+ \ge\log R-\sum_{p\in H}\frac{\log p}{p-1}.
+\end{equation}
+Also \(G_H(R)\ge\log R\).
+\end{lemma}
+
+\begin{proof}
+At a prime in \(H\), use
+\[
+ \frac2{p-2}=\frac1{p-1}+\frac{p}{(p-1)(p-2)}.
+\]
+Expand the second term over \(e\mid\prod_{p\in H}p\). Grouping integers
+by their radicals gives
+\[
+ \sum_{\substack{d\le X\\(d,e)=1}}\mu(d)^2
+      \prod_{p\mid d}\frac1{p-1}
+ \ge\sum_{\substack{n\le X\\(n,e)=1}}\frac1n.
+\]
+Write each integer as an \(e\)-smooth factor times an integer coprime
+to \(e\). It follows that
+\[
+ \sum_{n\le X}\frac1n\le\frac e{\varphi(e)}
+            \sum_{\substack{n\le X\\(n,e)=1}}\frac1n,
+ \qquad
+ \sum_{n\le X}\frac1n\ge\pos{\log X}.
+\]
+After multiplication by \(V_H\), the coefficient of each \(e\) is
+exactly the probability of the corresponding Bernoulli subset. This
+proves the first inequality. The second uses \(t_+\ge t\). The same
+radical grouping without the distinguished subset proves the last claim.
+\end{proof}
+
+Let \(A_H(d)\) denote the source mass with \(d\mid N-b\), sieved by the
+active members of \(H\), where \((d,N\prod H)=1\). Normalize by
+\(MNV_H(N)/\varphi(d)\). Its absolute error from one is at most
+\begin{equation}\label{eq:base-error}
+ \frac{2^{|H|}d}{M\sqrt N}
+ \left[c_1\left(\log d+\frac12\sum_{p\in H}\log p\right)+c_0\right]
+ +\frac{c_P}{M\sqrt N}.
+\end{equation}
+Indeed a forced reduced class has total absolute character coefficient
+one. At a hard prime the complement of one reduced class has principal
+mass \((p-2)/(p-1)\) and the same total nonprincipal mass. The average
+hard logarithmic conductor is at most half the sum of its prime
+logarithms. Induction is exact because all inducing primes lie below
+the source cutoff.
+
+An independent upper bound is
+\begin{equation}\label{eq:base-ls}
+ \frac{L}{V_HG_H(R)}
+ \left(1+\frac{P(R^2+1)d}{MN}\right),\qquad 1\le R<Y.
+\end{equation}
+Apply the integer large sieve~\cite{MV} on each superlevel interval of
+\(W_A\) to the variable \((N-b)/d\). The forbidden classes number two
+at active hard primes and one at the other primes. Removing a class at
+a prime dividing \(d\) loses at most \(d/\varphi(d)\); merging the two
+classes at a prime dividing \(N\) loses at most \(V_H(N)/V_H\). To see
+this, write a local Selberg sum as \(G_0(R)+uG_0(R/p)\); reducing
+\(u\) from \(a\) to \(b\le a\) changes it by a factor at most
+\((1+a)/(1+b)\). The lengths of the superlevel intervals integrate to
+\(MN/d\), while the constant error integrates to at most \(P(R^2+1)\).
+The elementary upper bound \(PL/(MV_H)\) is available as well.
+
+\subsection{One positive recurrence}
+
+Store a lower deficit \(x\in[0,1]\) and an upper excess \(w\ge0\)
+relative to the current principal product. Adding a sieve prime \(p\)
+with \(g_p=1/(p-1)\) gives
+\begin{equation}\label{eq:buchstab}
+ (x,w)\longmapsto
+ \left(\min\left(1,\frac{x+g_pw_p}{1-g_p}\right),
+                  \frac{w+g_px_p}{1-g_p}\right),
+\end{equation}
+where the subscript denotes the forced modulus \(dp\). This is the
+identity obtained by subtracting the forced \(p\)-branch, with opposite
+ends of its enclosure. Every operation is positive and order preserving.
+At every hard-prime stage, take the better of the recurrence and the
+independent estimates~\eqref{eq:base-error}--\eqref{eq:base-ls}.
+Only the two elementary bounds in Lemma~\ref{lem:selberg} are needed
+for its denominator.
+
+For a logarithmic modulus grid, let \(T_j\) shift by the prime's
+upper logarithmic cell and interchange the two coordinates. If a prime
+cell has \(\sum_p1/(p-2)\le m\), its combined action is at most
+\begin{equation}\label{eq:positive-exp}
+ e^m\exp(mT_j)
+\end{equation}
+on nonnegative nondecreasing vectors. This follows by comparing each
+factor \((I+g_pT_j)/(1-g_p)\) with its exponential majorant. The shift
+operators commute. A finite exponential series with an explicit positive
+tail gives an integer-arithmetic implementation. Omitting a prime
+dividing \(N\) can only improve both gaps.
+
+The first-power marks are integrated with weight \(1-v(q)\), and the
+square marks with the additional factor \(1/q\). The first weight is a
+positive mixture of sharp cutoffs. Therefore the global prime-harmonic
+discrepancy is paid once, using the largest upper step, rather than once
+per cell. This yields a lower bound
+\begin{equation}\label{eq:direct-alpha}
+ \mathcal A_v-\mathcal E_{\rm elem}
+ \ge MN V_z(N)
+ \left(A+\frac12\sum_{\substack{z\le q<y\\q\mid N}}\frac1{q-1}\right),
+\end{equation}
+where \(\mathcal E_{\rm elem}\) denotes the three debits in
+Lemma~\ref{lem:selector}. To obtain the refund, extend the positive upper
+profile \(g_q(1+w_q)(1-v(q))\) to every marked prime, including
+\(q\mid N\). At each such omitted mark below \(y\), one has \(v(q)=0\)
+and \(w_q\ge0\). Its extended charge is at least \(g_q\), while its
+actual charge is zero. Subtracting half these charges
+proves~\eqref{eq:direct-alpha}.
+
+\section{Positive upper sieves and local conditioning}\label{sec:upper}
+
+We use upper polynomials \(\mathcal P(I)\) that are nonnegative on the
+Boolean cube and at least one when all indicators are zero. A prime
+dividing \(N\) is inactive: set its indicator to zero to obtain
+\(\mathcal P_N\).
+
+\begin{lemma}[Conditioning]\label{lem:conditioning}
+Let independent Boolean coordinates have means \(g_p=1/(p-1)\), and
+let \(P_0=\EE\mathcal P\). For every set \(E\) of coordinates,
+\begin{equation}\label{eq:conditioning}
+ \EE[\mathcal P\mid I_p=0\ (p\in E)]
+ \le P_0\prod_{p\in E}(1-g_p)^{-1}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Restrict the nonnegative expectation to the conditioning event
+and divide by its probability.
+\end{proof}
+
+After the principal characters at all physical moduli have been combined
+with their signs, their total contribution is
+\[
+ \mathcal B_{\rm pr}=\frac12\sum_{q\ge z}
+  \EE[\mathcal P\mid I_p=0\ (p\mid Nq)]
+  \sum_{r,s\ge y}W_B(qrs/N)v(r)v(s).
+\]
+Indeed the principal character of the two exterior prime variables
+conditions precisely the coordinates dividing \(Nq\) to zero.
+The extra factor for \(q\) is at most \(1+1/(z-2)\). There is no
+coprimality restriction on the positive marked-prime sum.
+
+Suppose its all-active principal charge, in units \(MNV_z(N)\), is \(C\).
+The target primes below \(z\) cancel in this normalization. Put
+\(S=\sum_{z\le p<y,\ p\mid N}g_p\) and
+\(K=L/((z-2)\log z)\). Since there are at most \(L/\log z\) such
+prime divisors,
+\[
+ \prod_{\substack{z\le p<y\\p\mid N}}(1-g_p)^{-1}-1
+ \le \frac{e^K}{1-1/(z-1)}S.
+\]
+Consequently the refund in~\eqref{eq:direct-alpha} absorbs the entire
+target-dependent excess whenever
+\begin{equation}\label{eq:refund}
+ C\frac{e^K}{1-1/(z-1)}\le\frac12.
+\end{equation}
+This is one scalar inequality for each interval, uniform in all its even
+targets. All relevant sieve primes are below the hard mark threshold
+\(y\), so the larger endpoint \(Y\) introduces no additional refund.
+
+\subsection{Two elementary positive polynomials}
+
+A useful finite polynomial is
+\begin{equation}\label{eq:bonf}
+ \prod_{p\in H}(1-I_p)
+ \left(1-\sum_{p\in S}I_p+\sum_{p<r\in S}I_pI_r\right).
+\end{equation}
+If \(j\) of its soft indicators are one, the parenthesis is
+\((j-1)(j-2)/2\). Thus it is nonnegative and equals one when \(j=0\).
+Its principal mean and its absolute modulus moments are obtained from
+one-dimensional sums over \(S\). For example the pair contribution to
+\(\sum_m m^{-t}(\log m)^j\) is one half of the convolution of the
+singleton moments, with the equal-prime diagonal removed.
+
+For scalable levels we use the upper Rosser polynomial. For a descending
+list of soft primes, the upper sieve tests the odd prefixes
+\begin{equation}\label{eq:rosser-physical}
+ \left(\prod_{i\le j}p_i\right)p_j^2<D.
+\end{equation}
+The lower sieve tests even prefixes. The first-failure expansion expresses
+the upper excess, and the negative of the lower excess, as sums of
+nonnegative terms. In particular every realized upper polynomial has
+the positivity required by Lemma~\ref{lem:conditioning}.
+
+We average the effective logarithms to obtain an exact continuum
+comparison. Fix the outer endpoint \(Z\), omit the hard primes, and set
+\[
+ A(x)=\prod_{\substack{p<x\\p\ \mathrm{soft}}}(1-g_p)^{-1},\qquad
+ t_p=\log Z\frac{A(p)}{A(Z)},\qquad
+ t_{p+}=\frac{t_p}{1-g_p}.
+\]
+Choose independent \(X_p\in[t_p,t_{p+}]\) with density
+\((t_p/g_p)x^{-2}\). Use the prefix tests
+\(\sum_{i\le j}X_{p_i}+2X_{p_j}<u\). Their order is the prime order,
+so each realization is a valid Rosser polynomial.
+
+\begin{lemma}[Virtual Rosser comparison]\label{lem:virtual}
+If \(X_p\ge(\log p)/\kappa\) and \(u=(\log D)/\kappa\), the averaged
+coefficients have the Rosser physical support~\eqref{eq:rosser-physical},
+absolute value at most one and their prescribed M\"obius sign. For
+\(s=u/\log Z\ge2\) in the lower case and \(s\ge1\) in the upper case, their
+principal means are bounded by the usual linear-sieve functions
+\(V(Z)f(u/\log Z)\) from below and \(V(Z)F(u/\log Z)\) from above.
+The products include the hard-prime factor. After coordinates are made
+inactive, the corresponding actual product replaces \(V(Z)\).
+\end{lemma}
+
+\begin{proof}
+The support statement follows from the lower bound on every \(X_p\)
+and the last checked prefix. Write \(V_{s,N}(x)\) for the product over
+active soft primes below \(x\), and \(V_s(x)\) for its all-active version.
+The fixed hard product cancels before normalization. In the positive
+first-failure expansion, a list ending at \(p_n\) has normalized weight
+\(\prod_i g_{p_i}\,V_{s,N}(p_n)/V_{s,N}(Z)\). Enlarging to the full
+fixed set of soft coordinates gives
+\[
+ \frac{V_{s,N}(p_n)}{V_{s,N}(Z)}
+ \le\frac{V_s(p_n)}{V_s(Z)}=\frac{\log Z}{t_{p_n}}.
+\]
+For the first
+\(n-1\) coordinates,
+\[
+ g_p\dd\mu_p=\frac{t_p}{x^2}\dd x\le\frac{\dd x}{x},
+\]
+while the last coordinate, including the product ratio, has measure
+\(\log Z\dd x/x^2\). The ordered products of distinct prime cells
+are disjoint. Enlarge their union to
+\(0<x_n<\cdots<x_1<\log Z\), retaining the prefix inequalities.
+For clarity, the first integral is \(f_1(s)=\max(0,3/s-1)\).
+The later integrals satisfy
+\[
+ sf_n(s)=\int_{\ell_n(s)}^\infty f_{n-1}(v-1)\dd v,\qquad
+ \ell_n(s)=
+ \begin{cases}s,&n\text{ even},\\ \max(s,3),&n\text{ odd}.\end{cases}
+\]
+Their even sum is \(1-f(s)\), and their odd sum is \(F(s)-1\);
+these are the positive Rosser recurrences
+of~\cite[Section~2]{BJS}. Restoring the hard factor proves the assertion.
+This argument uses the fixed outer endpoint only.
+\end{proof}
+
+For small levels the signed principal mean is evaluated directly.
+Positive even prefixes are bounded above using lower cell endpoints;
+negative odd prefixes are bounded below using upper endpoints.
+Integration over positive quantile cells preserves these inequalities.
+For large levels Lemma~\ref{lem:virtual} gives a short analytic bound.
+These are two evaluations of the same averaged polynomial.
+
+\section{One character estimate for every modulus}\label{sec:characters}
+
+\subsection{A smoothed prime series}
+
+Let \(1/2<\sigma<1\), \(d=\sigma-1/2\), and set
+\[
+ B=\sqrt{d(d+a)},\qquad s_0=\tfrac12+B>1,\qquad C=\frac a{2B}.
+\]
+For a primitive nonprincipal character of conductor \(f\), consider
+\[
+ G_\chi(s,x)=\sum_p\frac{\chi(p)}{p^s}g_x(p),\qquad s=\sigma+it.
+\]
+Under GRH it is analytic for \(\Re s>1/2\). One explicit bound is
+\begin{equation}\label{eq:smooth-G}
+ |G_\chi(\sigma+it,x)|\le
+ \frac{x^{-d}}{\log x}
+ \left\{C\log f+D(x)+C\log\left(1+\frac{|t|}{s_0+1}\right)\right\},
+\end{equation}
+where
+\begin{align}\label{eq:smooth-D}
+ D(x)&=C\left\{\log\frac{s_0+1}{2\pi}
+              +\frac1{3s_0^2}+2U(s_0)\right\}+E(x),\\
+ U(s_0)&=\frac1{s_0-1}+\frac{2(s_0-1)}{e s_0}.\nonumber
+\end{align}
+Here \(E(x)\) is the following positive prime-power and trivial-zero
+allowance. With \(K=\lceil\log x/\log2\rceil\) and
+\(\kappa_j\ge\sup_{t\ge x^{1/j}}\theta(t)/t\), take
+\begin{align}\label{eq:prime-powers}
+ E(x)={}&\sum_{j=2}^K
+  \kappa_j\frac{j\sigma}{j\sigma-1}x^{1/j-1/2}\nonumber\\
+ &+x^{-1/2}\left\{
+ \frac{\log2}{1-2^{-\sigma}}\left(1+\frac2{K\sigma-1}\right)
+ +\frac a{\sigma(\sigma+a)}+\frac12\log\left(1+\frac a\sigma\right)
+ \right\}.
+\end{align}
+The elementary choice \(\kappa_j=\log4\) always suffices. Schoenfeld's
+RH estimate~\cite{Schoenfeld} gives the sharper choice
+\(\kappa_j=1+\epsilon(\log x/j)\) in its range, where
+\(\epsilon(u)=u^2e^{-u/2}/(8\pi)\).
+
+\begin{proof}[Proof of \eqref{eq:smooth-G}]
+First take \(\Re s>1\) and apply Mellin inversion to the
+\(\Lambda\)-weighted series. The kernel at a zero \(\rho\) is
+\[
+ x^{\rho-s}\frac a{(s-\rho)(s+a-\rho)}.
+\]
+Shift the line to the left. The nontrivial zero series is absolutely
+convergent on compact subsets of \(\Re s>1/2\). If
+\(u=t-\Im\rho\), its kernel satisfies
+\[
+ \frac a{\sqrt{(d^2+u^2)((d+a)^2+u^2)}}
+ \le\frac aB\frac B{B^2+u^2}.
+\]
+Use the logarithmic derivative of the completed function at \(s_0+it\).
+The gamma factor is bounded by
+\(\Re\psi(z)\le\log|z|+1/(12(\Re z)^2)\). This follows from the
+Laplace formula for the digamma function and
+\(0<\tfrac12\coth(u/2)-1/u\le u/12\).
+Also \(|L'/L(s_0+it)|\le-\zeta'/\zeta(s_0)\le U(s_0)\): compare the
+positive unimodal sum \(\sum_{n\ge2}(\log n)n^{-s_0}\) with its integral
+and twice its maximum, and use \(\zeta(s_0)\ge1/(s_0-1)\).
+
+Integrate in the real part from \(\sigma\) to infinity. The zero
+majorant can be kept fixed and \(\int_0^\infty x^{-u}\dd u=1/\log x\).
+This replaces \(\Lambda(n)\) by \(\Lambda(n)/\log n\). Remove prime
+powers by partial summation using \(\theta(t)\le\kappa_jt\); the
+\(j\)-th power contributes the \(j\)-th summand
+of~\eqref{eq:prime-powers}. Beyond \(K\), sum the geometric bound
+\(\sum_{n\ge2}n^{-j\sigma}
+ \le2^{-j\sigma}(1+2/(j\sigma-1))\).
+Trivial zeros have spacing two; their decreasing kernel sum is at most
+its first term and half its integral, giving the last two terms of
+\eqref{eq:prime-powers}. Analytic continuation proves the asserted
+formula on the required half-plane.
+\end{proof}
+
+Two optional sharpenings involve only positive sums. An Euler sum through
+\(X\), with a uniform upper bound \(\theta(t)\le\kappa_Xt\) for
+\(t\ge X\), replaces \(U(s_0)\) by the smaller of itself and
+\begin{equation}\label{eq:euler-head}
+ \sum_{p\le X}\frac{\log p}{p^{s_0}-1}
+ +\frac{\kappa_Xs_0X^{1-s_0}/(s_0-1)-\theta(X)X^{-s_0}}
+        {1-X^{-s_0}}.
+\end{equation}
+Partial summation proves the tail. Where the RH bound applies, the
+coefficient of \(x^{1/j-1/2}\) in~\eqref{eq:prime-powers} can instead be
+bounded by
+\[
+ \frac{ja}{(j\sigma-1)(j\sigma+ja-1)}
+ +\epsilon(\log x/j)
+ \left(\frac{j\sigma}{j\sigma-1}
+       +\frac{j\sigma+ja}{j\sigma+ja-1}\right).
+\]
+To obtain this expression retain the smoothing factor in the prime-power
+sum. The main integral is a difference of two power integrals. Bound the
+variation of the two decreasing terms separately in the error integral.
+
+Combining the two cutoffs in~\eqref{eq:ramp}, with absolute values taken
+separately, gives
+\begin{equation}\label{eq:ramp-G}
+ \left|\sum_p\chi(p)p^{-\sigma-it}v(p)\right|
+ \le y^{-d}\{A_r+B_r(\log f+\ell(t))\}=:\mathcal G_f(t),
+ \qquad \ell(t)=\log(1+|t|/2).
+\end{equation}
+The coefficients \(A_r,B_r\) are the corresponding positive linear
+combinations from~\eqref{eq:smooth-G}, divided by \(1-e^{-ah}\).
+They are explicit and independent of the particular character.
+
+\subsection{A complete character mean}
+
+\begin{lemma}\label{lem:orthogonality}
+For an odd modulus \(m\) and coefficients supported on odd primes in
+\([A,B]\),
+\begin{equation}\label{eq:qmean}
+ \frac1{\varphi(m)}\sum_{\chi\bmod m}
+       \left|\sum_{A\le q\le B}c_q\chi(q)\right|^2
+ \le\left(1+\left\lfloor\frac{B-A}{2m}\right\rfloor\right)
+                      \sum_{A\le q\le B}|c_q|^2.
+\end{equation}
+The assertion allows arbitrary deletions and multipliers of modulus
+at most one in the coefficients.
+\end{lemma}
+
+\begin{proof}
+Orthogonality groups the left side by reduced residue classes. Odd
+integers in any such class have spacing \(2m\). Apply Cauchy's
+inequality in each class.
+\end{proof}
+
+All the hard primes used here are below \(z\). Fix a hard-character
+twist \(\xi\), and a physical soft modulus \(m\)
+in the upper polynomial. Retain the finite marked-prime sum
+\(Q_\chi(t)\) on \([z,N/y^2]\), with all unit restrictions from
+induction. If \(\xi\chi\) is nonprincipal, its primitive conductor is
+at most \(hm\), where \(h\) is the conductor of \(\xi\). The large
+primes exceed every sieve prime, so induction on their two series is
+exact. Therefore
+\begin{equation}\label{eq:one-modulus}
+ \frac1{\varphi(m)}
+ \sum_{\substack{\chi\bmod m\\\operatorname{cond}(\xi\chi)>1}}
+       |Q_\chi(t)|\,|R_{\xi\chi}(t)|^2
+ \le\mathcal G_{hm}(t)^2
+ \left(\frac1{\varphi(m)}\sum_{\chi\bmod m}|Q_\chi(t)|^2\right)^{1/2}.
+\end{equation}
+Only the nonprincipal subset uses the GRH bound. The quadratic mean may
+include every character because it is nonnegative. This also treats
+\(m=1\). At each physical modulus, the character product of primitive
+conductor one belongs to the ordinary mass. When \(h=m=1\), the entire
+nonprincipal group is empty.
+
+On positive prime blocks, Lemma~\ref{lem:orthogonality} supplies an upper
+bound \(\mathcal Q_m\) for the last factor. Minkowski's inequality
+allows the block norms to be added. Since \(\sqrt{1+x}\le1+\sqrt x\),
+one may also bound
+\begin{equation}\label{eq:q-two-moments}
+ \mathcal Q_m\le Q_0+Q_1m^{-1/2}.
+\end{equation}
+The numbers \(Q_0,Q_1\) depend only on positive prime-power sums in the
+blocks. They introduce no individual residue-class data.
+
+For a hard set \(H\), each possible hard primitive-conductor group has
+absolute Fourier mass \(V_H\). If a hard coordinate is inactive, the
+same bound dominates: its two groups have total multiplier
+\(2(p-2)/(p-1)\ge1\), and the conductor majorant is increasing.
+Writing \(\lambda_m\) for the physical soft coefficient, we obtain the
+single error bound
+\begin{equation}\label{eq:uniform-switch-error}
+ |\mathcal B_v-\mathcal B_{\rm pr}|
+ \le\frac{V_HN^\sigma}{4\pi}
+ \sum_m|\lambda_m|\sum_{h\mid\prod H}
+ \int_{\Reals}|\wt W_B(\sigma+it)|
+               \mathcal Q_m\mathcal G_{hm}(t)^2\dd t.
+\end{equation}
+The summand \(h=m=1\) may be omitted. The factor \(1/2\) in the
+definition of \(\mathcal B_v\) is included here.
+
+The Mellin transform
+\[
+ \wt W_B(s)=\frac{6/5}{(s+1)(s+2)(s+3)}
+\]
+has cubic decay. Its moments against \(1,\ell,\ell^2\) converge
+absolutely and are bounded by interval quadrature and an explicit
+integral tail. Mellin inversion begins on \(\Re s>1\); the analytic
+continuation in~\eqref{eq:smooth-G} and logarithmic vertical growth
+justify shifting to \(\sigma\). The marked sum stays finite throughout.
+
+The relaxed form~\eqref{eq:q-two-moments} reduces the quadratic
+polynomial~\eqref{eq:bonf} to the six
+moments \(\sum_m|\lambda_m|m^{-t}(\log m)^j\), with
+\(t\in\{0,1/2\}\) and \(0\le j\le2\). The finite certificate retains
+the slightly sharper integer part in~\eqref{eq:qmean}, summing the
+same bound over the small set of actual moduli. For the averaged Rosser
+polynomial, a positive count of its physical support supplies the same
+bound. In both cases~\eqref{eq:uniform-switch-error} is the complete
+nonprincipal estimate.
+
+\section{The ordinary switched mass}\label{sec:ordinary}
+
+Only a positive ordinary mass remains. The shared-threshold inequality
+in~\eqref{eq:shared} reduces it to an average of sharp exterior cutoffs
+\(T=ye^u\). Each cutoff can be bounded by a positive transport of
+prime-counting measure to logarithmic-integral measure.
+
+Suppose an interval of primes admits nonnegative transport distances
+\(\delta_-,\delta_+\) such that the inverse-\(\li\) image of
+\((\pi(p)-1,\pi(p)]\) lies in
+\([pe^{-\delta_-},pe^{\delta_+}]\). These intervals are disjoint and
+have \(\dd x/\log x\)-mass one. Consequently, replacing both exterior
+primes by real variables uses the lower cutoff
+\(T_0=Te^{-\delta_-}\) and the positive envelope
+\begin{equation}\label{eq:weight-envelope}
+ \overline W(v)=
+ \max_{e^{-2\delta_+}\le t/v\le e^{2\delta_-}}W_B(t).
+\end{equation}
+No sign cancellation is used in this replacement.
+
+Schoenfeld's RH bound for \(|\pi(x)-\li(x)|\) supplies equal distances
+\(\delta_- =\delta_+\)~\cite{Schoenfeld}. To verify a distance it
+suffices to check
+\[
+ \frac{\delta p e^{-\delta}}{\log p+\delta}
+    > E(p)+1,
+\]
+where \(E\) bounds the counting error; the left side bounds the
+logarithmic-integral mass traversed in either direction. The needed
+ratios decrease beyond the lower cutoff, so one endpoint suffices.
+In the finite range, B\"uthe~\cite[Theorem~2]{Buthe} gives
+\(0<\li(x)-\pi(x)\le E_B(x)\), where
+\[
+ E_B(x)=\frac{\sqrt x}{\log x}
+       \left(1.95+\frac{3.9}{\log x}+\frac{19.5}{\log^2x}\right).
+\]
+Here \(\delta_+=0\) is admissible. The verifier checks that every
+exterior prime lies in the published range before using this estimate.
+
+Write \(\mathcal B_{\rm ord}(T)=
+\frac12\sum_{q\ge z,\ r,s\ge T}W_B(qrs/N)\).
+
+For \(u=\log q/L\), \(w=1+\log v/L\) and
+\(e=\log T_0/L\), define
+\begin{equation}\label{eq:ordinary-kernel}
+ J_e(u,w)=
+ \begin{cases}
+ \displaystyle\frac1{w-u}\log\frac{w-u-e}{e},&w-u>2e,\\[4pt]
+ 0,&w-u\le2e.
+ \end{cases}
+\end{equation}
+Integrating the two real exterior variables gives, with the ordered half
+already included,
+\begin{equation}\label{eq:ordinary-bound}
+ \frac L{MN}\mathcal B_{\rm ord}(T)
+ \le\frac1M\sum_{q\ge z}\frac1q
+       \int_0^{e^{2\delta_+}}\overline W(v)
+                  J_e\left(\frac{\log q}{L},1+\frac{\log v}{L}\right)
+                  \dd v.
+\end{equation}
+Indeed the substitution \(s=Nv/(qr)\) leaves the integral
+\[
+ \frac12\int_{\log T_0}^{A-\log T_0}
+       \frac{\dd t}{t(A-t)}
+ =\frac1A\log\frac{A-\log T_0}{\log T_0},
+ \qquad A=\log(Nv/q).
+\]
+
+The kernel in~\eqref{eq:ordinary-kernel} increases in \(w-u\) in the
+parameter range used. Its ratio \((w-u-e)/e\) stays below two, which
+proves this by differentiation. Thus endpoint rectangles have a fixed
+upper direction. The integral of \(\overline W\) is explicit: its
+three pieces are a scaled increasing cubic, a constant peak, and a
+scaled decreasing cubic. The unsmoothed normalized antiderivative is
+\(6t^2-8t^3+3t^4\).
+
+The small marked primes are summed directly. Include their local
+conditioning premium by replacing \(1/q\) by
+\((q-1)/(q(q-2))\). Beyond a fixed prime prefix, partial summation and
+the explicit prime-harmonic estimates of~\cite[Lemma~16]{BJS}
+and~\cite[Lemma~3.2]{JS} apply. A useful uniform discrepancy is
+\begin{equation}\label{eq:harmonic}
+ \Delta(t)=\frac{2e^{-t/2}+9.8\cdot10^{-6}}t+e^{-t}.
+\end{equation}
+It includes a possible endpoint atom. A decreasing positive test costs
+at most its maximum times this discrepancy. The same principle bounds
+the marked-prime energies in~\eqref{eq:qmean}. For the direct recurrence,
+the replacements of \(1/p\) by \(1/(p-1)\) or \(1/(p-2)\) have an
+additional elementary convergent tail.
+
+There is also a useful direct partial-summation enclosure. Here take
+\(e=\log T/L\), without a transport shift, and put
+\[
+ H_q=\log\frac{1-2e}{\beta}+\Delta(\beta L),\qquad
+ H_r=\log\frac{1-\beta-e}{e}+\Delta(eL).
+\]
+Relative to the real integral with kernel \(J_e\), replacing the three
+prime measures incurs at most
+\begin{equation}\label{eq:ordinary-discrepancy}
+ \Delta(\beta L)J_e(\beta,1)
+ +\frac{H_q}{2e}\Delta(eL)
+ +\frac{\epsilon(eL)(3P+M/(eL))H_qH_r}{2Me}.
+\end{equation}
+For fixed \(q,r\), write \(U=N/(qr)\) and integrate
+\(W_B(s/U)/\log s\) against \(\dd(\theta(s)-s)\).
+The lower boundary and \(\int_0^1v|W_B'(v)|\dd v\) contribute at most
+\(3P\); the derivative of the reciprocal logarithm contributes
+\(M/(eL)\). The remaining reciprocal-prime test is increasing and at
+most \(1/e\), and the \(q\)-kernel is decreasing. Layer cake gives
+the first two terms. Retaining an exact initial \(q\)-sum replaces
+the first discrepancy by its value at the start of the remaining tail.
+Thus either this enclosure or~\eqref{eq:ordinary-bound} can be used.
+
+Average the chosen enclosure over the positive law of the threshold
+in~\eqref{eq:shared}, and include the marked-prime premium. If the
+result is \(m_0\), the all-active principal charge is
+\begin{equation}\label{eq:principal-charge}
+ C=\frac{P_0m_0}{2V(z)}.
+\end{equation}
+The outer factor \(1/2\) here is the external switching factor
+\(L/2\). The ordered half was already included
+in~\eqref{eq:ordinary-bound}. Lemma~\ref{lem:conditioning} and
+\eqref{eq:refund} make this one charge uniform in the target.
+
+On the infinite range, one can bound the radial endpoint by one and
+drop the two ramp factors. For \(z=N^\beta\), \(y=N^\eta\), the
+ordinary main integral then reduces to
+\begin{equation}\label{eq:ordinary-ray}
+ I(\beta,\eta)=\int_\beta^{1-2\eta}
+       \frac1{u(1-u)}\log\frac{1-u-\eta}{\eta}\dd u.
+\end{equation}
+Partial summation bounds the three replacement errors by fixed multiples
+of \(\Delta(\beta L)\), \(\Delta(\eta L)\) and
+\(\epsilon(\eta L)\). All are decreasing at the starting point of the
+ray. This supplies an analytic upper envelope for the same ordinary
+mass without further subdivisions in~\(L\).
+
+\section{A continuous positivity certificate}\label{sec:certificate}
+
+The numerical task now has one form. Let \(A\) be the direct lower
+coefficient in~\eqref{eq:direct-alpha}, let \(C\) be the ordinary charge
+in~\eqref{eq:principal-charge}, and let \(E\) be the right side
+of~\eqref{eq:uniform-switch-error} multiplied by
+\(L/(2MNV(z))\). It is sufficient to prove
+\begin{equation}\label{eq:positivity}
+ A-C-E\ge\varepsilon>0.
+\end{equation}
+The replacement of \(V_z(N)\) by \(V(z)\) in the error is in the
+upper direction. The principal term uses~\eqref{eq:refund}, or a direct
+upper bound for the entire target factor.
+
+\begin{proposition}\label{prop:certificate}
+For every even \(N\ge4\cdot10^{18}\), the common weights and cutoff
+rules in Appendix~\ref{app:verification} satisfy~\eqref{eq:positivity}
+with \(\varepsilon=10^{-3}\).
+\end{proposition}
+
+\begin{proof}
+On the compact range, the direct recurrence, the nonnegative upper
+polynomial and the character estimate are evaluated on closed enclosures
+of the target logarithm. All entries are bounded in the adverse
+direction over the entire enclosure. The integer and interval
+arithmetic procedures, their continuous-coverage checks, and the
+resulting margins are specified in the appendix.
+
+For the infinite range, keep the same selector and upper polynomial,
+and use a virtual lower Rosser sieve on the direct expression. Its
+principal coefficient is bounded below by
+\begin{equation}\label{eq:ray-direct-main}
+ f\left(\frac{\alpha}{\kappa\beta}\right)
+ -\frac12\EE\int_\beta^{\eta+U/L}
+     F\left(\frac{\alpha/\kappa-u}{\beta}\right)\frac{\dd u}{u},
+\end{equation}
+up to the decreasing prime-harmonic discrepancy. The direct level is
+\(N^\alpha\). For a mark at \(u=\log q/L\), the available virtual level
+is \((\alpha-u)L/\kappa\ge(\alpha/\kappa-u)L\); the decrease of \(F\)
+therefore gives the displayed upper charge. The expectation uses the
+same law of \(U\) as the ramp;
+it can be bounded by the integral up to \(\eta\) and the largest tail
+integrand multiplied by \(\EE U/L\). Both \(f\) and the marked integral
+are explicit one-dimensional integrals in the range used.
+
+The square marks do not require additional Rosser moduli. Their
+absolute cost is at most \(PLN/(2(z-1))\); the ordered diagonal costs
+at most \(PLN/(y-1)\). Since \(y\ge2z-1\), their sum is at most
+\(PLN/(z-1)\). Add the unit and false-source debits of
+Lemma~\ref{lem:selector}. Thus all marked moduli in the following
+count carry only one first-power mark.
+
+Here is a uniform bound for all the remaining character coefficients.
+Take the fixed hard product \(H_0\). For the upper and lower Rosser
+supports, the last checked prefix, with at most one smaller prime
+appended, gives a physical modulus bound \(m\le\rho D\), for a fixed
+\(\rho<1\). The singleton lower list and the empty marked list satisfy
+the same bound at the selected starting point. An unmarked modulus
+has no prime factor at least \(z\); a marked modulus has exactly one,
+which recovers its mark uniquely. Their supports are therefore
+disjoint. Writing \(\delta=\varphi(2H_0)/(2H_0)\), direct counting in
+one period gives
+\begin{equation}\label{eq:coarse-support}
+ \#\{m\le X:(m,2H_0)=1\}\le\delta X+2,\qquad
+ \sum_{\substack{m\le X\\(m,2H_0)=1}}\frac1{\sqrt m}
+ \le2\delta\sqrt X+2.
+\end{equation}
+
+The direct character error is consequently a fixed linear combination
+of \(L e^{(\alpha-1/2)L}\), \(L^2e^{(\alpha-1/2)L}\) and more rapidly
+decreasing terms. In~\eqref{eq:uniform-switch-error}, use
+\[
+ \mathcal Q_m\le z^{1/2-\sigma}\sqrt{H_q}
+       \left(1+\sqrt{\frac{N}{2my^2}}\right),\qquad
+ H_q=\log\frac{1-2\eta}{\beta}+\Delta(\beta L_0),
+\]
+where \(L_0\) is the starting point of the half-line.
+The two counts in~\eqref{eq:coarse-support} give an analogous finite
+sum of \(L^2e^{-cL}\) with \(c>0\). The smooth prime-series coefficients
+are bounded at the starting point of the half-line. The ordinary
+term uses~\eqref{eq:ordinary-ray}, its decreasing replacement errors,
+and the virtual upper function \(F\).
+
+Every subtracted allowance is nonincreasing, or uniformly bounded by
+its left-endpoint majorant; the unmarked value of \(f\) is constant.
+In particular,
+\(L^j e^{-cL}\) decreases for \(L\ge j/c\), and the other
+discrepancies decrease directly. Thus one interval evaluation of three
+one-dimensional integrals proves~\eqref{eq:positivity} on the whole
+half-line. The full scalar expressions and their endpoint enclosures
+appear in the verifier. Their common margin exceeds the value asserted
+in the proposition.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The published binary Goldbach verification~\cite{OSP} proves existence
+through \(4\cdot10^{18}\). Proposition~\ref{prop:certificate} and
+Lemma~\ref{lem:selector} give, at and above that point,
+\[
+ PLR_2(N)\ge10^{-3}MN V_z(N).
+\]
+The product estimate in the appendix gives
+\(V_z(N)\ge V(z)\ge0.58/(\beta L)\).
+With the fixed values of \(\beta,M,P\), this implies the stated
+quantitative bound.
+\end{proof}
+
+\clearpage
+\appendix
+\section{Verification}\label{app:verification}
+
+\subsection{Common parameters and scope}
+
+All decimal constants in the program denote exact rationals before
+elementary functions are enclosed. The selector and Mellin parameters
+throughout the analytic proof are
+\[
+ (\beta,\eta,a,h,\sigma,\kappa)
+ =\left(\frac9{100},\frac{167}{500},5,\frac25,\frac23,
+              \frac{5001}{5000}\right).
+\]
+In particular \(z=N^\beta\), \(y=N^\eta\), \(Y=ye^h\), and \(y^3>N\).
+The compact beginning uses~\eqref{eq:bonf} with hard primes
+\(\{3,5,7,11\}\) and soft primes below \(N^{23/200}\). The continuation
+uses the averaged upper Rosser polynomial with hard primes
+\(\{3,5,11\}\) and fixed outer endpoint \(y\). For each numerical
+interval \([L_0,L_1]\subset[50,92]\), its physical level is fixed at
+\(D_B=\exp(11L_0/25-4)\). Thereafter the level is
+\(D_B=e^{-4}N^{11/25}\).
+Every sieve prime is below \(y\). The lower Rosser level on the infinite
+range is \(D_A=N^{49/100}\).
+
+There are 20 intervals in the first range and 209 in the continuation.
+They cover the full compact range continuously. For the infinite
+range, \(H_0=165\), \(\delta=8/33\), and \(\rho=17/361\) in
+\eqref{eq:coarse-support}. If \(t\) is the last checked soft prime,
+the physical modulus is at most \(D/t^2\), or \(Dp/t^2\) with the
+next soft prime \(p<t\). For \(t=7,13,17,19\), the largest ratios
+are \(1/49,7/169,13/289,17/361\); for \(t\ge23\) the ratio is
+less than \(1/23\). The exceptional empty and singleton lists
+are checked separately by the program.
+
+The following margins all use the same unit \(MNV_z(N)\). They are
+deliberately rounded down; the program reports the more precise values.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Range of \(L=\log N\) & Verification & Lower margin\\
+\midrule
+\([\log(4\cdot10^{18}),50]\) & Positive quadratic upper sieve & \(>0.004\)\\
+\([50,1500]\) & Averaged Rosser upper sieve & \(>0.001\)\\
+\([1500,\infty)\) & One monotone envelope & \(>0.01\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The source constants in~\eqref{eq:source-bound} are
+\[
+ (c_1,c_0,c_P)=(0.101419,0,0.082).
+\]
+Their pre-deletion intercepts are less than \(-0.005490\) and
+\(0.080613\). For \(L\ge42.83\), \(Y\le N^{0.45}\), the filtration,
+shifted line and trivial residue together cost less than
+\(0.000333\sqrt N\). On the compact range, every character used in a
+nontrivial direct base has \(\log f\le2000\). On the ray use
+\(\log f\le\log165+0.49L\); the same normalized errors decrease there.
+The program rederives these enclosures from the formulas in
+Section~\ref{sec:direct}.
+
+\subsection{Prime products and moving intervals}
+
+The program checks
+\[
+ V(x)\log x\ge0.58\ (x\ge41),\qquad
+ V(x)\log x\ge0.738\ (x\ge10^4).
+\]
+For the first estimate multiply the finite product below 41, then use
+\(\Delta(\log41)+2/(41-3)\) for the logarithm of the tail correction.
+The second is the same calculation at \(10^4\).
+
+The virtual-support comparison is verified at the finite anchor
+\(T=1090697\). Between consecutive primes, \((\log x)V(x)\) increases,
+so only the values immediately before primes need to be tested. The
+program checks that all such endpoints from 13 to \(T\) are bounded
+by the endpoint at \(T\). Below 13 it includes the adjustments for
+omitting 3 and 11. For \(T\le u<Z\),
+\[
+ \log\left\{\frac{V_s(u)}{V_s(Z)}
+                    \frac{\log u}{\log Z}\right\}
+ \le\Delta(\log T)+\frac2{T-3}<\log\kappa .
+\]
+Indeed
+\(-\log(1-1/(p-1))\le1/p+2/((p-1)(p-2))\);
+the nonlinear part is bounded by its telescoping integer sum.
+Joining at \(T\) proves \(X_p\ge\log p/\kappa\) for every required
+outer endpoint. The additional hard prime 5 can only improve the
+product ratio.
+
+In the first range the actual prime sets change at the natural cells
+\[
+ \frac{\log p}{\beta}<L\le\frac{\log p'}{\beta},
+\]
+where \(p,p'\) are successive primes. On that cell the fixed integer
+representative \(z_*=p+1\) gives exactly the same sieve and marked-prime
+sets as \(z=N^\beta\). Each true cell is covered by outward-rounded
+numerical intervals carrying that representative. At the upper boundary
+the left cell applies. The verifier checks the coverage of each true
+cell, including its endpoints, before joining the cells.
+Thus rounding an enclosure across a boundary makes no assertion that
+the two sieve products are equal beyond their assigned true cell.
+
+The prime-counting transport uses B\"uthe's bound only when
+\(p\le N/(z_*T)<10^{19}\) on the original triple support.
+Take \(z_*=z\) when no integer representative is used.
+For \(b=\inf\log T\), the one-sided distance used is
+\[
+ \delta_-=1.01\left[
+ \left(1.95+\frac{3.9}b+\frac{19.5}{b^2}\right)e^{-b/2}
+ +be^{-b}\right],\qquad\delta_+=0.
+\]
+Both terms decrease for \(b>10\), and
+\(1.01e^{-\delta_-}>1\). Hence the mass between \(pe^{-\delta_-}\)
+and \(p\) exceeds the counting error plus one. Only after this
+transport is the real integral enlarged.
+
+\subsection{Ordinary mass on a whole interval}
+
+For a threshold offset \(t\ge0\) and a target interval \([L_0,L_1]\),
+put \(e=\eta+t/L_1\), \(Z=\beta L_0\), \(E=eL_0\),
+\(C_*=250000\), and \(u_*=\max(\beta,\log C_*/L_1)\).
+In~\eqref{eq:ordinary-discrepancy} evaluate \(H_q,H_r\) and the
+discrepancies at these lower endpoints. A principal mass enclosure,
+before the marked-prime premium, is
+\begin{align*}
+ &\frac1M\int_0^1 W_B(v)
+ \left\{\sum_{e^Z\le p<C_*}\frac{J_e(\log p/L_1,w)}p
+       +\int_{u_*}^{1-2e}J_e(u,w)\frac{\dd u}u\right\}\dd v\\
+ &\quad+\Delta(\max(Z,\log C_*))J_e(u_*,1)
+       +\frac{H_q}{2e}\Delta(E)
+       +\frac{\epsilon(E)(3P+M/E)H_qH_r}{2Me},
+       \qquad w=1+\frac{\log v}{L_1}.
+\end{align*}
+An integral with an empty support is zero. The true threshold is at
+least \(N^e\), and increasing \(w\), decreasing \(\log p/L\), or
+enlarging the initial prime sum increases the mass. Radial cells use
+the exact antiderivative given in Section~\ref{sec:ordinary};
+logarithmic tail cells use their exact \(\dd u/u\) mass. Multiply by
+at most \(1+1/(e^Z-2)\) for the marked-prime premium.
+
+The exact prime prefix and the lower prime-harmonic bound imply
+\[
+ V(y)\log y\le V(C_*)\log C_*
+ \exp\left\{\frac{2}{\sqrt{C_*}\log C_*}
+       +\frac{0.000006836}{\log C_*}
+       +\frac{0.000002964}{\eta L_0}\right\}.
+\]
+The denominator \(V(z)\) is bounded below at an integer strictly above
+\(e^{\beta L_1}\). Beyond the prefix the uniform harmonic product bound
+is used. The upper Rosser polynomial keeps its fixed outer endpoint
+\(y\) throughout the threshold average. When the implementation uses
+\(eL_0\) instead of \(\eta L_0\) in the last anchor error, its extra
+factor of at least \(1.00001\) dominates the whole change, since
+\(\exp(0.000002964/(\eta L_0))<1.00001\).
+
+\subsection{Interval evaluation}
+
+The compact direct certificate implements~\eqref{eq:buchstab} with
+integer gaps and an outward exponential tail
+in~\eqref{eq:positive-exp}. Its only Selberg denominators are the two
+bounds in Lemma~\ref{lem:selberg}. For wide intervals, the modulus
+coordinate is relative: \(\log d/L\le u\). If
+\[
+ r_0=\min\left(\eta L_0-\log2,\,
+                  \frac{(1-u)L_0-\log L_0}{2}\right),
+\]
+then, for the chosen radius and \(J_H=\sum_{p\in H}\log p/(p-1)\),
+\[
+ \frac{V_HG_H(R)}{L}\ge
+ \frac{\max(V_Hr_0,r_0-J_H)}{L_0}.
+\]
+This follows because \((\log L)/L\) decreases. The numerator in the
+large-sieve error is bounded at \(L_0\) as well.
+At every intermediate cutoff \(N^v\), the upper cap can use
+\(J_H\le vL\). The latter bound follows by summing odd primes through
+a finite anchor and applying partial summation with
+\(|\theta(t)-t|\le\sqrt t\log^2t/(8\pi)\) to the tail.
+
+An increasing upper mark profile is a sum of positive jumps. Each
+jump at \(u\) multiplies a reciprocal-prime interval
+\([N^u,N^\eta e^U)\). Through the finite prime prefix, its discrepancy
+is bounded at the prime endpoints of the moving interval; beyond the
+prefix use~\eqref{eq:harmonic}. Summing the positive jumps, and then
+averaging over \(U\), proves the implemented mark enclosure. This
+retains the dependence of both endpoints on \(L\).
+
+The same nondecreasing profile can instead be evaluated at
+\(\log p/L_0\). Sum \(1/(p-1)\) through the prime prefix, starting
+at \(e^{\beta L_0}\) and using the ramp base \(e^{\eta L_1}\).
+Above the prefix, integrate against \(\dd t/t\) and add
+\[
+ \left\{\Delta(a_0)+\frac1{e^{a_0}-1}\right\}\sup H,
+ \qquad a_0=\max(\beta L_0,\log250000),
+\]
+where \(H\) is the upper mark profile. The second term is the
+telescoping integer bound for \(1/(p(p-1))\). Prove this for each
+sharp cutoff and then average positively. The program uses the smaller
+of these two scalar bounds for the same recurrence.
+
+For the Rosser support count, round each \(\log p\) down to a fixed
+positive grid. Process the prime cells in decreasing order. A state
+records its total rounded logarithm and the parity of the number of
+chosen primes. Selecting \(k\) primes from a cell of cardinality at
+most \(n\) has weight at most \(\binom nk\). Check the last required
+odd prefix within that cell; all earlier ones there are weaker. Every
+operation in this two-parity recurrence is nonnegative. Rounded-down
+logs enlarge the admissible support. If the grid width is \(d_0\),
+the true total logarithm is at most
+\(\log7/(\log7-d_0)\) times the rounded total.
+These facts give directed modulus buckets for
+\eqref{eq:uniform-switch-error}. At large levels the two elementary
+counts~\eqref{eq:coarse-support} replace the bucket calculation.
+
+The ordinary mean of the averaged polynomial is enclosed by positive
+quantile cells: lower effective logarithms bound the even terms above;
+upper logarithms bound the odd terms below. Small exact rational
+enumerations independently check this recursion. The prime-cell
+counter and its two-parity recurrence are also compared with direct
+enumeration on small supports.
+
+\clearpage
+\subsection{Reproduction}
+
+Run
+\[
+ \texttt{python3 anc/verify.py}
+\]
+from the extracted source directory. The program checks the common
+analytic constants, regenerates the finite and middle interval bounds,
+checks their continuous coverage, and verifies the infinite envelope.
+It reconstructs the primes and support bounds that it uses. The
+published binary Goldbach computation is an external input.
+
+The implementation requires Python, NumPy, and mpmath. The signed principal
+evaluator uses Python integers for fixed-point arithmetic.
+
+The ancillary files contain the numerical specification and the
+implementation, together with the recorded output of a complete run of the earlier C++ implementation.
+Integer recurrences round upward, Decimal elementary functions have
+explicit guards, array operations round outward, and the scalar
+half-line integrals use interval arithmetic. The positivity assertions
+are applied to lower endpoints after both upper charges have been
+subtracted. The program is a numerical verifier of the stated
+inequalities; the analytic implications are the lemmas in this paper.
+
+\section*{Acknowledgment}
+The author used OpenAI's GPT-6.2 Astra to develop and review the proofs.
+
+\begin{thebibliography}{99}\small\raggedright\setlength{\itemsep}{1pt}
+\bibitem{Chen} J. R. Chen.
+On the representation of a larger even integer as the sum of a prime and
+the product of at most two primes.
+\emph{Scientia Sinica} \textbf{16} (1973), 157--176.
+
+\bibitem{BJS} M. Bordignon, D. R. Johnston and V. Starichkova.
+\href{https://doi.org/10.1142/S1793042125501192}{An explicit version of
+Chen's theorem and the linear sieve}.
+\emph{International Journal of Number Theory} \textbf{21} (2025),
+2497--2572.
+
+\bibitem{BS} M. Bordignon and V. Starichkova.
+\href{https://doi.org/10.1007/s11139-024-00866-x}{An explicit version of
+Chen's theorem assuming the Generalized Riemann Hypothesis}.
+\emph{The Ramanujan Journal} \textbf{64} (2024), 1213--1242.
+
+\bibitem{Hubbard} S. Hubbard.
+\href{https://hexagonmath.org/2610.00560v4}{A lower explicit threshold
+for Chen's theorem under GRH}.
+Hexagon preprint 2610.00560v4 (2026).
+
+\bibitem{OSP} T. Oliveira e Silva, S. Herzog and S. Pardi.
+\href{https://doi.org/10.1090/S0025-5718-2013-02787-1}{Empirical
+verification of the even Goldbach conjecture and computation of prime
+gaps up to \(4\cdot10^{18}\)}.
+\emph{Mathematics of Computation} \textbf{83} (2014), 2033--2060.
+
+\bibitem{JS} D. R. Johnston and V. V. Starichkova.
+\href{https://doi.org/10.1007/s10474-025-01572-w}{Some explicit results
+on the sum of a prime and an almost prime}.
+\emph{Acta Mathematica Hungarica} \textbf{177} (2025), 163--192.
+
+\bibitem{MV} H. L. Montgomery and R. C. Vaughan.
+\href{https://doi.org/10.1112/S0025579300004708}{The large sieve}.
+\emph{Mathematika} \textbf{20} (1973), 119--134.
+
+\bibitem{Buthe} J. B\"uthe.
+\href{https://doi.org/10.1090/mcom/3264}{An analytic method for bounding
+\(\psi(x)\)}.
+\emph{Mathematics of Computation} \textbf{87} (2018),~1991--2009.
+
+\bibitem{Schoenfeld} L. Schoenfeld.
+\href{https://doi.org/10.1090/S0025-5718-1976-0457374-X}{Sharper bounds
+for the Chebyshev functions \(\theta(x)\) and \(\psi(x)\). II}.
+\emph{Mathematics of Computation} \textbf{30} (1976), 337--360.
+
+\bibitem{LLS} Y. Lamzouri, X. Li and K. Soundararajan.
+\href{https://doi.org/10.1090/S0025-5718-2015-02925-1}{Conditional bounds
+for the least quadratic non-residue and related problems}.
+\emph{Mathematics of Computation} \textbf{84} (2015), 2391--2412.
+\end{thebibliography}
+\end{document}
