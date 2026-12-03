@@ -11,7 +11,7 @@ open NativeCuts (Cut Clock)
 open MarkTree (Site)
 open NativeSchedule (Plan Reading Layout)
 open NativePhysicalCalendar (Addressing)
-open NativeArchiveIndex (Tables Agrees)
+open NativeArchiveIndex (Tables Agrees Dispatch)
 open ClosedPhysicalRoot (Book Ports)
 open PhysicalBusiness (GraphRows)
 
@@ -66,17 +66,35 @@ private theorem work_routed (compare : DecidableLE ℝ) (addrRoot : Vector Nat d
 
 /-- Run the physical callback once, use its local offers in the existing
 machine update, and use its new global writes for the archive index. -/
-def act (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) {tree : MarkTree.Tree ℝ}
-    (loc : Addressing A T tree) (rows : GraphRows g point) (leaf : Site tree) (handle : A)
+def actWith (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) {tree : MarkTree.Tree ℝ}
+    (loc : Addressing A T tree) {rows : GraphRows g point} (dispatch : Dispatch loc.ports rows)
+    (leaf : Site tree) (handle : A)
     (cuts : Site tree → Cut ℝ) (fire : ProxyCalendar.Fire) (state : State A T tree r d) : State A T tree r d :=
   let base := state.1
-  let result := NativeArchiveIndex.work compare addrRoot loc.ports rows (NativePhysicalCalendar.cutsFor loc cuts)
+  let result := NativeArchiveIndex.workWith compare addrRoot dispatch (NativePhysicalCalendar.cutsFor loc cuts)
     handle fire.key base.book state.2
-  let sample := result.book.samples.head (by simp [result,NativeArchiveIndex.work])
+  let sample := result.book.samples.head (by simp [result,NativeArchiveIndex.workWith])
   let reading : Reading tree := ⟨sample.1,leaf,cuts⟩
   let next := {base.machine with body := result.book, finished := fun a => a == handle || base.machine.finished a}
   (⟨result.localRows.foldl WindowExhaustion.update next,
     ⟨handle,reading,base.book.physical,sample.2⟩ :: base.samples⟩,result.tables)
+
+abbrev act (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) {tree : MarkTree.Tree ℝ}
+    (loc : Addressing A T tree) (rows : GraphRows g point) (leaf : Site tree) (handle : A)
+    (cuts : Site tree → Cut ℝ) (fire : ProxyCalendar.Fire) (state : State A T tree r d) :=
+  actWith compare addrRoot loc (Dispatch.reference loc.ports rows) leaf handle cuts fire state
+
+theorem actWith_eq (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) {tree : MarkTree.Tree ℝ}
+    (loc : Addressing A T tree) {rows : GraphRows g point} (dispatch : Dispatch loc.ports rows)
+    (leaf : Site tree) (handle : A) (cuts : Site tree → Cut ℝ) (fire : ProxyCalendar.Fire)
+    (state : State A T tree r d) :
+    actWith compare addrRoot loc dispatch leaf handle cuts fire state =
+      act compare addrRoot loc rows leaf handle cuts fire state := by
+  have exactWork := NativeArchiveIndex.workWith_eq compare addrRoot dispatch
+    (NativePhysicalCalendar.cutsFor loc cuts) handle fire.key state.1.book state.2
+  unfold actWith
+  simp only [exactWork]
+  rfl
 
 theorem act_projection (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) {tree : MarkTree.Tree ℝ}
     (loc : Addressing A T tree) (rows : GraphRows g point) (leaf : Site tree) (handle : A)
@@ -104,14 +122,14 @@ theorem act_valid (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) {tree : 
 /-- Traverse the very same typed timing plan. An unresolved leaf does not
 touch the index. At a real fired leaf the indexed physical callback runs
 with that leaf's inherited native cuts. -/
-def runPlan (compare : DecidableLE ℝ) (addrRoot : Vector Nat d)
-    {full : MarkTree.Tree ℝ} (loc : Addressing A T full) (rows : GraphRows g point) :
+def runPlanWith (compare : DecidableLE ℝ) (addrRoot : Vector Nat d)
+    {full : MarkTree.Tree ℝ} (loc : Addressing A T full) {rows : GraphRows g point} (dispatch : Dispatch loc.ports rows) :
     {tree : MarkTree.Tree ℝ} → {lo : ℝ} → {hi : Cut ℝ} → Plan (NativePhysicalCalendar.State A T full) tree lo hi →
       (Site tree → Site full) → ((Site tree → Cut ℝ) → Site full → Cut ℝ) → Nat → State A T full r d →
       State A T full r d × List (Reading tree)
   | _,_,_,.skip _,_,_,_,state => (state,[])
   | _,_,_,.choose _ current,embed,lift,serial,state =>
-    runPlan compare addrRoot loc rows (current state.1) embed lift serial state
+    runPlanWith compare addrRoot loc dispatch (current state.1) embed lift serial state
   | _,lo,hi,.leaf m _ _,embed,lift,serial,state => by
     classical
     let leaf := embed (.vertex m)
@@ -122,21 +140,80 @@ def runPlan (compare : DecidableLE ℝ) (addrRoot : Vector Nat d)
         let fire := ClosedPhysicalRoot.event loc.ports handle (state.1.machine.key handle) state.1.book.next
         if NativeSchedule.Contains lo hi fire.key then
           let event := {fire with serial := serial}
-          (act compare addrRoot loc rows leaf handle (lift (fun _ => hi)) event state,
+          (actWith compare addrRoot loc dispatch leaf handle (lift (fun _ => hi)) event state,
             [⟨event,.vertex m,fun _ => hi⟩])
         else (state,[])
   | _,_,_,.cell cell lhs rhs,embed,lift,serial,state =>
-    let early := runPlan compare addrRoot loc rows lhs (embed ∘ Site.left)
+    let early := runPlanWith compare addrRoot loc dispatch lhs (embed ∘ Site.left)
       (fun c => lift (PhysicalBusiness.leftView cell c)) serial state
-    let late := runPlan compare addrRoot loc rows rhs (embed ∘ Site.right)
+    let late := runPlanWith compare addrRoot loc dispatch rhs (embed ∘ Site.right)
       (fun c => lift (PhysicalBusiness.rightView cell c)) (serial+early.2.length) early.1
     (late.1,early.2.map (NativeSchedule.fromLeft cell) ++ late.2.map (NativeSchedule.fromRight cell))
   | _,_,_,.within _ inner _,embed,lift,serial,state =>
-    runPlan compare addrRoot loc rows inner embed lift serial state
+    runPlanWith compare addrRoot loc dispatch inner embed lift serial state
   | _,_,_,.next first _ last,embed,lift,serial,state =>
-    let early := runPlan compare addrRoot loc rows first embed lift serial state
-    let late := runPlan compare addrRoot loc rows last embed lift (serial+early.2.length) early.1
+    let early := runPlanWith compare addrRoot loc dispatch first embed lift serial state
+    let late := runPlanWith compare addrRoot loc dispatch last embed lift (serial+early.2.length) early.1
     (late.1,early.2++late.2)
+
+theorem runPlanWith_exact (compare : DecidableLE ℝ) (addrRoot : Vector Nat d)
+    {full tree : MarkTree.Tree ℝ} (loc : Addressing A T full) {rows : GraphRows g point}
+    (dispatch : Dispatch loc.ports rows) (registered : RegisteredRows addrRoot rows) {lo : ℝ} {hi : Cut ℝ}
+    (plan : Plan (NativePhysicalCalendar.State A T full) tree lo hi) (embed : Site tree → Site full)
+    (lift : (Site tree → Cut ℝ) → Site full → Cut ℝ) (serial : Nat) (state : State A T full r d)
+    (valid : Valid addrRoot state.1.book state.2) :
+    let out := runPlanWith compare addrRoot loc dispatch plan embed lift serial state
+    (out.1.1,out.2)=NativeSchedule.run (NativePhysicalCalendar.decorate loc rows plan embed lift) serial state.1 ∧
+      Valid addrRoot out.1.1.book out.1.2 := by
+  classical
+  induction plan generalizing serial state with
+  | skip bounds => exact ⟨rfl,valid⟩
+  | choose bounds current ih => exact ih state.1 embed lift serial state valid
+  | @leaf m lo hi bounds original =>
+    cases assigned : loc.handle (embed (.vertex m)) with
+    | none => simpa [runPlanWith,NativePhysicalCalendar.decorate,NativeSchedule.run,assigned] using
+        (show (state.1,([] : List (Reading (.vertex m))))=(state.1,[]) ∧
+          Valid addrRoot state.1.book state.2 from ⟨rfl,valid⟩)
+    | some handle =>
+      by_cases done : state.1.machine.finished handle=true
+      · simp [runPlanWith,NativePhysicalCalendar.decorate,NativeSchedule.run,NativePhysicalCalendar.leafAction,
+          assigned,done,valid]
+      · let f := ClosedPhysicalRoot.event loc.ports handle (state.1.machine.key handle) state.1.book.next
+        by_cases inside : NativeSchedule.Contains lo hi f.key
+        · have expected := act_valid compare addrRoot loc rows registered (embed (.vertex m)) handle
+            (lift (fun _ => hi)) {f with serial := serial} state valid
+          simpa [runPlanWith,NativePhysicalCalendar.decorate,NativeSchedule.run,NativePhysicalCalendar.leafAction,
+            assigned,done,←show f=ClosedPhysicalRoot.event loc.ports handle (state.1.machine.key handle) state.1.book.next from rfl,
+            inside,actWith_eq,act_projection] using expected
+        · simp [runPlanWith,NativePhysicalCalendar.decorate,NativeSchedule.run,NativePhysicalCalendar.leafAction,
+            assigned,done,←show f=ClosedPhysicalRoot.event loc.ports handle (state.1.machine.key handle) state.1.book.next from rfl,
+            inside,valid]
+  | @cell l r cell lhs rhs il ir =>
+    let takeL := embed ∘ Site.left
+    let takeR := embed ∘ Site.right
+    let cutsL := fun c => lift (PhysicalBusiness.leftView cell c)
+    let cutsR := fun c => lift (PhysicalBusiness.rightView cell c)
+    let early := runPlanWith compare addrRoot loc dispatch lhs takeL cutsL serial state
+    obtain ⟨first,continued⟩ := il takeL cutsL serial state valid
+    obtain ⟨last,correct⟩ := ir takeR cutsR (serial+early.2.length) early.1 continued
+    refine ⟨?_,correct⟩
+    simp only [runPlanWith,NativePhysicalCalendar.decorate,NativeSchedule.run]
+    rw [←first,←last]
+  | within lower inner upper ih => exact ih embed lift serial state valid
+  | next first gap last il ir =>
+    let early := runPlanWith compare addrRoot loc dispatch first embed lift serial state
+    obtain ⟨left,continued⟩ := il embed lift serial state valid
+    obtain ⟨right,correct⟩ := ir embed lift (serial+early.2.length) early.1 continued
+    refine ⟨?_,correct⟩
+    simp only [runPlanWith,NativePhysicalCalendar.decorate,NativeSchedule.run]
+    rw [←left,←right]
+
+abbrev runPlan (compare : DecidableLE ℝ) (addrRoot : Vector Nat d)
+    {full tree : MarkTree.Tree ℝ} (loc : Addressing A T full) (rows : GraphRows g point)
+    {lo : ℝ} {hi : Cut ℝ} (plan : Plan (NativePhysicalCalendar.State A T full) tree lo hi)
+    (embed : Site tree → Site full) (lift : (Site tree → Cut ℝ) → Site full → Cut ℝ)
+    (serial : Nat) (state : State A T full r d) :=
+  runPlanWith compare addrRoot loc (Dispatch.reference loc.ports rows) plan embed lift serial state
 
 theorem runPlan_exact (compare : DecidableLE ℝ) (addrRoot : Vector Nat d)
     {full tree : MarkTree.Tree ℝ} (loc : Addressing A T full) (rows : GraphRows g point)
@@ -146,49 +223,8 @@ theorem runPlan_exact (compare : DecidableLE ℝ) (addrRoot : Vector Nat d)
     (valid : Valid addrRoot state.1.book state.2) :
     let out := runPlan compare addrRoot loc rows plan embed lift serial state
     (out.1.1,out.2)=NativeSchedule.run (NativePhysicalCalendar.decorate loc rows plan embed lift) serial state.1 ∧
-      Valid addrRoot out.1.1.book out.1.2 := by
-  classical
-  induction plan generalizing serial state with
-  | skip bounds => exact ⟨rfl,valid⟩
-  | choose bounds current ih => exact ih state.1 embed lift serial state valid
-  | @leaf m lo hi bounds original =>
-    cases assigned : loc.handle (embed (.vertex m)) with
-    | none => simpa [runPlan,NativePhysicalCalendar.decorate,NativeSchedule.run,assigned] using
-        (show (state.1,([] : List (Reading (.vertex m))))=(state.1,[]) ∧
-          Valid addrRoot state.1.book state.2 from ⟨rfl,valid⟩)
-    | some handle =>
-      by_cases done : state.1.machine.finished handle=true
-      · simp [runPlan,NativePhysicalCalendar.decorate,NativeSchedule.run,NativePhysicalCalendar.leafAction,
-          assigned,done,valid]
-      · let f := ClosedPhysicalRoot.event loc.ports handle (state.1.machine.key handle) state.1.book.next
-        by_cases inside : NativeSchedule.Contains lo hi f.key
-        · have expected := act_valid compare addrRoot loc rows registered (embed (.vertex m)) handle
-            (lift (fun _ => hi)) {f with serial := serial} state valid
-          simpa [runPlan,NativePhysicalCalendar.decorate,NativeSchedule.run,NativePhysicalCalendar.leafAction,
-            assigned,done,←show f=ClosedPhysicalRoot.event loc.ports handle (state.1.machine.key handle) state.1.book.next from rfl,
-            inside,act_projection] using expected
-        · simp [runPlan,NativePhysicalCalendar.decorate,NativeSchedule.run,NativePhysicalCalendar.leafAction,
-            assigned,done,←show f=ClosedPhysicalRoot.event loc.ports handle (state.1.machine.key handle) state.1.book.next from rfl,
-            inside,valid]
-  | @cell l r cell lhs rhs il ir =>
-    let takeL := embed ∘ Site.left
-    let takeR := embed ∘ Site.right
-    let cutsL := fun c => lift (PhysicalBusiness.leftView cell c)
-    let cutsR := fun c => lift (PhysicalBusiness.rightView cell c)
-    let early := runPlan compare addrRoot loc rows lhs takeL cutsL serial state
-    obtain ⟨first,continued⟩ := il takeL cutsL serial state valid
-    obtain ⟨last,correct⟩ := ir takeR cutsR (serial+early.2.length) early.1 continued
-    refine ⟨?_,correct⟩
-    simp only [runPlan,NativePhysicalCalendar.decorate,NativeSchedule.run]
-    rw [←first,←last]
-  | within lower inner upper ih => exact ih embed lift serial state valid
-  | next first gap last il ir =>
-    let early := runPlan compare addrRoot loc rows first embed lift serial state
-    obtain ⟨left,continued⟩ := il embed lift serial state valid
-    obtain ⟨right,correct⟩ := ir embed lift (serial+early.2.length) early.1 continued
-    refine ⟨?_,correct⟩
-    simp only [runPlan,NativePhysicalCalendar.decorate,NativeSchedule.run]
-    rw [←left,←right]
+      Valid addrRoot out.1.1.book out.1.2 :=
+  runPlanWith_exact compare addrRoot loc (Dispatch.reference loc.ports rows) registered plan embed lift serial state valid
 
 private theorem current_outside (address : Nat) (force : ℝ) (offers : List ProxyCalendar.Offer)
     (outside : ∀ o∈offers, o.destination≠address) : ScalarExecution.current address force offers=force := by
@@ -244,47 +280,58 @@ theorem quoted_exact (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (tabl
   funext a
   exact quoteAt_exact compare addrRoot tables job.location.ports job.force book a valid
 
-private def runFrom (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (job : NativeRootForest.Job A T)
-    (rows : GraphRows g point) (book : Book A T) (tables : Tables r d) (price : A → ℝ)
+private def runFromWith (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (job : NativeRootForest.Job A T)
+    {rows : GraphRows g point} (dispatch : Dispatch job.location.ports rows) (book : Book A T) (tables : Tables r d) (price : A → ℝ)
     (bounds : (NativeSchedule.lowerCut (ArchiveRoot.extrema job.handles price).1).Included
       ⟨(ArchiveRoot.extrema job.handles price).2,true⟩) : NativeRootForest.Executed A T × Tables r d :=
   let window := ArchiveRoot.extrema job.handles price
   let initial := NativePhysicalCalendar.initial book price window.1
   let code := NativeSchedule.compile (job.layout book) window.1 ⟨window.2,true⟩ bounds
-  let result := runPlan compare addrRoot job.location rows code id id book.next (initial,tables)
+  let result := runPlanWith compare addrRoot job.location dispatch code id id book.next (initial,tables)
   (⟨job,book,(result.1.1,result.2)⟩,result.1.2)
 
-private theorem runFrom_exact (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (job : NativeRootForest.Job A T)
-    (rows : GraphRows g point) (registered : RegisteredRows addrRoot rows)
+private theorem runFromWith_exact (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (job : NativeRootForest.Job A T)
+    {rows : GraphRows g point} (dispatch : Dispatch job.location.ports rows) (registered : RegisteredRows addrRoot rows)
     (book : Book A T) (tables : Tables r d) (price : A → ℝ) (valid : Valid addrRoot book tables)
     (priceEq : price=job.quote book)
     (bounds : (NativeSchedule.lowerCut (ArchiveRoot.extrema job.handles price).1).Included
       ⟨(ArchiveRoot.extrema job.handles price).2,true⟩) :
-    let result := runFrom compare addrRoot job rows book tables price bounds
+    let result := runFromWith compare addrRoot job dispatch book tables price bounds
     result.1=job.run rows book ∧ Valid addrRoot result.1.after result.2 := by
   subst price
   let code := NativeSchedule.compile (job.layout book) (job.opening book) (job.cap book) bounds
-  obtain ⟨project,next⟩ := runPlan_exact compare addrRoot job.location rows registered code id id book.next
+  obtain ⟨project,next⟩ := runPlanWith_exact compare addrRoot job.location dispatch registered code id id book.next
     (job.initial book,tables) valid
   exact ⟨congrArg (fun out => (⟨job,book,out⟩ : NativeRootForest.Executed A T)) project,next⟩
 
-def runJob (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (job : NativeRootForest.Job A T)
-    (rows : GraphRows g point) (book : Book A T) (tables : Tables r d) (valid : Valid addrRoot book tables) :
+def runJobWith (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (job : NativeRootForest.Job A T)
+    {rows : GraphRows g point} (dispatch : Dispatch job.location.ports rows) (book : Book A T) (tables : Tables r d) (valid : Valid addrRoot book tables) :
     NativeRootForest.Executed A T × Tables r d := by
   let key := quoted compare addrRoot tables job book
   have bounds : (NativeSchedule.lowerCut (ArchiveRoot.extrema job.handles key).1).Included
       ⟨(ArchiveRoot.extrema job.handles key).2,true⟩ := by
     rw [show key=job.quote book from quoted_exact compare addrRoot tables job book valid]
     exact job.window_bounds book
-  exact runFrom compare addrRoot job rows book tables key bounds
+  exact runFromWith compare addrRoot job dispatch book tables key bounds
+
+theorem runJobWith_exact (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (job : NativeRootForest.Job A T)
+    {rows : GraphRows g point} (dispatch : Dispatch job.location.ports rows) (registered : RegisteredRows addrRoot rows) (book : Book A T)
+    (tables : Tables r d) (valid : Valid addrRoot book tables) :
+    let result := runJobWith compare addrRoot job dispatch book tables valid
+    result.1=job.run rows book ∧ Valid addrRoot result.1.after result.2 :=
+  runFromWith_exact compare addrRoot job dispatch registered book tables _ valid
+    (quoted_exact compare addrRoot tables job book valid) _
+
+abbrev runJob (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (job : NativeRootForest.Job A T)
+    (rows : GraphRows g point) (book : Book A T) (tables : Tables r d) (valid : Valid addrRoot book tables) :=
+  runJobWith compare addrRoot job (Dispatch.reference job.location.ports rows) book tables valid
 
 theorem runJob_exact (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (job : NativeRootForest.Job A T)
     (rows : GraphRows g point) (registered : RegisteredRows addrRoot rows) (book : Book A T)
     (tables : Tables r d) (valid : Valid addrRoot book tables) :
     let result := runJob compare addrRoot job rows book tables valid
     result.1=job.run rows book ∧ Valid addrRoot result.1.after result.2 :=
-  runFrom_exact compare addrRoot job rows registered book tables _ valid
-    (quoted_exact compare addrRoot tables job book valid) _
+  runJobWith_exact compare addrRoot job (Dispatch.reference job.location.ports rows) registered book tables valid
 
 structure Job (A T : Type*) (r : Nat) where
   original : NativeRootForest.Job A T
@@ -296,55 +343,93 @@ structure Result (A T : Type*) (r : Nat) (addrRoot : Vector Nat d) where
   tables : Tables r d
   valid : Valid addrRoot output.book tables
 
-def runJobs (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (rows : GraphRows g point)
+/-- Process the same heterogeneous jobs and indexed activation checks
+using a delivery implementation for each installed job. -/
+def runJobsWith (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (rows : GraphRows g point)
     (registered : RegisteredRows addrRoot rows) (sourceFlags : Vector Bool r) :
-    List (Job A T r) → (book : Book A T) → (tables : Tables r d) →
+    (jobs : List (Job A T r)) →
+      (∀ j ∈ jobs, Dispatch j.original.location.ports rows) →
+      (book : Book A T) → (tables : Tables r d) →
       Valid addrRoot book tables → Result A T r addrRoot
-  | [],book,tables,ok => ⟨⟨book,[]⟩,tables,ok⟩
-  | job::later,book,tables,ok =>
+  | [],_,book,tables,ok => ⟨⟨book,[]⟩,tables,ok⟩
+  | job::later,dispatch,book,tables,ok =>
+    let restDispatch := fun j found => dispatch j (List.mem_cons_of_mem _ found)
     if NativeArchiveIndex.enabled sourceFlags tables job.root then
-      let current := runJob compare addrRoot job.original rows book tables ok
-      let good := (runJob_exact compare addrRoot job.original rows registered book tables ok).2
-      let rest := runJobs compare addrRoot rows registered sourceFlags later current.1.after current.2 good
+      let writer := dispatch job (List.mem_cons_self ..)
+      let current := runJobWith compare addrRoot job.original writer book tables ok
+      let good := (runJobWith_exact compare addrRoot job.original writer registered book tables ok).2
+      let rest := runJobsWith compare addrRoot rows registered sourceFlags later restDispatch current.1.after current.2 good
       ⟨⟨rest.output.book,current.1::rest.output.opened⟩,rest.tables,rest.valid⟩
-    else runJobs compare addrRoot rows registered sourceFlags later book tables ok
+    else runJobsWith compare addrRoot rows registered sourceFlags later restDispatch book tables ok
+
+theorem runJobsWith_exact (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (rows : GraphRows g point)
+    (registered : RegisteredRows addrRoot rows) (seeds : List Nat) (jobs : List (Job A T r))
+    (dispatch : ∀ j ∈ jobs, Dispatch j.original.location.ports rows)
+    (book : Book A T) (tables : Tables r d) (valid : Valid addrRoot book tables) :
+    (runJobsWith compare addrRoot rows registered (NativeArchiveIndex.seeds r seeds) jobs dispatch book tables valid).output =
+      NativeRootForest.run rows seeds (jobs.map Job.original) book := by
+  induction jobs generalizing book tables with
+  | nil => rfl
+  | cons job later ih =>
+    let writer := dispatch job (List.mem_cons_self ..)
+    let restDispatch := fun j found => dispatch j (List.mem_cons_of_mem _ found)
+    have guard := (NativeArchiveIndex.enabled_exact seeds book valid.1 job.root).trans
+      (congrArg (GraphForest.rootEnabled seeds book) job.named)
+    by_cases active : NativeArchiveIndex.enabled (NativeArchiveIndex.seeds r seeds) tables job.root=true
+    · have openRoot : GraphForest.rootEnabled seeds book job.original.id=true := guard.symm.trans active
+      let current := runJobWith compare addrRoot job.original writer book tables valid
+      have now := runJobWith_exact compare addrRoot job.original writer registered book tables valid
+      have next := ih restDispatch current.1.after current.2 now.2
+      have before : current.1=job.original.run rows book := now.1
+      simp only [runJobsWith,active,ite_true,List.map_cons,NativeRootForest.run,openRoot]
+      rw [next,before]
+    · have cold : ¬GraphForest.rootEnabled seeds book job.original.id=true := fun e => active (guard.trans e)
+      simpa [runJobsWith,NativeRootForest.run,active,cold] using ih restDispatch book tables valid
+
+abbrev runJobs (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (rows : GraphRows g point)
+    (registered : RegisteredRows addrRoot rows) (sourceFlags : Vector Bool r)
+    (jobs : List (Job A T r)) (book : Book A T) (tables : Tables r d)
+    (valid : Valid addrRoot book tables) :=
+  runJobsWith compare addrRoot rows registered sourceFlags jobs
+    (fun job _ => Dispatch.reference job.original.location.ports rows) book tables valid
 
 theorem runJobs_exact (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (rows : GraphRows g point)
     (registered : RegisteredRows addrRoot rows) (seeds : List Nat) (jobs : List (Job A T r))
     (book : Book A T) (tables : Tables r d) (valid : Valid addrRoot book tables) :
     (runJobs compare addrRoot rows registered (NativeArchiveIndex.seeds r seeds) jobs book tables valid).output =
-      NativeRootForest.run rows seeds (jobs.map Job.original) book := by
-  induction jobs generalizing book tables with
-  | nil => rfl
-  | cons job later ih =>
-    have guard := (NativeArchiveIndex.enabled_exact seeds book valid.1 job.root).trans
-      (congrArg (GraphForest.rootEnabled seeds book) job.named)
-    by_cases active : NativeArchiveIndex.enabled (NativeArchiveIndex.seeds r seeds) tables job.root=true
-    · have openRoot : GraphForest.rootEnabled seeds book job.original.id=true := guard.symm.trans active
-      let current := runJob compare addrRoot job.original rows book tables valid
-      have now := runJob_exact compare addrRoot job.original rows registered book tables valid
-      have next := ih current.1.after current.2 now.2
-      have before : current.1=job.original.run rows book := now.1
-      simp only [runJobs,active,ite_true,List.map_cons,NativeRootForest.run,openRoot]
-      rw [next,before]
-    · have cold : ¬GraphForest.rootEnabled seeds book job.original.id=true := fun e => active (guard.trans e)
-      simpa [runJobs,NativeRootForest.run,active,cold] using ih book tables valid
+      NativeRootForest.run rows seeds (jobs.map Job.original) book :=
+  runJobsWith_exact compare addrRoot rows registered seeds jobs _ book tables valid
 
 /-- Build the dense activation and price tables once, then process all roots
 without reindexing the old ledger at any later root. -/
-def run (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (rows : GraphRows g point)
+def runWith (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (rows : GraphRows g point)
     (registered : RegisteredRows addrRoot rows) (seeds : List Nat) (jobs : List (Job A T r))
+    (dispatch : ∀ j ∈ jobs, Dispatch j.original.location.ports rows)
     (book : Book A T) (routed : RoutedArchive addrRoot book.offers) : Result A T r addrRoot :=
-  runJobs compare addrRoot rows registered (NativeArchiveIndex.seeds r seeds) jobs book
+  runJobsWith compare addrRoot rows registered (NativeArchiveIndex.seeds r seeds) jobs dispatch book
     (NativeArchiveIndex.build compare r addrRoot book.offers)
     ⟨NativeArchiveIndex.build_agrees compare r addrRoot book.offers,routed⟩
+
+theorem runWith_exact (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (rows : GraphRows g point)
+    (registered : RegisteredRows addrRoot rows) (seeds : List Nat) (jobs : List (Job A T r))
+    (dispatch : ∀ j ∈ jobs, Dispatch j.original.location.ports rows)
+    (book : Book A T) (routed : RoutedArchive addrRoot book.offers) :
+    (runWith compare addrRoot rows registered seeds jobs dispatch book routed).output=
+      NativeRootForest.run rows seeds (jobs.map Job.original) book :=
+  runJobsWith_exact compare addrRoot rows registered seeds jobs dispatch book _ _
+
+abbrev run (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (rows : GraphRows g point)
+    (registered : RegisteredRows addrRoot rows) (seeds : List Nat) (jobs : List (Job A T r))
+    (book : Book A T) (routed : RoutedArchive addrRoot book.offers) :=
+  runWith compare addrRoot rows registered seeds jobs
+    (fun job _ => Dispatch.reference job.original.location.ports rows) book routed
 
 theorem run_exact (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (rows : GraphRows g point)
     (registered : RegisteredRows addrRoot rows) (seeds : List Nat) (jobs : List (Job A T r))
     (book : Book A T) (routed : RoutedArchive addrRoot book.offers) :
     (run compare addrRoot rows registered seeds jobs book routed).output=
       NativeRootForest.run rows seeds (jobs.map Job.original) book :=
-  runJobs_exact compare addrRoot rows registered seeds jobs book _ _
+  runWith_exact compare addrRoot rows registered seeds jobs _ book routed
 
 theorem run_initial_exact (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (rows : GraphRows g point)
     (registered : RegisteredRows addrRoot rows) (seeds : List Nat) (jobs : List (Job A T r)) (source : T) :

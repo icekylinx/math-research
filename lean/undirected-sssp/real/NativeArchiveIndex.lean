@@ -216,18 +216,41 @@ structure Result (A T : Type*) (r d : Nat) where
   localRows : List (WindowExhaustion.Offer A)
   tables : Tables r d
 
+/-- Supply the physical delivery implementation for events constructed by
+these ports. The passive retirement still belongs to the closed root. -/
+structure Dispatch (p : Ports A T) (rows : GraphRows g point) where
+  deliver : A → ProxyCalendar.Fire → PhysicalBusiness.Body T →
+    (ProxyCalendar.Fire → Cut ℝ) → PhysicalBusiness.Body T × List ScalarExecution.Proposal
+  exact_delivery : ∀ a key serial snapshot front,
+    deliver a (ClosedPhysicalRoot.event p a key serial) snapshot front =
+      rows.deliver (ClosedPhysicalRoot.event p a key serial) front snapshot
+
+noncomputable def Dispatch.reference (p : Ports A T) (rows : GraphRows g point) : Dispatch p rows :=
+  ⟨fun _ fire snap front => rows.deliver fire front snap,fun _ _ _ _ _ => rfl⟩
+
 /-- Use a single physical delivery for the book and local rows. Index only
 its newly written log before returning the next tables. -/
-noncomputable def work (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (p : Ports A T) (rows : GraphRows g point)
+noncomputable def workWith (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) {p : Ports A T} {rows : GraphRows g point}
+    (dispatch : Dispatch p rows)
     (cuts : A → Cut ℝ) (a : A) (key : ℝ) (book : Book A T) (tables : Tables r d) : Result A T r d :=
   let fire := ClosedPhysicalRoot.event p a key book.next
   let snapshot := rows.passive (ClosedPhysicalRoot.gate p cuts) fire book.physical
-  let result := rows.deliver fire (fun y => cuts (p.destination y)) snapshot
+  let result := dispatch.deliver a fire snapshot (fun y => cuts (p.destination y))
   let added := result.2.map (ScalarExecution.Proposal.written fire)
   let localRows := result.2.filter (fun proposal => proposal.target.root == p.root)
   ⟨⟨result.1,book.next+1,(a,fire)::book.events,added++book.offers,(fire,snapshot)::book.samples⟩,
     localRows.map (fun proposal => ⟨p.destination proposal.target,proposal.scalar,proposal.frontier.endpoint⟩),
     feedWritten compare addrRoot tables added⟩
+
+noncomputable def work (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (p : Ports A T) (rows : GraphRows g point)
+    (cuts : A → Cut ℝ) (a : A) (key : ℝ) (book : Book A T) (tables : Tables r d) : Result A T r d :=
+  workWith compare addrRoot (Dispatch.reference p rows) cuts a key book tables
+
+theorem workWith_eq (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) {p : Ports A T} {rows : GraphRows g point}
+    (dispatch : Dispatch p rows) (cuts : A → Cut ℝ) (a : A) (key : ℝ) (book : Book A T)
+    (tables : Tables r d) :
+    workWith compare addrRoot dispatch cuts a key book tables = work compare addrRoot p rows cuts a key book tables := by
+  simp only [workWith,work,dispatch.exact_delivery a key book.next,Dispatch.reference]
 
 theorem work_projection (compare : DecidableLE ℝ) (addrRoot : Vector Nat d) (p : Ports A T) (rows : GraphRows g point)
     (cuts : A → Cut ℝ) (a : A) (key : ℝ) (book : Book A T) (tables : Tables r d) :

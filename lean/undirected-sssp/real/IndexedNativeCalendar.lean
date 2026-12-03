@@ -87,7 +87,7 @@ theorem pick_same {a r : Nat} {ports : Ports A T} {rows : GraphRows g point}
   rw [samePhysical,sameReady]
   rfl
 
-private def deliver {a r : Nat} {ports : Ports A T} {rows : GraphRows g point}
+def deliver {a r : Nat} {ports : Ports A T} {rows : GraphRows g point}
     (dispatch : Dispatch ports rows a r) (handle : A) (c : Fire) (snapshot : Body T) (front : Fire → Cut ℝ) :
     BusinessIndex.Accumulator T :=
   (pick dispatch.table (dispatch.physical handle) (dispatch.ready handle)).foldl

@@ -1,3 +1,9 @@
+import DualIndexedForest
+import NativeReadyChronology
+import NativeSelectedLegs
+import NativeJobChronology
+import NativeShortestDependencies
+import ReferenceMarkedForest
 import NativeEntryRelease
 import NativeLastWrites
 import NativeBodyWork
@@ -517,3 +523,12 @@ import Discovery
 #print axioms UndirectedSSSP.IndexedAffordablePlacement.Index.place_spec
 #print axioms UndirectedSSSP.ForcedCrossingEndToEnd.forward_rejected
 #print axioms UndirectedSSSP.ForcedCrossingEndToEnd.hard_last_rejected
+#print axioms UndirectedSSSP.DualIndexedForest.run_initial_exact
+#print axioms UndirectedSSSP.DualIndexedForest.writer_ready_home
+#print axioms UndirectedSSSP.NativeReadyChronology.opened_proxy_deadline
+#print axioms UndirectedSSSP.NativeSelectedLegs.realized_terminal
+#print axioms UndirectedSSSP.NativeJobChronology.same_root_exact
+#print axioms UndirectedSSSP.NativeShortestDependencies.last_crossing
+#print axioms UndirectedSSSP.NativeShortestDependencies.height_wellFounded
+#print axioms UndirectedSSSP.ReferenceMarkedForest.full_reference_bottleneck
+#print axioms UndirectedSSSP.ReferenceMarkedForest.union_fixed

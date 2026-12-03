@@ -1,9 +1,10 @@
+import DualIndexedForest
 import ForcedCrossingMarks
 import ForcedCrossingNative
 
 /-! Compute the actual marking and body geometry for the forced crossing,
-replay the explicit ordered native jobs with the indexed activation and
-quote tables, and check the recovered original-edge tree. -/
+replay the explicit ordered native jobs with indexed activation, quotes,
+and physical writer dispatch, and check the recovered original-edge tree. -/
 
 noncomputable section
 
@@ -101,19 +102,34 @@ private theorem apart (bridge : 4*G < W) :
   obtain ⟨i,j,left,right,different⟩ := ForcedCrossingMarks.geometry_crossing_owners W G A multiplier long bridge scale
   exact fun eq => different (Option.some.inj (left.symm.trans (eq.trans right)))
 
-/-- Execute the explicit ordered fixture jobs through the indexed native
-activation and quote tables. The only seeded root is the original source. -/
+private theorem indexed_templates {k : Nat} {p : OriginalMarks.Prepared (numbered W) (0 : Fin 7) k}
+    (g : HardeningPipeline.Geometry (numbered W) p) :
+    ∀ j ∈ ForcedCrossingJobs.indexedJobs g,
+      DualIndexedForest.Templates g ForcedCrossingJobs.placement j.original.location.ports := by
+  intro j member
+  obtain ⟨v,_,rfl⟩ := List.mem_map.mp member
+  exact DualIndexedForest.templates_ports g ForcedCrossingJobs.placement v.val (fun _ => 0)
+
+/-- Execute the ordered jobs with indexed activation, quotes, and writer
+buckets. The only seeded root is the original source. -/
 def indexedReplay (compare : DecidableLE ℝ) (factor : ℝ≥0) : NativeRootForest.Result (Address 7) (Address 7) :=
   let g := geometry (G := G) (A := A) (multiplier := multiplier) long scale
   let context := ForcedCrossingJobs.context g factor
-  (IndexedRootForest.run compare (IndexedRootForest.roleRoots (0 : Fin 7) ForcedCrossingJobs.placement)
-    context.rows (ForcedCrossingJobs.indexed_registered g factor) [0] (ForcedCrossingJobs.indexedJobs g)
-    (GraphForest.initial (hard (0 : Fin 7))) (by simp [IndexedRootForest.RoutedArchive,GraphForest.initial])).output
+  (DualIndexedForest.run compare g ForcedCrossingJobs.placement context.rows
+    (ForcedCrossingJobs.indexed_registered g factor) context.seeds (ForcedCrossingJobs.indexedJobs g)
+    (indexed_templates g) (GraphForest.initial (hard (0 : Fin 7)))
+    (by simp [IndexedRootForest.RoutedArchive,GraphForest.initial])).output
 
 theorem indexed_exact (compare : DecidableLE ℝ) (factor : ℝ≥0) :
     indexedReplay (G := G) (A := A) (multiplier := multiplier) long scale compare factor =
-      (ForcedCrossingJobs.context (geometry (G := G) (A := A) (multiplier := multiplier) long scale) factor).run :=
-  ForcedCrossingJobs.indexed_run _ compare factor
+      (ForcedCrossingJobs.context (geometry (G := G) (A := A) (multiplier := multiplier) long scale) factor).run := by
+  let g := geometry (G := G) (A := A) (multiplier := multiplier) long scale
+  let context := ForcedCrossingJobs.context g factor
+  have exactRun := DualIndexedForest.run_initial_exact compare g ForcedCrossingJobs.placement context.rows
+    (ForcedCrossingJobs.indexed_registered g factor) context.seeds (ForcedCrossingJobs.indexedJobs g)
+    (indexed_templates g) (hard (0 : Fin 7))
+  rw [ForcedCrossingJobs.original_jobs] at exactRun
+  exact exactRun
 
 /-- Read the indexed run's final banks, solve the induced soft bodies,
 and recover the predecessor tree on the retained original edge IDs. -/

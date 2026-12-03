@@ -158,7 +158,7 @@ private theorem no_samples (rows : GraphRows g point) (source : T) :
     DirectReceipts.History rows (GraphForest.initial (A := A) source) :=
   ⟨fun _ h => by contradiction,fun _ h => by contradiction,fun _ h => by contradiction⟩
 
-private theorem executed_result (rows : GraphRows g point) (seeds : List Nat) (jobs : List (Job A T)) (b : Book A T)
+theorem executed_result (rows : GraphRows g point) (seeds : List Nat) (jobs : List (Job A T)) (b : Book A T)
     (r : Executed A T) (opened : r ∈ (NativeRootForest.run rows seeds jobs b).opened) :
     r.result = (r.job.run rows r.before).result := by
   have entered := (NativeRootForest.entered rows seeds jobs b r opened).2.1
@@ -195,7 +195,7 @@ private theorem samples_in_book {tree : MarkTree.Tree ℝ} {loc : Addressing A T
     · exact List.mem_cons_self ..
     · exact List.mem_cons_of_mem _ (prior o old)
 
-private theorem reading_archived (rows : GraphRows g point) (seeds : List Nat) (jobs : List (Job A T)) (b : Book A T)
+theorem reading_archived (rows : GraphRows g point) (seeds : List Nat) (jobs : List (Job A T)) (b : Book A T)
     (r : Executed A T) (opened : r ∈ (NativeRootForest.run rows seeds jobs b).opened)
     (o : Sample A T r.job.tree) (sampled : o ∈ r.samples) :
     o.reading ∈ r.readings := by
