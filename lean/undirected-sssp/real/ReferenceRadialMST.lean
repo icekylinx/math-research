@@ -36,7 +36,7 @@ private theorem tree_kept {n m : Nat} {W : Type*} {g : Graph n m W} {selected : 
       · exact il left
       · exact ir right
 
-private theorem tree_reaches {n m : Nat} {W : Type*} {g : Graph n m W} {selected : List (Fin m)} {t : Named n m}
+theorem tree_reaches {n m : Nat} {W : Type*} {g : Graph n m W} {selected : List (Fin m)} {t : Named n m}
     (good : Good g selected t) {x : Fin n} (site : x∈t.sites) :
     Walk g t.ids t.root x := by
   induction good with

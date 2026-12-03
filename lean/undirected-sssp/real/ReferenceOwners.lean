@@ -395,6 +395,8 @@ inductive PaidRoute (out : Result) (root : Host out) :
 private def PendingPaid (out : Result) (bank : Bank out) (item : Item out) : Prop :=
   (bank.get item.record.site).isSome=false →
     ∃ vs ids, PaidRoute out (ReferenceDetours.pivotHost out item.arm.owner) item.record.site vs ids item.radius ∧
+      ids.length=item.record.depth ∧
+      (ids.map (fun i => ((reduced out).get i).weight)).sum=item.arm.length ∧
       ∀ x∈vs, x≠item.record.site → (bank.get x).isSome=true
 
 private theorem saved_marks (out : Result) (bank : Bank out) (item : Item out) (x : Host out) :
@@ -416,8 +418,8 @@ private theorem pending_preserved (out : Result) (bank : Bank out) (added item :
   have oldAbsent : (bank.get item.record.site).isSome=false := by
     rw [saved_marks,Bool.or_eq_false_iff] at absent
     exact absent.2
-  obtain ⟨vs,ids,route,past⟩ := ready oldAbsent
-  refine ⟨vs,ids,route,fun x used early => ?_⟩
+  obtain ⟨vs,ids,route,depth,length,past⟩ := ready oldAbsent
+  refine ⟨vs,ids,route,depth,length,fun x used early => ?_⟩
   rw [saved_marks,past x used early]
   exact Bool.or_true _
 
@@ -426,7 +428,7 @@ private theorem pending_children (out : Result) (bank : Bank out) (item : Item o
     {next : Item out}
     (new : next∈children out (reduced out) rfl (adjacency out) rfl item) :
     PendingPaid out (bank.set item.record.site.val (some item) item.record.site.isLt) next := by
-  obtain ⟨vs,ids,route,past⟩ := ready fresh
+  obtain ⟨vs,ids,route,depth,length,past⟩ := ready fresh
   obtain ⟨⟨y,id⟩,edge,rfl⟩ := List.mem_pmap.mp new
   intro absent
   change ((bank.set item.record.site.val (some item) item.record.site.isLt).get y).isSome=false at absent
@@ -439,7 +441,11 @@ private theorem pending_children (out : Result) (bank : Bank out) (item : Item o
     · simp [same]
     · simp [past h prior same]
   have newSite : y∉vs := fun prior => Bool.false_ne_true (absent.symm.trans (markAll y prior))
-  refine ⟨y::vs,id::ids,.step route edge newSite,?_⟩
+  refine ⟨y::vs,id::ids,.step route edge newSite,?_,?_,?_⟩
+  · exact congrArg Nat.succ depth
+  · change ((reduced out).get id).weight+(ids.map (fun i => ((reduced out).get i).weight)).sum=
+      item.arm.length+((reduced out).get id).weight
+    rw [length,add_comm]
   intro x used different
   rcases List.mem_cons.mp used with rfl | before
   · exact (different rfl).elim
@@ -448,7 +454,9 @@ private theorem pending_children (out : Result) (bank : Bank out) (item : Item o
 private theorem visit_paid (out : Result) (steps : Nat) (bank : Bank out) (todo : List (Item out))
     (ready : ∀ item∈todo,PendingPaid out bank item) :
     ∀ item∈(visit out (children out (reduced out) rfl (adjacency out) rfl) steps bank todo).items,
-      ∃ vs ids, PaidRoute out (ReferenceDetours.pivotHost out item.arm.owner) item.record.site vs ids item.radius := by
+      ∃ vs ids, PaidRoute out (ReferenceDetours.pivotHost out item.arm.owner) item.record.site vs ids item.radius ∧
+        ids.length=item.record.depth ∧
+        (ids.map (fun i => ((reduced out).get i).weight)).sum=item.arm.length := by
   induction steps generalizing bank todo with
   | zero => simp [visit]
   | succ steps ih =>
@@ -461,28 +469,43 @@ private theorem visit_paid (out : Result) (steps : Nat) (bank : Bank out) (todo 
       · have fresh := Bool.eq_false_of_not_eq_true status
         intro item found
         rcases List.mem_cons.mp found with rfl | retained
-        · obtain ⟨vs,ids,route,_⟩ := ready item List.mem_cons_self fresh
-          exact ⟨vs,ids,route⟩
+        · obtain ⟨vs,ids,route,depth,length,_⟩ := ready item List.mem_cons_self fresh
+          exact ⟨vs,ids,route,depth,length⟩
         · apply ih _ _ _ item retained
           intro other scheduled
           rcases List.mem_append.mp scheduled with new | old
           · exact pending_children out bank p (ready p List.mem_cons_self) fresh new
           · exact pending_preserved out bank p other (ready other (List.mem_cons_of_mem _ old))
 
-theorem trace_paid_route (out : Result) {item : Item out} (found : item∈(trace out).items) :
-    ∃ vs ids, PaidRoute out (ReferenceDetours.pivotHost out item.arm.owner) item.record.site vs ids item.radius := by
+theorem trace_paid_route_exact (out : Result) {item : Item out} (found : item∈(trace out).items) :
+    ∃ vs ids, PaidRoute out (ReferenceDetours.pivotHost out item.arm.owner) item.record.site vs ids item.radius ∧
+      ids.length=item.record.depth ∧ (ids.map (fun i => ((reduced out).get i).weight)).sum=item.arm.length := by
   apply visit_paid _ _ _ _ _ item found
   intro pending seed _
   obtain ⟨pivot,live,rfl⟩ := List.mem_map.mp seed
-  refine ⟨[ReferenceDetours.pivotHost out pivot],[],.seed,?_⟩
+  refine ⟨[ReferenceDetours.pivotHost out pivot],[],.seed,rfl,rfl,?_⟩
   intro x here other
   exact (other (List.mem_singleton.mp here)).elim
+
+theorem trace_paid_route (out : Result) {item : Item out} (found : item∈(trace out).items) :
+    ∃ vs ids, PaidRoute out (ReferenceDetours.pivotHost out item.arm.owner) item.record.site vs ids item.radius := by
+  obtain ⟨vs,ids,route,_,_⟩ := trace_paid_route_exact out found
+  exact ⟨vs,ids,route⟩
 
 theorem recovered_paid_route (out : Result) {x : Host out} {item : Item out}
     (read : (recover out).get x=some item) :
     ∃ vs ids, PaidRoute out (ReferenceDetours.pivotHost out item.arm.owner) x vs ids item.radius := by
   obtain ⟨found,site⟩ := (recovered out x item).mp read
   exact site ▸ trace_paid_route out found
+
+/-- The actual recovered path has exactly the recorded depth and cost in
+addition to its recorded bottleneck. These witnesses are erased. -/
+theorem recovered_paid_route_exact (out : Result) {x : Host out} {item : Item out}
+    (read : (recover out).get x=some item) :
+    ∃ vs ids, PaidRoute out (ReferenceDetours.pivotHost out item.arm.owner) x vs ids item.radius ∧
+      ids.length=item.record.depth ∧ (ids.map (fun i => ((reduced out).get i).weight)).sum=item.arm.length := by
+  obtain ⟨found,site⟩ := (recovered out x item).mp read
+  exact site ▸ trace_paid_route_exact out found
 
 /-- Every populated arm derives from the actual post-cut traversal. The
 size bound on its price is obtained during traversal. -/

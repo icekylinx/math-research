@@ -19,7 +19,7 @@ def vertices : Named n m→List (Fin n)
   | .vertex v => [v]
   | .join l _ r => vertices l++vertices r
 
-private theorem vertex_mem (t : Named n m) (x : Fin n) : x∈vertices t ↔ x∈t.sites := by
+theorem vertex_mem (t : Named n m) (x : Fin n) : x∈vertices t ↔ x∈t.sites := by
   induction t <;> simp_all [vertices,Named.sites]
 
 private theorem vertex_unique {g : Graph n m W} {ids : List (Fin m)} {t : Named n m}
@@ -39,7 +39,7 @@ private theorem shape_counts (t : Named n m) (c s : F (Fin n)) (x : Fin n) :
   | vertex v => simp [shape,labels,vertices,List.count_cons]; omega
   | join l d r il ir => simp only [shape,vertices,il,ir,labels,List.count_nil,List.count_append]; omega
 
-private theorem shape_unique {g : Graph n m W} {ids : List (Fin m)} {t : Named n m} (good : Good g ids t) :
+theorem shape_unique {g : Graph n m W} {ids : List (Fin m)} {t : Named n m} (good : Good g ids t) :
     (labels id (shape t .nil .nil)).Nodup := by
   apply List.nodup_iff_count_le_one.mpr
   intro x
@@ -74,7 +74,7 @@ def adjacent : Named n m→Fin n→Fin n→Prop
   | .join l _ r,x,y => adjacent l x y ∨ adjacent r x y ∨
       (x=l.root ∧ y=r.root) ∨ (y=l.root ∧ x=r.root)
 
-private theorem in_shape (t : Named n m) (c s : F (Fin n)) (x y : Fin n)
+theorem in_shape (t : Named n m) (c s : F (Fin n)) (x y : Fin n)
     (h : adjacent t x y ∨ edge id c x y ∨ edge id s x y ∨ linked t.root (roots id c) x y) :
     edge id (shape t c s) x y := by
   induction t generalizing c s with
