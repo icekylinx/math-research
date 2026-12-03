@@ -11,5 +11,3 @@ Preprints by Yilin Liu in algorithms, algebra, and number theory.
 - [Faster deterministic min-plus matrix multiplication](preprints/min-plus-matrix-multiplication/)
 - [Four Iterated Logarithms for Undirected Shortest Paths](preprints/undirected-shortest-paths/)
 - [The tensor rank of the permanent](preprints/permanent-tensor-rank/)
-
-[Licensing](NOTICE)
