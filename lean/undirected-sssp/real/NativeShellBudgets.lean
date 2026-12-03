@@ -118,6 +118,15 @@ private theorem beta_read (g : HardeningPipeline.Geometry es p) (v : Fin n) (j :
     (((members g j).map (fun x => (x,(⟨trueRadius g x,g.budget.get x⟩ : Site ℝ)))).map Prod.snd) at read
   simpa only [beta,NativeRoles.table_read,List.map_map,Function.comp_def,paidSites] using read
 
+private theorem A_read (g : HardeningPipeline.Geometry es p) (v : Fin n) (j : Fin g.bodyCount)
+    (belongs : g.owner.get v=some j) :
+    ((NativeRoles.table g).get v).envelope.a.eval = Envelopes.envelope (trueRadius g v)
+      ((members g j).map fun x => (trueRadius g x,(g.budget.get x:ℝ))) := by
+  have read := congrArg (fun a : ℝ×ℝ×ℝ => a.2.1) (BodyEnvelopes.fromGeometry_soft g v j belongs)
+  change ((BodyEnvelopes.fromGeometry g).values.get v).a.eval = Envelopes.envelope (trueRadius g v)
+    (((members g j).map (fun x => (x,(⟨trueRadius g x,g.budget.get x⟩ : Site ℝ)))).map Prod.snd |>.map Site.pair) at read
+  simpa only [NativeRoles.table_read,List.map_map,Function.comp_def,ExecutableEnvelopes.Site.pair] using read
+
 private theorem B_read (g : HardeningPipeline.Geometry es p) (v : Fin n) (j : Fin g.bodyCount)
     (belongs : g.owner.get v=some j) :
     ((NativeRoles.table g).get v).envelope.b.eval = Envelopes.envelope (trueRadius g v)
@@ -152,6 +161,79 @@ private theorem beta_limit (g : HardeningPipeline.Geometry es p) (v : Fin n) (j 
   intro x mem near
   obtain ⟨i,hi,rfl⟩ := List.mem_map.mp mem
   exact (cap i hi).trans (div_le_div_of_nonneg_right near positive.le)
+
+/-- The three literal cached body values satisfy the radial bounds at an
+occupied address. The hardening grants enter solely through their budget cap. -/
+theorem body_envelope_bounds (g : HardeningPipeline.Geometry es p) (v : Fin n) (j : Fin g.bodyCount)
+    (belongs : g.owner.get v=some j) {H₀ : ℝ} (large : 16≤H₀)
+    (cap : ∀ x,g.owner.get x=some j → (g.budget.get x:ℝ)≤(g.stage.radii.label x:ℝ)/H₀) :
+    let value := ((NativeRoles.table g).get v).envelope
+    let r := (g.stage.radii.label v:ℝ)
+    (g.budget.get v:ℝ)≤value.a.eval ∧ value.a.eval≤value.beta ∧ value.beta≤2*r/H₀ ∧
+      8*value.beta≤value.b.eval ∧ value.b.eval≤16*r/H₀ := by
+  let cache := NativeRoles.table g
+  have pos : 0<H₀ := by linarith
+  have inBody (x : Fin n) (h : x∈members g j) : g.owner.get x=some j :=
+    (BodyAssembly.bodySites_mem g.owner.get j x).mp h
+  have bound (x : Fin n) (h : x∈members g j) : (g.budget.get x:ℝ)≤trueRadius g x/H₀ := cap x (inBody x h)
+  have own : v∈members g j := (BodyAssembly.bodySites_mem g.owner.get j v).mpr belongs
+  have betaCap (x : Fin n) (h : x∈members g j) :
+      beta cache x≤2*trueRadius g x/H₀ := beta_limit g x j (inBody x h) pos bound
+  have aBound : (cache.get v).envelope.a.eval≤beta cache v := by
+    rw [A_read g v j belongs]
+    apply Envelopes.local_bound _ (NativeDelays.cached_beta_nonneg g v)
+    · intro site h
+      obtain ⟨x,hx,rfl⟩ := List.mem_map.mp h
+      exact (mul_le_mul_of_nonneg_right (show 2≤H₀ by linarith) (g.budget.get x).coe_nonneg).trans
+        (by simpa only [mul_comm H₀] using (le_div_iff₀ pos).mp (bound x hx))
+    · intro site h near
+      obtain ⟨x,hx,rfl⟩ := List.mem_map.mp h
+      change (g.budget.get x:ℝ)≤beta (NativeRoles.table g) v
+      rw [beta_read g v j belongs]
+      exact prefix_contains _ _ (List.mem_map.mpr ⟨x,hx,rfl⟩) near
+  have bBound : (cache.get v).envelope.b.eval≤16*trueRadius g v/H₀ := by
+    rw [B_read g v j belongs]
+    have lin := Envelopes.linear_bound (r:=trueRadius g v) (c:=16/H₀)
+      ((members g j).map fun x => (trueRadius g x,8*beta cache x))
+      (g.stage.radii.label v).coe_nonneg (div_nonneg (by norm_num) pos.le)
+      ((div_le_iff₀ pos).mpr (by simpa using large)) (by
+        intro site h
+        obtain ⟨x,hx,rfl⟩ := List.mem_map.mp h
+        calc
+          8*beta cache x ≤ 8*(2*trueRadius g x/H₀) := mul_le_mul_of_nonneg_left (betaCap x hx) (by norm_num)
+          _ = (16/H₀)*trueRadius g x := by ring)
+    calc
+      _ ≤ (16/H₀)*trueRadius g v := lin
+      _ = _ := by ring
+  refine ⟨?_,aBound,betaCap v own,?_,bBound⟩
+  · change (g.budget.get v:ℝ)≤(cache.get v).envelope.a.eval
+    rw [A_read g v j belongs]
+    exact Envelopes.own_budget (x:=(trueRadius g v,(g.budget.get v:ℝ))) (List.mem_map.mpr ⟨v,own,rfl⟩)
+  · change 8*beta cache v≤(cache.get v).envelope.b.eval
+    rw [B_read g v j belongs]
+    exact Envelopes.own_budget (x:=(trueRadius g v,8*beta cache v)) (List.mem_map.mpr ⟨v,own,rfl⟩)
+
+/-- Within the same body the two actual score tables are nondecreasing and
+have slope at most one in the radius. -/
+theorem body_envelopes_mono_lipschitz (g : HardeningPipeline.Geometry es p)
+    (x y : Fin n) (j : Fin g.bodyCount) (hx : g.owner.get x=some j) (hy : g.owner.get y=some j)
+    (ordered : g.stage.radii.label x≤g.stage.radii.label y) :
+    let a := ((NativeRoles.table g).get x).envelope
+    let b := ((NativeRoles.table g).get y).envelope
+    let delta := (g.stage.radii.label y:ℝ)-g.stage.radii.label x
+    (a.a.eval≤b.a.eval ∧ b.a.eval≤a.a.eval+delta) ∧
+      (a.b.eval≤b.b.eval ∧ b.b.eval≤a.b.eval+delta) := by
+  dsimp only
+  rw [A_read g x j hx,A_read g y j hy,B_read g x j hx,B_read g y j hy]
+  exact ⟨Envelopes.envelope_mono_lipschitz _ ordered,Envelopes.envelope_mono_lipschitz _ ordered⟩
+
+/-- Unoccupied cache cells have no body envelopes. The hardening grant
+table itself still carries its common default floor. -/
+theorem unowned_envelopes_zero (g : HardeningPipeline.Geometry es p) (v : Fin n)
+    (unowned : g.owner.get v=none) :
+    ((NativeRoles.table g).get v).envelope.decode=(0,0,0) := by
+  rw [NativeRoles.table_read]
+  exact BodyEnvelopes.fromGeometry_hard g v unowned
 
 theorem base_attained (g : HardeningPipeline.Geometry es p) (v : Fin n) (j : Fin g.bodyCount)
     (belongs : g.owner.get v=some j) (soft : ((NativeRoles.table g).get v).hard=false) :
@@ -345,6 +427,24 @@ private theorem geometry_owner_soft (p : OriginalMarks.Prepared es s k) (pos : �
   have marked := ((NativeBodies.sparse_read labels h.hard h.tags v (dense.roots.get j)).mp root).1
   simp [NativeBodies.active] at marked
   exact marked.1
+
+theorem geometry_envelope_bounds (p : OriginalMarks.Prepared es s k) (pos : ∀ i,0<(es i).cost)
+    (hk : 0<k) (d : Nat) (hd : 0<d) (G A multiplier : ℝ≥0) (H₀ : ℝ)
+    (scale : ℝ≥0 → ℝ≥0) (ratio : ∀ q,(scale q:ℝ)=(q:ℝ)/(2*H₀)) (large : 16≤H₀)
+    (v : Fin n) :
+    let g := HardeningPipeline.geometry p pos hk d hd G A multiplier scale
+    let I := hardeningInput (HardeningPipeline.edges es) g.stage.old.label k d hd G A multiplier H₀
+    I.Constants →
+    ∀ j : Fin g.bodyCount, g.owner.get v=some j →
+      let value := ((NativeRoles.table g).get v).envelope
+      let r := (g.stage.radii.label v:ℝ)
+      (g.budget.get v:ℝ)≤value.a.eval ∧ value.a.eval≤value.beta ∧ value.beta≤2*r/H₀ ∧
+        8*value.beta≤value.b.eval ∧ value.b.eval≤16*r/H₀ := by
+  intro g I constants j owns
+  apply body_envelope_bounds g v j owns large
+  intro x member
+  exact geometry_budget_cap p pos hk d hd G A multiplier H₀ scale ratio x constants
+    (geometry_owner_soft p pos hk d hd G A multiplier scale x j member)
 
 /-- The actual hardening and body geometry supplies valid `f` at every site.
 Unowned sites have zero envelopes. -/

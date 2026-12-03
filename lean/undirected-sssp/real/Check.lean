@@ -39,6 +39,11 @@ import NativeMemoryOrder
 import ReferenceOwnerSeparation
 import ReferenceRadialAuxiliary
 import RadialWidePeak
+import NativeSoftDemand
+import NativePendingPriority
+import NativeCalibratedWindows
+import ReferenceOwnerRadii
+import ReferenceRadialReplay
 import NativeEntryRelease
 import NativeLastWrites
 import NativeBodyWork
@@ -656,3 +661,20 @@ import Discovery
 #print axioms UndirectedSSSP.RadialWidePeak.owner_change_of_paths
 #print axioms UndirectedSSSP.RadialWidePeak.native_no_peak
 #print axioms UndirectedSSSP.ReferenceOwners.recovered_paid_route
+#print axioms UndirectedSSSP.NativeSoftDemand.split_last_low
+#print axioms UndirectedSSSP.NativeSoftDemand.RawLayout.paid
+#print axioms UndirectedSSSP.NativeSoftDemand.ratedSoftStep
+#print axioms UndirectedSSSP.NativeSoftDemand.ratedSteps
+#print axioms UndirectedSSSP.NativePendingPriority.advanceScope_valid
+#print axioms UndirectedSSSP.NativePendingPriority.compileScope
+#print axioms UndirectedSSSP.NativePendingPriority.Dual.settle_exact
+#print axioms UndirectedSSSP.NativePendingPriority.Dual.receive_good
+#print axioms UndirectedSSSP.NativeCalibratedWindows.compiled_calibrated
+#print axioms UndirectedSSSP.NativeCalibratedWindows.compiled_covers
+#print axioms UndirectedSSSP.NativeCalibratedWindows.compiled_source_force
+#print axioms UndirectedSSSP.ReferenceOwnerRadii.cut_radii
+#print axioms UndirectedSSSP.ReferenceOwnerRadii.recovered_radius_le
+#print axioms UndirectedSSSP.ReferenceRadialReplay.J_owner
+#print axioms UndirectedSSSP.ReferenceRadialReplay.J_original
+#print axioms UndirectedSSSP.NativeShellBudgets.geometry_envelope_bounds
+#print axioms UndirectedSSSP.NativeShellBudgets.body_envelopes_mono_lipschitz

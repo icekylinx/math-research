@@ -39,6 +39,11 @@ import NativeMemoryOrder
 import ReferenceOwnerSeparation
 import ReferenceRadialAuxiliary
 import RadialWidePeak
+import NativeSoftDemand
+import NativePendingPriority
+import NativeCalibratedWindows
+import ReferenceOwnerRadii
+import ReferenceRadialReplay
 import NativeEntryRelease
 import NativeLastWrites
 import NativeBodyWork
