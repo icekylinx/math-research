@@ -3,6 +3,7 @@ import RealGroupingGuard
 import OriginalRows
 import GroupingFIFO
 import IndexedGroupingFinish
+import IndexedGroupingGrowth
 
 /-! Old labels and original vertex identifiers give the comparison oracle used
 by ordered grouping. A proof-only numbering transports the existing rank-based
@@ -128,7 +129,7 @@ theorem run_eq (prices : Fin n → D) (adj : Fin n → List (Fin n)) (d : Nat)
 
 def runIndexed (prices : Fin n → D) (adj : Fin n → List (Fin n)) (d : Nat)
     (seeds : List (Fin n)) : Comparison.Answer (Fin n) :=
-  let forest := GroupingFIFO.forest (before prices) adj d seeds
+  let forest := (IndexedGroupingGrowth.run (before prices) adj d seeds).forest
   let blocks := forest.flatMap (Comparison.Tree.blocks none none)
   ⟨forest.flatMap Comparison.Tree.pivots, IndexedGroupingFinish.finish (before prices) adj blocks⟩
 
@@ -149,9 +150,19 @@ noncomputable def certificate (prices : Fin n → D) (adj : Fin n → List (Fin 
       obtain ⟨x,_,rfl⟩ := List.mem_map.mp hi
       exact number_bound prices x)
 
-theorem runIndexed_eq (prices : Fin n → D) (adj : Fin n → List (Fin n)) (d : Nat)
+private theorem indexed_forest (prices : Fin n → D) (adj : Fin n → List (Fin n)) (d : Nat)
+    (seeds : List (Fin n)) (distinct : seeds.Nodup) :
+    (IndexedGroupingGrowth.run (before prices) adj d seeds).forest =
+      Comparison.regions (before prices) adj d seeds.length seeds := by
+  have order : ∀ x y, before prices x y = decide (number prices x < number prices y) :=
+    fun x y => ((embedding prices).compares x y).symm
+  rw [IndexedGroupingGrowth.forest_eq order (number_injective prices) adj d seeds distinct,GroupingFIFO.forest_eq]
+
+theorem indexed_partition (prices : Fin n → D) (adj : Fin n → List (Fin n)) (d : Nat)
     (hd : 0 < d) (symm : ∀ x y, y ∈ adj x → x ∈ adj y) (seeds : List (Fin n))
-    (distinct : seeds.Nodup) : runIndexed prices adj d seeds = Comparison.run (before prices) adj d seeds := by
+    (distinct : seeds.Nodup) :
+    let forest := (IndexedGroupingGrowth.run (before prices) adj d seeds).forest
+    ((forest.flatMap (Comparison.Tree.blocks none none)).flatMap Comparison.Block.members).Perm seeds := by
   let rank := number prices
   let namedRows := rankRows prices adj
   let rankedSeeds := seeds.map rank
@@ -172,13 +183,26 @@ theorem runIndexed_eq (prices : Fin n → D) (adj : Fin n → List (Fin n)) (d :
       rankedSeeds (distinct.map (number_injective prices)) bounded (Nat.le_refl _)).2
   have all := c.partition
   rw [← same,renamed] at all
-  simp only [List.flatMap_map,Refinement.readBlock,Comparison.Block.rename,Function.comp_apply] at all
+  simp only [List.flatMap_map,Refinement.readBlock,Comparison.Block.rename] at all
   rw [← List.map_flatMap] at all
-  have partition := (List.map_perm_map_iff (number_injective prices)).mp all
+  dsimp only
+  rw [indexed_forest prices adj d seeds distinct]
+  exact (List.map_perm_map_iff (number_injective prices)).mp all
+
+theorem runIndexed_eq (prices : Fin n → D) (adj : Fin n → List (Fin n)) (d : Nat)
+    (hd : 0 < d) (symm : ∀ x y, y ∈ adj x → x ∈ adj y) (seeds : List (Fin n))
+    (distinct : seeds.Nodup) : runIndexed prices adj d seeds = Comparison.run (before prices) adj d seeds := by
+  let forest := (IndexedGroupingGrowth.run (before prices) adj d seeds).forest
+  let blocks := forest.flatMap (Comparison.Tree.blocks none none)
+  have partition := indexed_partition prices adj d hd symm seeds distinct
   have nodup := partition.nodup_iff.mpr distinct
-  simp only [runIndexed,GroupingFIFO.forest_eq,Comparison.run]
-  exact congrArg (Comparison.Answer.mk _)
-    (IndexedGroupingFinish.finish_eq (before prices) adj seeds blocks nodup partition)
+  have finish := IndexedGroupingFinish.finish_eq (before prices) adj seeds blocks nodup partition
+  unfold runIndexed Comparison.run
+  change Comparison.Answer.mk (forest.flatMap Comparison.Tree.pivots)
+    (IndexedGroupingFinish.finish (before prices) adj blocks) = _
+  rw [finish]
+  dsimp only [blocks,forest]
+  rw [indexed_forest prices adj d seeds distinct]
 
 theorem run_certificate (prices : Fin n → D) (adj : Fin n → List (Fin n)) (d : Nat)
     (hd : 0 < d) (symm : ∀ x y, y ∈ adj x → x ∈ adj y)
@@ -241,6 +265,96 @@ omit [LinearOrder D] in
 theorem selectedNeighbors_mass (es : OriginalRows.Input n m D) (keep : Vector Bool m) :
     (∑ x : Fin n, (selectedNeighbors es keep x).length) ≤ 2*m := by
   simpa only [selectedNeighbors, List.length_map] using OriginalRows.selected_mass es keep
+
+omit [LinearOrder D] in
+theorem selected_seed_mass (es : OriginalRows.Input n m D) (keep : Vector Bool m)
+    (seeds : List (Fin n)) (distinct : seeds.Nodup) :
+    Comparison.rowMass (selectedNeighbors es keep) seeds ≤ 2*m := by
+  let row := fun x => (selectedNeighbors es keep x).length
+  have unfoldRows (xs : List (Fin n)) :
+      Comparison.rowMass (selectedNeighbors es keep) xs = (xs.map row).sum := by
+    induction xs with
+    | nil => rfl
+    | cons x xs ih =>
+      change row x + Comparison.rowMass (selectedNeighbors es keep) xs = row x + (xs.map row).sum
+      rw [ih]
+  rw [unfoldRows, ← List.sum_toFinset _ distinct]
+  exact (Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) (fun _ _ _ => Nat.zero_le _)).trans
+    (selectedNeighbors_mass es keep)
+
+theorem selected_growth_counts (es : OriginalRows.Input n m D) (keep : Vector Bool m)
+    (prices : Fin n → D) (d : Nat) (seeds : List (Fin n)) (distinct : seeds.Nodup) :
+    let growth := IndexedGroupingGrowth.run (before prices) (selectedNeighbors es keep) d seeds
+    growth.pops ≤ 2*m ∧ growth.reads ≤ 6*m ∧ growth.comparisons ≤ 4*m := by
+  intro growth
+  have costs := IndexedGroupingGrowth.run_counts (before prices) (selectedNeighbors es keep) d seeds
+  have mass := selected_seed_mass es keep seeds distinct
+  change growth.pops+growth.fuel ≤ Comparison.rowMass (selectedNeighbors es keep) seeds ∧
+    growth.reads ≤ 3*growth.pops ∧ growth.comparisons ≤ 2*growth.pops at costs
+  omega
+
+theorem selected_split_counts (es : OriginalRows.Input n m D) (keep : Vector Bool m)
+    (prices : Fin n → D) (d : Nat) (hd : 0 < d) (seeds : List (Fin n)) (distinct : seeds.Nodup) :
+    let growth := IndexedGroupingGrowth.run (before prices) (selectedNeighbors es keep) d seeds
+    growth.splitWrites ≤ 2*seeds.length ∧ growth.state.nodes.size ≤ 3*seeds.length := by
+  let adj := selectedNeighbors es keep
+  let symm := selectedNeighbors_symm es keep
+  let c := certificate prices adj d hd symm seeds distinct
+  have compare : ∀ x y, before prices x y = decide (number prices x < number prices y) :=
+    fun x y => ((embedding prices).compares x y).symm
+  have results : runIndexed prices adj d seeds = run prices adj d seeds :=
+    (runIndexed_eq prices adj d hd symm seeds distinct).trans (run_eq prices adj d seeds).symm
+  have chosen : ((run prices adj d seeds).rename (number prices)).purchases = c.pivots :=
+    (run_certificate prices adj d hd symm seeds distinct).1
+  have equal := congrArg List.length chosen
+  simp only [Comparison.Answer.rename,List.length_map] at equal
+  have same :
+      ((IndexedGroupingGrowth.run (before prices) adj d seeds).forest.flatMap Comparison.Tree.pivots).length =
+        c.pivots.length :=
+    (congrArg (fun a : Comparison.Answer (Fin n) => a.purchases.length) results).trans equal
+  have result := IndexedGroupingGrowth.cover_cost compare (number_injective prices) adj d hd seeds distinct c same
+  simpa only [List.length_map,show seeds.length+2*seeds.length = 3*seeds.length by omega] using result
+
+private theorem block_count (t : Comparison.Tree (Fin n)) (lo hi : Option (Fin n)) :
+    (t.blocks lo hi).length = 1+t.pivots.length := by
+  induction t generalizing lo hi with
+  | leaf _ => rfl
+  | fork p l r il ir =>
+    simp only [Comparison.Tree.blocks,Comparison.Tree.pivots,List.length_cons,List.length_append,il,ir]
+    omega
+
+private theorem forest_block_count (ts : List (Comparison.Tree (Fin n))) :
+    (ts.flatMap (Comparison.Tree.blocks none none)).length =
+      ts.length+(ts.flatMap Comparison.Tree.pivots).length := by
+  induction ts with
+  | nil => rfl
+  | cons t ts ih =>
+    simp only [List.flatMap_cons,List.length_cons,List.length_append,block_count]
+    omega
+
+theorem selected_finish_counts (es : OriginalRows.Input n m D) (keep : Vector Bool m)
+    (prices : Fin n → D) (d : Nat) (hd : 0 < d) (seeds : List (Fin n)) (distinct : seeds.Nodup) :
+    let adj := selectedNeighbors es keep
+    let growth := IndexedGroupingGrowth.run (before prices) adj d seeds
+    let blocks := growth.forest.flatMap (Comparison.Tree.blocks none none)
+    IndexedGroupingFinish.finishScanCharge (before prices) adj blocks ≤ n+8*seeds.length+6*m := by
+  intro adj growth blocks
+  have order : ∀ x y, before prices x y = decide (number prices x < number prices y) :=
+    fun x y => ((embedding prices).compares x y).symm
+  have partition := indexed_partition prices adj d hd (selectedNeighbors_symm es keep) seeds distinct
+  change (blocks.flatMap Comparison.Block.members).Perm seeds at partition
+  have charges := IndexedGroupingFinish.finishScanCharge_le (before prices) adj seeds blocks partition
+  have mass : Comparison.rowMass adj seeds ≤ 2*m := selected_seed_mass es keep seeds distinct
+  have split := IndexedGroupingGrowth.split_count order (number_injective prices) adj d seeds distinct
+  change growth.splits = (growth.forest.flatMap Comparison.Tree.pivots).length at split
+  have nodes := (IndexedGroupingGrowth.run_allocation (before prices) adj d seeds).1
+  change growth.state.nodes.size = growth.roots.length+2*growth.splits at nodes
+  have roots : growth.forest.length ≤ growth.roots.length := List.length_filterMap_le _ _
+  have leaves := forest_block_count growth.forest
+  change blocks.length = _ at leaves
+  have allocated := (selected_split_counts es keep prices d hd seeds distinct).2
+  change growth.state.nodes.size ≤ 3*seeds.length at allocated
+  omega
 
 theorem selected_purchase_bound (es : OriginalRows.Input n m D) (keep : Vector Bool m)
     (prices : Fin n → D) (d : Nat) (hd : 0 < d) (seeds : List (Fin n)) (distinct : seeds.Nodup) :

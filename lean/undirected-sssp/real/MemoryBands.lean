@@ -159,4 +159,192 @@ theorem memory_window {e : Entry V ℝ} {memory : Band ℝ} (inside : Contains e
     constructor <;> linarith
   · omega
 
+/-- Every vertex gets its native slot and, if it exists in the same
+segment, the following slot. The array lookup never scans a segment. -/
+def choices (opened : Array (Band R)) (e : Entry V R) : List (Band R) :=
+  e.band :: (((opened[e.band.index+1]?).filter fun b => b.segment == e.band.segment).toList)
+
+def compile [LT R] [DecidableLT R] [Add R] (sites : List (V × R)) :
+    List (Entry V R × List (Band R)) :=
+  let state := build sites
+  let opened := state.opened.toArray
+  state.assigned.map fun e => (e,choices opened e)
+
+omit [DecidableLT ℝ] in
+theorem choice_count (opened : Array (Band R)) (e : Entry V R) :
+    (choices opened e).length ≤ 2 := by
+  cases next : opened[e.band.index+1]? <;>
+    simp [choices,next,Option.filter]
+
+private theorem assigned_band (p : Band ℝ) (xs : List (V × ℝ)) (e : Entry V ℝ)
+    (mem : e ∈ (sweep p xs).assigned) : e.band ∈ p :: (sweep p xs).opened := by
+  induction xs generalizing p with
+  | nil => simp [sweep] at mem
+  | cons row tail ih =>
+    obtain ⟨v,r⟩ := row
+    let q := place p r
+    change e ∈ ⟨v,r,q.1⟩ :: (sweep q.1 tail).assigned at mem
+    have before : e.band ∈ q.1 :: (sweep q.1 tail).opened := by
+      rcases List.mem_cons.mp mem with rfl | later
+      · exact List.mem_cons_self
+      · exact ih q.1 later
+    change e.band ∈ p :: (if q.2 then q.1 :: (sweep q.1 tail).opened
+      else (sweep q.1 tail).opened)
+    cases fresh : q.2
+    · have same : q.1 = p := by
+        by_cases keep : r < twice p.bottom
+        · simp [q,place,keep]
+        · by_cases later : r < twice (twice p.bottom) <;>
+            simp [q,place,keep,later] at fresh
+      simpa [same] using before
+    · simpa using List.mem_cons_of_mem p before
+
+omit [DecidableLT ℝ] in
+private theorem chain_index (p : Band ℝ) (tail : List (Band ℝ))
+    (chain : List.IsChain Follows (p :: tail)) (i : Nat) (inRange : i < (p :: tail).length) :
+    ((p :: tail)[i]'inRange).index = p.index + i := by
+  induction i with
+  | zero => simp
+  | succ i ih =>
+    have step := (List.isChain_iff_getElem.mp chain i inRange).1
+    exact step.trans (by rw [ih (by omega)]; omega)
+
+private theorem assigned_index (xs : List (V × ℝ)) (positive : ∀ r ∈ xs, 0 < r.2)
+    (sorted : xs.Pairwise (fun x y => x.2 ≤ y.2)) (e : Entry V ℝ)
+    (mem : e ∈ (build xs).assigned) : (build xs).opened[e.band.index]? = some e.band := by
+  have chain := (build_bounds xs positive sorted).2
+  cases xs with
+  | nil => simp [build] at mem
+  | cons first rest =>
+    obtain ⟨v,r⟩ := first
+    let p : Band ℝ := ⟨r,0,0⟩
+    change e ∈ ⟨v,r,p⟩ :: (sweep p rest).assigned at mem
+    change List.IsChain Follows (p :: (sweep p rest).opened) at chain
+    have member : e.band ∈ p :: (sweep p rest).opened := by
+      rcases List.mem_cons.mp mem with rfl | next
+      · exact List.mem_cons_self
+      · exact assigned_band p rest e next
+    obtain ⟨i,bound,hit⟩ := List.mem_iff_getElem.mp member
+    have index := chain_index p _ chain i bound
+    rw [hit] at index
+    have eq : e.band.index = i := by simpa [p] using index
+    rw [eq]
+    exact List.getElem?_eq_some_iff.mpr ⟨bound,hit⟩
+
+theorem compiled_window (xs : List (V × ℝ)) (positive : ∀ r ∈ xs, 0 < r.2)
+    (sorted : xs.Pairwise (fun x y => x.2 ≤ y.2)) {e : Entry V ℝ} {bands : List (Band ℝ)}
+    (member : (e,bands) ∈ compile xs) :
+    e.band ∈ bands ∧ bands.length ≤ 2 ∧ ∀ b ∈ bands, b.bottom / 2 ≤ e.radius ∧ e.radius < twice b.bottom := by
+  obtain ⟨r,present,assigned⟩ := List.mem_map.mp member
+  obtain ⟨rfl,rfl⟩ := Prod.mk.inj assigned
+  refine ⟨List.mem_cons_self,choice_count _ _,?_⟩
+  intro b hb
+  have bounds := (build_bounds xs positive sorted).1 r present
+  rcases List.mem_cons.mp hb with same | additional
+  · exact memory_window bounds (.inl same)
+  · rw [Option.mem_toList,Option.filter_eq_some_iff,List.getElem?_toArray,beq_iff_eq] at additional
+    have here := assigned_index xs positive sorted r present
+    have yes := (build_bounds xs positive sorted).2
+    obtain ⟨bound,atNext⟩ := List.getElem?_eq_some_iff.mp additional.1
+    obtain ⟨_,atHere⟩ := List.getElem?_eq_some_iff.mp here
+    have step := List.isChain_iff_getElem.mp yes r.band.index bound
+    rw [atHere,atNext] at step
+    exact memory_window bounds (.inr ⟨step,additional.2⟩)
+
+omit [DecidableLT ℝ] in
+theorem compile_slots [LT R] [DecidableLT R] [Add R] (sites : List (V × R)) :
+    ((compile sites).map (fun e => e.2.length)).sum ≤ 2*sites.length := by
+  let state := build sites
+  unfold compile
+  rw [List.map_map]
+  have cardinality : state.assigned.length = sites.length := by
+    have records := congrArg List.length (build_records sites).1
+    simpa using records
+  change (state.assigned.map (fun e => (choices state.opened.toArray e).length)).sum ≤ _
+  rw [← cardinality]
+  generalize state.assigned = entries
+  induction entries with
+  | nil => simp
+  | cons e tail ih =>
+    have this := choice_count state.opened.toArray e
+    simp only [List.map_cons, List.sum_cons, List.length_cons]
+    omega
+
+/-- Use this rule in forward order for passive memory and in reverse order
+for active memory. A long edge, a segment change, or a drop of at least
+two bands resets to the destination's native band. -/
+def advance (old native : Band R) (long : Bool) : Band R :=
+  if long || old.segment != native.segment || decide (native.index+1 < old.index) then native
+  else if native.index < old.index then old else native
+
+omit [DecidableLT ℝ] in
+theorem advance_shape (old native : Band R) (long : Bool) :
+    advance old native long = native ∨
+      (advance old native long = old ∧ old.index = native.index+1 ∧ old.segment = native.segment) := by
+  unfold advance
+  by_cases change : long || old.segment != native.segment || decide (native.index+1 < old.index)
+  · rw [ite_eq_left change]
+    exact .inl rfl
+  · rw [ite_eq_right change]
+    by_cases later : native.index < old.index
+    · have stay : old.segment = native.segment ∧ old.index ≤ native.index+1 := by
+        simp only [Bool.or_eq_true, decide_eq_true_eq, not_or, not_lt] at change
+        have same : old.segment = native.segment := by
+          by_contra unequal
+          exact change.1.2 (by simp [unequal])
+        exact ⟨same,change.2⟩
+      rw [ite_eq_left later]
+      exact .inr ⟨rfl,by omega,stay.1⟩
+    · rw [ite_eq_right later]
+      exact .inl rfl
+
+theorem advance_window {old dest : Entry V ℝ} {site : Band ℝ} (oldSlots destSlots : List (Band ℝ))
+    {xs : List (V × ℝ)} (positive : ∀ r ∈ xs, 0 < r.2)
+    (sorted : xs.Pairwise (fun x y => x.2 ≤ y.2))
+    (oldEntry : (old,oldSlots) ∈ compile xs) (newEntry : (dest,destSlots) ∈ compile xs)
+    {long : Bool} (available : site ∈ oldSlots) :
+    advance site dest.band long ∈ destSlots ∧
+      (advance site dest.band long).bottom / 2 ≤ dest.radius ∧
+      dest.radius < twice (advance site dest.band long).bottom := by
+  have oldForm : site = old.band ∨ (build xs).opened[old.band.index+1]? = some site := by
+    obtain ⟨r,seen,yes⟩ := List.mem_map.mp oldEntry
+    obtain ⟨rfl,rfl⟩ := Prod.mk.inj yes
+    rcases List.mem_cons.mp available with same | successor
+    · exact .inl same
+    · exact .inr (by
+        simpa only [List.getElem?_toArray] using
+          (Option.filter_eq_some_iff.mp (Option.mem_toList.mp successor)).1)
+  have inTable : (build xs).opened[site.index]? = some site := by
+    rcases oldForm with same | later
+    · obtain ⟨r,seen,yes⟩ := List.mem_map.mp oldEntry
+      have equal : r = old := congrArg Prod.fst yes
+      rw [same,← equal]
+      exact assigned_index xs positive sorted r seen
+    · have inList : site ∈ (build xs).opened := List.mem_of_getElem? later
+      have chain := (build_bounds xs positive sorted).2
+      cases xs with
+      | nil => simp [build] at inList
+      | cons head tail =>
+        obtain ⟨v,r⟩ := head
+        let p : Band ℝ := ⟨r,0,0⟩
+        change List.IsChain Follows (p :: (sweep p tail).opened) at chain
+        change site ∈ p :: (sweep p tail).opened at inList
+        obtain ⟨i,bound,hit⟩ := List.mem_iff_getElem.mp inList
+        have index := chain_index p _ chain i bound
+        rw [hit] at index
+        rw [show site.index = i from by simpa [p] using index]
+        exact List.getElem?_eq_some_iff.mpr ⟨bound,hit⟩
+  have spec := compiled_window xs positive sorted newEntry
+  have hit : advance site dest.band long ∈ destSlots := by
+    rcases advance_shape site dest.band long with native | ⟨old,index,segment⟩
+    · rw [native]
+      exact spec.1
+    · rw [old]
+      obtain ⟨r,seen,yes⟩ := List.mem_map.mp newEntry
+      obtain ⟨rfl,rfl⟩ := Prod.mk.inj yes
+      apply List.mem_cons_of_mem
+      rw [Option.mem_toList,Option.filter_eq_some_iff,List.getElem?_toArray,← index]
+      exact ⟨inTable,by simp [segment]⟩
+  exact ⟨hit,spec.2.2 _ hit⟩
+
 end UndirectedSSSP.MemoryBands

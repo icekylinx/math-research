@@ -371,7 +371,7 @@ theorem clearing [LinearOrder W] (g : Graph n m W) (S : Finset (Site n)) (t : Ta
 theorem all_incidences (g : Graph n m W) : (incidences g univ).card=2*m := by
   simp [incidences,Fintype.card_prod,Nat.mul_comm]
 
-private theorem exhausted_cut [LinearOrder W] (g : Graph n m W) (S : Finset (Site n)) (t : Table n m)
+theorem exhausted_cut [LinearOrder W] (g : Graph n m W) (S : Finset (Site n)) (t : Table n m)
     (accurate : Represents g (eligible g S) t) (exhausted : extract g t=none) :
     ∀d,¬eligible g S d := by
   have empty := (least_spec g (handles t)).1.mp exhausted
