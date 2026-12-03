@@ -535,6 +535,53 @@ theorem operations_roles {edges : Edges n m} {b : Nat} (cache : Table n b) (fact
     · exact directed_roles cache factor j _ _ _ reverse
   exact ⟨cap.1,cap.2.1,cap.2.2.symm ▸ built⟩
 
+private theorem directed_passive_body {edges : Edges n m} {b : Nat} (cache : Table n b) (factor : ℝ≥0)
+    (i : Fin m) (x y : Fin n) (inc : Incident (OriginalRows.graph edges) i x (edges.get i).weight y)
+    {op : Operation edges} (found : op ∈ directed edges cache factor i x y inc)
+    (passive : op.passive = true) : ∃ j, (cache.get op.tail.site).body = some j ∧
+      (cache.get op.head.site).body = some j := by
+  unfold directed at found
+  split at found
+  · rename_i inside
+    have clean : (!(cache.get x).hard) = true ∧ (!(cache.get y).hard) = true ∧ bodyMatch cache x y = true := by
+      simpa only [Bool.and_eq_true,and_assoc] using inside
+    have matchBodies := clean.2.2
+    rcases List.mem_append.mp found with pass | send
+    · obtain ⟨src,_,built⟩ := List.mem_flatMap.mp pass
+      obtain ⟨dst,_,rfl⟩ := List.mem_map.mp built
+      cases first : (cache.get x).body with
+      | none => simp [bodyMatch,first] at matchBodies
+      | some j =>
+        cases second : (cache.get y).body with
+        | none => simp [bodyMatch,first,second] at matchBodies
+        | some k =>
+          have same : j=k := by simpa [bodyMatch,first,second] using matchBodies
+          exact ⟨j,first,same.symm ▸ second⟩
+    · obtain ⟨src,srcMem,built⟩ := List.mem_flatMap.mp send
+      obtain ⟨dst,_,rfl⟩ := List.mem_map.mp built
+      simp only [activeSources,List.mem_cons,List.not_mem_nil,or_false] at srcMem
+      rcases srcMem with rfl | rfl | rfl | rfl <;> simp [Operation.passive,attach,direct,terminal] at passive
+  · obtain ⟨src,srcMem,built⟩ := List.mem_flatMap.mp found
+    obtain ⟨dst,_,rfl⟩ := List.mem_map.mp built
+    unfold externalSources at srcMem
+    split at srcMem
+    · obtain rfl : src = direct x .hard := by simpa using srcMem
+      simp [Operation.passive,attach,direct] at passive
+    · split at srcMem
+      · simp only [List.cons_append,List.nil_append,List.mem_cons,List.not_mem_nil,or_false] at srcMem
+        rcases srcMem with rfl | rfl | rfl | rfl <;> simp [Operation.passive,attach,direct,terminal] at passive
+      · simp only [List.append_nil,List.mem_cons,List.not_mem_nil,or_false] at srcMem
+        rcases srcMem with rfl | rfl <;> simp [Operation.passive,attach,direct,terminal] at passive
+
+/-- A passive raw propagation stays within one actual soft body. Exterior
+crossings are registered as callback or ready rows instead. -/
+theorem passive_body {edges : Edges n m} {b : Nat} (cache : Table n b) (factor : ℝ≥0) {op : Operation edges}
+    (found : op ∈ operations edges cache factor) (passive : op.passive = true) :
+    ∃ j, (cache.get op.tail.site).body = some j ∧ (cache.get op.head.site).body = some j := by
+  obtain ⟨id,_,built⟩ := List.mem_flatMap.mp found
+  rcases List.mem_append.mp built with forward | reverse
+  · exact directed_passive_body cache factor id _ _ _ forward passive
+  · exact directed_passive_body cache factor id _ _ _ reverse passive
 
 private def Role.ofSlot (slot : Fin 8) : Role :=
   match slot.val with

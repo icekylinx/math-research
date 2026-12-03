@@ -144,7 +144,7 @@ private theorem full_incidence_cheap {out : Result} {i : EdgeId out}
   · exact left ▸ right ▸ one
   · exact (left ▸ right ▸ one).symm
 
-private theorem full_walk_cheap {out : Result} {i : EdgeId out}
+theorem full_walk_cheap {out : Result} {i : EdgeId out}
     (part : Fundamental (tagged out) (selected out) i) {x y : Host out} {w : ℝ≥0}
     (walk : OriginalWalk out.reference.graph x y w) (cheap : w<((reduced out).get i).weight) :
     part.side x=part.side y := by

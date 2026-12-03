@@ -251,7 +251,7 @@ private theorem source_record (g : Graph n m W) (A : Rows g) (ids : List (Fin m)
   simp [search,Discovery.run]
 
 private theorem covers_search (g : Graph n m W) (A : Rows g) (ids : List (Fin m)) (s : Site n)
-    (reaches : ∀x,TruncatedPrim.Walk g ids s x) : ∀x,x∈Discovery.sites (search g A ids s) := by
+    {x : Site n} (path : TruncatedPrim.Walk g ids s x) : x∈Discovery.sites (search g A ids s) := by
   let tree := search g A ids s
   let adj := physicalRow g A ids
   have there : s∈Discovery.sites tree := List.mem_map.mpr ⟨_,source_record g A ids s,rfl⟩
@@ -263,7 +263,7 @@ private theorem covers_search (g : Graph n m W) (A : Rows g) (ids : List (Fin m)
     induction p with
     | nil => exact id
     | cons ed _ ih => exact fun h => ih (extend _ _ h ed)
-  exact fun x => onward (reaches x) there
+  exact onward path there
 
 /-- A fully assembled selected tree carries its original vertex IDs and exact
 incidences. No supplied output tree or graph/tree agreement is required. -/
@@ -286,7 +286,7 @@ def rooted (g : Graph n m W) (A : Rows g) (ids : List (Fin m)) (s : Site n)
     simp [same,origin] at flag)
   have single (v : Site n) (live : v∈built.forest.live) : v=s := by
     by_contra ne
-    have seen := covers_search g A ids s reaches v
+    have seen := covers_search g A ids s (reaches v)
     obtain ⟨q,mem,loc⟩ := List.mem_map.mp seen
     by_cases flag : q.parent.isSome
     · exact ((built.active v).mp live) ⟨q,mem,loc,flag⟩
@@ -300,5 +300,68 @@ def rooted (g : Graph n m W) (A : Rows g) (ids : List (Fin m)) (s : Site n)
   intro v
   obtain ⟨p,live,within⟩ := built.forest.covered v
   simpa [single p live] using within
+
+
+/-- The rooted tree of one reachable component, retaining all selected IDs
+used by its discovery and all reachable sites. -/
+structure RootedComponent (g : Graph n m W) (selected : List (Fin m)) (s : Site n) where
+  tree : Named n m
+  valid : Good g selected tree
+  root : tree.root=s
+  covers : ∀ x, TruncatedPrim.Walk g selected s x → x∈tree.sites
+
+private theorem good_reaches {g : Graph n m W} {ids : List (Fin m)} {t : Named n m}
+    (good : Good g ids t) {x : Site n} (site : x∈t.sites) :
+    TruncatedPrim.Walk g ids t.root x := by
+  induction good with
+  | vertex v =>
+    have eq : x=v := Finset.mem_singleton.mp site
+    subst x
+    exact .nil _
+  | @join l r left right d kept src dst _ il ir =>
+    rcases Finset.mem_union.mp site with onLeft | onRight
+    · exact il onLeft
+    · exact (.cons ⟨d,kept,src,dst⟩ (.nil _) : TruncatedPrim.Walk g ids l.root r.root).append (ir onRight)
+
+private theorem good_reverse {g : Graph n m W} {ids : List (Fin m)} {x y : Site n}
+    (path : TruncatedPrim.Walk g ids x y) : TruncatedPrim.Walk g ids y x := by
+  apply Kruskal.reverse_path (r := TruncatedPrim.arc g ids) ?_ path
+  rintro a b ⟨⟨i,face⟩,kept,rfl,rfl⟩
+  exact ⟨(i,!face),kept,by cases face <;> rfl,by cases face <;> rfl⟩
+
+/-- Root only the component found in the selected original-ID graph. Other
+array slots remain available as untouched singleton components. -/
+def rootedComponent (g : Graph n m W) (A : Rows g) (ids : List (Fin m)) (s : Site n) :
+    RootedComponent g ids s := by
+  let rs := search g A ids s
+  let plan : Plan g ids rs := search_plan _ _ _ _
+  let built := assemble g ids rs plan
+  let origin : Record n m := ⟨s,none,0⟩
+  have rootMember : origin∈rs := source_record _ _ _ _
+  have survives : s∈built.forest.live := (built.active s).mpr (by
+    rintro ⟨r,found,site,parent⟩
+    have same : r=origin := List.inj_on_of_nodup_map plan.distinct found rootMember site
+    simp [same,origin] at parent)
+  refine ⟨built.forest.bank[s.val]'s.isLt,built.forest.valid _ survives,built.forest.rooted _ survives,?_⟩
+  intro x reached
+  obtain ⟨root,active,here⟩ := built.forest.covered x
+  have fromRoot := good_reaches (built.forest.valid root active) here
+  rw [built.forest.rooted root active] at fromRoot
+  obtain ⟨r,found,site⟩ := List.mem_map.mp
+    (covers_search _ _ _ _ (reached.append (good_reverse fromRoot)))
+  by_cases parent : r.parent.isSome
+  · exact False.elim ((built.active root).mp active ⟨r,found,site,parent⟩)
+  · rcases Discovery.provenance (physicalRow g A ids) univ [origin] r found with seed | ⟨p,_,child⟩
+    · have same : r=origin := List.mem_singleton.mp seed
+      have atSource : root=s := site.symm.trans (congrArg Discovery.Record.site same)
+      simpa [atSource] using here
+    · obtain ⟨⟨_,_⟩,_,eq⟩ := List.mem_map.mp child
+      subst r
+      exact False.elim (parent rfl)
+
+theorem RootedComponent.reachable {g : Graph n m W} {ids : List (Fin m)} {s : Site n}
+    (t : RootedComponent g ids s) {x : Site n} (site : x∈t.tree.sites) :
+    TruncatedPrim.Walk g ids s x :=
+  t.root ▸ good_reaches t.valid site
 
 end UndirectedSSSP.MSTTreeBuilder

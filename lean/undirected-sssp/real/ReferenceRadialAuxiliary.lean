@@ -56,6 +56,18 @@ def select (out : Result) (eta : ℝ≥0) (d : Detours out) : Selected out :=
   let winners := HostReferencePairs.representativeIds candidates
   ⟨_,winners.map ids.get,winners.map candidates.get⟩
 
+/-- Parallel collapse retains at most one row per admitted original row,
+in the literal auxiliary storage. -/
+theorem selected_count_le (out : Result) (eta : ℝ≥0) (d : Detours out) :
+    (select out eta d).count≤out.reference.rows.length := by
+  let ids := asVector (admitted out eta d)
+  let candidates := ids.map (pricedRow out d)
+  have groups := HostReferencePairs.comparisons candidates
+  have bound : (HostReferencePairs.representatives candidates).length≤(admitted out eta d).length := by
+    simp only [HostReferencePairs.representatives,List.length_map]
+    omega
+  exact bound.trans ((List.length_filter_le _ _).trans_eq List.length_finRange)
+
 theorem selected_read (out : Result) (eta : ℝ≥0) (d : Detours out)
     (i : Fin (select out eta d).count) :
     (select out eta d).rows.get i = pricedRow out d ((select out eta d).ids.get i) := by

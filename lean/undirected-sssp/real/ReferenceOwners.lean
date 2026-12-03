@@ -49,6 +49,24 @@ theorem uncut_iff (out : Result) (id : EdgeId out) :
   have flip (b : Bool) : (!b)=true ↔ ¬b=true := by cases b <;> decide
   rw [flip,MSTTreeBuilder.flagged]
 
+private theorem named_edge_count {h e : Nat} {W : Type*} {G : TruncatedPrim.Graph h e W}
+    {chosen : List (Fin e)} {tree : MSTTreeBuilder.Named h e}
+    (valid : MSTTreeBuilder.Good G chosen tree) : tree.ids.length+1=tree.sites.card := by
+  induction valid with
+  | vertex v => simp [MSTTreeBuilder.Named.ids,MSTTreeBuilder.Named.sites]
+  | join _ _ dart _ _ _ separate ihLeft ihRight =>
+    simp only [MSTTreeBuilder.Named.ids,MSTTreeBuilder.Named.sites,List.length_cons,List.length_append,
+      Finset.card_union_of_disjoint separate]
+    omega
+
+/-- The actual uncut row list has at most one edge slot per hard site. -/
+theorem uncut_length_le (out : Result) : (uncut out).length≤out.reference.index.size := by
+  have edges := named_edge_count out.tree.valid
+  rw [out.tree.allSites,Finset.card_univ,Fintype.card_fin] at edges
+  change ((namedIdsInto out.tree.tree []).filter _).length≤_
+  rw [named_ids_exact,List.append_nil]
+  exact (List.length_filter_le _ _).trans (by omega)
+
 def adjacency (out : Result) : Host out → List (Host out × EdgeId out) :=
   ReferenceMarkedForest.selectedRows (reduced out) (uncut out) (ReferenceCorridors.pivotBits out)
 

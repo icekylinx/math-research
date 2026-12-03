@@ -78,7 +78,7 @@ private theorem reachable_from_owner (out : Result) (x : Host out) :
   rw [owner_read out read]
   exact owner_route paid
 
-private theorem arm_same_owner (out : Result) (i : ReducedId out) (kept : i ∈ ReferenceOwners.uncut out) :
+theorem arm_same_owner (out : Result) (i : ReducedId out) (kept : i ∈ ReferenceOwners.uncut out) :
     owner out ((reduced out).get i).left = owner out ((reduced out).get i).right := by
   let row := (reduced out).get i
   have side := reachable_from_owner out row.left
@@ -128,7 +128,7 @@ private theorem arm_paid (out : Result) (j : Fin (ReferenceOwners.uncut out).len
   · rw [same]
     exact .nil
 
-private theorem edge_paid (out : Result) (eta : ℝ≥0) (positive : ∀ i, 0 < (es i).cost)
+theorem edge_paid (out : Result) (eta : ℝ≥0) (positive : ∀ i, 0 < (es i).cost)
     (id : Fin ((select out eta (ReferenceDetourIndex.price out positive)).count +
       (ReferenceOwners.uncut out).length)) :
     ∃ row, (compile out eta positive).get id = projectRow out row ∧
@@ -174,7 +174,7 @@ private theorem project_unique (out : Result) {x y : Host out}
   have eq : x.succ = y.succ := by simpa only [project,ite_eq_right notPivotX,ite_eq_right notPivot] using same
   exact Fin.ext (Nat.succ.inj (congrArg Fin.val eq))
 
-private theorem at_pivot (out : Result) (x : Host out) (mark : ReferenceCorridors.pivotBits out x = true) :
+theorem at_pivot (out : Result) (x : Host out) (mark : ReferenceCorridors.pivotBits out x = true) :
     owner out x = x := reached_owner out mark (.nil _)
 
 private theorem pivot_zero (out : Result) (v : Host out)
