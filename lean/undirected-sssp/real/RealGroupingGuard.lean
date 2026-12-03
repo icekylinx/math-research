@@ -129,7 +129,7 @@ structure Input where
   H₀ : ℝ
 
 namespace Input
-variable {r : Nat → ℝ≥0}
+variable {r : Nat → ℝ≥0} {id : Nat → Nat}
 
 /-- The original identifiers break precisely the ties in the old real prices. -/
 def StableOrder (I : Input) (id : Nat → Nat) :=
@@ -286,7 +286,7 @@ open scoped NNReal
 open SSSP.OrderedGrouping
 open UndirectedSSSP.Hardening (Walk)
 namespace Input
-variable {r : Nat → ℝ≥0}
+variable {r : Nat → ℝ≥0} {id : Nat → Nat}
 
 private theorem eliminated_close (I : Input) (g : Guard) (hg : g∈I.guards)
     (endpt : x=g.low ∨ x=g.high) (soft : ¬I.hard Q x) : ¬I.comparable g.pivot x := by
@@ -362,6 +362,22 @@ def weights (I : Input) := (I.edges.filter (fun e => decide (e.left ≠ e.right)
 def wmin (I : Input) : ℝ≥0 := match I.weights with
   | [] => 0
   | w::ws => minWith w ws
+
+theorem wmin_fold (I : Input) :
+    I.wmin = match I.weights with | [] => 0 | w::ws => ws.foldl min w := by
+  have swap (xs : List ℝ≥0) (x y : ℝ≥0) :
+      minWith (min x y) xs = min y (minWith x xs) := by
+    induction xs with
+    | nil => simp [minWith,min_comm]
+    | cons z zs ih => simp [minWith,ih,min_left_comm]
+  have fold (xs : List ℝ≥0) (x : ℝ≥0) : xs.foldl min x = minWith x xs := by
+    induction xs generalizing x with
+    | nil => rfl
+    | cons y ys ih => simp [List.foldl_cons,ih,swap,minWith]
+  unfold wmin
+  cases I.weights with
+  | nil => rfl
+  | cons x xs => exact (fold xs x).symm
 
 private theorem wmin_le (I : Input) (hw : w ∈ I.weights) : I.wmin ≤ w := by
   unfold wmin
@@ -463,6 +479,15 @@ private theorem floor_le_maxWith (f : ℝ) (xs : List ℝ) : f ≤ maxWith f xs 
   | nil => exact le_rfl
   | cons y ys ih => exact le_trans ih (le_max_right _ _)
 
+/-- A common upper bound for a budget is exactly a bound for its floor and every grant. -/
+theorem budget_le_iff (I : Input) (Q : Nat → Prop) (y : Nat) (value : ℝ) :
+    I.budget Q y ≤ value ↔ I.floorPrice ≤ value ∧ ∀ grant ∈ I.grants Q y, grant ≤ value := by
+  constructor
+  · intro h
+    exact ⟨(floor_le_maxWith _ _).trans h, fun _ member => (mem_le_maxWith _ member).trans h⟩
+  · rintro ⟨floor,all⟩
+    exact maxWith_le floor all
+
 theorem budget_bounds (I : Input) (cn : Constants I) (keys : I.StableOrder id)
     (old : ∀ v<I.n, Nearest I.edges Q v (I.oldPrice v))
     (newR : ∀ v<I.n, Nearest I.edges (I.hard Q) v (r v))
@@ -488,7 +513,7 @@ namespace UndirectedSSSP.RealGroupingGuard
 open scoped NNReal
 open SSSP.OrderedGrouping
 namespace Input
-variable {r : Nat → ℝ≥0}
+variable {r : Nat → ℝ≥0} {id : Nat → Nat}
 
 private theorem soft_live (I : Input) (hx : x<I.n) (xp : 0<I.oldPrice x)
     (sx : ¬I.hard Q x) : x∈I.live := by

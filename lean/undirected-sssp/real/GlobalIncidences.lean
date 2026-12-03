@@ -265,7 +265,7 @@ theorem charges_serials (sites : List T) (initial : T → Option ℝ≥0) (histo
 
 /-- Business rows write receipt, direct, or exterior slots and scalar
 proposals. They do not change the set or value of raw retirements. -/
-private theorem deliver_done (p : GraphRows g point) (c : Fire) (front : Fire → Cut ℝ) (b : Body T) :
+theorem deliver_done (p : GraphRows g point) (c : Fire) (front : Fire → Cut ℝ) (b : Body T) :
     (p.deliver c front b).1.bank.done = b.bank.done := by
   have row_done {x : T} (z : ℝ≥0) (rs : List (PhysicalBusiness.Row g point x))
       (acc : Body T × List ScalarExecution.Proposal) :

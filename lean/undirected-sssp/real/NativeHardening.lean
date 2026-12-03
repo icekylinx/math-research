@@ -324,6 +324,31 @@ noncomputable def grouping : Comparison.Answer (Fin n) :=
   let keep := candidateMask es 0 (fun q => 4*G*q) prices enabled
   NativeGrouping.runIndexed prices (NativeGrouping.selectedNeighbors es keep) d seeds
 
+structure Prepared (n m : Nat) where
+  near : Vector (Fin n) n
+  keep : Vector Bool m
+  answer : Comparison.Answer (Fin n)
+
+/-- Cache the components and candidate flags for both grouping and all later
+hardening passes. The caller supplies the two fixed scaling circuits. -/
+def prepare {D : Type*} [LinearOrder D] (input : OriginalRows.Input n m D)
+    (zero : D) (limit ratio : D → D) (keyPrices : Fin n → D) (cap half : Nat) : Prepared n m :=
+  let labels := components input (near zero limit ratio) keyPrices
+  let counts := sizeTable labels
+  let enabled := isLive zero keyPrices labels counts cap
+  let seeds := (List.finRange n).filter enabled
+  let keep := candidateMask input zero limit keyPrices enabled
+  ⟨labels,keep,NativeGrouping.runIndexed keyPrices (NativeGrouping.selectedNeighbors input keep) half seeds⟩
+
+noncomputable def prepareReal : Prepared n m :=
+  prepare es 0 (fun r => 4*G*r) (fun r => A*r) prices k d
+
+theorem prepare_real_outputs :
+    (prepareReal es prices k d G A).near = nearLabels es prices G A ∧
+    (prepareReal es prices k d G A).keep = mask es prices k G A ∧
+    (prepareReal es prices k d G A).answer = grouping es prices k d G A :=
+  ⟨rfl,rfl,rfl⟩
+
 theorem grouping_transport :
     (grouping es prices k d G A).rename (number prices) =
       Comparison.run Refinement.natLT (adjacency (I).pairs) d (I).live := by

@@ -4,6 +4,8 @@ This project accompanies [Four Iterated Logarithms for Undirected Shortest Paths
 
 The core package uses Lean 4.36.0 and Std. The `real/` package uses Lean 4.36.0 and Mathlib v4.36.0 with a locked dependency manifest.
 
+[`NativeReference.solve_checked`](real/NativeReference.lean) proves correctness for arbitrary undirected graphs with nonnegative real weights. The Lean reference uses a single native root. Theorem 1.1 also requires the grouped scheduler and its running-time proof.
+
 ## Build and audit
 
 Run from this directory with the pinned Lean toolchain available through Elan or on `PATH`.
