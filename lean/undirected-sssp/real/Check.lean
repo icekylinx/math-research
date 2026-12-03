@@ -1,0 +1,286 @@
+import OriginalLocal
+import OriginalMarks
+import SpanningForest
+import EnteredRoles
+import DirectReceipts
+import ForestCuts
+import OwnerForest
+import RootCertificate
+import OwnerPrim
+import IndexedLCA
+import ReadyItems
+import AutomaticMarkedMST
+import PostorderMarks
+import EulerLCA
+import NativePrices
+import EulerAncestors
+import EulerTree
+import RMQSize
+import ArchiveRoot
+import RegisteredReceivers
+import GraphActivation
+import LocalWords
+import LocalAdmission
+import EulerRMQ
+import SignBlocks
+import RankedUnionFind
+import RangeMin
+import FailureDensity
+import RoleBaselines
+import NativeGrid
+import LocalPlacement
+import LocalCopies
+import FailureSchedule
+import DictionaryStretch
+import MarkedMST
+import SupportVolume
+import GraphForest
+import ExteriorWrites
+import DistortedRadial
+import LocalArms
+import CoarseDictionary
+import MSTCutReplacement
+import MSTTreeBuilder
+import MatchingProgram
+import BandSites
+import ClosedPhysicalRoot
+import NativeAlignment
+import DictionaryRun
+import DictionaryProbe
+import ReceiptBank
+import ProbeTrace
+import BandWindows
+import SparseActivation
+import MailboxCursor
+import SparseBands
+import WindowExhaustion
+import TrimmedMetric
+import PermanentBands
+import PhysicalBusiness
+import TruncatedPrim
+import BoxVolume
+import MarkVolumes
+import BatchSupport
+import ForestExecution
+import SupportNames
+import TransferAccounting
+import ScalarExecution
+import ShadowCompiler
+import MarkArms
+import MarkOctaves
+import GateSweep
+import NativeSchedule
+import NearCalendar
+import CalendarIndex
+import ShadowCycles
+import MatchingSlots
+import PhysicalSpanner
+import GraphMarks
+import NearGraph
+import BandOracle
+import ScaleCover
+import NearestMarks
+import MetricPadding
+import MetricBalls
+import ThresholdComponents
+import BandContraction
+import ProxyCalendar
+import TreeUpper
+import HeapTail
+import OriginalSSSP
+import CertifiedLabels
+import RealWeights
+import Envelopes
+import Bottleneck
+import MarkTree
+import PhysicalPrices
+import Kruskal
+import MultiGrid
+import PathBound
+import RadialPaths
+import OrderedCuts
+import RealGroupingGuard
+import MatchingBatches
+import DictionaryFailures
+import DyadicTable
+import BallSpanner
+import PaddedBalls
+import DistanceEstimate
+import FiniteMetric
+import Discovery
+
+#print axioms UndirectedSSSP.RealWeights.real_word_distortion
+#print axioms UndirectedSSSP.Envelopes.envelope_mono_lipschitz
+#print axioms UndirectedSSSP.Bottleneck.strict_component
+#print axioms UndirectedSSSP.MarkTree.exact_all_sites
+#print axioms UndirectedSSSP.MarkTree.two_pass_visits
+#print axioms UndirectedSSSP.PhysicalPrices.passive_reset
+#print axioms UndirectedSSSP.PhysicalPrices.active_reset
+#print axioms UndirectedSSSP.PhysicalPrices.high_gate
+#print axioms UndirectedSSSP.PhysicalPrices.low_wake
+#print axioms UndirectedSSSP.Kruskal.cheapest_cut
+#print axioms UndirectedSSSP.Kruskal.threshold_forest
+#print axioms UndirectedSSSP.RadialPaths.all_subwords
+#print axioms UndirectedSSSP.MatchingBatches.dense_prior_route
+#print axioms UndirectedSSSP.DictionaryFailures.failure_bound
+#print axioms UndirectedSSSP.BallSpanner.build_spec
+#print axioms UndirectedSSSP.DyadicTable.comparisons
+#print axioms UndirectedSSSP.DistanceEstimate.estimate
+#print axioms UndirectedSSSP.RealGroupingGuard.Input.guarded_physical_edge
+#print axioms UndirectedSSSP.FiniteMetric.finite_exact
+#print axioms UndirectedSSSP.FiniteMetric.infinity_iff
+#print axioms UndirectedSSSP.Discovery.closed
+#print axioms UndirectedSSSP.Discovery.unique
+#print axioms UndirectedSSSP.Discovery.exact_scans
+#print axioms UndirectedSSSP.OriginalSSSP.solve_valid
+#print axioms UndirectedSSSP.OriginalSSSP.solve_checked
+#print axioms UndirectedSSSP.OriginalSSSP.solve_exact
+#print axioms UndirectedSSSP.OriginalSSSP.solve_infinity
+#print axioms UndirectedSSSP.HeapTail.halves
+#print axioms UndirectedSSSP.HeapTail.upper_tail
+#print axioms UndirectedSSSP.HeapTail.degree_sum
+#print axioms UndirectedSSSP.TreeUpper.paired_prices
+#print axioms UndirectedSSSP.TreeUpper.paired_visits
+#print axioms UndirectedSSSP.ProxyCalendar.follow_high_word
+#print axioms UndirectedSSSP.ProxyCalendar.stamped_valid
+#print axioms UndirectedSSSP.BandContraction.lifted_optimum
+#print axioms UndirectedSSSP.BandContraction.budget
+#print axioms UndirectedSSSP.ThresholdComponents.distortion
+#print axioms UndirectedSSSP.ThresholdComponents.band_bounds
+#print axioms UndirectedSSSP.MetricBalls.total_charge
+#print axioms UndirectedSSSP.MetricBalls.partition_sites
+#print axioms UndirectedSSSP.MetricBalls.index_spec
+#print axioms UndirectedSSSP.MetricPadding.metric_padded
+#print axioms UndirectedSSSP.MetricPadding.disjoint_cells
+#print axioms UndirectedSSSP.NearestMarks.enclosure
+#print axioms UndirectedSSSP.ProxyCalendar.PhysicalProgram.highBank
+#print axioms UndirectedSSSP.ScaleCover.simultaneous
+#print axioms UndirectedSSSP.ScaleCover.one_round
+#print axioms UndirectedSSSP.ScaleCover.length_log
+#print axioms UndirectedSSSP.BandOracle.original_band
+#print axioms UndirectedSSSP.NearGraph.crossing_floor
+#print axioms UndirectedSSSP.NearGraph.atom_card
+#print axioms UndirectedSSSP.NearGraph.seed_iff_marked
+#print axioms UndirectedSSSP.PhysicalSpanner.octave
+#print axioms UndirectedSSSP.MatchingSlots.matching
+#print axioms UndirectedSSSP.MatchingSlots.vertex_bound
+#print axioms UndirectedSSSP.MatchingSlots.emitted_position
+#print axioms UndirectedSSSP.ShadowCycles.strict_cycle
+#print axioms UndirectedSSSP.NearCalendar.point_scale_exact
+#print axioms UndirectedSSSP.NativeSchedule.occurrences
+#print axioms UndirectedSSSP.NativeSchedule.positioned
+#print axioms UndirectedSSSP.GateSweep.arc_min
+#print axioms UndirectedSSSP.GateSweep.least
+#print axioms UndirectedSSSP.GateSweep.exact_comparisons
+#print axioms UndirectedSSSP.MarkOctaves.exact_nearest
+#print axioms UndirectedSSSP.MarkArms.dominates_arm
+#print axioms UndirectedSSSP.ShadowCompiler.acyclic
+#print axioms UndirectedSSSP.ShadowCompiler.atom_data
+#print axioms UndirectedSSSP.NativeSchedule.execute_spec
+#print axioms UndirectedSSSP.ScalarExecution.table_run
+#print axioms UndirectedSSSP.ScalarExecution.no_retroactive
+#print axioms UndirectedSSSP.TransferAccounting.Track.budget
+#print axioms UndirectedSSSP.TransferAccounting.two_batches
+#print axioms UndirectedSSSP.SupportNames.named
+#print axioms UndirectedSSSP.SupportNames.band_spec
+#print axioms UndirectedSSSP.SupportNames.witness
+#print axioms UndirectedSSSP.ForestExecution.ledger
+#print axioms UndirectedSSSP.ForestExecution.activated
+#print axioms UndirectedSSSP.ForestExecution.sources
+#print axioms UndirectedSSSP.BatchSupport.run_spec
+#print axioms UndirectedSSSP.BoxVolume.tail_budget
+#print axioms UndirectedSSSP.BoxVolume.actual_linear_volume
+#print axioms UndirectedSSSP.BoxVolume.all_box_deadlines
+#print axioms UndirectedSSSP.TruncatedPrim.safe_extract
+#print axioms UndirectedSSSP.TruncatedPrim.clearing
+#print axioms UndirectedSSSP.BatchSupport.final_length
+#print axioms UndirectedSSSP.BatchSupport.named_support
+#print axioms UndirectedSSSP.PhysicalBusiness.original_run
+#print axioms UndirectedSSSP.PermanentBands.actual_geometry
+#print axioms UndirectedSSSP.PermanentBands.critical_spec
+#print axioms UndirectedSSSP.TruncatedPrim.pass_full
+#print axioms UndirectedSSSP.TrimmedMetric.small_query
+#print axioms UndirectedSSSP.TrimmedMetric.site_count
+#print axioms UndirectedSSSP.WindowExhaustion.positive_window
+#print axioms UndirectedSSSP.WindowExhaustion.complete
+#print axioms UndirectedSSSP.SparseBands.sparse_query
+#print axioms UndirectedSSSP.SparseBands.distances
+#print axioms UndirectedSSSP.MailboxCursor.root_updates
+#print axioms UndirectedSSSP.SparseActivation.slot_correct
+#print axioms UndirectedSSSP.SparseActivation.slot_wakes
+#print axioms UndirectedSSSP.BandWindows.total_edges
+#print axioms UndirectedSSSP.BandWindows.retained_in_window
+#print axioms UndirectedSSSP.ProbeTrace.native_floor
+#print axioms UndirectedSSSP.ProbeTrace.same_decrease
+#print axioms UndirectedSSSP.ReceiptBank.all_inspections
+#print axioms UndirectedSSSP.TruncatedPrim.pass_bounds
+#print axioms UndirectedSSSP.TruncatedPrim.connected_quotient
+#print axioms UndirectedSSSP.DictionaryProbe.actual
+#print axioms UndirectedSSSP.DictionaryProbe.fails_iff
+#print axioms UndirectedSSSP.TruncatedPrim.four_passes
+#print axioms UndirectedSSSP.DictionaryRun.bin_members
+#print axioms UndirectedSSSP.DictionaryRun.failed_window
+#print axioms UndirectedSSSP.NativeAlignment.parent_boundary
+#print axioms UndirectedSSSP.NativeAlignment.residual_cost
+#print axioms UndirectedSSSP.ReceiptBank.physical_slot
+#print axioms UndirectedSSSP.SparseActivation.total_work
+#print axioms UndirectedSSSP.DictionaryRun.acquired
+#print axioms UndirectedSSSP.DictionaryRun.trace
+#print axioms UndirectedSSSP.ClosedPhysicalRoot.activated_graph_root
+#print axioms UndirectedSSSP.BandSites.total
+#print axioms UndirectedSSSP.BandSites.tree_size
+#print axioms UndirectedSSSP.MatchingProgram.grid_member
+#print axioms UndirectedSSSP.MatchingProgram.clone_bound
+#print axioms UndirectedSSSP.MSTTreeBuilder.rooted
+#print axioms UndirectedSSSP.MSTCutReplacement.replacement
+#print axioms UndirectedSSSP.CoarseDictionary.dictionary
+#print axioms UndirectedSSSP.DistortedRadial.no_peak
+#print axioms UndirectedSSSP.ExteriorWrites.first_high_writer
+#print axioms UndirectedSSSP.GraphForest.last_entry
+#print axioms UndirectedSSSP.SupportVolume.next_length
+#print axioms UndirectedSSSP.MarkedMST.generate
+#print axioms UndirectedSSSP.DictionaryStretch.named_detour
+#print axioms UndirectedSSSP.DictionaryStretch.final_bounds
+#print axioms UndirectedSSSP.FailureSchedule.earlier
+#print axioms UndirectedSSSP.FailureSchedule.finished
+#print axioms UndirectedSSSP.LocalCopies.rows_size
+#print axioms UndirectedSSSP.LocalPlacement.radial_placement
+#print axioms UndirectedSSSP.NativeGrid.names
+#print axioms UndirectedSSSP.RoleBaselines.forest
+#print axioms UndirectedSSSP.RoleBaselines.certificate
+#print axioms UndirectedSSSP.RoleBaselines.first_high_gap
+#print axioms UndirectedSSSP.FailureDensity.few
+#print axioms UndirectedSSSP.FailureDensity.measured_localization
+#print axioms UndirectedSSSP.RangeMin.query_correct
+#print axioms UndirectedSSSP.RankedUnionFind.stream_cost
+#print axioms UndirectedSSSP.RankedUnionFind.rank_tail
+#print axioms UndirectedSSSP.SignBlocks.block
+#print axioms UndirectedSSSP.EulerRMQ.correct
+#print axioms UndirectedSSSP.LocalWords.shortest_word
+#print axioms UndirectedSSSP.GraphActivation.actual_sample
+#print axioms UndirectedSSSP.RegisteredReceivers.registered_receiver
+#print axioms UndirectedSSSP.ArchiveRoot.construct
+#print axioms UndirectedSSSP.RMQSize.index
+#print axioms UndirectedSSSP.EulerTree.unit
+#print axioms UndirectedSSSP.EulerTree.materializes
+#print axioms UndirectedSSSP.EulerAncestors.from_graph
+#print axioms UndirectedSSSP.NativePrices.forest
+#print axioms UndirectedSSSP.NativePrices.calibrated_archive
+#print axioms UndirectedSSSP.EulerLCA.lookup_correct
+#print axioms UndirectedSSSP.AutomaticMarkedMST.automatic
+#print axioms UndirectedSSSP.AutomaticMarkedMST.branches
+#print axioms UndirectedSSSP.ReadyItems.actual
+#print axioms UndirectedSSSP.IndexedLCA.original
+#print axioms UndirectedSSSP.IndexedLCA.extent_count
+#print axioms UndirectedSSSP.RootCertificate.minimal
+#print axioms UndirectedSSSP.OwnerForest.minimal
+#print axioms UndirectedSSSP.OwnerForest.different_pays
+#print axioms UndirectedSSSP.ForestCuts.dictionary_handles
+#print axioms UndirectedSSSP.DirectReceipts.exact
+#print axioms UndirectedSSSP.EnteredRoles.cross_root
+#print axioms UndirectedSSSP.EnteredRoles.proxy_receiver
+#print axioms UndirectedSSSP.SpanningForest.exact_forest
+#print axioms UndirectedSSSP.OriginalMarks.first
+#print axioms UndirectedSSSP.OriginalMarks.refill
+#print axioms UndirectedSSSP.OriginalLocal.named_shortest
+#print axioms UndirectedSSSP.OriginalSSSP.checked_labels_eq_reference

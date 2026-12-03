@@ -1,0 +1,342 @@
+name = "RealApplication"
+version = "0.1.0"
+defaultTargets = ["RealWeights", "Envelopes", "Bottleneck", "MarkTree", "PhysicalPrices", "Kruskal", "MultiGrid", "PathBound", "RadialPaths", "OrderedCuts", "RealGroupingGuard", "MatchingBatches", "DictionaryFailures", "DyadicTable", "BallSpanner", "PaddedBalls", "DistanceEstimate", "FiniteMetric", "Discovery", "OriginalSSSP", "HeapTail", "TreeUpper", "ProxyCalendar", "BandContraction", "ThresholdComponents", "MetricBalls", "MetricPadding", "NearestMarks", "ScaleCover", "BandOracle", "NearGraph", "GraphMarks", "PhysicalSpanner", "MatchingSlots", "ShadowCycles", "CalendarIndex", "NearCalendar", "NativeSchedule", "GateSweep", "MarkOctaves", "MarkArms", "ShadowCompiler", "ScalarExecution", "TransferAccounting", "SupportNames", "ForestExecution", "BatchSupport", "MarkVolumes", "BoxVolume", "TruncatedPrim", "PhysicalBusiness", "PermanentBands", "TrimmedMetric", "WindowExhaustion", "SparseBands", "MailboxCursor", "SparseActivation", "BandWindows", "ProbeTrace", "ReceiptBank", "DictionaryProbe", "DictionaryRun", "NativeAlignment", "ClosedPhysicalRoot", "BandSites", "MatchingProgram", "MSTTreeBuilder", "MSTCutReplacement", "CoarseDictionary", "LocalArms", "DistortedRadial", "ExteriorWrites", "GraphForest", "SupportVolume", "MarkedMST", "DictionaryStretch", "FailureSchedule", "LocalCopies", "LocalPlacement", "NativeGrid", "RoleBaselines", "FailureDensity", "RangeMin", "RankedUnionFind", "SignBlocks", "EulerRMQ", "LocalAdmission", "LocalWords", "GraphActivation", "RegisteredReceivers", "ArchiveRoot", "RMQSize", "EulerTree", "EulerAncestors", "NativePrices", "EulerLCA", "PostorderMarks", "AutomaticMarkedMST", "ReadyItems", "IndexedLCA", "OwnerPrim", "RootCertificate", "OwnerForest", "ForestCuts", "DirectReceipts", "EnteredRoles", "SpanningForest", "OriginalMarks", "OriginalLocal", "CertifiedLabels"]
+
+[[require]]
+name = "UndirectedSSSP"
+path = ".."
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "RealWeights"
+
+[[lean_lib]]
+name = "Envelopes"
+
+[[lean_lib]]
+name = "Bottleneck"
+
+[[lean_lib]]
+name = "MarkTree"
+
+[[lean_lib]]
+name = "PhysicalPrices"
+
+[[lean_lib]]
+name = "Kruskal"
+
+[[lean_lib]]
+name = "MultiGrid"
+
+[[lean_lib]]
+name = "PathBound"
+
+[[lean_lib]]
+name = "RadialPaths"
+
+[[lean_lib]]
+name = "OrderedCuts"
+
+[[lean_lib]]
+name = "RealGroupingGuard"
+
+[[lean_lib]]
+name = "MatchingBatches"
+
+[[lean_lib]]
+name = "DictionaryFailures"
+
+[[lean_lib]]
+name = "DyadicTable"
+
+[[lean_lib]]
+name = "BallSpanner"
+
+[[lean_lib]]
+name = "PaddedBalls"
+
+[[lean_lib]]
+name = "DistanceEstimate"
+
+[[lean_lib]]
+name = "FiniteMetric"
+
+[[lean_lib]]
+name = "Discovery"
+
+[[lean_lib]]
+name = "OriginalSSSP"
+
+[[lean_lib]]
+name = "HeapTail"
+
+[[lean_lib]]
+name = "TreeUpper"
+
+[[lean_lib]]
+name = "ProxyCalendar"
+
+[[lean_lib]]
+name = "BandContraction"
+
+[[lean_lib]]
+name = "ThresholdComponents"
+
+[[lean_lib]]
+name = "MetricBalls"
+
+[[lean_lib]]
+name = "MetricPadding"
+
+[[lean_lib]]
+name = "NearestMarks"
+
+[[lean_lib]]
+name = "ScaleCover"
+
+[[lean_lib]]
+name = "BandOracle"
+
+[[lean_lib]]
+name = "NearGraph"
+
+[[lean_lib]]
+name = "GraphMarks"
+
+[[lean_lib]]
+name = "PhysicalSpanner"
+
+[[lean_lib]]
+name = "MatchingSlots"
+
+[[lean_lib]]
+name = "ShadowCycles"
+
+[[lean_lib]]
+name = "CalendarIndex"
+
+[[lean_lib]]
+name = "NearCalendar"
+
+[[lean_lib]]
+name = "NativeSchedule"
+
+[[lean_lib]]
+name = "GateSweep"
+
+[[lean_lib]]
+name = "MarkOctaves"
+
+[[lean_lib]]
+name = "MarkArms"
+
+[[lean_lib]]
+name = "ShadowCompiler"
+
+[[lean_lib]]
+name = "ScalarExecution"
+
+[[lean_lib]]
+name = "TransferAccounting"
+
+[[lean_lib]]
+name = "SupportNames"
+
+[[lean_lib]]
+name = "ForestExecution"
+
+[[lean_lib]]
+name = "BatchSupport"
+
+[[lean_lib]]
+name = "MarkVolumes"
+
+[[lean_lib]]
+name = "BoxVolume"
+
+[[lean_lib]]
+name = "TruncatedPrim"
+
+[[lean_lib]]
+name = "PhysicalBusiness"
+
+[[lean_lib]]
+name = "PermanentBands"
+
+[[lean_lib]]
+name = "TrimmedMetric"
+
+[[lean_lib]]
+name = "WindowExhaustion"
+
+[[lean_lib]]
+name = "SparseBands"
+
+[[lean_lib]]
+name = "MailboxCursor"
+
+[[lean_lib]]
+name = "SparseActivation"
+
+[[lean_lib]]
+name = "BandWindows"
+
+[[lean_lib]]
+name = "ProbeTrace"
+
+[[lean_lib]]
+name = "ReceiptBank"
+
+[[lean_lib]]
+name = "DictionaryProbe"
+
+[[lean_lib]]
+name = "DictionaryRun"
+
+[[lean_lib]]
+name = "NativeAlignment"
+
+[[lean_lib]]
+name = "ClosedPhysicalRoot"
+
+[[lean_lib]]
+name = "BandSites"
+
+[[lean_lib]]
+name = "MatchingProgram"
+
+[[lean_lib]]
+name = "MSTTreeBuilder"
+
+[[lean_lib]]
+name = "MSTCutReplacement"
+
+[[lean_lib]]
+name = "CoarseDictionary"
+
+[[lean_lib]]
+name = "LocalArms"
+
+[[lean_lib]]
+name = "DistortedRadial"
+
+[[lean_lib]]
+name = "ExteriorWrites"
+
+[[lean_lib]]
+name = "GraphForest"
+
+[[lean_lib]]
+name = "SupportVolume"
+
+[[lean_lib]]
+name = "MarkedMST"
+
+[[lean_lib]]
+name = "DictionaryStretch"
+
+[[lean_lib]]
+name = "FailureSchedule"
+
+[[lean_lib]]
+name = "LocalCopies"
+
+[[lean_lib]]
+name = "LocalPlacement"
+
+[[lean_lib]]
+name = "NativeGrid"
+
+[[lean_lib]]
+name = "RoleBaselines"
+
+[[lean_lib]]
+name = "FailureDensity"
+
+[[lean_lib]]
+name = "RangeMin"
+
+[[lean_lib]]
+name = "RankedUnionFind"
+
+[[lean_lib]]
+name = "SignBlocks"
+
+[[lean_lib]]
+name = "EulerRMQ"
+
+[[lean_lib]]
+name = "LocalAdmission"
+
+[[lean_lib]]
+name = "LocalWords"
+
+[[lean_lib]]
+name = "GraphActivation"
+
+[[lean_lib]]
+name = "RegisteredReceivers"
+
+[[lean_lib]]
+name = "ArchiveRoot"
+
+[[lean_lib]]
+name = "RMQSize"
+
+[[lean_lib]]
+name = "EulerTree"
+
+[[lean_lib]]
+name = "EulerAncestors"
+
+[[lean_lib]]
+name = "NativePrices"
+
+[[lean_lib]]
+name = "EulerLCA"
+
+[[lean_lib]]
+name = "PostorderMarks"
+
+[[lean_lib]]
+name = "AutomaticMarkedMST"
+
+[[lean_lib]]
+name = "ReadyItems"
+
+[[lean_lib]]
+name = "IndexedLCA"
+
+[[lean_lib]]
+name = "OwnerPrim"
+
+[[lean_lib]]
+name = "RootCertificate"
+
+[[lean_lib]]
+name = "OwnerForest"
+
+[[lean_lib]]
+name = "ForestCuts"
+
+[[lean_lib]]
+name = "DirectReceipts"
+
+[[lean_lib]]
+name = "EnteredRoles"
+
+[[lean_lib]]
+name = "SpanningForest"
+
+[[lean_lib]]
+name = "OriginalMarks"
+
+[[lean_lib]]
+name = "OriginalLocal"
+
+[[lean_lib]]
+name = "CertifiedLabels"

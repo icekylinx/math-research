@@ -1,0 +1,6 @@
+name = "UndirectedSSSP"
+version = "0.1.0"
+defaultTargets = ["SSSP"]
+
+[[lean_lib]]
+name = "SSSP"
