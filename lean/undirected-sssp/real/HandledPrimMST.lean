@@ -13,6 +13,33 @@ open Accounting (T iterBits)
 
 variable {n m : Nat} {W : Type*} [LinearOrder W]
 
+omit [LinearOrder W] in
+def edgeRecords (g : Graph n m W) := Vector.ofFn g.edge
+
+omit [LinearOrder W] in
+/-- Cache the edge records by their original dense IDs. -/
+def materialize (g : Graph n m W) : Graph n m W := by
+  let table := edgeRecords g
+  have read (i : Fin m) : table.get i = g.edge i := Vector.getElem_ofFn i.isLt
+  refine ⟨table.get,?_⟩
+  intro i j key
+  exact g.unique (by simpa only [read] using key)
+
+omit [LinearOrder W] in
+private theorem graph_eq {g h : Graph n m W} (edgeEq : g.edge = h.edge) : g = h := by
+  cases g
+  cases h with
+  | mk edge unique =>
+    dsimp at edgeEq
+    subst edge
+    rfl
+
+omit [LinearOrder W] in
+theorem materialize_eq (g : Graph n m W) : materialize g = g := by
+  apply graph_eq
+  funext i
+  exact Vector.getElem_ofFn i.isLt
+
 structure PassCertificate (g : Graph n m W) (B : Nat) (s : HandledPrimPass.State n m W) : Prop where
   unique : s.representatives.Nodup
   label : ∀ x, s.labels.get x∈s.representatives
@@ -84,10 +111,17 @@ def initial (g : Graph n m W) : State g :=
   ⟨n,[],⟨id,id,fun _ => rfl,fun x => .nil x⟩,by simp⟩
 
 def runPass (g : Graph n m W) (B : Nat) : HandledPrimPass.State n m W :=
-  HandledPrimPass.pass g (TruncatedPrim.rows g) B (HeapDegreeHistory.bucketCapacity B)
+  let cached := materialize g
+  HandledPrimPass.pass cached (TruncatedPrim.rows cached) B (HeapDegreeHistory.bucketCapacity B)
+
+theorem runPass_eq (g : Graph n m W) (B : Nat) :
+    runPass g B = HandledPrimPass.pass g (TruncatedPrim.rows g) B (HeapDegreeHistory.bucketCapacity B) :=
+  congrArg (fun cached => HandledPrimPass.pass cached (TruncatedPrim.rows cached) B
+    (HeapDegreeHistory.bucketCapacity B)) (materialize_eq g)
 
 theorem runPass_certified (g : Graph n m W) (conn : Connected g) (B : Nat) : PassCertificate g B (runPass g B) := by
   obtain ⟨_,valid,full⟩ := HandledPrimPass.checked_pass g (TruncatedPrim.rows g) conn B
+  rw [runPass_eq]
   exact PassCertificate.of_valid valid full
 
 def advance (g : Graph n m W) (connected : Connected g) (s : State g) (B : Nat) : State g := by

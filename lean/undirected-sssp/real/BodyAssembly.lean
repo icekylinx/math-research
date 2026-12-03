@@ -30,9 +30,9 @@ theorem SeedWalk.member {sites : List V} {v : V} {p : D}
   | start hp => exact seedSites hp
   | step _ edge ih => exact rowSites ih edge
 
-private def Open (_ : V) (_ : D) : Prop := True
+def always (_ : V) (_ : D) : Prop := True
 
-private instance (v : V) (d : D) : Decidable (Open v d) := isTrue trivial
+private instance (v : V) (d : D) : Decidable (always v d) := isTrue trivial
 
 variable [DecidableEq V] [DecidableRel (fun (a b : D) => a ≤ b)]
 
@@ -80,7 +80,7 @@ private theorem frontier {bank : Bank V D} (good : Good rows seed bank) {sites :
     (seedSites : ∀ {x d}, seed x = some d → x ∈ sites)
     (rowSites : ∀ {x y w}, x ∈ sites → (y,w) ∈ rows x → y ∈ sites)
     {v : V} {d : D} (path : SeedWalk rows seed v d) (live : bank.done v = none) :
-    ∃ x ∈ sites, ∃ p, eligible bank Open x = some p ∧ p ≤ d := by
+    ∃ x ∈ sites, ∃ p, eligible bank always x = some p ∧ p ≤ d := by
   induction path with
   | @start x p origin =>
     obtain ⟨q,got,le⟩ := good.seeded origin
@@ -101,11 +101,8 @@ private theorem frontier {bank : Bank V D} (good : Good rows seed bank) {sites :
 private theorem retire_good {bank : Bank V D} (good : Good rows seed bank) {sites : List V}
     (seedSites : ∀ {x d}, seed x = some d → x ∈ sites)
     (rowSites : ∀ {x y w}, x ∈ sites → (y,w) ∈ rows x → y ∈ sites)
-    {x : V} {p : D} (choose : minimum (eligible bank Open) sites = some (x,p)) :
+    {x : V} {p : D} (selection : RawRetirement.MinimumSpec (eligible bank always) sites (some (x,p))) :
     Good rows seed (retire bank rows x p) := by
-  have selection : RawRetirement.MinimumSpec (eligible bank Open) sites (some (x,p)) := by
-    rw [← choose]
-    exact RawRetirement.minimum_spec _ _
   obtain ⟨live,stored,_⟩ := RawRetirement.eligible_some.mp selection.2.1
   have prefixPath := good.rawPath stored
   refine ⟨relax_paths good.rawPath prefixPath (rows x) (fun _ h => h),?_,?_,?_,?_⟩
@@ -134,21 +131,6 @@ private theorem retire_good {bank : Bank V D} (good : Good rows seed bank) {site
       exact Length.trans (selection.2.2 u hu q hq) le
     · exact good.best (by simpa [retire, RawRetirement.mark, eq] using hd) path
 
-private theorem run_good (sites : List V)
-    (seedSites : ∀ {x d}, seed x = some d → x ∈ sites)
-    (rowSites : ∀ {x y w}, x ∈ sites → (y,w) ∈ rows x → y ∈ sites) (fuel : Nat)
-    (bank : Bank V D) (good : Good rows seed bank) :
-    Good rows seed (RawRetirement.run Open rows sites fuel bank) := by
-  induction fuel generalizing bank with
-  | zero => exact good
-  | succ fuel ih =>
-    cases sel : minimum (eligible bank Open) sites with
-    | none => simpa only [RawRetirement.run, sel] using good
-    | some pair =>
-      obtain ⟨x,p⟩ := pair
-      simpa only [RawRetirement.run, sel] using
-        ih (retire bank rows x p) (retire_good good seedSites rowSites sel)
-
 private def start (seed : V → Option D) : Bank V D := ⟨seed, fun _ => none⟩
 
 omit [DecidableEq V] [DecidableRel (fun (a b : D) => a ≤ b)] in
@@ -163,7 +145,7 @@ private theorem start_good (rows : V → List (V × D)) (seed : V → Option D) 
 /-- Finish every site reachable from the recorded exterior offers. The
 priority operation is the raw bank's deterministic minimum scan. -/
 def solve (rows : V → List (V × D)) (seed : V → Option D) (sites : List V) : V → Option D :=
-  (RawRetirement.run Open rows sites sites.length (start seed)).done
+  (RawRetirement.run always rows sites sites.length (start seed)).done
 
 omit [Length D] [DecidableEq V] [DecidableRel (fun (a b : D) => a ≤ b)] in
 private theorem empty_liveCount (sites : List V) :
@@ -172,22 +154,34 @@ private theorem empty_liveCount (sites : List V) :
   | nil => rfl
   | cons i is ih => simp [RawRetirement.liveCount, ih, Nat.add_comm]
 
-theorem solve_spec (rows : V → List (V × D)) (seed : V → Option D) (sites : List V)
+/-- The body proof needs only an actual minimum at every step. A
+different tie order can select a different witness for the same distance. -/
+inductive MinimumTrace (rows : V → List (V × D)) (seed : V → Option D) (sites : List V) :
+    Bank V D → Prop
+  | start : MinimumTrace rows seed sites ⟨seed, fun _ => none⟩
+  | step {bank : Bank V D} {x : V} {p : D}
+      (earlier : MinimumTrace rows seed sites bank)
+      (minimum : RawRetirement.MinimumSpec (eligible bank always) sites (some (x,p))) :
+      MinimumTrace rows seed sites (retire bank rows x p)
+
+private theorem MinimumTrace.good {sites : List V} {bank : Bank V D}
+    (trace : MinimumTrace rows seed sites bank)
     (seedSites : ∀ {x d}, seed x = some d → x ∈ sites)
     (rowSites : ∀ {x y w}, x ∈ sites → (y,w) ∈ rows x → y ∈ sites) :
-    (∀ {v d}, solve rows seed sites v = some d →
+    Good rows seed bank := by
+  induction trace with
+  | start => exact start_good rows seed
+  | step _ minimum prior => exact retire_good prior seedSites rowSites minimum
+
+theorem MinimumTrace.exact {sites : List V} {bank : Bank V D}
+    (trace : MinimumTrace rows seed sites bank)
+    (seedSites : ∀ {x d}, seed x = some d → x ∈ sites)
+    (rowSites : ∀ {x y w}, x ∈ sites → (y,w) ∈ rows x → y ∈ sites)
+    (empty : RawRetirement.MinimumSpec (eligible bank always) sites none) :
+    (∀ {v d}, bank.done v = some d →
       SeedWalk rows seed v d ∧ ∀ {p}, SeedWalk rows seed v p → d ≤ p) ∧
-    (∀ v, solve rows seed sites v = none ↔ ¬ ∃ p, SeedWalk rows seed v p) := by
-  let out := RawRetirement.run Open rows sites sites.length (start seed)
-  have good : Good rows seed out := run_good sites seedSites rowSites sites.length _ (start_good _ _)
-  have enough : RawRetirement.liveCount (start seed).done sites ≤ sites.length := by
-    change RawRetirement.liveCount (fun _ : V => (none : Option D)) sites ≤ sites.length
-    rw [empty_liveCount]
-  have drained : minimum (eligible out Open) sites = none :=
-    RawRetirement.run_drains rows sites sites.length (start seed) enough
-  have empty : RawRetirement.MinimumSpec (eligible out Open) sites none := by
-    rw [← drained]
-    exact RawRetirement.minimum_spec _ _
+    (∀ v, bank.done v = none ↔ ¬ ∃ p, SeedWalk rows seed v p) := by
+  have good := trace.good seedSites rowSites
   refine ⟨fun got => ⟨good.donePath got, fun walk => good.best got walk⟩, ?_⟩
   intro v
   constructor
@@ -196,9 +190,40 @@ theorem solve_spec (rows : V → List (V × D)) (seed : V → Option D) (sites :
     rw [empty u hu] at hq
     contradiction
   · intro absent
-    cases got : out.done v with
-    | none => exact got
-    | some p => exact (absent ⟨p,good.donePath got⟩).elim
+    cases got : bank.done v with
+    | none => rfl
+    | some q => exact False.elim (absent ⟨q, good.donePath got⟩)
+
+private theorem scan_trace (sites : List V) (fuel : Nat) (bank : Bank V D)
+    (trace : MinimumTrace rows seed sites bank) :
+    MinimumTrace rows seed sites (RawRetirement.run always rows sites fuel bank) := by
+  induction fuel generalizing bank with
+  | zero => exact trace
+  | succ fuel ih =>
+    cases sel : minimum (eligible bank always) sites with
+    | none => simpa only [RawRetirement.run,sel] using trace
+    | some pair =>
+      obtain ⟨x,p⟩ := pair
+      have chosen := RawRetirement.minimum_spec (eligible bank always) sites
+      rw [sel] at chosen
+      simpa only [RawRetirement.run,sel] using ih (retire bank rows x p) (.step trace chosen)
+
+theorem solve_spec (rows : V → List (V × D)) (seed : V → Option D) (sites : List V)
+    (seedSites : ∀ {x d}, seed x = some d → x ∈ sites)
+    (rowSites : ∀ {x y w}, x ∈ sites → (y,w) ∈ rows x → y ∈ sites) :
+    (∀ {v d}, solve rows seed sites v = some d →
+      SeedWalk rows seed v d ∧ ∀ {p}, SeedWalk rows seed v p → d ≤ p) ∧
+    (∀ v, solve rows seed sites v = none ↔ ¬ ∃ p, SeedWalk rows seed v p) := by
+  let out := RawRetirement.run always rows sites sites.length (start seed)
+  have trace : MinimumTrace rows seed sites out := scan_trace sites sites.length (start seed) .start
+  have enough : RawRetirement.liveCount (start seed).done sites ≤ sites.length := by
+    change RawRetirement.liveCount (fun _ : V => (none : Option D)) sites ≤ sites.length
+    rw [empty_liveCount]
+  have drained : minimum (eligible out always) sites = none :=
+    RawRetirement.run_drains rows sites sites.length (start seed) enough
+  have empty := RawRetirement.minimum_spec (eligible out always) sites
+  rw [drained] at empty
+  exact trace.exact seedSites rowSites empty
 
 section Induced
 

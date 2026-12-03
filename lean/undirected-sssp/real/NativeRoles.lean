@@ -773,4 +773,101 @@ theorem wake_registered (g : HardeningPipeline.Geometry es p) (v : Fin n) (soft 
   apply List.mem_filterMap.mpr
   exact ⟨v,List.mem_finRange v,by simp [table_read,soft]⟩
 
+/-- A physical crossing leaves the common passive interior. Every edge
+incident to a hard station is exterior, as are edges between soft bodies
+with distinct compiled owners. -/
+def Boundary {b : Nat} (cache : Table n b) (x y : Fin n) : Prop :=
+  (!(cache.get x).hard && !(cache.get y).hard && bodyMatch cache x y) = false
+
+theorem boundary_of_hard_left {b : Nat} (cache : Table n b) {x y : Fin n}
+    (hard : (cache.get x).hard = true) : Boundary cache x y := by
+  simp [Boundary,hard]
+
+theorem boundary_of_hard_right {b : Nat} (cache : Table n b) {x y : Fin n}
+    (hard : (cache.get y).hard = true) : Boundary cache x y := by
+  simp [Boundary,hard]
+
+theorem boundary_of_apart {b : Nat} (cache : Table n b) {x y : Fin n}
+    (apart : (cache.get x).body ≠ (cache.get y).body) : Boundary cache x y := by
+  have different : bodyMatch cache x y = false := by
+    unfold bodyMatch
+    split
+    next a b left right =>
+      exact beq_eq_false_iff_ne.mpr (fun eq => apart (by rw [left,right,eq]))
+    next => rfl
+  simp [Boundary,different]
+
+theorem interior_of_body {b : Nat} (cache : Table n b) {x y : Fin n} {j : Fin b}
+    (softX : (cache.get x).hard = false) (softY : (cache.get y).hard = false)
+    (bodyX : (cache.get x).body = some j) (bodyY : (cache.get y).body = some j) :
+    (!(cache.get x).hard && !(cache.get y).hard && bodyMatch cache x y) = true := by
+  simp [bodyMatch,softX,softY,bodyX,bodyY]
+
+/-- Each direction of the numbered incidence occurs in the literal
+array-row compiler, with the same original edge ID and physical weight. -/
+theorem directed_mem_operations {edges : Edges n m} {b : Nat} (cache : Table n b) (factor : ℝ≥0) (i : Fin m)
+    {x y : Fin n} (edge : Incident (OriginalRows.graph edges) i x (edges.get i).weight y)
+    {op : Operation edges} (row : op ∈ directed edges cache factor i x y edge) :
+    op ∈ operations edges cache factor := by
+  obtain ⟨e,stored,_,ends⟩ := edge
+  have exactEdge : edges.get i = e := Option.some.inj stored
+  subst e
+  apply List.mem_flatMap.mpr
+  refine ⟨i,List.mem_finRange _,?_⟩
+  rcases ends with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+  · exact List.mem_append_left _ row
+  · exact List.mem_append_right _ row
+
+private theorem exterior_target {edges : Edges n m} {b : Nat} (cache : Table n b) (factor : ℝ≥0)
+    {x y : Fin n} (i : Fin m) (edge : Incident (OriginalRows.graph edges) i x (edges.get i).weight y)
+    (outside : Boundary cache x y) {a : Source n} (sender : a ∈ externalSources cache factor x y (edges.get i).weight)
+    {target : Target} (receives : target ∈ externalTargets (cache.get y).hard) :
+    attach edges i x y edge a target ∈ operations edges cache factor := by
+  apply directed_mem_operations cache factor i edge
+  unfold Boundary at outside
+  simp only [directed,outside,Bool.false_eq_true,ite_false,scatter]
+  exact List.mem_flatMap.mpr ⟨a,sender,List.mem_map.mpr ⟨target,receives,rfl⟩⟩
+
+/-- A compiled exterior edge ending at a hard station has both its
+literal direct physical row and its independent scalar receiver row. -/
+theorem exterior_hard_target {edges : Edges n m} {b : Nat} (cache : Table n b) (factor : ℝ≥0)
+    {x y : Fin n} (i : Fin m) (edge : Incident (OriginalRows.graph edges) i x (edges.get i).weight y)
+    (hard : (cache.get y).hard = true) {a : Source n} (sender : a ∈ externalSources cache factor x y (edges.get i).weight) :
+    attach edges i x y edge a ⟨.hard,.write .direct⟩ ∈ operations edges cache factor ∧
+    attach edges i x y edge a ⟨.hard,.scalar rfl⟩ ∈ operations edges cache factor := by
+  have outside := boundary_of_hard_right cache (x := x) hard
+  exact ⟨exterior_target cache factor i edge outside sender (by simp [externalTargets,hard]),
+    exterior_target cache factor i edge outside sender (by simp [externalTargets,hard])⟩
+
+/-- A compiled exterior edge into a soft body carries a direct price and
+clock for H, as well as the exterior entry for final body recovery. -/
+theorem exterior_late_target {edges : Edges n m} {b : Nat} (cache : Table n b) (factor : ℝ≥0)
+    {x y : Fin n} (i : Fin m) (edge : Incident (OriginalRows.graph edges) i x (edges.get i).weight y)
+    (outside : Boundary cache x y) (soft : (cache.get y).hard = false)
+    {a : Source n} (sender : a ∈ externalSources cache factor x y (edges.get i).weight) :
+    attach edges i x y edge a ⟨.late,.write .direct⟩ ∈ operations edges cache factor ∧
+    attach edges i x y edge a ⟨.late,.scalar rfl⟩ ∈ operations edges cache factor ∧
+    attach edges i x y edge a ⟨.entry,.write .exterior⟩ ∈ operations edges cache factor := by
+  exact ⟨exterior_target cache factor i edge outside sender (by simp [externalTargets,wakeTargets,soft]),
+    exterior_target cache factor i edge outside sender (by simp [externalTargets,wakeTargets,soft]),
+    exterior_target cache factor i edge outside sender (by simp [externalTargets,wakeTargets,soft])⟩
+
+theorem exterior_hard_source {b : Nat} (cache : Table n b) (factor : ℝ≥0) {x y : Fin n} {w : ℝ≥0}
+    (hard : (cache.get x).hard = true) : (⟨.hard,.direct ⟨x,.hard⟩⟩ : Source n) ∈ externalSources cache factor x y w := by
+  simp [externalSources,direct,hard]
+
+theorem exterior_late_direct_source {b : Nat} (cache : Table n b) (factor : ℝ≥0) {x y : Fin n} {w : ℝ≥0}
+    (soft : (cache.get x).hard = false) : (⟨.late,.direct ⟨x,.late⟩⟩ : Source n) ∈ externalSources cache factor x y w := by
+  simp [externalSources,direct,soft]
+
+theorem exterior_late_terminal_source {b : Nat} (cache : Table n b) (factor : ℝ≥0) {x y : Fin n} {w : ℝ≥0}
+    (soft : (cache.get x).hard = false) :
+    (⟨.lateClone,.terminal ⟨x,.late⟩⟩ : Source n) ∈ externalSources cache factor x y w := by
+  simp [externalSources,direct,terminal,soft]
+
+theorem exterior_early_terminal_source {b : Nat} (cache : Table n b) (factor : ℝ≥0) {x y : Fin n} {w : ℝ≥0}
+    (soft : (cache.get x).hard = false) (eligible : earlyEligible cache factor x y w = true) :
+    (⟨.earlyClone,.terminal ⟨x,.early⟩⟩ : Source n) ∈ externalSources cache factor x y w := by
+  simp [externalSources,direct,terminal,soft,eligible]
+
 end UndirectedSSSP.NativeRoles
