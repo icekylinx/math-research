@@ -1,3 +1,4 @@
+import NativeRoundRegistration
 import NativeClockOffsets
 import NativeWarmGrid
 import NativeClockQueries
@@ -937,3 +938,9 @@ import Discovery
 #print axioms UndirectedSSSP.NativeWarmGrid.bracketed_boundary
 #print axioms UndirectedSSSP.NativeWarmGrid.child_alignment
 #print axioms UndirectedSSSP.NativeClockQueries.forest_queries
+#print axioms UndirectedSSSP.NativeRoundRegistration.four_per_edge
+#print axioms UndirectedSSSP.NativeRoundRegistration.quotient_nonloop
+#print axioms UndirectedSSSP.NativeRoundRegistration.counts
+#print axioms UndirectedSSSP.NativeCopiedRounds.labels_eq_reference
+#print axioms UndirectedSSSP.NativeCopiedRows.candidates_count
+#print axioms UndirectedSSSP.NativeRoundRegistration.solve_registered

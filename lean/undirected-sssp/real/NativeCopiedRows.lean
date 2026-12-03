@@ -237,11 +237,9 @@ theorem physicalCandidates_count {edges : Edges n m} (layout : Placement n c)
   intro y _
   simpa only [List.length_map] using choices x
 
-theorem register_count {edges : Edges n m} (ops : List (Operation edges))
-    (layout : Placement n c) (permits : Registered edges c → Bool) :
-    (register ops layout permits).length ≤ ops.length*c*c*c := by
-  rw [register_eq_filter]
-  refine (List.length_filter_le _ _).trans ?_
+/-- Size of the exhaustive three-slot enumeration used as the register specification. -/
+theorem candidates_count {edges : Edges n m} (ops : List (Operation edges)) (c : Nat) :
+    (candidates ops c).length = ops.length*c*c*c := by
   unfold candidates
   rw [flatLength ops.zipIdx _ (c*(c*c)),List.length_zipIdx,Nat.mul_assoc,Nat.mul_assoc]
   intro pair _
@@ -249,6 +247,12 @@ theorem register_count {edges : Edges n m} (ops : List (Operation edges))
   intro x _
   rw [flatLength (List.finRange c) _ c,List.length_finRange]
   simp
+
+theorem register_count {edges : Edges n m} (ops : List (Operation edges))
+    (layout : Placement n c) (permits : Registered edges c → Bool) :
+    (register ops layout permits).length ≤ ops.length*c*c*c := by
+  rw [register_eq_filter]
+  exact (List.length_filter_le ..).trans_eq (candidates_count ops c)
 
 private theorem digits {x y : Nat} (a b : Fin c) (same : x*c+a.val=y*c+b.val) : x=y ∧ a=b := by
   have address_eq : x=y := by

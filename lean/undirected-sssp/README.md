@@ -4,7 +4,7 @@ This project accompanies [Four Iterated Logarithms for Undirected Shortest Paths
 
 The core package uses Lean 4.36.0 and Std. The `real/` package uses Lean 4.36.0 and Mathlib v4.36.0 with a locked dependency manifest.
 
-[`NativeCopiedRounds.solve`](real/NativeCopiedRounds.lean) constructs a verified schedule for every input and executes it through the indexed, copy-addressed forest. Its unit block makes every positive-quotient vertex hard. For a quotient of size `h`, the measured executor opens `h(h+1)` singleton roots and fires exactly one callback in each. The resulting tree uses original edge IDs. [`NativeReference.solve_checked`](real/NativeReference.lean) gives the earlier single-root solver. Theorem 1.1 requires a grouped scheduler with four-iterated-logarithmic vertex work.
+[`NativeCopiedRounds.solve`](real/NativeCopiedRounds.lean) constructs a verified schedule for every input and executes it through the indexed, copy-addressed forest. Its unit block makes every positive-quotient vertex hard. For a quotient of size `h`, the measured executor opens `h(h+1)` singleton roots and fires exactly one callback in each. For `e` positive quotient edges, the physical register keeps exactly `2e(h+1)²` forward rows. The resulting tree uses original edge IDs. [`NativeReference.solve_checked`](real/NativeReference.lean) gives the earlier single-root solver. Theorem 1.1 requires a grouped scheduler with four-iterated-logarithmic vertex work.
 
 ## Build and audit
 

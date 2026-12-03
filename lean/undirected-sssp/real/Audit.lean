@@ -1,3 +1,4 @@
+import NativeRoundRegistration
 import NativeClockOffsets
 import NativeWarmGrid
 import NativeClockQueries

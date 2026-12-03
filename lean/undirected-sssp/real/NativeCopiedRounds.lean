@@ -1,5 +1,6 @@
 import NativeCopiedSourceStar
 import NativeUnitBlock
+import CertifiedLabels
 import Mathlib.Logic.Equiv.Fin.Basic
 
 /-! A fixed relaxation schedule on the unit-block geometry. In each round,
@@ -288,6 +289,12 @@ required to run and check the copied solver on an original input. -/
 theorem solve_checked (es : InputEdges n m ℝ≥0) (s : Fin n) (compare : DecidableLE ℝ) :
     OutputChecker.check (solve es s compare) s = true :=
   finish_checked compare (sourceMask es s).quotient parameters rfl
+
+/-- The complete original-vertex label vector agrees with the reference,
+including all unreachable entries and ties between shortest walks. -/
+theorem labels_eq_reference (es : InputEdges n m ℝ≥0) (s : Fin n) (compare : DecidableLE ℝ) :
+    (solve es s compare).labels = (OriginalSSSP.solve es s).labels :=
+  OriginalSSSP.checked_labels_eq_reference _ s (solve_checked es s compare)
 
 /-- Every finite label is an original shortest distance and has an
 attaining tree walk along the returned original input edge identifiers. -/
