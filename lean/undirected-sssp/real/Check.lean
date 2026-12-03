@@ -1,3 +1,12 @@
+import HandledPrimCost
+import AffordablePlacement
+import HostReference
+import NativeDelays
+import NativeCalendarCoverage
+import NativeArchiveIndex
+import NativeRoleRetirement
+import NativeRoleReady
+import NativeHostWake
 import HeapDeleteCost
 import HandledPrimMST
 import HeapReadiness
@@ -432,3 +441,18 @@ import Discovery
 #print axioms UndirectedSSSP.NativeSelectedPaths.finish_checked
 #print axioms UndirectedSSSP.HandledPrimMST.exact_forest
 #print axioms UndirectedSSSP.HeapDeleteCost.actualDeleteWork_amortized
+#print axioms UndirectedSSSP.HandledPrimCost.Pass.pass_amortized
+#print axioms UndirectedSSSP.AffordablePlacement.highest_contains
+#print axioms UndirectedSSSP.AffordablePlacement.passive_forward
+#print axioms UndirectedSSSP.AffordablePlacement.active_forward
+#print axioms UndirectedSSSP.HostReference.nearest_old
+#print axioms UndirectedSSSP.NativeDelays.compile_operation
+#print axioms UndirectedSSSP.NativeDelays.compile_wake
+#print axioms UndirectedSSSP.NativeCalendarCoverage.covers_of_sweep
+#print axioms UndirectedSSSP.NativeArchiveIndex.quote_exact
+#print axioms UndirectedSSSP.NativeArchiveIndex.enabled_exact
+#print axioms UndirectedSSSP.NativeArchiveIndex.work_agrees
+#print axioms UndirectedSSSP.NativeRoleRetirement.unretired_at_open
+#print axioms UndirectedSSSP.NativeRoleReady.row_installed
+#print axioms UndirectedSSSP.NativeRoleReady.activate_receiver
+#print axioms UndirectedSSSP.NativeHostWake.low_clock

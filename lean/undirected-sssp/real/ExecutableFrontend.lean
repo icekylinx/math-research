@@ -975,10 +975,8 @@ def SourceMask.Quotient.prepare (q : mask.Quotient) (compare : DecidableLE ℝ�
   let total : ∀ a b : ℝ≥0, a≤b ∨ b≤a := le_total
   letI : LinearOrder ℝ≥0 := comparisonOrder total compare
   let g := TruncatedPrim.tagged q.numerical
-  let passes := TruncatedPrim.four g q.numerical_connected
-  have nonempty := Nat.zero_lt_of_lt q.source.isLt
-  have spans := (TruncatedPrim.four_passes g q.numerical_connected nonempty).2.1
-  let tree := MSTTreeBuilder.rooted g (TruncatedPrim.rows g) passes.kept q.source (spans q.source)
+  let passes := HandledPrimMST.four g q.numerical_connected
+  let tree := HandledPrimMST.rooted g q.numerical_connected q.source
   exact ⟨passes.kept,tree,passes.witnessed,AutomaticMarkedMST.select _ q.source k hk⟩
 
 theorem SourceMask.Quotient.arc_iff (q : mask.Quotient) (x y : Site q.addresses.size) (w : ℝ≥0) :
