@@ -15,6 +15,15 @@ import NativeDemandInduction
 import IndexedPassiveRetirement
 import RadialCondensation
 import ReferenceDetours
+import NativeSCCDFS
+import NativeSCC
+import NativeRadialSCC
+import RadialAttenuation
+import ReferenceOwners
+import ReferenceShadows
+import NativeReadyActivation
+import NativeExteriorPrices
+import NativeGeometryFacts
 import NativeEntryRelease
 import NativeLastWrites
 import NativeBodyWork
@@ -574,3 +583,22 @@ import Discovery
 #print axioms UndirectedSSSP.ReferenceDetours.detour_physical
 #print axioms UndirectedSSSP.ReferenceDetours.cut_barrier
 #print axioms UndirectedSSSP.ReferenceDetours.Barrier.detour_bound
+#print axioms UndirectedSSSP.NativeSCCDFS.firstOrder_length
+#print axioms UndirectedSSSP.NativeSCC.components_valid
+#print axioms UndirectedSSSP.NativeSCC.Components.Valid.same_iff_mutual
+#print axioms UndirectedSSSP.NativeSCC.traversalWork_le
+#print axioms UndirectedSSSP.NativeRadialSCC.winners_exact
+#print axioms UndirectedSSSP.NativeRadialSCC.originalCount_le
+#print axioms UndirectedSSSP.NativeRadialSCC.compile_agrees
+#print axioms UndirectedSSSP.RadialAttenuation.attenuation
+#print axioms UndirectedSSSP.RadialAttenuation.path_link_growth
+#print axioms UndirectedSSSP.ReferenceOwners.trace_parent
+#print axioms UndirectedSSSP.ReferenceOwners.covered
+#print axioms UndirectedSSSP.ReferenceShadows.inherited_walk
+#print axioms UndirectedSSSP.ReferenceShadows.inherited_paid_at_radius
+#print axioms UndirectedSSSP.ReferenceShadows.compile_count
+#print axioms UndirectedSSSP.NativeReadyActivation.observe_ready
+#print axioms UndirectedSSSP.NativeReadyActivation.Suffix.realize
+#print axioms UndirectedSSSP.NativeReadyActivation.ReadySend.mature_terminal
+#print axioms UndirectedSSSP.NativeExteriorPrices.same_root_entry
+#print axioms UndirectedSSSP.NativeGeometryWords.owners_exact
