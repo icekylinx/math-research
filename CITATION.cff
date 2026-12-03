@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Cite the individual preprint using its versioned Hexagon record."
+message: "Cite the preprint and version you used."
 title: "Math Research"
 authors:
   - family-names: Liu
