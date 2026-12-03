@@ -1,3 +1,7 @@
+import NativeCopiedReceipts
+import NativeDemandWords
+import NativeAddressSweep
+import NativeOldRegistration
 import ForcedCrossingPatched
 import NativeActivePayments
 import NativeBucketCuts
@@ -856,3 +860,16 @@ import Discovery
 #print axioms UndirectedSSSP.ReferenceWideRoots.bucket_cap
 #print axioms UndirectedSSSP.ReferenceWideRoots.purchases_count
 #print axioms UndirectedSSSP.ReferenceWideRoots.startup_charge
+#print axioms UndirectedSSSP.NativeOldRegistration.test_exact
+#print axioms UndirectedSSSP.NativeOldRegistration.common_installed
+#print axioms UndirectedSSSP.NativeAddressSweep.byTail_ordered
+#print axioms UndirectedSSSP.NativeAddressSweep.run_spec
+#print axioms UndirectedSSSP.NativeAddressSweep.succeeds_of_lifts
+#print axioms UndirectedSSSP.NativeDemandWords.order
+#print axioms UndirectedSSSP.NativeDemandWords.source_cap
+#print axioms UndirectedSSSP.NativeDemandWords.reify
+#print axioms UndirectedSSSP.NativeDemandWords.bounds
+#print axioms UndirectedSSSP.NativeCopiedReceipts.Callback.written
+#print axioms UndirectedSSSP.NativeCopiedReceipts.Local.reached
+#print axioms UndirectedSSSP.NativeCopiedReceipts.read_after
+#print axioms UndirectedSSSP.NativeCopiedReceipts.solve_checked

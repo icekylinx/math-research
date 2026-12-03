@@ -255,6 +255,20 @@ def compiled {edges : Edges n m} (cache : Table n b) (factor : ℝ≥0) (layout 
     actual := fun x y w h => raw_actual rows x y w h
     batches := rows.filterMap (Registered.batch cache layout) ++ wakes }
 
+/-- A live host copy posts its scalar to the specified live late copy.
+The two copy indices refer to different physical endpoints. -/
+theorem compiled_wake {edges : Edges n m} (cache : Table n b) (factor : ℝ≥0) (layout : Placement n c)
+    (permits : Registered edges c → Bool) {w : Wake n} (present : w ∈ NativeRoles.wakes cache)
+    (i j : Fin c) (source : layout.live ⟨⟨w.host,.hard⟩,i⟩ = true)
+    (target : layout.live ⟨⟨w.guest,.late⟩,j⟩ = true) :
+    let x : Copy n c := ⟨⟨w.host,.hard⟩,i⟩
+    let y : Copy n c := ⟨⟨w.guest,.late⟩,j⟩
+    ⟨x,.direct x.index.val,[.hostWake (fire cache layout y) w.beta]⟩ ∈
+      (compiled (edges := edges) cache factor layout permits).batches := by
+  apply List.mem_append_right
+  exact List.mem_flatMap.mpr ⟨w,present,List.mem_flatMap.mpr ⟨i,List.mem_finRange i,
+    List.mem_filterMap.mpr ⟨j,List.mem_finRange j,by simp [wakeBatch,source,target]⟩⟩⟩
+
 theorem compiled_local {edges : Edges n m} (cache : Table n b) (factor : ℝ≥0) (layout : Placement n c)
     (permits : Registered edges c → Bool) (x y : Copy n c) (w : ℝ≥0)
     (h : (y,w) ∈ (compiled cache factor layout permits).internal x) :

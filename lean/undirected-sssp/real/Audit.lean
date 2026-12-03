@@ -1,3 +1,7 @@
+import NativeCopiedReceipts
+import NativeDemandWords
+import NativeAddressSweep
+import NativeOldRegistration
 import ForcedCrossingPatched
 import NativeActivePayments
 import NativeBucketCuts

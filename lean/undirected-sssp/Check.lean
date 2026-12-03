@@ -27,3 +27,6 @@ import SSSP
 #print axioms SSSP.OrderedGrouping.Costs.preprocessing_and_body_roots
 #print axioms UndirectedSSSP.ScaleAccounting.dictionary
 #print axioms SSSP.OrderedGrouping.OwnerIndex.added_sound
+#print axioms UndirectedSSSP.AddressRelaxation.sweep_spec
+#print axioms UndirectedSSSP.WarmDepths.transition_work
+#print axioms UndirectedSSSP.WarmDepths.transition_once
