@@ -39,13 +39,13 @@ def Supply (v : Fin n) : Prop :=
   (g.owner.get v=none → Nonempty (HardRead C dist v)) ∧
   ∀ req : Outgoing (g := g) dist v, ∃ writer : Writer C v (dist v), Eligible writer req.head (weight es req.id)
 
-private theorem hard_flag (v : Fin n)
+theorem hard_flag (v : Fin n)
     (owners : ∀ x, g.owner.get x=none ↔ g.stage.hard.get x=true) (h : g.owner.get v=none) :
     ((cache g).get v).hard=true := by
   rw [NativeRoles.table_read]
   exact (owners v).mp h
 
-private theorem entry_req {body : Fin g.bodyCount} {v : Fin n} (c : Crossing g dist body v) :
+theorem entry_req {body : Fin g.bodyCount} {v : Fin n} (c : Crossing g dist body v) :
     ∃ req : Outgoing (g := g) dist c.tail, req.head=c.head ∧ req.id=c.id := by
   have originalWeight : weight es c.id=c.weight := by
     obtain ⟨row,stored,eq,_⟩ := c.edge
@@ -57,7 +57,7 @@ private theorem entry_req {body : Fin g.bodyCount} {v : Fin n} (c : Crossing g d
   exact ⟨⟨c.head,c.id,originalWeight.symm ▸ c.edge,outside,
     originalWeight.symm ▸ c.first⟩,rfl,rfl⟩
 
-private theorem hard_req {v : Fin n} (metric : ∀ v, IsDistance (graph es) s v (dist v))
+theorem hard_req {v : Fin n} (metric : ∀ v, IsDistance (graph es) s v (dist v))
     (hardV : ((cache g).get v).hard=true) (different : v≠s) :
     ∃ x : Fin n, ∃ req : Outgoing (g := g) dist x, req.head=v := by
   have walk := (metric v).1
@@ -151,13 +151,11 @@ theorem supplies (metric : ∀ v, IsDistance (graph es) s v (dist v))
 
 /-- The constructed witnesses are real output writes and exact hard
 slots, so the general output checker accepts the native execution. -/
-theorem finish_checked (metric : ∀ v, IsDistance (graph es) s v (dist v))
+theorem finish_of_supply (metric : ∀ v, IsDistance (graph es) s v (dist v))
     (positive : ∀ i, 0<(es i).cost)
     (owners : ∀ x, g.owner.get x=none ↔ g.stage.hard.get x=true)
     (source : g.owner.get s=none)
-    (seed : C.placed.root (hard s) ∈ C.seeds) (covers : CoversSite C (hard s))
-    (steps : Local C dist) : OutputChecker.check C.finish s = true := by
-  have ready := supplies C dist metric positive owners source seed covers steps
+    (ready : ∀ v, Supply C dist v) : OutputChecker.check C.finish s = true := by
   apply NativeLastWrites.finish_checked C
   refine ⟨?_,?_⟩
   · intro v d h best
@@ -190,5 +188,13 @@ theorem finish_checked (metric : ∀ v, IsDistance (graph es) s v (dist v))
     · simpa only [headRel,idRel] using eligible
     · change dist cross.tail+weight es cross.id+cross.rest=d
       rw [sameWeight,cross.first,cross.length,dEq]
+
+theorem finish_checked (metric : ∀ v, IsDistance (graph es) s v (dist v))
+    (positive : ∀ i, 0<(es i).cost)
+    (owners : ∀ x, g.owner.get x=none ↔ g.stage.hard.get x=true)
+    (source : g.owner.get s=none)
+    (seed : C.placed.root (hard s) ∈ C.seeds) (covers : CoversSite C (hard s))
+    (steps : Local C dist) : OutputChecker.check C.finish s = true :=
+  finish_of_supply C dist metric positive owners source (supplies C dist metric positive owners source seed covers steps)
 
 end UndirectedSSSP.NativeDemandInduction

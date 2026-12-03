@@ -572,6 +572,17 @@ private theorem route_kept_in_tree (out : Result) {r}
   have count := List.count_pos_iff.mpr seen
   simpa only [shapeOf,named_dart_count,Option.toList_none,List.map_nil,darts,List.count_nil,Nat.add_zero] using count
 
+/-- Each emitted cut retains a different original reduced tree-edge ID. -/
+theorem cut_id_unique (out : Result) {c d}
+    (hc : c∈ReferenceCorridors.compile out) (hd : d∈ReferenceCorridors.compile out)
+    (same : c.edge.1=d.edge.1) : c=d := by
+  obtain ⟨r,hr,_,lowerC,onC,_,_⟩ := ReferenceCorridors.compiled_cut out hc
+  obtain ⟨q,hq,_,lowerD,onD,_,_⟩ := ReferenceCorridors.compiled_cut out hd
+  have sameRoute := route_key_unique Prod.fst _ (actual_routes_unique out) hr hq onC onD same
+  subst q
+  obtain ⟨chosen,_,_,_,_,_,unique⟩ := ReferenceCorridors.compiled_request out hr
+  exact (unique _ hc lowerC).trans (unique _ hd lowerD).symm
+
 /-- Every dart of an actual corridor other than its own chosen cut stays
 in the after-cut tree. The result follows from branch narrowing and
 the physical ID accounting, with no assumed disjointness. -/

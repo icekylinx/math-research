@@ -34,6 +34,11 @@ import ReferenceOwnerCoverage
 import ReferenceDetourIndex
 import ReferenceGateWindows
 import NativeBodyMemory
+import NativeDemandPrices
+import NativeMemoryOrder
+import ReferenceOwnerSeparation
+import ReferenceRadialAuxiliary
+import RadialWidePeak
 import NativeEntryRelease
 import NativeLastWrites
 import NativeBodyWork

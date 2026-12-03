@@ -34,6 +34,11 @@ import ReferenceOwnerCoverage
 import ReferenceDetourIndex
 import ReferenceGateWindows
 import NativeBodyMemory
+import NativeDemandPrices
+import NativeMemoryOrder
+import ReferenceOwnerSeparation
+import ReferenceRadialAuxiliary
+import RadialWidePeak
 import NativeEntryRelease
 import NativeLastWrites
 import NativeBodyWork
@@ -638,3 +643,16 @@ import Discovery
 #print axioms UndirectedSSSP.NativeBodyMemory.fromGeometry_logWork
 #print axioms UndirectedSSSP.NativeBodyMemory.operationVariants_count
 #print axioms UndirectedSSSP.NativeBodyMemory.numberedOperations_mem
+#print axioms UndirectedSSSP.NativeDemandPrices.source_clock
+#print axioms UndirectedSSSP.NativeDemandPrices.hardStep_of_placement
+#print axioms UndirectedSSSP.NativeDemandPrices.finish_checked
+#print axioms UndirectedSSSP.NativeMemoryOrder.short_downward
+#print axioms UndirectedSSSP.NativeMemoryOrder.short_nondecrease_paid
+#print axioms UndirectedSSSP.ReferenceOwnerSeparation.pivots_unique
+#print axioms UndirectedSSSP.ReferenceRadialAuxiliary.selected_physical
+#print axioms UndirectedSSSP.ReferenceRadialAuxiliary.compiled_support
+#print axioms UndirectedSSSP.ReferenceRadialAuxiliary.J_exact
+#print axioms UndirectedSSSP.ReferenceRadialAuxiliary.J_lipschitz
+#print axioms UndirectedSSSP.RadialWidePeak.owner_change_of_paths
+#print axioms UndirectedSSSP.RadialWidePeak.native_no_peak
+#print axioms UndirectedSSSP.ReferenceOwners.recovered_paid_route

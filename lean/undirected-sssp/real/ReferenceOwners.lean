@@ -365,6 +365,107 @@ theorem covered (out : Result) (root : Pivot out) (x : Host out)
   obtain ⟨p,saved,rfl⟩ := List.mem_map.mp haveRecord
   exact ⟨p,(recovered out x p).mpr ⟨saved,eq⟩⟩
 
+/-- Proof-only witness of the simple retained path of an actual owner item.
+The recorded radius is the maximum of exactly its traversed row prices. -/
+inductive PaidRoute (out : Result) (root : Host out) :
+    Host out → List (Host out) → List (EdgeId out) → ℝ≥0 → Prop
+  | seed : PaidRoute out root root [root] [] 0
+  | step {x y vertices ids radius} {id : EdgeId out} (prior : PaidRoute out root x vertices ids radius)
+      (edge : (y,id)∈adjacency out x) (fresh : y∉vertices) :
+      PaidRoute out root y (y::vertices) (id::ids) (max radius ((reduced out).get id).weight)
+
+private def PendingPaid (out : Result) (bank : Bank out) (item : Item out) : Prop :=
+  (bank.get item.record.site).isSome=false →
+    ∃ vs ids, PaidRoute out (ReferenceDetours.pivotHost out item.arm.owner) item.record.site vs ids item.radius ∧
+      ∀ x∈vs, x≠item.record.site → (bank.get x).isSome=true
+
+private theorem saved_marks (out : Result) (bank : Bank out) (item : Item out) (x : Host out) :
+    ((bank.set item.record.site.val (some item) item.record.site.isLt).get x).isSome =
+      (decide (x=item.record.site) || (bank.get x).isSome) := by
+  by_cases same : x=item.record.site
+  · subst x
+    have read : (bank.set item.record.site.val (some item) item.record.site.isLt).get item.record.site=some item :=
+      Vector.getElem_set_self _
+    simp [read]
+  · have read : (bank.set item.record.site.val (some item) item.record.site.isLt).get x=bank.get x :=
+      Vector.getElem_set_ne _ _ (fun eq => same (Fin.ext eq.symm))
+    simp [read,same]
+
+private theorem pending_preserved (out : Result) (bank : Bank out) (added item : Item out)
+    (ready : PendingPaid out bank item) :
+    PendingPaid out (bank.set added.record.site.val (some added) added.record.site.isLt) item := by
+  intro absent
+  have oldAbsent : (bank.get item.record.site).isSome=false := by
+    rw [saved_marks,Bool.or_eq_false_iff] at absent
+    exact absent.2
+  obtain ⟨vs,ids,route,past⟩ := ready oldAbsent
+  refine ⟨vs,ids,route,fun x used early => ?_⟩
+  rw [saved_marks,past x used early]
+  exact Bool.or_true _
+
+private theorem pending_children (out : Result) (bank : Bank out) (item : Item out)
+    (ready : PendingPaid out bank item) (fresh : (bank.get item.record.site).isSome=false)
+    {next : Item out}
+    (new : next∈children out (reduced out) rfl (adjacency out) rfl item) :
+    PendingPaid out (bank.set item.record.site.val (some item) item.record.site.isLt) next := by
+  obtain ⟨vs,ids,route,past⟩ := ready fresh
+  obtain ⟨⟨y,id⟩,edge,rfl⟩ := List.mem_pmap.mp new
+  intro absent
+  change ((bank.set item.record.site.val (some item) item.record.site.isLt).get y).isSome=false at absent
+  have absentY := absent
+  rw [saved_marks,Bool.or_eq_false_iff,decide_eq_false_iff_not] at absentY
+  have markAll : ∀ h∈vs, ((bank.set item.record.site.val (some item) item.record.site.isLt).get h).isSome=true := by
+    intro h prior
+    rw [saved_marks]
+    by_cases same : h=item.record.site
+    · simp [same]
+    · simp [past h prior same]
+  have newSite : y∉vs := fun prior => Bool.false_ne_true (absent.symm.trans (markAll y prior))
+  refine ⟨y::vs,id::ids,.step route edge newSite,?_⟩
+  intro x used different
+  rcases List.mem_cons.mp used with rfl | before
+  · exact (different rfl).elim
+  · exact markAll x before
+
+private theorem visit_paid (out : Result) (steps : Nat) (bank : Bank out) (todo : List (Item out))
+    (ready : ∀ item∈todo,PendingPaid out bank item) :
+    ∀ item∈(visit out (children out (reduced out) rfl (adjacency out) rfl) steps bank todo).items,
+      ∃ vs ids, PaidRoute out (ReferenceDetours.pivotHost out item.arm.owner) item.record.site vs ids item.radius := by
+  induction steps generalizing bank todo with
+  | zero => simp [visit]
+  | succ steps ih =>
+    cases todo with
+    | nil => simp [visit]
+    | cons p rest =>
+      simp only [visit]
+      split <;> rename_i status
+      · exact ih _ _ (fun item h => ready item (List.mem_cons_of_mem _ h))
+      · have fresh := Bool.eq_false_of_not_eq_true status
+        intro item found
+        rcases List.mem_cons.mp found with rfl | retained
+        · obtain ⟨vs,ids,route,_⟩ := ready item List.mem_cons_self fresh
+          exact ⟨vs,ids,route⟩
+        · apply ih _ _ _ item retained
+          intro other scheduled
+          rcases List.mem_append.mp scheduled with new | old
+          · exact pending_children out bank p (ready p List.mem_cons_self) fresh new
+          · exact pending_preserved out bank p other (ready other (List.mem_cons_of_mem _ old))
+
+theorem trace_paid_route (out : Result) {item : Item out} (found : item∈(trace out).items) :
+    ∃ vs ids, PaidRoute out (ReferenceDetours.pivotHost out item.arm.owner) item.record.site vs ids item.radius := by
+  apply visit_paid _ _ _ _ _ item found
+  intro pending seed _
+  obtain ⟨pivot,live,rfl⟩ := List.mem_map.mp seed
+  refine ⟨[ReferenceDetours.pivotHost out pivot],[],.seed,?_⟩
+  intro x here other
+  exact (other (List.mem_singleton.mp here)).elim
+
+theorem recovered_paid_route (out : Result) {x : Host out} {item : Item out}
+    (read : (recover out).get x=some item) :
+    ∃ vs ids, PaidRoute out (ReferenceDetours.pivotHost out item.arm.owner) x vs ids item.radius := by
+  obtain ⟨found,site⟩ := (recovered out x item).mp read
+  exact site ▸ trace_paid_route out found
+
 /-- Every populated arm derives from the actual post-cut traversal. The
 size bound on its price is obtained during traversal. -/
 def arms (out : Result) : Arms out :=
