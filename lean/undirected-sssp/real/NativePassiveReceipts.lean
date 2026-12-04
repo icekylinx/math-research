@@ -82,7 +82,7 @@ private theorem act_samples {tree : MarkTree.Tree ℝ} (loc : Addressing A T tre
     (NativePhysicalCalendar.act loc rows site a cuts f st).samples =
       snapshot loc rows site a cuts f st :: st.samples := rfl
 
-private theorem callback (p : Program rows src) {tree : MarkTree.Tree ℝ} (loc : Addressing A T tree)
+theorem callback (p : Program rows src) {tree : MarkTree.Tree ℝ} (loc : Addressing A T tree)
     (adjust : ∀ x, Monotone (loc.ports.adjust x))
     (site : Site tree) (a : A) (cuts : Site tree → Cut ℝ) (f : ProxyCalendar.Fire) (st : State A T tree)
     (previous : p.Good st.book.physical) (paid : p.Paid loc (snapshot loc rows site a cuts f st)) :

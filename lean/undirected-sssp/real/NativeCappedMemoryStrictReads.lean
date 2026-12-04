@@ -1,0 +1,99 @@
+import NativeCappedMemoryScalarFlow
+import NativeCappedMemoryPurchase
+import NativeCopiedBoundary
+
+/-! A strictly paid raw write is visible at its later capped callback.
+Both the receiver snapshot and the causal delivery are taken from the
+real global physical archive. -/
+noncomputable section
+set_option quotPrecheck false
+set_option maxHeartbeats 2300000
+namespace UndirectedSSSP.NativeCappedMemoryStrictReads
+open scoped NNReal
+open ExecutableFrontend (InputEdges SourceMask)
+open NativeGroupedSolve (Parameters geometry)
+open NativeMemoryJobs (Forest Handle capacity)
+open NativeMemoryRegistration (raw micro)
+open NativeCappedMemoryForest (Entry Seen run Trace task)
+open NativeCopiedRows (Copy)
+open ClosedPhysicalRoot (Book)
+open NativeOldRegistration (test)
+variable {n m : Nat} {es : InputEdges n m ℝ≥0} {s : Fin n} {mask : SourceMask es s}
+variable {q : mask.Quotient} {p : Parameters} {D : Forest q.addresses.size} {δ ε : ℝ} {slot : Fin (capacity q D)}
+local notation "L" => raw q p D δ ε slot
+local notation "H" => Handle q D
+local notation "E" => Entry q p D δ ε slot
+local notation "R" => NativeCopiedReceipts.compiled L
+local notation "G" => OriginalRows.graph (HardeningPipeline.edges q.numerical)
+local notation "Truth" => DirectReceipts.Honest G q.source Copy.site
+local notation "code_" => NativeMemoryPhysicalProgram.compile q p D δ ε slot
+local notation "point" => NativeMemoryJobs.clock q p D δ ε (micro q)
+
+theorem retains (e : E) (valid : Truth e.before) : Truth e.after := by
+  let j := task q p D δ ε slot e.job e.listed (code_ e.job e.listed).geometry.reserve
+  let start := NativeColdPhysical.mount (NativeColdMount.slots q p D δ ε slot e.job e.listed) (j.initial e.before)
+  have law := NativeCappedBookExecution.run (NativeColdMount.slots q p D δ ε slot e.job e.listed)
+    (code_ e.job e.listed).code.leaders j.location R Truth (DirectReceipts.commit_honest j.location.ports R q.source)
+    _ (code_ e.job e.listed).code.program ⟨none,.root (j.opening e.before) (j.cap e.before)⟩ ⟨id,id⟩
+    (NativeColdProgram.fresh _ (code_ e.job e.listed).code.program (j.opening e.before)) start valid
+  unfold Entry.after;rw [e.entered];exact law
+
+variable {js : List (NativeCopiedForest.Job q.addresses.size (2*capacity q D) D.count)}
+  {start final_ : Book (Handle q D) (Handle q D)} {log : List (Entry q p D δ ε slot)}
+theorem trace (tr : Trace q p D δ ε slot js start log final_) (init : Truth start) : Truth final_ := by
+  induction tr with
+  | nil => exact init
+  | skip _ _ _ ih => exact ih init
+  | step e _ ih => exact ih (retains e init)
+
+variable (q p D δ ε slot) (compare : DecidableLE ℝ)
+local notation "O" => Seen q p D δ ε slot compare
+local notation "result" => run q p D δ ε slot compare
+
+theorem serial {a b : H} (x : O a) (y : O b) (distinct : a≠b)
+    (fee : ℝ) (nn : 0≤fee) (clock : test fee (point a) (point b)=true) (gap : x.record.1.key+fee<y.record.1.key) :
+    x.record.1.serial<y.record.1.serial := by
+  by_cases same : (point a).tree=(point b).tree
+  · have shared := x.unique_root y (x.home.trans (same.trans y.home.symm))
+    obtain ⟨e,opened,read,used,logged,named,coord⟩ := y
+    change x.root=e at shared
+    subst e
+    have atX := NativeColdMount.inverse q p D δ ε slot x.root.job x.root.listed x.sample.reading.address a
+      (x.logged.assigned.trans (congrArg some x.handle))
+    have atY := NativeColdMount.inverse q p D δ ε slot x.root.job x.root.listed read.reading.address b
+      (logged.assigned.trans (congrArg some named))
+    have barrier := NativeCappedMemoryScalarFlow.paid_at q p D δ ε slot x.root.job x.root.listed a b x.home.symm coord.symm fee nn clock
+    rw [atX,atY] at barrier
+    have diff : x.sample.reading.address≠read.reading.address := by
+      intro equality
+      have ha := x.logged.assigned.trans (congrArg some x.handle)
+      rw [equality,logged.assigned,named] at ha
+      exact distinct (Option.some.inj ha).symm
+    let compiled := code_ x.root.job x.root.listed
+    have placed := NativeCappedFootprint.actual q p D δ ε slot x.root.job x.root.listed compiled.geometry.reserve x.root.before compiled.code
+    have law := NativeCappedMemoryChronology.writer_before q p D δ ε slot x.root.job x.root.listed x.root.before x.root.before_sound
+      (sender:=x.sample) (receiver:=read)
+    dsimp only at placed law
+    change ∀r∈(NativeMemoryPhysicalProgram.execute q p D δ ε slot x.root.job x.root.listed compiled x.root.before).1.samples,_ at placed
+    rw [←x.root.entered] at placed law
+    exact law x.archived used read.reading.address diff read.reading.event.key ((add_le_add_right barrier _).trans gap.le)
+      (NativeCappedScalarOrder.own _ (placed read used))
+  · have earlier : (point a).tree<(point b).tree := by simpa only [test,dite_eq_right same,decide_eq_true_eq] using clock
+    exact x.serial_of_lt y (x.home.trans_lt (earlier.trans_eq y.home.symm))
+
+theorem read {a b : H} (x : O a) (y : O b) (distinct : a≠b)
+    (fee : ℝ) (nn : 0≤fee) (clock : test fee (point a) (point b)=true) (gap : x.record.1.key+fee<y.record.1.key)
+    (t : H) (order : PhysicalBusiness.Order) (written : DirectReceipts.Written R x.record t order (NativeCopiedBoundary.label q t.site)) :
+    ExteriorWrites.slot y.record.2 order t=some (NativeCopiedBoundary.label q t.site) := by
+  have prices := trace (result).trace ⟨PhysicalBusiness.initial_sound _ _ _ (L).source rfl,fun _ h=>by cases h⟩
+  have sound := prices.2 y.record y.logged.sample
+  obtain ⟨z,stored,upper⟩ := (result).history.thenRead x.record x.logged.sample y.record y.logged.sample
+    (serial q p D δ ε slot compare x y distinct fee nn clock gap) _ _ _ written
+  have path : OriginalOutput.OriginalWalk G q.source t.site z := by
+    cases order with
+    | direct => exact sound.2.1 _ _ stored
+    | exterior => exact sound.2.2 _ _ stored
+    | receipt => exact sound.1.1 _ _ stored
+  exact le_antisymm upper ((NativeCopiedBoundary.potential q).lower path) ▸ stored
+
+end UndirectedSSSP.NativeCappedMemoryStrictReads
