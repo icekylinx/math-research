@@ -95,7 +95,7 @@ private theorem starts_count (ratio : ℝ≥0) (old : Option ℝ≥0) (xs : List
       · exact (ih (some a)).trans (Nat.le_succ _)
       · exact Nat.succ_le_succ (ih (some x))
 
-private theorem bands_count {P E : Nat} (keys : DictionaryRun.Input P E) :
+theorem bands_count {P E : Nat} (keys : DictionaryRun.Input P E) :
     DictionaryRun.count keys≤P := by
   have take := starts_count (PermanentBands.ratio P) none (PermanentBands.weights keys.edges)
   have source : (PermanentBands.weights keys.edges).length=(PermanentBands.handles keys.edges).length := by

@@ -290,7 +290,7 @@ theorem paper_bounds (q : mask.Quotient) (v : Fin q.addresses.size) :
     (NativeRadialCompiler.guard_constants q) j owned
   exact ⟨NativeBaseHigh.paper_caps q v j owned,((geometry q p).budget.get v).coe_nonneg.trans all.1⟩
 
-private theorem limit_upper (q : mask.Quotient) (p : Parameters) (u : Fin q.addresses.size)
+theorem limit_upper (q : mask.Quotient) (p : Parameters) (u : Fin q.addresses.size)
     (caps : ((cache q p).get u).hard = false → NativeSoftBudgets.EnvelopeCaps (geometry q p) u) :
     limit q p u ≤ (label q u : ℝ) + 2*rad q p u := by
   have nonneg : 0 ≤ rad q p u := ((cache q p).get u).radius.coe_nonneg

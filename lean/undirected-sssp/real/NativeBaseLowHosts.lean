@@ -160,7 +160,7 @@ theorem cap_le_limit (q : mask.Quotient) (p : Parameters) (v : Fin q.addresses.s
       have radius : 0 ≤ rad q p v := ((cache q p).get v).radius.coe_nonneg
       linarith [NativeDelays.cached_beta_nonneg (geometry q p) v]
 
-private theorem lower_cap (q : mask.Quotient) (p : Parameters) (v : Fin q.addresses.size) (mode : LowOrHard q p v) :
+theorem lower_cap (q : mask.Quotient) (p : Parameters) (v : Fin q.addresses.size) (mode : LowOrHard q p v) :
     cap q p v ≤ (label q v : ℝ) + rad q p v/32 := by
   cases marked : ((cache q p).get v).hard with
   | true =>
@@ -214,7 +214,7 @@ theorem low_edge (q : mask.Quotient) (p : Parameters) (ε : ℝ) (small : ε ≤
   change 2*rad q p v ≤ w at span
   linarith only [lower_cap q p u mode,scaled,positive,trueEdge,triangle,span,ru,rv]
 
-private theorem earlier_payment {u v : Fin q.addresses.size} {w : ℝ≥0} {x y : ℝ} (order : x ≤ y)
+theorem earlier_payment {u v : Fin q.addresses.size} {w : ℝ≥0} {x y : ℝ} (order : x ≤ y)
     (paid : PaysAt q p ε y u w v) : PaysAt q p ε x u w v := by
   rcases paid with support | ⟨δ,nn,room,test⟩
   · exact .inl ((add_le_add order le_rfl).trans_lt support)

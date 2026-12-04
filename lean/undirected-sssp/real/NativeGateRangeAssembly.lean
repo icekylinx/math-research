@@ -269,7 +269,7 @@ theorem sharedQuery_count (names : Nat) (saved : Vector (Vector (Option Packet) 
   simp only [sharedQueries,List.length_append,List.length_map]
   exact Nat.add_le_add_right (by simpa only [List.length_finRange] using size (List.finRange r)) _
 
-private theorem live_names (input : Vector (Option (Family ℝ≥0)) n) :
+theorem live_names (input : Vector (Option (Family ℝ≥0)) n) :
     ((NativeGatePriceIndex.finiteRows input).map NativeGatePriceIndex.Named.id).Nodup := by
   have same (xs : List (Fin n)) :
       ((xs.filterMap (fun i => (input.get i).map (fun f => (⟨i,f⟩ : NativeGatePriceIndex.Named ℝ≥0 n)))).map

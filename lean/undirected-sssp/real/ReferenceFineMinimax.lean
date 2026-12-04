@@ -164,7 +164,7 @@ private theorem marked_name {x : Fin n} (hit : marks x=true) :
   apply (ReferenceMarkedForest.number_eq (initialName marks source) x source).mpr
   simp [initialName,hit]
 
-private theorem marked_walk_unique (conn : TruncatedPrim.Connected (Q E marks source))
+theorem marked_walk_unique (conn : TruncatedPrim.Connected (Q E marks source))
     {x y : Fin n} (atX : marks x=true) (atY : marks y=true)
     (walk : Walk (ReferenceMarkedForest.graph E) (HandledPrimMST.four (Q E marks source) conn).kept x y) :
     x=y := by
