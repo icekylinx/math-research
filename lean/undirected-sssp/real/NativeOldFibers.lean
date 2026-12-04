@@ -85,7 +85,7 @@ def buckets (roots : Nat) (marks : Marks n trees) : Vector (Array (Location tree
 def fiber (roots : Nat) (marks : Marks n trees) (a : Address n) :=
   (buckets roots marks).get a.index
 
-private theorem fiber_read (roots : Nat) (marks : Marks n trees) (a : Address n) :
+theorem fiber_read (roots : Nat) (marks : Marks n trees) (a : Address n) :
     (fiber roots marks a).toList =
       ((emitted roots marks).filter fun e => decide (e.1.index = a.index)).map Prod.snd := by
   let collect := BusinessIndex.bucketed (fun e : Entry n trees => some e.1.index) (emitted roots marks)

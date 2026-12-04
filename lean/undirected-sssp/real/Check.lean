@@ -1,3 +1,31 @@
+import NativeCoalescedReceipts
+import NativeOtherGroups
+import NativeLocalStateBank
+import NativeShellDiscovery
+import NativeShellTraversal
+import NativeNeighborQuery
+import NativeNearTables
+import NativeNearComponents
+import NativeFiberExecution
+import NativeFiberRelocation
+import NativeShadowMergeCost
+import NativeReadyFrames
+import NativeReadyDrain
+import NativeMergeCost
+import NativeReadyClosure
+import NativeReadyOffers
+import NativeFiberGatePrices
+import NativeShadowMerge
+import NativeIntegerMerge
+import NativeSparseForestCost
+import NativeFiberRefinement
+import NativeLocalFastStage
+import NativeFlexibleEntrance
+import NativeSparseJobCost
+import NativeCompactRosters
+import NativeMarkedFiberJobs
+import NativeFiberNameIndex
+import NativeShadowBuckets
 import NativeSubscriptionVolume
 import NativeSubscribedBanks
 import NativeLocalFastOwners
@@ -1455,3 +1483,97 @@ import Discovery
 #print axioms UndirectedSSSP.NativeSubscribedBanks.dispatched
 #print axioms UndirectedSSSP.NativeSubscriptionVolume.actual
 #print axioms UndirectedSSSP.NativeSubscriptionVolume.across_bodies
+#print axioms UndirectedSSSP.NativeShadowBuckets.table_positive
+#print axioms UndirectedSSSP.NativeShadowBuckets.key_cut
+#print axioms UndirectedSSSP.NativeShadowBuckets.bracket
+#print axioms UndirectedSSSP.NativeFiberNameIndex.finds
+#print axioms UndirectedSSSP.NativeFiberNameIndex.row_size
+#print axioms UndirectedSSSP.NativeMarkedFiberJobs.live_unique
+#print axioms UndirectedSSSP.NativeMarkedFiberJobs.covers
+#print axioms UndirectedSSSP.NativeCompactRosters.prepared
+#print axioms UndirectedSSSP.NativeCompactRosters.same_site
+#print axioms UndirectedSSSP.NativeCompactRosters.view_size
+#print axioms UndirectedSSSP.NativeCompactRosters.byRoot_exact
+#print axioms UndirectedSSSP.NativeSparseJobCost.bounded
+#print axioms UndirectedSSSP.NativeFlexibleEntrance.protected_lift
+#print axioms UndirectedSSSP.NativeFlexibleEntrance.named
+#print axioms UndirectedSSSP.NativeFlexibleEntrance.singleton_lift
+#print axioms UndirectedSSSP.NativeLocalFastStage.rows_eq
+#print axioms UndirectedSSSP.NativeLocalFastStage.mask
+#print axioms UndirectedSSSP.NativeLocalFastStage.order_work
+#print axioms UndirectedSSSP.NativeLocalFastStage.exponent_le
+#print axioms UndirectedSSSP.NativeLocalFastStage.numbered
+#print axioms UndirectedSSSP.NativeFiberRefinement.name_address
+#print axioms UndirectedSSSP.NativeFiberRefinement.outside
+#print axioms UndirectedSSSP.NativeFiberRefinement.inside
+#print axioms UndirectedSSSP.NativeFiberRefinement.physical_positive
+#print axioms UndirectedSSSP.NativeFiberRefinement.physical_ordered
+#print axioms UndirectedSSSP.NativeFiberRefinement.zero_iff
+#print axioms UndirectedSSSP.NativeSparseForestCost.global
+#print axioms UndirectedSSSP.NativeSparseForestCost.geometry_fourth
+#print axioms UndirectedSSSP.NativeIntegerMerge.count
+#print axioms UndirectedSSSP.NativeIntegerMerge.exact
+#print axioms UndirectedSSSP.NativeShadowMerge.record_count
+#print axioms UndirectedSSSP.NativeShadowMerge.cut_classes
+#print axioms UndirectedSSSP.NativeShadowMerge.cut_acyclic
+#print axioms UndirectedSSSP.NativeShadowMerge.cut_forward
+#print axioms UndirectedSSSP.NativeShadowMerge.root_acyclic
+#print axioms UndirectedSSSP.NativeShadowMerge.root_forward
+#print axioms UndirectedSSSP.NativeFiberGatePrices.fee_positive
+#print axioms UndirectedSSSP.NativeFiberGatePrices.positive
+#print axioms UndirectedSSSP.NativeFiberGatePrices.pays
+#print axioms UndirectedSSSP.NativeFiberGatePrices.transport
+#print axioms UndirectedSSSP.NativeReadyOffers.relaxed
+#print axioms UndirectedSSSP.NativeReadyOffers.minimum
+#print axioms UndirectedSSSP.NativeReadyClosure.loaded
+#print axioms UndirectedSSSP.NativeReadyClosure.step_exact
+#print axioms UndirectedSSSP.NativeMergeCost.simulation
+#print axioms UndirectedSSSP.NativeMergeCost.parent_reads
+#print axioms UndirectedSSSP.NativeMergeCost.bucket_reads
+#print axioms UndirectedSSSP.NativeReadyDrain.account
+#print axioms UndirectedSSSP.NativeReadyDrain.drained
+#print axioms UndirectedSSSP.NativeReadyDrain.protected_closure
+#print axioms UndirectedSSSP.NativeReadyFrames.gate_exact
+#print axioms UndirectedSSSP.NativeReadyFrames.original_edge
+#print axioms UndirectedSSSP.NativeReadyFrames.start_exact
+#print axioms UndirectedSSSP.NativeReadyFrames.measured
+#print axioms UndirectedSSSP.NativeShadowMergeCost.exact
+#print axioms UndirectedSSSP.NativeShadowMergeCost.parent_reads
+#print axioms UndirectedSSSP.NativeShadowMergeCost.node_count
+#print axioms UndirectedSSSP.NativeFiberRelocation.exact_slot
+#print axioms UndirectedSSSP.NativeFiberExecution.source
+#print axioms UndirectedSSSP.NativeFiberExecution.covers
+#print axioms UndirectedSSSP.NativeFiberExecution.routing
+#print axioms UndirectedSSSP.NativeFiberExecution.root_count
+#print axioms UndirectedSSSP.NativeFiberExecution.install
+#print axioms UndirectedSSSP.NativeFiberExecution.common
+#print axioms UndirectedSSSP.NativeNearComponents.selected
+#print axioms UndirectedSSSP.NativeNearComponents.same
+#print axioms UndirectedSSSP.NativeNearComponents.total
+#print axioms UndirectedSSSP.NativeNearComponents.graph_work
+#print axioms UndirectedSSSP.NativeNearComponents.minimum_spec
+#print axioms UndirectedSSSP.NativeNearTables.brackets
+#print axioms UndirectedSSSP.NativeNearTables.neighbors
+#print axioms UndirectedSSSP.NativeNearTables.index_bound
+#print axioms UndirectedSSSP.NativeNearTables.read
+#print axioms UndirectedSSSP.NativeNearTables.additions
+#print axioms UndirectedSSSP.NativeNeighborQuery.exact
+#print axioms UndirectedSSSP.NativeNeighborQuery.comparisons
+#print axioms UndirectedSSSP.NativeShellTraversal.project
+#print axioms UndirectedSSSP.NativeShellTraversal.sound
+#print axioms UndirectedSSSP.NativeShellTraversal.comparison_count
+#print axioms UndirectedSSSP.NativeShellDiscovery.complete
+#print axioms UndirectedSSSP.NativeShellDiscovery.once
+#print axioms UndirectedSSSP.NativeShellDiscovery.entries_length
+#print axioms UndirectedSSSP.NativeShellDiscovery.level_read
+#print axioms UndirectedSSSP.NativeShellDiscovery.work
+#print axioms UndirectedSSSP.NativeLocalStateBank.names
+#print axioms UndirectedSSSP.NativeLocalStateBank.bank_exact
+#print axioms UndirectedSSSP.NativeLocalStateBank.original
+#print axioms UndirectedSSSP.NativeLocalStateBank.original_size
+#print axioms UndirectedSSSP.NativeLocalStateBank.original_shell_work
+#print axioms UndirectedSSSP.NativeOtherGroups.outside
+#print axioms UndirectedSSSP.NativeOtherGroups.swept
+#print axioms UndirectedSSSP.NativeCoalescedReceipts.collected
+#print axioms UndirectedSSSP.NativeCoalescedReceipts.cleared
+#print axioms UndirectedSSSP.NativeCoalescedReceipts.received

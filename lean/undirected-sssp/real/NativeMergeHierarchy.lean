@@ -240,6 +240,20 @@ def step (s : State n I W) (e : Link n I W) : State n I W :=
 def build (es : List (Link n I W)) : State n I W :=
   es.foldl step (initial n)
 
+/-- The executable merge step, returning the parent arcs actually read by
+its two fully compressing finds. The immutable tree record is changed once. -/
+def measuredStep (s : State n I W) (e : Link n I W) : State n I W × Nat :=
+  let a := RankedUnionFind.search s.uf e.tail
+  let b := RankedUnionFind.search a.state e.head
+  let next := if same : a.root=b.root then s.compress b.state
+    else match s.trees.get a.root,s.trees.get b.root with
+      | some l,some r => commit s a.root b.root e b.state same
+          (retainedRoot a.state e.head a.root a.isRoot) b.isRoot l r
+      | _,_ => s.compress b.state
+  (next,a.hops+b.hops)
+
+theorem measuredStep_exact (s : State n I W) (e : Link n I W) : (measuredStep s e).1=step s e := rfl
+
 def owns (s : State n I W) (r x : Fin n) : Prop :=
   ∃ t, s.trees.get r = some t ∧ x ∈ t.leaves
 
@@ -411,6 +425,25 @@ theorem step_valid (s : State n I W) (good : Valid s) (e : Link n I W) : Valid (
       rw [trees] at h
       exact good.joined _ _ h
   · exact fuse_valid good left right different orient trees leaders
+
+theorem step_union_find (s : State n I W) (good : Valid s) (e : Link n I W) :
+    (step s e).uf=(RankedUnionFind.perform s.uf (.unite e.tail e.head)).1 := by
+  let a := RankedUnionFind.search s.uf e.tail
+  let b := RankedUnionFind.search a.state e.head
+  obtain ⟨l,left,_⟩ := (good.cells a.root e.tail).mpr rfl
+  have second : leader s.uf e.head=b.root := (find_keeps s.uf e.tail e.head).symm
+  obtain ⟨r,right,_⟩ := (good.cells b.root e.head).mpr second
+  unfold step RankedUnionFind.perform
+  dsimp only
+  change (if same : a.root=b.root then s.compress b.state else
+    match s.trees.get a.root,s.trees.get b.root with
+    | some l,some r => commit s a.root b.root e b.state same _ _ l r
+    | _,_ => s.compress b.state).uf=RankedUnionFind.link b.state a.root b.root _ _
+  rw [left,right]
+  by_cases same : a.root=b.root
+  · simp only [dite_eq_left same,State.compress,RankedUnionFind.link]
+  · simp only [dite_eq_right same,commit,RankedUnionFind.link,attach]
+    split <;> rfl
 
 theorem build_valid (es : List (Link n I W)) : Valid (build es) := by
   have loop (s : State n I W) (good : Valid s) (es : List (Link n I W)) :
