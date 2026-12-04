@@ -453,6 +453,28 @@ theorem build_valid (es : List (Link n I W)) : Valid (build es) := by
     | cons e rest ih => exact ih (step s e) (step_valid s good e)
   exact loop _ (initial_valid n) es
 
+/-- A component observation changes only the compressed parent array.
+The returned root is a native integer name, and the cost counts exactly
+the parent arcs read by this find. -/
+def query (s : State n I W) (x : Fin n) : State n I W × (Fin n × Nat) :=
+  let found := RankedUnionFind.search s.uf x
+  (s.compress found.state,(found.root,found.hops))
+
+theorem query_valid (s : State n I W) (good : Valid s) (x : Fin n) : Valid (query s x).1 := by
+  refine ⟨?_,good.unique,good.joined⟩
+  intro r y
+  change owns s r y ↔ leader (RankedUnionFind.search s.uf x).state y=r
+  rw [find_keeps]
+  exact good.cells r y
+
+theorem query_trees (s : State n I W) (x : Fin n) : (query s x).1.trees=s.trees := rfl
+
+theorem query_keeps (s : State n I W) (x y : Fin n) :
+    (query (query s x).1 y).2.1=(query s y).2.1 := find_keeps s.uf x y
+
+theorem query_union_find (s : State n I W) (x : Fin n) :
+    ((query s x).1.uf,(query s x).2.2)=RankedUnionFind.perform s.uf (.find x) := rfl
+
 /-- Cut every parent whose own height is too large. Leaf membership records
 the same native names both before and after a cut. -/
 def Tree.Cut (allow : W → Prop) : Tree n I W → Fin n → Fin n → Prop
@@ -514,6 +536,10 @@ private theorem full_class (s : State n I W) (good : Valid s) (allow : W → Pro
     obtain ⟨t,read,left⟩ := (good.cells (leader s.uf x) x).2 rfl
     have right := (owns_read read).1 ((good.cells _ _).2 same.symm)
     exact ⟨leader s.uf x,t,read,t.cut_whole allow (small _ _ read) left right⟩
+
+theorem query_same (s : State n I W) (good : Valid s) (x y : Fin n) :
+    (query s x).2.1=(query s y).2.1 ↔ Class s (fun _ => True) x y :=
+  (full_class s good (fun _ => True) (fun _ _ _ _ _ => trivial) x y).symm
 
 private theorem rename_eq (f : Fin n → Fin n) {loser winner : Fin n}
     {x y : Fin n} (eq : rename f loser winner x = rename f loser winner y) :
@@ -667,6 +693,10 @@ structure History (s : State n I W) (found : List (Link n I W)) : Prop where
   ordered : ∀ a t, s.trees.get a = some t → t.Ordered
   exact : ∀ (allow : W → Prop), (∀ {u v}, u ≤ v → allow v → allow u) →
     ∀ x y, Class s allow x y ↔ Path (Arc found allow) x y
+
+theorem query_history {s : State n I W} {past : List (Link n I W)} (history : History s past) (x : Fin n) :
+    History (query s x).1 past :=
+  ⟨query_valid s history.valid x,history.origin,history.ordered,history.exact⟩
 
 theorem initial_history (n : Nat) : History (initial n : State n I W) [] := by
   have read (x : Fin n) : (initial n : State n I W).trees.get x = some (.leaf x) :=

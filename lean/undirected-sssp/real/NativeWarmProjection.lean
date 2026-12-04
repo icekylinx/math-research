@@ -346,4 +346,47 @@ theorem distinct_exit_order {σ : Type*} {lo : ℝ} {hi : Cut ℝ} (plan : Plan 
   exact (project_region p a.path a.event.key).symm.trans
     ((congrArg Position.region (Ordered.antisymm earlier later)).trans (project_region p b.path b.event.key))
 
+/-- A projected visit inside one physical slice has a right cut admitting the
+slice's lower endpoint, or an open left/central position admitted by its upper
+cut. The tags matter when comparing adjacent slices at an equal coordinate. -/
+def Windowed (lo : ℝ) (hi : Cut ℝ) (p : Position) := Inside lo hi p
+
+theorem windowed_actual {lo : ℝ} {hi : Cut ℝ} (plan : Plan σ tree lo hi) (idx : Index tree)
+    (p : Spine tree) (serial : Nat) (state : σ) (v : Visit tree)
+    (fired : v ∈ (NativeCutPatches.run plan idx serial state).2) : Windowed lo hi (projected p v) :=
+  (chronological plan idx p serial state).inside _ (List.mem_map_of_mem fired)
+
+theorem Windowed.deeper {lo hi p} (h : Windowed lo hi p) : Windowed lo hi p.deeper := Inside.deeper h
+
+theorem Windowed.nonempty {lo hi p} (h : Windowed lo hi p) : hi.Admits lo := Inside.nonempty h
+
+theorem Windowed.left {lo hi} (live : hi.Admits lo) : Windowed lo hi (.left lo) := inside_left live
+
+theorem Windowed.right {lo hi} (live : hi.Admits lo) : Windowed lo hi (.right hi) := inside_right live
+
+theorem Windowed.between {lo hi p} (h : Windowed lo hi p) :
+    Ordered (.left lo) p.deeper ∧ Ordered p.deeper (.right hi) := ⟨left_before h,before_right h⟩
+
+theorem Ordered.deeper {p q : Position} (h : Ordered p q) : Ordered p.deeper q.deeper := ordered_deeper h
+
+/-- Even if two neighboring temporal cells have the same numeric boundary,
+their projected positions differ. A right endpoint at that boundary precedes
+every subsequent left or central endpoint there. -/
+theorem Windowed.separated {a b : ℝ} {c d : Cut ℝ} {p q : Position}
+    (first : Windowed a c p) (next : Windowed b d q) (apart : c.Included (lowerCut b)) :
+    Ordered p q ∧ p≠q := by
+  refine ⟨temporal first next apart,?_⟩
+  rintro rfl
+  have starts : b≤p.cut.endpoint := ProxyCalendar.endpoint_mono (Inside.lower next)
+  cases side : p.region with
+  | left _ | central =>
+    unfold Windowed Inside at first
+    rw [side] at first
+    exact (apart first.2.1) starts
+  | right _ =>
+    have before := (Inside.upper first).inc_trans apart
+    unfold Windowed Inside at next
+    rw [side] at next
+    exact (before next.1) le_rfl
+
 end UndirectedSSSP.NativeWarmProjection

@@ -35,10 +35,13 @@ structure Family (n c r : Nat) where
   bottom : Copy n c → ℝ
   names : (i : Fin r) → Site (trees i.val) → Option (Copy n c)
   widths : ∀ i : Fin r, PositiveWidths (trees i.val)
+  /-- The callback can move while its original registration anchor stays
+  in the same physical tree. -/
+  clock : Copy n c → Location trees := fun a => fibers.location (base a.role) a.slot
 
 variable (D : Family n c r)
 
-abbrev point (a : Copy n c) := D.fibers.location (base a.role) a.slot
+abbrev point (a : Copy n c) := D.clock a
 
 def placement : Placement n c := ⟨D.live,fun a => (point D a).tree,D.scope⟩
 
@@ -157,7 +160,7 @@ def rootJob (data : Table n b) (fallback : Copy n c) (i : Fin r) : Option (Nativ
   | none => none
   | some sites => some (treeJob D data fallback i sites found)
 
-private theorem shape (data : Table n b) (fallback : Copy n c) (i : Fin r) (j : NativeCopiedForest.Job n c r) :
+theorem shape (data : Table n b) (fallback : Copy n c) (i : Fin r) (j : NativeCopiedForest.Job n c r) :
     rootJob D data fallback i=some j ↔ ∃ (sites : Sites (Copy n c)) (h : bank D data i=some sites), j=treeJob D data fallback i sites h := by
   unfold rootJob
   split

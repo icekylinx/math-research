@@ -61,10 +61,10 @@ donor. This choice is only used to locate the common opened root. -/
 def station (tab : Table n b) (v : Fin n) : Address n :=
   ⟨v,if (tab.get v).hard then .hard else .late⟩
 
-private theorem station_real (tab : Table n b) (v : Fin n) : real tab (station tab v) = true := by
+theorem station_real (tab : Table n b) (v : Fin n) : real tab (station tab v) = true := by
   cases hx : (tab.get v).hard <;> simp [real,station,hx,NativeRoles.Role.real,NativeRoles.available]
 
-private def fromStation (tab : Table n b) (u : Fin n) : Source n :=
+def fromStation (tab : Table n b) (u : Fin n) : Source n :=
   ⟨(station tab u).role,.direct (station tab u)⟩
 
 private theorem station_eligible (tab : Table n b) (factor : ℝ≥0) (x y : Fin n) (w : ℝ≥0) :
@@ -79,7 +79,7 @@ private theorem soft_real {tab : Table n b} {v : Address n} (soft : (tab.get v.s
   change (tab.get x).hard = false at soft
   cases r <;> first | solve | simp [real,NativeRoles.Role.real,NativeRoles.available,soft] at present ⊢
 
-private theorem generated_station {edges : Edges n m} (tab : Table n b) (factor : ℝ≥0) {x : Fin n} (y : Address n)
+theorem generated_station {edges : Edges n m} (tab : Table n b) (factor : ℝ≥0) {x : Fin n} (y : Address n)
     (i : Fin m) (edge : Incident (OriginalRows.graph edges) i x (edges.get i).weight y.site)
     (isReal : real tab y = true) :
     NativeRoles.attach edges i x y.site edge (fromStation tab x) ⟨y.role,.scalar (Bool.and_eq_true_iff.mp isReal).1⟩ ∈

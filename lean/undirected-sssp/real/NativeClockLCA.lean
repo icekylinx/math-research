@@ -202,19 +202,19 @@ theorem offset_before (x y : Site g) : offset x ≤ offset y ↔ BarrierOrder.Be
       omega
     · simpa only [offset,Nat.add_le_add_iff_left,BarrierOrder.Before] using ir _ _
 
-private def entries {α : Type*} : (g : MarkTree.Tree ℝ) → (Container g → α) → Int → List (Sample α)
+def entries {α : Type*} : (g : MarkTree.Tree ℝ) → (Container g → α) → Int → List (Sample α)
   | .vertex _,tag,d => [(tag .here,d)]
   | .join l _ r,tag,d =>
     (tag .here,d) :: (entries l (fun a => tag (.left a)) (d+1) ++
       (tag .here,d) :: (entries r (fun a => tag (.right a)) (d+1) ++ [(tag .here,d)]))
 
-private theorem length {α : Type*} (g : MarkTree.Tree ℝ) (tag : Container g → α) (d : Int) :
+theorem length {α : Type*} (g : MarkTree.Tree ℝ) (tag : Container g → α) (d : Int) :
     (entries g tag d).length = size g := by
   induction g generalizing d with
   | vertex => rfl
   | join l w r il ir => simp [entries,size,il,ir]; omega
 
-private theorem entries_get {α : Type*} (g : MarkTree.Tree ℝ) (tag : Container g → α) (d : Int)
+theorem entries_get {α : Type*} (g : MarkTree.Tree ℝ) (tag : Container g → α) (d : Int)
     (i : Nat) (bound : i < size g) :
     (entries g tag d)[i]'(by rwa [length]) = visit g tag d i := by
   induction g generalizing d i with

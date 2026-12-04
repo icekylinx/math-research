@@ -74,7 +74,7 @@ theorem live_read (A : Anchors n trees) (count : Nat) (fallback : Location trees
   simp only [dite_eq_left (show 0<xs.size by omega),Nat.min_eq_left (show a.slot.val≤xs.size-1 by omega)]
   rfl
 
-private theorem actual_mark (A : Anchors n trees) (count : Nat) (fallback : Location trees)
+theorem actual_mark (A : Anchors n trees) (count : Nat) (fallback : Location trees)
     (a : Copy n (slots count A)) (active : live count A a=true) :
     let loc := location count A fallback a
     loc.tree<count ∧ (A loc.tree loc.site).map base = some (base a.role) := by

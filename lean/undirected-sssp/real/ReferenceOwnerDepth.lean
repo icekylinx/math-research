@@ -183,6 +183,13 @@ private theorem shapes_forall (out : Result) (positive : ∀ i,0<(es i).cost) :
   rw [out.selection_exact]
   exact hard_mass positive _ (HostReference.site_hard out.reference.index j)
 
+/-- Each hard host in the coarse tree pays at least one unit of customer
+mass, so every pivot-deleted component also obeys the ordinary size cap. -/
+theorem deleted_small (out : Result) (positive : ∀ i,0<(es i).cost) :
+    Small (ReferencePivots.cap n) out.selection.marked :=
+  unweighted_small out.selection.mass.get (ReferencePivots.cap n) out.selection.marked
+    (shapes_forall out positive) out.branch_bound
+
 private abbrev treeGraph (out : Result) :=
   ReferenceMarkedForest.graph (HostReferencePairs.reduce out.reference.edges)
 
@@ -312,8 +319,7 @@ theorem route_cap (out : Result) (positive : ∀ i,0<(es i).cost) {root x vs ids
     let path := PaidRoute.step prior arc fresh
     let site := HostReference.site out.reference.index
     let branch := out.selection.marked
-    have small := unweighted_small out.selection.mass.get (ReferencePivots.cap n) branch
-      (shapes_forall out positive) out.branch_bound
+    have small := deleted_small out positive
     have unique : (labels Prod.fst branch).Nodup := by
       rw [show labels Prod.fst branch = _ from marked_labels out]
       exact (ReferenceCorridors.shape_nodup out.tree.valid).map (fun _ _ eq => out.reference.index.unique eq)
