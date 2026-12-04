@@ -81,6 +81,20 @@ private theorem executed_offers (rows : GraphRows g point) (seeds : List Nat) (j
   rw [NativeEntryRelease.executed_result rows seeds jobs book r opened]
   exact job_offers rows r.job r.before
 
+/-- A scalar emitted by a sampled direct or terminal donor retains the
+actual cut at its destination, including the native observation leaf and
+the writer's serial. This applies to copy-addressed jobs as well. -/
+theorem written_at_cut (rows : GraphRows g point) (seeds : List Nat) (jobs : List (Job A T))
+    (book : Book A T) (r : Executed A T) (opened : r ∈ (NativeRootForest.run rows seeds jobs book).opened)
+    (o : NativePhysicalCalendar.Sample A T r.job.tree) (observed : o ∈ r.samples)
+    (batch : PhysicalBusiness.Batch g point) (present : batch ∈ rows.batches) (z : ℝ≥0)
+    (donor : ExteriorWrites.FixedSource batch o.reading.event o.snapshot z)
+    (row : PhysicalBusiness.Row g point batch.ticket) (installed : row ∈ batch.rows)
+    (target : ProxyCalendar.Fire) (scalar : ℝ) (price : RegisteredReceivers.intended z row = some (target,scalar)) :
+    ProxyCalendar.emit o.reading.event target scalar
+      (fun _ => o.reading.cut (r.job.location.address (r.job.location.ports.destination target))) ∈ r.after.offers :=
+  executed_offers rows seeds jobs book r opened o observed batch present z donor row installed target scalar price
+
 end Archive
 
 variable {n m k : Nat} {s : Fin n} {es : OriginalMarks.Original n m}

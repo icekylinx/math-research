@@ -1,5 +1,5 @@
 import ReferenceRadialArms
-import HandledBodyAssembly
+import OriginalHeapSSSP
 
 /-! A bare quotient keeps each original edge identifier and price. Recover a
 tight tree in that quotient and charge only its selected edges for their two
@@ -123,49 +123,12 @@ private theorem liftEdge {id : Fin m} {a b : Fin q} {cost : ℝ≥0}
     · exact ⟨fine.liftPrice id,lo ▸ hi ▸ L.symm ▸ paid,le_rfl⟩
     · exact ⟨fine.liftPrice id,hi ▸ lo ▸ L.symm ▸ HostReference.reverse_walk paid,le_rfl⟩
 
-private def rootSeed (root : Fin q) (x : Fin q) : Option ℝ≥0 :=
-  if x=root then some 0 else none
-
-private theorem seed_walk {B : OriginalSSSP.Edges q m} {root x : Fin q} {price : ℝ≥0} :
-    BodyAssembly.SeedWalk (BodyAssembly.weightedRows B) (rootSeed root) x price ↔
-      OriginalWalk (OriginalSSSP.Graph B) root x price := by
-  constructor
-  · intro path
-    induction path with
-    | @start v p seed =>
-      unfold rootSeed at seed
-      split at seed
-      · rename_i equal
-        subst v
-        have z := Option.some.inj seed
-        subst p
-        exact .nil
-      · contradiction
-    | step _ row ih =>
-      obtain ⟨i,incidence⟩ := (BodyAssembly.weightedRows_match B _ _ _).mp row
-      exact .snoc ih incidence trivial
-  · intro path
-    induction path with
-    | nil => exact .start (by simp [rootSeed])
-    | snoc _ row _ ih =>
-      exact .step ih ((BodyAssembly.weightedRows_match B _ _ _).mpr ⟨_,row⟩)
-
 def bareLabels : Vector (Option ℝ≥0) q :=
-  HandledBodyDijkstra.solve (BodyAssembly.weightedRows fine.bare) (rootSeed (fine.host source))
+  OriginalHeapSSSP.labels fine.bare (fine.host source)
 
 private theorem bareLabels_correct :
-    TightTreeRecovery.LabelsCorrect fine.bare (fine.host source) fine.bareLabels := by
-  have good := HandledBodyAssembly.local_exact
-    (BodyAssembly.weightedRows fine.bare) (rootSeed (fine.host source))
-  constructor
-  · intro v d label
-    obtain ⟨attained,least⟩ := good.1 label
-    exact ⟨seed_walk.mp attained, fun _ p => least (seed_walk.mpr p)⟩
-  · intro v d path
-    cases found : fine.bareLabels.get v with
-    | some a => exact ⟨a,rfl⟩
-    | none => exact False.elim ((good.2 v |>.mp found) ⟨d,seed_walk.mpr path⟩)
-
+    TightTreeRecovery.LabelsCorrect fine.bare (fine.host source) fine.bareLabels :=
+  OriginalHeapSSSP.labels_correct fine.bare (fine.host source)
 
 private abbrev Step := Record (Fin q) (Fin m)
 

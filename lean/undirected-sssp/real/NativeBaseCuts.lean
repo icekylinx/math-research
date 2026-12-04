@@ -236,6 +236,23 @@ private theorem embed_test (state : State n I ℝ) (r : Fin n) (t : Tree n I ℝ
   rw [dite_eq_left (show (embed state r t read u).tree = (embed state r t read v).tree from rfl)]
   exact (cast_test (family_read state r t read).symm u v).trans ((NativeOldRegistration.localTest_exact fee u v).2 legal)
 
+/-- Component membership fixes the actual root identifier of the two DFS
+entries, including for a cut which accepts every height. -/
+theorem same_root (ls : List (Link n I ℝ)) (sorted : ls.Pairwise (fun u v => u.height≤v.height))
+    (allow : ℝ → Prop) (down : ∀ {a b}, a≤b → allow b → allow a)
+    {x y : Fin n} (path : Bottleneck.Path (NativeMergeHierarchy.Arc ls allow) x y) :
+    let s := NativeMergeHierarchy.build ls
+    ((table s).get x).tree = ((table s).get y).tree := by
+  let state := NativeMergeHierarchy.build ls
+  let valid := NativeMergeHierarchy.build_valid ls
+  obtain ⟨r,t,read,cut⟩ := (NativeMergeHierarchy.build_exact ls sorted allow down x y).2 path
+  obtain ⟨xin,yin⟩ := t.cut_inside allow cut
+  obtain ⟨u,ux⟩ := t.name_surj mark xin
+  obtain ⟨v,vy⟩ := t.name_surj mark yin
+  change ((table state).get x).tree=((table state).get y).tree
+  rw [← ux,← vy,get_embed state valid r t read u,get_embed state valid r t read v]
+  rfl
+
 /-- A threshold path in the named forest gives literal old permission for
 the two slots found by the DFS, including at an attained equal threshold. -/
 theorem paid (ls : List (Link n I ℝ)) (sorted : ls.Pairwise (fun u v => u.height≤v.height))

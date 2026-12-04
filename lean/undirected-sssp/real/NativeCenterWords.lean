@@ -52,15 +52,21 @@ private theorem marks_get (rows : List (Occurrence g ports factor)) (xs : Vector
     simp only [List.mem_cons]
     aesop
 
+def activeMask (rows : List (Occurrence g ports factor)) : Vector Bool q :=
+  rows.foldl mark (Vector.replicate q false)
+
+theorem activeMask_exact (rows : List (Occurrence g ports factor)) (i : Fin q) :
+    (activeMask rows).get i = true ↔ ∃ e ∈ rows, i=e.fromPort ∨ i=e.toPort := by
+  rw [activeMask,marks_get]
+  have read : (Vector.replicate q false).get i = false := Vector.getElem_replicate i.isLt
+  simp [read]
+
 def active (rows : List (Occurrence g ports factor)) : List (Fin q) :=
-  let marks := rows.foldl mark (Vector.replicate q false)
-  (List.finRange q).filter fun i => marks.get i
+  (List.finRange q).filter fun i => (activeMask rows).get i
 
 theorem active_exact (rows : List (Occurrence g ports factor)) (i : Fin q) :
     i ∈ active rows ↔ ∃ e ∈ rows, i=e.fromPort ∨ i=e.toPort := by
-  rw [active,List.mem_filter,marks_get]
-  have read : (Vector.replicate q false).get i = false := Vector.getElem_replicate i.isLt
-  simp [read]
+  simp [active,activeMask_exact]
 
 def plan (one : 1 ≤ K) (ε : ℝ) (selectedShort : List (Occurrence g ports factor))
     (stubs : List (Defining g ports K)) : List (Link g ports K) :=

@@ -290,4 +290,44 @@ theorem batch_work {q : Queue n W} (valid : Invariant q) (cert : Certified q.for
   simp only [out, report, hit, ↓reduceIte] at bound ⊢
   omega
 
+private theorem scan_all_rows {q : Queue n W} (valid : Invariant q) (rows : Rows q.forest)
+    {admit : W → Bool} (down : Downward admit) {L : Levels q.forest} (fuel d : Nat) (xs : List (Site n))
+    (current : Layer q admit L d xs) (enough : n ≤ d+fuel) :
+    (scan q admit fuel xs).tests = xs.length +
+      ((scan q admit fuel xs).handles.map (fun x => (readChildren q.forest x).length)).sum := by
+  induction fuel generalizing d xs with
+  | zero =>
+    have empty : xs=[] := by
+      apply List.eq_nil_iff_forall_not_mem.mpr
+      intro x present
+      have atDepth := current.depth x present
+      have small := L.small x
+      omega
+    simp [empty,scan]
+  | succ fuel ih =>
+    let hit := xs.filter (passes q admit)
+    let children := hit.flatMap (readChildren q.forest)
+    have paid := ih (d+1) children (next_layer valid rows down current) (by omega)
+    have length : children.length = (hit.map (fun x => (readChildren q.forest x).length)).sum := List.length_flatMap
+    rw [scan_step]
+    change xs.length + (scan q admit fuel children).tests = xs.length +
+      ((hit ++ (scan q admit fuel children).handles).map (fun x => (readChildren q.forest x).length)).sum
+    rw [List.map_append,List.sum_append,←length,paid]
+
+/-- On success the key-test meter counts the cached minimum plus exactly one test
+per root/child successor visited by the physical linked-row reads. No final frontier
+is silently truncated. Empty child rows require only their passing parent's lookup. -/
+theorem physical_reads {q : Queue n W} (valid : Invariant q) {admit : W → Bool} (down : Downward admit)
+    (positive : 0 < (report q admit).handles.length) :
+    (report q admit).tests = 1 + (roots q).length +
+      ((report q admit).handles.map (fun x => (readChildren q.forest x).length)).sum := by
+  obtain ⟨rows⟩ := valid.rows
+  obtain ⟨L⟩ := has_levels valid.parents
+  have paid := scan_all_rows valid rows down n 0 (roots q) (roots_layer valid rows admit L) (by omega)
+  have found : q.minimum.any (passes q admit) = true := by
+    by_contra absent
+    simp [report,absent] at positive
+  simp only [report,found,↓reduceIte]
+  omega
+
 end UndirectedSSSP.HeapThresholdReport

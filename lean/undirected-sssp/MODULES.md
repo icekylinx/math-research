@@ -106,8 +106,14 @@ For §§7–9, [NativeLocalCenters](real/NativeLocalCenters.lean) bounds selecte
 
 [HeapThresholdDrain](real/HeapThresholdDrain.lean) measures the full pass that reports and deletes qualifying handles. For capacity `P` and `k > 0` matches, the amortized bound is `1 + 523 k (1 + floor(log₂(P/k)))`. [HeapDonorOccurrence](real/HeapDonorOccurrence.lean) counts the initial sweep, online decreases, and cleanup at a donor occurrence.
 
+[NativePlanningMetric](real/NativePlanningMetric.lean) derives feasible original walks between hard hosts and the signed clock displacement for both choices of outer support. [NativeWideBlocks](real/NativeWideBlocks.lean) extracts SCCs and their order from ordinary four-copy rows at a chosen threshold. [NativeAtomMerges](real/NativeAtomMerges.lean) builds a merge hierarchy from actual local center rows and verifies the permission on each short operation. [NativeWideWordLifts](real/NativeWideWordLifts.lean) converts placements of numbered planning incidences into old-address word lifts.
+
+[NativeBaseJobs](real/NativeBaseJobs.lean) schedules every leaf of the sorted ordinary base forest. [NativeBasePropagation](real/NativeBasePropagation.lean) derives the original output from boundary writers that have paid, readable offers. [NativeOwnerLedger](real/NativeOwnerLedger.lean) and [NativeDonorLedger](real/NativeDonorLedger.lean) combine measured donor charges by owner. [NativeWarmCorrection](real/NativeWarmCorrection.lean) and [NativeWarmFrames](real/NativeWarmFrames.lean) locate the hidden-stack correction and inherit a clipped parent grid along multiple active frames.
+
 ## Theorem 1.1
 
 [`NativeGroupedSolve`](real/NativeGroupedSolve.lean) verifies the original-input output checker for a supplied certified grouped compiler. [`NativeCopiedSolve`](real/NativeCopiedSolve.lean) executes a supplied layout with separate clock and memory copies and recovers the tree on the original edge IDs. [`NativeCopiedRounds`](real/NativeCopiedRounds.lean) discharges the layout and receipt premises on all inputs using its explicit round schedule. For the paper’s grouped schedule one must construct the geometric old forest with bounded word lifts, derive the paid timing bounds of its common copies, and schedule their callbacks. The general time bound also requires charging all localized priority updates, warm-region projection, and their transfers to the global ledger. The four Prim passes, body completion, radial SCCs, and inter-root archive maintenance already have measured bounds.
+
+[OriginalHeapSSSP](real/OriginalHeapSSSP.lean) returns a checked original-edge shortest-path tree using a handled heap. When `n * (1 + floor(log₂ n)) ≤ m`, the measured bound simplifies to `125m + 52n + 2`. The remaining sparse regime needs the grouped work bound above.
 
 Both `Check.lean` files list representative results. Both `Audit.lean` files check the transitive axiom dependencies of project declarations.
