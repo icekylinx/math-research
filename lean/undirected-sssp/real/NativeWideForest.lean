@@ -129,7 +129,7 @@ theorem original_classes (admit : ℝ≥0 → Bool) (down : ∀ {a b},a≤b → 
       position E G mac (fun a => admit (NativeWideBlocks.price E a)) y ↔
     Path (HandledSpanningForest.Step (graph E G mac) (fun w => admit w=true)) (index x) (index y) := by
   apply classes
-  · apply NativeGrid.names
+  · exact NativeWideRows.mesh_names q 4
   · change 1<(2:ℝ)^NativeWideRows.exponent N
     exact one_lt_pow₀ (by norm_num) (by unfold NativeWideRows.exponent; omega)
   · exact down

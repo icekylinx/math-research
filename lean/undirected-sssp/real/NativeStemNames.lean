@@ -1,4 +1,5 @@
 import NativeValueLookup
+import NativeNearComponents
 import NativeGrantNames
 
 /-! Resolve each positive stem price to an actual body grant or the shared

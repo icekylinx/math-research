@@ -1,3 +1,4 @@
+import NativeRoundedWide
 import NativeRadialCompiler
 import NativeBaseForest
 import LocalWords
@@ -21,11 +22,11 @@ open NativeSelectedPaths (graph)
 
 def exponent (n : Nat) := 40+7*(parameters n).block
 
-theorem factor_bound (n : Nat) :
+theorem rounded_factor_bound (n : Nat) :
     let p := parameters n
     let r := radial n
     let F := (2+r.eta)*NativeRadialAttenuation.pathFactor p.half r+1
-    200*(distortion n:ℝ)*(F:ℝ) ≤ (2:ℝ)^exponent n := by
+    400*(distortion n:ℝ)*(F:ℝ) ≤ (2:ℝ)^exponent n := by
   let t := (parameters n).block
   have pos : 1≤t := (parameters n).blockPositive
   have realpos : (1:ℝ) ≤ t := by exact_mod_cast pos
@@ -57,14 +58,21 @@ theorem factor_bound (n : Nat) :
       _ ≤ _ := by nlinarith
   dsimp only
   push_cast
-  change 200*(3*(t:ℝ)+1)*((2+(r.eta:ℝ))*(NativeRadialAttenuation.pathFactor p.half r:ℝ)+1) ≤ _
+  change 400*(3*(t:ℝ)+1)*((2+(r.eta:ℝ))*(NativeRadialAttenuation.pathFactor p.half r:ℝ)+1) ≤ _
   have dd : 3*(t:ℝ)+1 ≤ 4*(2:ℝ)^t := by linarith
   calc
-    _ ≤ 200*(4*(2:ℝ)^t)*(50331661*(2^t*2^(5*t))) := by gcongr
+    _ ≤ 400*(4*(2:ℝ)^t)*(50331661*(2^t*2^(5*t))) := by gcongr
     _ ≤ 2^40 * ((2:ℝ)^t*(2^t*2^(5*t))) := by
-      have c : (200*4*50331661:ℝ)≤2^40 := by norm_num
+      have c : (400*4*50331661:ℝ)≤2^40 := by norm_num
       convert mul_le_mul_of_nonneg_right c (by positivity : (0:ℝ)≤2^t*(2^t*2^(5*t))) using 1; ring
     _ = _ := by rw [←pow_add,←pow_add,←pow_add]; congr 1; unfold exponent; dsimp [t]; omega
+
+theorem factor_bound (n : Nat) :
+    let p := parameters n
+    let r := radial n
+    let F := (2+r.eta)*NativeRadialAttenuation.pathFactor p.half r+1
+    200*(distortion n:ℝ)*(F:ℝ) ≤ (2:ℝ)^exponent n := by
+  exact (show 200*(distortion n:ℝ)*_≤400*(distortion n:ℝ)*_ by gcongr; norm_num).trans (rounded_factor_bound n)
 
 variable {n m : Nat} {es : InputEdges n m ℝ≥0} {s : Fin n} {mask : SourceMask es s} (q : mask.Quotient)
 set_option quotPrecheck false
@@ -121,8 +129,12 @@ def edges (C : ℝ≥0) : OriginalSSSP.Edges (8*N) (demands q).length :=
 def macroRow (i : Id q) := decide (classify q ((entries q).get i) ≠ .radial)
 
 def mesh (C : ℝ≥0) :=
-  NativeGrid.mesh (edges q C) (fun i => (budgets q).prices.envelope.get (physicalSite i)) (macroRow q)
+  let rounded := NativeRoundedWide.data q
+  NativeGrid.mesh (edges q C) (fun i => (rounded.get (physicalSite i)).1) (macroRow q)
     (exponent N) (by unfold exponent; omega)
+
+theorem mesh_names (C : ℝ≥0) : LocalPlacement.NamesNear (edges q C) (mesh q C) (macroRow q) :=
+  NativeGrid.names (edges q C) (fun i => NativeRoundedWide.W q (physicalSite i)) (macroRow q) (exponent N) (by unfold exponent; omega)
 
 set_option maxHeartbeats 1200000 in
 theorem radial_step (dist : Fin N → ℝ≥0) (ε : ℝ) (e : Request q.numerical)
@@ -185,16 +197,21 @@ theorem emitted (C : ℝ≥0) (dist : Fin N → ℝ≥0)
   let ids (i : Nat) := id (start+i)
   have wide : MultiGrid.NoPeak ((mesh q C).radius ∘ shifted) (mesh q C).factor len := by
     intro i j u ij ju ur
-    change ((budgets q).prices.envelope.get (physicalSite (v (start+j)).index):ℝ) ≤
-      2^exponent N * max ((budgets q).prices.envelope.get (physicalSite (v (start+i)).index):ℝ)
-        ((budgets q).prices.envelope.get (physicalSite (v (start+u)).index):ℝ)
+    change (NativeRoundedWide.W q (physicalSite (v (start+j)).index):ℝ) ≤
+      2^exponent N * max (NativeRoundedWide.W q (physicalSite (v (start+i)).index):ℝ)
+        (NativeRoundedWide.W q (physicalSite (v (start+u)).index):ℝ)
     simp only [physical_site]
-    exact (shape i j u ij ju ur).trans (mul_le_mul_of_nonneg_right (factor_bound N) (by positivity))
+    let F := (2+(radial N).eta)*NativeRadialAttenuation.pathFactor (parameters N).half (radial N)+1
+    have coefficient : 0≤200*(distortion N:ℝ)*(F:ℝ) := by positivity
+    have peak := NativeRoundedWide.no_peak q pos _ coefficient shape i j u ij ju ur
+    have pay : 2*(200*(distortion N:ℝ)*(F:ℝ))≤2^exponent N :=
+      (by ring : 2*(200*(distortion N:ℝ)*(F:ℝ))=400*(distortion N:ℝ)*(F:ℝ)).le.trans (rounded_factor_bound N)
+    exact peak.trans (mul_le_mul_of_nonneg_right pay (by positivity))
   have seg (i : Nat) (bound : i<len) :
       Uses (edges q C) (shifted i) (ids i) (shifted (i+1)) ∧ macroRow q (ids i)=false :=
     ⟨uses (start+i) (by omega),radials (start+i) (by omega) (by omega)⟩
   obtain ⟨z,finish,live,path⟩ := LocalWords.radial_lift (g := mesh q C) (mac := macroRow q)
-    (NativeGrid.names _ _ (macroRow q) _ _) shifted ids len seg wide
+    (mesh_names q C) shifted ids len seg wide
   refine ⟨z,by simpa [shifted,points] using finish,live,?_⟩
   simpa [shifted,points,ids,LocalWords.slice_shift] using path
 

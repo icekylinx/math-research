@@ -1,3 +1,4 @@
+import NativeBareAtoms
 import NativeGroupedSlots
 import NativeLocalStateBank
 

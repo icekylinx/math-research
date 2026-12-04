@@ -1,5 +1,5 @@
 import BusinessIndex
-import NativeBareAtoms
+import FiniteMetric
 
 /-! Give every member of disjoint numbered rosters its local rank using
 one shared direct-address vector. An empty or omitted roster writes no

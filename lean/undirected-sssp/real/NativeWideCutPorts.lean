@@ -68,7 +68,7 @@ def atom (t : Node q) (mem : t∈layer) (scratch : Vector Nat (4*(8*N))) :
 theorem classes (down : ∀ {a b},a≤b → admit b=true → admit a=true) (u v : Vertex q) :
     (∃ t∈layer,u∈t.leaves ∧ v∈t.leaves) ↔
       position E M mac keep (decode u) = position E M mac keep (decode v) := by
-  have names : LocalPlacement.NamesNear E M mac := by apply NativeGrid.names
+  have names : LocalPlacement.NamesNear E M mac := NativeWideRows.mesh_names q 4
   have exactCut := NativeWideMerge.exact_cut E M mac names
     (show 1<(M).factor by
       change 1<(2:ℝ)^NativeWideRows.exponent N

@@ -36,7 +36,7 @@ theorem representative_block (c : Block q) : block q (representative q c)=c := b
   have same := (NativeRadialSCC.valid net).root c.rev
   exact (congrArg Fin.rev same).trans (Fin.rev_rev c)
 
-private theorem near_names : LocalPlacement.NamesNear E M mac := NativeGrid.names _ _ _ _ _
+private theorem near_names : LocalPlacement.NamesNear E M mac := NativeWideRows.mesh_names q 4
 private theorem factor_one : 1<(M).factor := by
   change 1<(2:ℝ)^NativeWideRows.exponent N
   exact one_lt_pow₀ (by norm_num) (by unfold NativeWideRows.exponent; omega)
@@ -86,7 +86,7 @@ theorem reachable_order (limit : Nat) (rev : Bool) {c d : Block q}
     | nil => exact le_rfl
     | cons first _ ih => exact ih.trans (row_order q limit true first)
 
-def coordinate (x : Vertex q) : ℝ≥0 := (budgets q).prices.envelope.get (role q x).site
+def coordinate (x : Vertex q) : ℝ≥0 := NativeRoundedWide.W q (role q x).site
 def seedFactor : ℝ≥0 :=
   let D := distortion N
   let F := (2+(radial N).eta)*NativeRadialAttenuation.pathFactor (parameters N).half (radial N)+1
@@ -95,14 +95,13 @@ def seedFactor : ℝ≥0 :=
 theorem coordinate_bound (x : Vertex q) :
     coordinate q x≤seedFactor q*NativeGatePrices.star q (role q x).site := by
   have bound := NativeStemPrices.bounds q (role q x).site
-  exact bound.2.2.2.2.2.trans ((mul_le_mul_of_nonneg_left bound.2.2.2.2.1 zero_le).trans_eq (mul_assoc ..).symm)
+  exact (NativeRoundedWide.bracket q (role q x).site).1.trans (bound.2.2.2.2.2.trans ((mul_le_mul_of_nonneg_left bound.2.2.2.2.1 zero_le).trans_eq (mul_assoc ..).symm))
 
 theorem star_coordinate (x : Vertex q) : NativeGatePrices.star q (role q x).site≤3*coordinate q x := by
-  have bound := NativeStemPrices.bounds q (role q x).site
-  exact bound.2.2.1.trans bound.2.2.2.1
+  exact (NativeRoundedWide.star q (role q x).site).trans (mul_le_mul_of_nonneg_right (by norm_num) zero_le)
 
 theorem mesh_coordinate (x : Vertex q) : (M).radius (decode x).site=(coordinate q x:ℝ) := by
-  change ((budgets q).prices.envelope.get (NativeWideRows.physicalSite (decode x).site):ℝ)=_
+  change (NativeRoundedWide.W q (NativeWideRows.physicalSite (decode x).site):ℝ)=_
   congr 2
   apply Fin.ext
   have fits : (decode x).site.val/8<N := by have bound := (decode x).site.isLt; omega

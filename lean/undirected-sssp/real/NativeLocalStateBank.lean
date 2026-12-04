@@ -1,3 +1,4 @@
+import NativeLocalFastStage
 import NativeShellDiscovery
 
 /-! A complete ordinary state and arc constructor for the numbered local
