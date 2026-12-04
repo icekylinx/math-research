@@ -1,3 +1,4 @@
+import NativeGraftPhysicalRouter
 import NativeMemoryCertificateRouter
 import NativeMemoryCertificateGroups
 
@@ -28,29 +29,35 @@ variable (out : NativeMemoryGraft.Output f d fees) (eps : 0<ε)
 local notation "D" => out.forest eps
 local notation "P" => NativeRadialCompiler.parameters q.addresses.size
 local notation "H" => NativeMemoryJobs.Handle q (D)
-local notation "src" => NativeMemoryCertificateOrigins.origin out eps
+local notation "oldSrc" => NativeMemoryCertificateOrigins.origin out eps
+local notation "src" => fun a : H => NativeGraftInnerSources.old q (oldSrc a)
 
 theorem decoded (a : H) (live : NativeMemoryJobs.enabled q (P) (D) a=true) :
-    NativeMemoryCertificateRouter.source q (D) a=some (src a) := by
+    NativeGraftPhysicalRouter.source q (D) a=some (src a) := by
+  unfold NativeGraftPhysicalRouter.source
   unfold NativeMemoryCertificateRouter.source
   rw [NativeMemoryCertificateOrder.key out eps a live]
-  simp only [Fin.val_castSucc,dite_eq_left (src a).isLt]
+  simp only [Fin.val_castSucc,dite_eq_left (oldSrc a).isLt,Option.map_some]
 
 theorem fits (a : H) (live : NativeMemoryJobs.enabled q (P) (D) a=true) :
-    NativeCertificateRouter.Fits (source:=NativePlanningLegs.points q)
+    NativeCertificateRouter.Fits (source:=NativeGraftCombinedNames.points q)
       (points:=NativeCappedMemory.anchors q (P) (D)) a (src a) :=
-  NativeMemoryCertificateOrigins.projection out eps a live
+  let old := NativeGraftCombinedPockets.origin (oldSrc a)
+  let mem := NativeMemoryCertificateOrigins.projection out eps a live
+  ⟨old.1.trans mem.1,old.2.trans mem.2⟩
 
 variable (fallback : ∀a c : NativeMemoryJobs.Handle q (out.forest eps),
   Leg (OriginalRows.graph (HardeningPipeline.edges q.numerical))
     (NativeCappedMemory.anchors q (NativeRadialCompiler.parameters q.addresses.size) (out.forest eps)) a c)
 
-def roads := NativeMemoryCertificateRouter.roads q (P) (D) limit fallback
+def roads : ∀a c : H,Leg (OriginalRows.graph (HardeningPipeline.edges q.numerical)) (NativeCappedMemory.anchors q (P) (D)) a c :=
+  let cached := NativeGraftPhysicalRouter.quote q (P) (D) b eps fallback
+  fun a c => (cached a c).leg
 
 def bill (xs : List H) : ℝ := ((xs.zip xs.tail).map (fun pair => (roads out eps fallback pair.1 pair.2).cost)).sum
 
-variable (root : Fin (NativeMemoryGraft.sourceCount q)) (t : NativeRecordLegs.Outer q)
-  (stored : (NativeIntegerRouting.state (NativeShadowMerge.records q limit)).trees.get root=some t)
+variable (root : Fin (NativeGraftCombinedNames.Count q)) (t : NativeGraftInnerSources.Shape q)
+  (stored : (NativeGraftCombinedRoster.state b).trees.get root=some t)
 
 include stored in
 theorem priced (u : Node t) (keep : H→Bool) (a c : H)
@@ -61,14 +68,16 @@ theorem priced (u : Node t) (keep : H→Bool) (a c : H)
   have activeC := NativeMemoryCertificateGroups.live out eps t u keep c right
   have inA : src a∈t.leaves := u.subset (of_decide_eq_true (List.mem_filter.mp (List.mem_filter.mp left).1).2)
   have inC : src c∈t.leaves := u.subset (of_decide_eq_true (List.mem_filter.mp (List.mem_filter.mp right).1).2)
-  exact NativeMemoryCertificateRouter.local_road q (P) (D) limit fallback a c (src a) (src c)
+  change (NativeGraftPhysicalRouter.quote q (P) (D) b eps fallback a c).leg.cost=_
+  rw [NativeCertificateRouter.Quote.priced]
+  exact_mod_cast NativeGraftPhysicalRouter.select q (P) (D) b eps fallback a c
     (decoded out eps a activeA) (decoded out eps c activeC) (fits out eps a activeA) (fits out eps c activeC)
-    t root stored inA inC
+    stored inA inC
 
 include stored in
 theorem budget (u : Node t) (keep : H→Bool) :
     bill out eps fallback (NativeMemoryCertificateGroups.group out eps t u keep)≤
-      2*(u.tree.links.map (fun e => (NativeRecordLegs.cost q e.id:ℝ))).sum := by
+      2*(u.tree.links.map (fun e => (e.id:ℝ))).sum := by
   have exact_ : bill out eps fallback (NativeMemoryCertificateGroups.group out eps t u keep)=
       NativeMemoryCertificateGroups.bill out eps (NativeMemoryCertificateGroups.group out eps t u keep) := by
     apply congrArg List.sum

@@ -28,6 +28,7 @@ private theorem licensed {A T V I : Type} [DecidableEq A] [DecidableEq T] {G : O
     (slots : NativeColdOffers.Handles A h) (leaders : Array (Index h)) (j : NativeRootForest.Job A T)
     (rows : PhysicalBusiness.GraphRows G point) (model : RoleBaselines.Model V) (src : V)
     (calibration : NativeCappedMetricExecution.Calibration (pts:=pts) slots j.location rows model src)
+    (family : MarkTree.Site j.tree → PhysicalBusiness.GraphRows G point) (batches : ∀x,(family x).batches=rows.batches)
     (p : NativeColdProgram.Program G pts h k j.tree) (book : ClosedPhysicalRoot.Book A T)
     (shape : NativeCappedShape.Shape slots leaders k p j.location.handle)
     (layout : NativeCappedTemporalLayout.Layout slots k p j.location.handle)
@@ -37,7 +38,7 @@ private theorem licensed {A T V I : Type} [DecidableEq A] [DecidableEq T] {G : O
     (cover : Cover (pts.time model.distance) j.location.handle (j.cap book).endpoint)
     (prior : NativeRolePrices.Priced (g:=G) (src:=src) (point:=point) model j.location (j.initial book)) :
     let state := NativeColdPhysical.mount slots (j.initial book)
-    let out := (NativeCappedProgram.begin slots leaders j.location rows p (j.opening book) (j.cap book) state).1
+    let out := (NativeCappedKernel.begin slots leaders (NativeCappedMetricExecution.observed slots j.location family) p (j.opening book) (j.cap book) state).1
     NativeRolePrices.Priced (g:=G) (src:=src) (point:=point) model j.location (physical out) := by
   intro state out
   let win : NativeColdProgram.Window := ⟨none,.root (j.opening book) (j.cap book)⟩
@@ -46,10 +47,9 @@ private theorem licensed {A T V I : Type} [DecidableEq A] [DecidableEq T] {G : O
   let zone := NativeColdBuild.full h
   have stock := NativeCappedMetricCache.first (pts.time model.distance) k p j.location.handle zone _ seed fits (NativeCappedRoots.whole _)
   have bank := (NativeColdPhysical.first slots (j.initial book)).2
-  have ran := (NativeCappedMetricExecution.run slots leaders j.location rows model src calibration k p zone
+  have ran := (NativeCappedMetricExecution.observed_run slots leaders j.location rows model src calibration family batches k p zone
     j.location.handle shape layout roads fits win path (fun _ => rfl) cache state (fun _ => False) bank stock cover prior).1
-  have eq := NativeCappedKernel.root slots leaders j.location rows p (j.opening book) (j.cap book) state
-  exact Eq.mp (congrArg (fun res => NativeRolePrices.Priced (g:=G) (src:=src) (point:=point) model j.location (physical res.1)) eq) ran
+  exact ran
 
 variable {n m : Nat} {source : Fin n} {es : InputEdges n m ℝ≥0} {mask : SourceMask es source}
 variable (q : mask.Quotient) (p : Parameters) (D : Forest q.addresses.size) (δ ε : ℝ) (slot : Fin (capacity q D))
@@ -64,11 +64,15 @@ variable (dist : Fin q.addresses.size → ℝ≥0) (metric : ∀v,IsDistance (Or
 local notation "model" => NativeCopiedRows.baselines (NativeGroupedSolve.geometry q p) dist metric (2*capacity q D)
 
 include metric in
-theorem actual (j : J) (listed : j∈(L).jobs) (book : ClosedPhysicalRoot.Book H H)
+theorem observed (j : J) (listed : j∈(L).jobs) (book : ClosedPhysicalRoot.Book H H)
+    (family : MarkTree.Site j.original.tree → PhysicalBusiness.GraphRows G Copy.site) (batches : ∀x,(family x).batches=(NativeCopiedReceipts.compiled L).batches)
     (honest : NativePrices.BookOK (model) G q.source Copy.site book) :
-    let out := (NativeMemoryPhysicalProgram.execute q p D δ ε slot j listed (program j listed) book).1
+    let code := program j listed
+    let slots := NativeColdMount.slots q p D δ ε slot j listed
+    let job := (NativeClockMemory.attach q p D code.geometry.reserve (NativeCopiedCalibration.upper (NativeGroupedSolve.prepared q p)) j (NativeClockMemory.positive q p D δ ε slot j listed)).original
+    let out := (NativeCappedKernel.begin slots code.code.leaders (NativeCappedMetricExecution.observed slots j.original.location family) code.code.program (job.opening book) (job.cap book) (NativeColdPhysical.mount slots (job.initial book))).1
     NativeRolePrices.Priced (g:=G) (src:=q.source) (point:=Copy.site) (model) j.original.location (physical out) := by
-  intro out
+  dsimp only
   let code := program j listed
   let slots := NativeColdMount.slots q p D δ ε slot j listed
   let widths := NativeClockMemory.positive q p D δ ε slot j listed
@@ -98,7 +102,20 @@ theorem actual (j : J) (listed : j∈(L).jobs) (book : ClosedPhysicalRoot.Book H
   have inherited : Cover ((points_).time dist) j.original.location.handle win.2.cap := by
     rintro a ⟨x,named⟩
     have val := initial.2 a;rw [same a x named] at val;exact val.trans (root.initial_key_inside book x a named).2
-  exact licensed slots code.code.leaders root (NativeCopiedReceipts.compiled L) (model) q.source calibration
+  exact licensed slots code.code.leaders root (NativeCopiedReceipts.compiled L) (model) q.source calibration family batches
     code.code.program book shape layout (NativeCappedMetricProgram.actual q p D δ ε slot j listed) fits seed inherited initial
+
+include metric in
+theorem actual (j : J) (listed : j∈(L).jobs) (book : ClosedPhysicalRoot.Book H H)
+    (honest : NativePrices.BookOK (model) G q.source Copy.site book) :
+    let out := (NativeMemoryPhysicalProgram.execute q p D δ ε slot j listed (program j listed) book).1
+    NativeRolePrices.Priced (g:=G) (src:=q.source) (point:=Copy.site) (model) j.original.location (physical out) := by
+  intro out
+  let code := program j listed
+  let slots := NativeColdMount.slots q p D δ ε slot j listed
+  let job := (NativeClockMemory.attach q p D code.geometry.reserve (NativeCopiedCalibration.upper (NativeGroupedSolve.prepared q p)) j (NativeClockMemory.positive q p D δ ε slot j listed)).original
+  have ran := observed q p D δ ε slot dist metric j listed book (fun _ => NativeCopiedReceipts.compiled L) (fun _ => rfl) honest
+  have eq := NativeCappedKernel.root slots code.code.leaders j.original.location (NativeCopiedReceipts.compiled L) code.code.program (job.opening book) (job.cap book) (NativeColdPhysical.mount slots (job.initial book))
+  exact Eq.mp (congrArg (fun res => NativeRolePrices.Priced (g:=G) (src:=q.source) (point:=Copy.site) (model) j.original.location (physical res.1)) eq) ran
 
 end UndirectedSSSP.NativeCappedMemoryPrices

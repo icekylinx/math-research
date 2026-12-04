@@ -66,29 +66,47 @@ def Answer (k : Nat) {t} (p : Program G pts h k t) (name : Site t → Option A) 
   P out.1 ∧ ∃next,Bank slots out.1 next ∧ Protect zone.first.val (zone.last.val+1) mask next ∧
     ∀mem,out.2=some mem → (data (price) k p name mem).Current zone next
 
-include ok in
-theorem run (k : Nat) {t} (p : Program G pts h k t) (zone : Range h) (name : Site t → Option A)
+variable (family : Site full → PhysicalBusiness.GraphRows G point) (batches : ∀x,(family x).batches=rows.batches)
+def observed : NativeCappedKernel.Visitor A T full h := fun x => NativeCappedKernel.callback slots loc (family x) x
+
+include ok batches in
+private theorem observed_terminal (p : Terminal t) (name : Site t → Option A) (win : Window) (path : Path full t)
+    (links : ∀x,loc.handle (path.embed x)=name x) (s : State A T full h) {mask} (bank : Bank slots s mask)
+    (cover : Cover (price) name win.2.cap) (old : P s) :
+    P (NativeCappedKernel.terminal (observed slots loc family) p win path s).1 := by
+  cases p with
+  | quiet => exact old
+  | leaf b =>
+    let x := path.embed (.vertex b)
+    have ck : Calibration (pts:=pts) slots loc (family x) prices src := by
+      refine ⟨ok.metric,?_,?_,ok.named,ok.site⟩
+      · intro a present;exact ok.typed a (batches x ▸ present)
+      · intro a present;exact ok.registered a (batches x ▸ present)
+    exact terminal slots loc (family x) prices src ck (.leaf b) name win path links s bank cover old
+
+include ok batches in
+theorem observed_run (k : Nat) {t} (p : Program G pts h k t) (zone : Range h) (name : Site t → Option A)
     (shape : Shape slots leaders k p name) (layout : Layout slots k p name) (road : Licensed k p name) (fits : Matches k p zone)
     (win : Window) (path : Path full t) (links : ∀x,loc.handle (path.embed x)=name x)
     (mem : Saved k p) (s : State A T full h) (mask : Index h → Prop) (bank : Bank slots s mask)
     (cache : (data (price) k p name mem).Current zone mask) (cover : Cover (price) name win.2.cap) (old : P s) :
-    Answer (point:=point) slots loc prices src k p name zone mask (NativeCappedKernel.run slots leaders (visitor) k p win path mem s) := by
+    Answer (point:=point) slots loc prices src k p name zone mask (NativeCappedKernel.run slots leaders (observed slots loc family) k p win path mem s) := by
   induction k generalizing t zone win s mask with
   | zero =>
-    exact ⟨terminal slots loc rows prices src ok p name win path links s bank cover old,mask,
-      NativeCappedFenceExecution.terminal slots _ (NativeCappedFenceExecution.physical slots loc rows) p win path s bank,
+    exact ⟨observed_terminal slots loc rows prices src ok family batches p name win path links s bank cover old,mask,
+      NativeCappedFenceExecution.terminal slots _ (fun x => NativeCappedFenceExecution.physical slots loc (family x) x) p win path s bank,
       fun _ _ live => live,fun _ _ => ⟨trivial,by simp [data]⟩⟩
   | succ k ih =>
     cases p with
     | inl p =>
-      exact ⟨terminal slots loc rows prices src ok p name win path links s bank cover old,mask,
-        NativeCappedFenceExecution.terminal slots _ (NativeCappedFenceExecution.physical slots loc rows) p win path s bank,
+      exact ⟨observed_terminal slots loc rows prices src ok family batches p name win path links s bank cover old,mask,
+        NativeCappedFenceExecution.terminal slots _ (fun x => NativeCappedFenceExecution.physical slots loc (family x) x) p win path s bank,
         fun _ _ live => live,fun _ _ => ⟨trivial,by simp [data]⟩⟩
     | inr g =>
       obtain ⟨rfl,matching⟩ := fits
       let q := NativeCappedProgram.refresh g.range mem.cursor mem.first win.2.lo s
       let visit := NativeClockMachine.enter g.width g.positive g.reserve win.2 mem.cursor (fun _ => some q.1)
-      let serve := dispatch slots leaders g (visitor) path
+      let serve := dispatch slots leaders g (observed slots loc family) path
       let need := nested g (fun i => data (price) k (g.child i) (name ∘ embed (g.route i)))
       let home := fun i => Own (name ∘ embed (g.route i))
       let seed := NativeCappedMetricPivot.Seed (h:=h) (pts:=pts) home prices
@@ -106,7 +124,7 @@ theorem run (k : Nat) {t} (p : Program G pts h k t) (zone : Range h) (name : Sit
             NativeCappedFenceSweep.Visit slots g.directory need (serve f) i ⟨i,piece⟩ state mask ∧ P ((serve f).visit i ⟨i,piece⟩ state).1 := by
           let command : Window := ⟨_,.localCell f⟩
           let next := NativeColdTerminal.descend f (g.route i) path
-          let result := NativeCappedKernel.run slots leaders (visitor) k (g.child i) command next piece state
+          let result := NativeCappedKernel.run slots leaders (observed slots loc family) k (g.child i) command next piece state
           obtain ⟨paid,new_,well,stable,fences⟩ := ih (g.child i) (g.directory.bounds.get i) (name ∘ embed (g.route i)) (shape.2 i) (layout.2 i)
             (road.2.2 i) (matching i) command next (fun x => by rw [NativeCappedShape.embedded,links];rfl) piece state mask bank live
             (fun a ⟨x,there⟩ => parent a ⟨embed (g.route i) x,there⟩) prior
@@ -149,5 +167,15 @@ theorem run (k : Nat) {t} (p : Program G pts h k t) (zone : Range h) (name : Sit
           rw [show visit.frames=[] from empty];exact items
         | some m => exact inside.2.1 m current
       · contradiction
+
+include ok in
+theorem run (k : Nat) {t} (p : Program G pts h k t) (zone : Range h) (name : Site t → Option A)
+    (shape : Shape slots leaders k p name) (layout : Layout slots k p name) (road : Licensed k p name) (fits : Matches k p zone)
+    (win : Window) (path : Path full t) (links : ∀x,loc.handle (path.embed x)=name x)
+    (mem : Saved k p) (s : State A T full h) (mask : Index h → Prop) (bank : Bank slots s mask)
+    (cache : (data (price) k p name mem).Current zone mask) (cover : Cover (price) name win.2.cap) (old : P s) :
+    Answer (point:=point) slots loc prices src k p name zone mask (NativeCappedKernel.run slots leaders (visitor) k p win path mem s) := by
+  exact observed_run slots leaders loc rows prices src ok (fun _ => rows) (fun _ => rfl)
+    k p zone name shape layout road fits win path links mem s mask bank cache cover old
 
 end UndirectedSSSP.NativeCappedMetricExecution

@@ -1,4 +1,6 @@
+import NativeCertificateRouter
 import NativeMemoryCertificateOrder
+import NativeGraftCombinedBills
 
 /-! Local physical bills for the actual reordered memory callbacks.
 Every selected real group in an old native certificate subtree uses
@@ -27,24 +29,23 @@ variable (out : NativeMemoryGraft.Output f d fees) (eps : 0<ε)
 local notation "D" => out.forest eps
 local notation "P" => NativeRadialCompiler.parameters q.addresses.size
 local notation "H" => NativeMemoryJobs.Handle q (D)
-local notation "source" => NativeMemoryCertificateOrigins.origin out eps
-local notation "state" => NativeIntegerRouting.state (NativeShadowMerge.records q limit)
-local notation "valid" => NativeIntegerRouting.good (NativeShadowMerge.records q limit)
-local notation "cost" => fun e : NativeMergeHierarchy.Link (NativeMemoryGraft.sourceCount q) (NativeShadowMerge.Id q) Nat =>
-  NativeRecordLegs.cost q e.id
+local notation "originKey" => fun a : H => NativeGraftInnerSources.old q (NativeMemoryCertificateOrigins.origin out eps a)
+local notation "state" => NativeGraftCombinedRoster.state b
+local notation "valid" => NativeGraftCombinedRoster.valid b eps
+local notation "cost" => fun e : NativeMergeHierarchy.Link (NativeGraftCombinedNames.Count q) ℝ≥0 ℝ => e.id
 local notation "input" => (NativeMemoryJobs.roster q (P) (D)).filter (fun a => a.role.role.real)
 
-def group (t : NativeRecordLegs.Outer q) (u : Node t) (keep : H→Bool) : List H :=
+def group (t : NativeGraftInnerSources.Shape q) (u : Node t) (keep : H→Bool) : List H :=
   (((NativeMemoryJobs.orderedRoster q (P) (D)).filter (fun a => a.role.role.real)).filter
-    (fun a => decide (source a∈u.tree.leaves))).filter keep
+    (fun a => decide (originKey a∈u.tree.leaves))).filter keep
 
-theorem actual (t : NativeRecordLegs.Outer q) (u : Node t) (keep : H→Bool) :
-    group out eps t u keep=NativeCertificateCachedBills.selected (state) t (source) (input) keep u := by
+theorem actual (t : NativeGraftInnerSources.Shape q) (u : Node t) (keep : H→Bool) :
+    group out eps t u keep=NativeCertificateCachedBills.selected (state) t (originKey) (input) keep u := by
   unfold group
   rw [NativeMemoryCertificateOrder.real]
   rfl
 
-theorem live (t : NativeRecordLegs.Outer q) (u : Node t) (keep : H→Bool) (a : H)
+theorem live (t : NativeGraftInnerSources.Shape q) (u : Node t) (keep : H→Bool) (a : H)
     (member : a∈group out eps t u keep) : NativeMemoryJobs.enabled q (P) (D) a=true := by
   have listed := (List.mem_filter.mp (List.mem_filter.mp (List.mem_filter.mp member).1).1).1
   exact ((NativeMemoryJobs.roster_exact q (P) (D) a).mp
@@ -52,34 +53,36 @@ theorem live (t : NativeRecordLegs.Outer q) (u : Node t) (keep : H→Bool) (a : 
 
 def query : H→H→ℝ≥0 :=
   let cached := NativeCertificateMetricCache.query (state) (valid) (cost)
-  fun a c => cached (source a) (source c)
+  fun a c => cached (originKey a) (originKey c)
 
 def bill (xs : List H) : ℝ :=
   let cached := query out eps
   ((xs.zip xs.tail).map (fun pair => (cached pair.1 pair.2:ℝ))).sum
 
-variable (root : Fin (NativeMemoryGraft.sourceCount q)) (t : NativeRecordLegs.Outer q)
-  (read : (NativeIntegerRouting.state (NativeShadowMerge.records q limit)).trees.get root=some t)
+variable (root : Fin (NativeGraftCombinedNames.Count q)) (t : NativeGraftInnerSources.Shape q)
+  (read : (NativeGraftCombinedRoster.state b).trees.get root=some t)
 
 include read in
 theorem budget (u : Node t) (keep : H→Bool) :
-    bill out eps (group out eps t u keep)≤2*(u.tree.links.map (fun e => (NativeRecordLegs.cost q e.id:ℝ))).sum := by
+    bill out eps (group out eps t u keep)≤2*(u.tree.links.map (fun e => (e.id:ℝ))).sum := by
   rw [actual]
-  exact NativeCertificateCachedBills.local_budget (state) (valid) (cost) root t read (source) (input) keep u
+  exact NativeCertificateCachedBills.local_budget (state) (valid) (cost) root t read (originKey) (input) keep u
 
 include read in
 theorem realized (u : Node t) (keep : H→Bool) (a c : H)
     (left : a∈group out eps t u keep) (right : c∈group out eps t u keep) :
     ∃path : Leg (NativeSelectedPaths.graph q.numerical) (NativeCappedMemory.anchors q (P) (D)) a c,
       path.cost=(query out eps a c:ℝ) := by
-  have paid : ∀r tree (stored : (state).trees.get r=some tree) e (inside : e∈tree.links),
-      (NativeRecordLegs.edges q limit r tree stored e inside).cost≤(NativeRecordLegs.cost q e.id:ℝ) := by
-    intro r tree stored e inside
-    exact (Classical.choose_spec (NativeRecordLegs.link q limit r tree stored e inside)).le
-  obtain ⟨path,quoted⟩ := NativeCertificateCachedBills.realized (state) (valid) (cost) root t read
-    (NativeRecordLegs.edges q limit) paid (source) (input) keep u a c
+  obtain ⟨path,quoted⟩ := NativeGraftCombinedBills.path b eps (originKey) (input) keep read u a c
     ((actual out eps t u keep) ▸ left) ((actual out eps t u keep) ▸ right)
-  exact ⟨NativeMemoryCertificateOrigins.lower out eps (live out eps t u keep a left)
-    (live out eps t u keep c right) path,quoted⟩
+  have fit (x : H) (live : NativeMemoryJobs.enabled q (P) (D) x=true) :
+      NativeCertificateRouter.Fits (source:=NativeGraftCombinedNames.points q)
+        (points:=NativeCappedMemory.anchors q (P) (D)) x (originKey x) :=
+    let old := NativeGraftCombinedPockets.origin (NativeMemoryCertificateOrigins.origin out eps x)
+    let point := NativeMemoryCertificateOrigins.projection out eps x live
+    ⟨old.1.trans point.1,old.2.trans point.2⟩
+  exact ⟨NativeCertificateRouter.transfer (show NativeClockGaps.Leg _ _ (originKey a) (originKey c) from
+      ⟨path.horizontal,path.path,path.vertical,path.shift⟩)
+    (fit a (live out eps t u keep a left)) (fit c (live out eps t u keep c right)),quoted⟩
 
 end UndirectedSSSP.NativeMemoryCertificateGroups

@@ -1,3 +1,4 @@
+import NativeGraftPhysicalRouter
 import NativeCappedMemory
 import NativePlanningRoutes
 import NativeMemoryCertificateRouter
@@ -79,7 +80,7 @@ theorem fallback_priced (a b : H) :
     (fallback q p D a b).cost=(horizontal q p ((pts).site a) ((pts).site b):ℝ)+|(pts).offset b-(pts).offset a| := rfl
 
 /-- The closure owns one shared component table and one certificate metric. -/
-def quotes := NativeMemoryCertificateRouter.quotes q p D D.sourceLimit (fallback q p D)
+def quotes := NativeGraftPhysicalRouter.run q p D (fallback q p D) D.sourceLimit D.sourceFactor
 
 def prices : H→H→ℝ≥0 :=
   let cached := quotes q p D

@@ -23,37 +23,44 @@ open NativeMemoryGraft (Fees)
 open NativeCertificateRestrictions (Node)
 open NativeClockGaps (Leg)
 variable {n m : Nat} {es : InputEdges n m ℝ≥0} {s : Fin n} {mask : SourceMask es s} {q : mask.Quotient}
-  {limit : Nat} {p : Prepared q (seed q limit) (back q limit)} {index : NativeAtomCapIndex.Compiled q limit}
-  {ε : ℝ≥0} {b : Bank q limit p index ε}
-  {f : Forest b} {d : Directory b f} {fees : Fees q ε}
+  {limit : Nat} {ε : ℝ≥0}
+  {f : Forest (NativeGraftPhysicalRouter.canonical q limit ε)} {d : Directory _ f} {fees : Fees q ε}
+local notation "bank" => NativeGraftPhysicalRouter.canonical q limit ε
 variable (out : NativeMemoryGraft.Output f d fees) (eps : 0<ε)
 local notation "D" => out.forest eps
 local notation "P" => NativeRadialCompiler.parameters q.addresses.size
 local notation "H" => NativeMemoryJobs.Handle q (D)
-local notation "src" => NativeMemoryCertificateOrigins.origin out eps
+local notation "src" => fun a : H => NativeGraftInnerSources.old q (NativeMemoryCertificateOrigins.origin out eps a)
 local notation "roads" => NativeMemoryPhysicalRoutes.roads q (P) (D)
 local notation "fallback" => NativeMemoryPhysicalRoutes.fallback q (P) (D)
 
 
-theorem actual : (roads)=NativeMemoryCertificateLocal.roads out eps (fallback) := rfl
+theorem actual : (roads)=NativeMemoryCertificateLocal.roads out eps (fallback) := by
+  funext a c
+  change (NativeGraftPhysicalRouter.run q (P) (D) (fallback) limit ε a c).leg=_
+  rw [NativeGraftPhysicalRouter.installed _ _ _ _ limit ε eps]
+  rfl
 
 def bill (xs : List H) : ℝ := ((xs.zip xs.tail).map (fun pair => (roads pair.1 pair.2).cost)).sum
 
-variable (root : Fin (NativeMemoryGraft.sourceCount q)) (t : NativeRecordLegs.Outer q)
-  (stored : (NativeIntegerRouting.state (NativeShadowMerge.records q limit)).trees.get root=some t)
+variable (root : Fin (NativeGraftCombinedNames.Count q)) (t : NativeGraftInnerSources.Shape q)
+  (stored : (NativeGraftCombinedRoster.state (NativeGraftPhysicalRouter.canonical q limit ε)).trees.get root=some t)
 
 include stored in
 theorem priced (u : Node t) (keep : H→Bool) (a c : H)
     (left : a∈NativeMemoryCertificateGroups.group out eps t u keep)
     (right : c∈NativeMemoryCertificateGroups.group out eps t u keep) :
-    (roads a c).cost=(NativeMemoryCertificateGroups.query out eps a c:ℝ) :=
-  NativeMemoryCertificateLocal.priced out eps (fallback) root t stored u keep a c left right
+    (roads a c).cost=(NativeMemoryCertificateGroups.query out eps a c:ℝ) := by
+  rw [actual]
+  exact NativeMemoryCertificateLocal.priced out eps (fallback) root t stored u keep a c left right
 
 include stored in
 theorem budget (u : Node t) (keep : H→Bool) :
     bill out eps (NativeMemoryCertificateGroups.group out eps t u keep)≤
-      2*(u.tree.links.map (fun e => (NativeRecordLegs.cost q e.id:ℝ))).sum :=
-  NativeMemoryCertificateLocal.budget out eps (fallback) root t stored u keep
+      2*(u.tree.links.map (fun e => (e.id:ℝ))).sum := by
+  unfold bill
+  rw [actual]
+  exact NativeMemoryCertificateLocal.budget out eps (fallback) root t stored u keep
 
 theorem triangle (a b c : H) :
     NativeMemoryCertificateGroups.query out eps a c≤NativeMemoryCertificateGroups.query out eps a b+
@@ -76,7 +83,7 @@ theorem radius (u : Node t) (keep : H→Bool) (clock : NativeCappedForest.ClockT
     (name : MarkTree.Site clock→Option H)
     (order : NativeReserveMetricBounds.names clock name=NativeMemoryCertificateGroups.group out eps t u keep) :
     ((NativePhysicalReserveTree.data (roads) clock name).radius:ℝ)≤
-      2*(u.tree.links.map (fun e => (NativeRecordLegs.cost q e.id:ℝ))).sum := by
+      2*(u.tree.links.map (fun e => (e.id:ℝ))).sum := by
   have same (a : H) (atA : a∈NativeReserveMetricBounds.names clock name)
       (c : H) (atC : c∈NativeReserveMetricBounds.names clock name) :
       NativePhysicalReserveTree.bill (roads a c)=NativeMemoryCertificateGroups.query out eps a c := by

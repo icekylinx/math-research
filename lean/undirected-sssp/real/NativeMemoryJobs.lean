@@ -6,6 +6,7 @@ import NativePassiveRoster
 import NativeCertificateCopyRoster
 import NativeMemoryFirstRoster
 import NativeRegularOrderedPayments
+import NativeOldSourceCache
 
 /-! A source-seeded, memory-lane job family for the actual quotient.
 Registration uses old fibers, while each real or virtual pointer uses
@@ -69,8 +70,11 @@ abbrev targets (δ ε : ℝ) :=
 abbrev request (δ ε ν : ℝ) := NativeLaneForest.request ν (start q p D δ) (targets q p D δ ε)
 
 def copySource (a : Handle q D) : Fin (D.sourceCount+1) :=
+  D.sourceCopies (drop a).role (drop a).slot.val
+
+theorem copySource_eq (a : Handle q D) : copySource q D a=
   let loc := NativeMarkedFiberJobs.location D.count D.names D.fallback (drop a)
-  D.source loc.tree loc.site
+  D.source loc.tree loc.site := D.sourceCopied (drop a)
 
 def physicalRoster := NativeCertificateCopies.roster (copySource q D) (roster q p D) D.preorder
 

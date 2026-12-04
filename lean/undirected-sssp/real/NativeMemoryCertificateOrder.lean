@@ -1,3 +1,4 @@
+import NativeGraftCombinedSchedule
 import NativeMemoryCertificateOrigins
 import NativeCertificateCachedBills
 import NativePassiveRosterVolume
@@ -72,23 +73,27 @@ local notation "P" => NativeRadialCompiler.parameters q.addresses.size
 local notation "H" => NativeMemoryJobs.Handle q (D)
 local notation "input" => NativeMemoryJobs.roster q (P) (D)
 local notation "source" => NativeMemoryCertificateOrigins.origin out eps
-local notation "state" => NativeIntegerRouting.state (NativeShadowMerge.records q limit)
+local notation "state" => NativeGraftCombinedRoster.state b
+local notation "combined" => fun a : H => NativeGraftInnerSources.old q (source a)
 
 theorem key (a : H) (live : NativeMemoryJobs.enabled q (P) (D) a=true) :
     NativeMemoryJobs.copySource q (D) a=(source a).castSucc := by
   obtain ⟨v,got,_⟩ := NativeMemoryCertificateOrigins.found out eps a live
+  rw [NativeMemoryJobs.copySource_eq, NativeMemoryGraft.Output.source_original]
   change ((NativeMemoryCertificateOrigins.raw out eps a).map
     (fun v => (NativeShadowGroups.embed q v).castSucc)).getD _=_
   simp only [NativeMemoryCertificateOrigins.origin,got,Option.map_some,Option.getD_some]
 
 theorem actual : NativeMemoryJobs.physicalRoster q (P) (D)=
-    NativeCertificateCachedBills.shared (state) (source) (input) := by
-  apply extend
-  intro a present
-  exact key out eps a ((NativeMemoryJobs.roster_exact q (P) (D) a).mp present).2
+    NativeCertificateCachedBills.shared (state) (combined) (input) := by
+  change roster (NativeMemoryJobs.copySource q (D)) (input) (NativeGraftSourceSchedule.order b)=_
+  rw [NativeGraftCombinedSchedule.actual b eps]
+  exact (extend (source) (NativeMemoryJobs.copySource q (D)) (input) (NativeGraftSourceSchedule.oldOrder b)
+    (fun a present => key out eps a ((NativeMemoryJobs.roster_exact q (P) (D) a).mp present).2)).trans
+    (NativeGraftCombinedSchedule.copies b (source) (input))
 
 theorem real : (NativeMemoryJobs.orderedRoster q (P) (D)).filter (fun a => a.role.role.real)=
-    NativeCertificateCachedBills.shared (state) (source) ((input).filter (fun a => a.role.role.real)) := by
+    NativeCertificateCachedBills.shared (state) (combined) ((input).filter (fun a => a.role.role.real)) := by
   rw [NativeMemoryJobs.orderedRoster,real_order,actual]
   exact (NativeCertificateCopyRoster.select _ _ _ _).symm
 

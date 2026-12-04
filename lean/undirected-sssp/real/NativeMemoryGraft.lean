@@ -1,8 +1,13 @@
+import NativeGraftSourceSchedule
 import NativeGraftedNames
 import NativeCallbackLeaves
 import NativeMemoryJobs
 import NativeFiberGatePrices
 import NativeGraftSourceRows
+import NativeGraftSourceDirectory
+import NativeCallbackSourceCache
+import NativeCallbackSourceStream
+import NativeSourceRowBuckets
 
 /-! The final positive, individually named forest consumed by the memory
 executor. All roots share one actual fee table. Within an old leaf,
@@ -24,6 +29,8 @@ open NativeCallbackLeaves (Slot)
 open NativeZeroGraft (Shell plain item)
 open NativeCappedForest (ClockTree)
 open NativeRoles (Address)
+open NativeOldFibers (leaves)
+open NativeOldRegistration (base)
 open MarkTree (Site)
 open OrderedCuts (rank Location)
 variable {n m : Nat} {es : InputEdges n m ℝ≥0} {s : Fin n} {mask : SourceMask es s} {q : mask.Quotient}
@@ -126,6 +133,40 @@ def optSource : (z : Option (Piece fees b))→Site (optTree z)→Option (Vertex 
   | none,_ => none
   | some z,u => z.source u
 
+def Piece.sourceCells (z : Piece fees b) : Array (Option (Vertex q)) :=
+  NativeCallbackSourceCache.prepare (row fees z.book) (NativeGraftSourceDirectory.sources z.book) z.book.root.tree 0
+
+theorem Piece.sourceCells_read (z : Piece fees b) (u : Site z.tree) :
+    z.sourceCells[rank u]?=some (z.source u) := by
+  rcases z with ⟨one,shell,placed,t,built⟩
+  subst t
+  subst shell
+  change (NativeCallbackSourceCache.prepare (row fees one) (NativeGraftSourceDirectory.sources one)
+    one.root.tree 0)[rank u]?=some (NativeCallbackOrigins.read (row fees one) (NativeGraftSourceRows.sources one) one.root.tree 0 u)
+  rw [show NativeGraftSourceDirectory.sources one=NativeGraftSourceRows.sources one from
+    funext (NativeGraftSourceDirectory.exact one)]
+  exact NativeCallbackSourceCache.actual _ _ _ _ _
+
+theorem Piece.sourceCells_size (z : Piece fees b) : z.sourceCells.size=rank.lpack z.tree := by
+  rcases z with ⟨one,shell,placed,t,built⟩
+  subst t
+  subst shell
+  exact NativeCallbackSourceCache.volume _ _ _ _
+
+def optSourceCells : Option (Piece fees b) → Array (Option (Vertex q))
+  | none => #[]
+  | some z => z.sourceCells
+
+theorem optSourceCells_read (z : Option (Piece fees b)) (u : Site (optTree z)) :
+    (optSourceCells z)[rank u]?.join=optSource z u := by
+  cases z with
+  | none => cases u; rfl
+  | some z =>
+    change Site z.tree at u
+    change z.sourceCells[rank u]?.join=z.source u
+    rw [Piece.sourceCells_read]
+    rfl
+
 abbrev sourceCount (q : mask.Quotient) :=
   (NativeRadialCompiler.referenceGraph q).reference.index.size+4*(8*q.addresses.size)+4*(8*q.addresses.size)
 
@@ -139,6 +180,33 @@ theorem physicalOrder_perm (q : mask.Quotient) (limit : Nat) :
     (NativeIntegerRouting.good (NativeShadowMerge.records q limit)) (NativeRecordLegs.edges q limit)
   rw [List.finRange_succ_last]
   exact (original.map Fin.castSucc).append_right _
+
+theorem Piece.source_named (z : Piece fees b) (u : Site z.tree) :
+    (z.source u).map (role q)=z.name u := by
+  rcases z with ⟨one,shell,placed,t,built⟩
+  subst t
+  subst shell
+  apply NativeCallbackOrigins.named _ (NativeGraftSourceRows.sources one) (role q) _ one.root.tree 0 u
+  intro j
+  have same := NativeGraftSourceDirectory.named one j
+  rw [NativeGraftSourceDirectory.exact] at same
+  exact same
+
+def Piece.sourceRows (z : Piece fees b) : List (Address q.addresses.size × Fin (sourceCount q+1)) :=
+  NativeCallbackSourceStream.records (role q) (fun v => (NativeShadowGroups.embed q v).castSucc) z.sourceCells
+
+theorem Piece.sourceRows_eq (z : Piece fees b) :
+    z.sourceRows=(leaves z.tree).flatMap (fun u => (z.name u).toList.map
+      (fun a => (base a,((z.source u).map (fun v => (NativeShadowGroups.embed q v).castSucc)).getD (Fin.last (sourceCount q))))) := by
+  unfold Piece.sourceRows NativeCallbackSourceStream.records
+  rw [NativeCallbackSourceStream.array_stream z.tree z.sourceCells z.source z.sourceCells_size z.sourceCells_read,
+    List.filterMap_map]
+  change (leaves z.tree).filterMap (fun u => (z.source u).map (fun v => (base (role q v),(NativeShadowGroups.embed q v).castSucc)))=_
+  rw [NativeCallbackSourceStream.optional (leaves z.tree) z.source (role q)
+    (fun v => (NativeShadowGroups.embed q v).castSucc) (Fin.last (sourceCount q))]
+  apply List.flatMap_congr
+  intro u _
+  rw [Piece.source_named]
 
 structure Output (f : Forest b) (d : Directory b f) (fees : Fees q ε) where
   roots : Array (Piece fees b)
@@ -154,23 +222,97 @@ theorem Output.get (i : Fin f.roots.size) :
   rw [out.stored,Array.getElem?_map,NativeGraftedNames.get d i]
   rfl
 
-def Output.forest (eps : 0<ε) : NativeMemoryJobs.Forest N where
-  count := f.roots.size
-  trees := fun i => optTree out.roots[i]?
-  names := fun i => optName out.roots[i]?
-  fallback := ⟨0,NativeGraftedNames.first _⟩
-  shapes := fun i => by
-    rw [out.get i]
-    exact (install fees (NativeGraftedNames.book f.roots[i])).hierarchy
-  positive := fun i => by
-    rw [out.get i]
-    exact (install fees (NativeGraftedNames.book f.roots[i])).positive eps (f.roots[i].positive eps (f.member i))
-  sourceLimit := limit
-  sourceCount := sourceCount q
-  source := fun i u => ((optSource out.roots[i]? u).map
+def Output.sourceCells : Array (Array (Option (Vertex q))) := out.roots.map Piece.sourceCells
+
+def Output.sourceOrdinal : Nat → Nat → Fin (sourceCount q+1) :=
+  let stored := out.sourceCells
+  fun i j => (((stored[i]?.getD #[])[j]?.join).map
     (fun v => (NativeShadowGroups.embed q v).castSucc)).getD (Fin.last (sourceCount q))
-  preorder := physicalOrder q limit
-  complete := physicalOrder_perm q limit
+
+theorem Output.sourceOrdinal_at (i : Nat) (u : Site (optTree out.roots[i]?)) :
+    out.sourceOrdinal i (rank u)=((optSource out.roots[i]? u).map
+      (fun v => (NativeShadowGroups.embed q v).castSucc)).getD (Fin.last (sourceCount q)) := by
+  unfold Output.sourceOrdinal Output.sourceCells
+  rw [Array.getElem?_map]
+  have eq : ((out.roots[i]?.map Piece.sourceCells).getD #[])=optSourceCells out.roots[i]? := by
+    cases out.roots[i]? <;> rfl
+  rw [eq,optSourceCells_read]
+
+
+def Output.sourceRows : List (Address q.addresses.size × Fin (sourceCount q+1)) :=
+  let stored := out.roots.map Piece.sourceRows
+  (List.range f.roots.size).flatMap (fun i => stored[i]?.getD [])
+
+def Output.sourceFunction : (i : Nat) → Site (optTree out.roots[i]?) → Fin (sourceCount q+1) :=
+  fun i u => out.sourceOrdinal i (rank u)
+
+theorem Output.sourceRows_at (i : Nat) :
+    ((out.roots[i]?.map Piece.sourceRows).getD [])=
+      (leaves (optTree out.roots[i]?)).flatMap (fun u => (optName out.roots[i]? u).toList.map
+        (fun a => (base a,out.sourceFunction i u))) := by
+  simp only [Output.sourceFunction]
+  simp_rw [out.sourceOrdinal_at]
+  cases hit : out.roots[i]? with
+  | none => simp [optTree,optName,leaves]
+  | some z => exact z.sourceRows_eq
+
+theorem Output.sourceRows_eq :
+    out.sourceRows=(NativeOldFibers.emitted f.roots.size (NativeMarkedFiberJobs.marks
+      (fun i => optName out.roots[i]?))).map (fun row => (row.1,out.sourceFunction row.2.tree row.2.site)) := by
+  unfold Output.sourceRows NativeOldFibers.emitted
+  rw [List.map_flatMap]
+  apply List.flatMap_congr
+  intro i _
+  rw [Array.getElem?_map,out.sourceRows_at]
+  simp only [NativeOldFibers.atRoot,NativeMarkedFiberJobs.marks,List.map_flatMap,List.map_map,Function.comp_def]
+
+def Output.sourceCopies : Address q.addresses.size → Nat → Fin (sourceCount q+1) :=
+  NativeSourceRowBuckets.reader out.sourceRows (out.sourceFunction 0 (NativeGraftedNames.first _))
+
+theorem Output.sourceCopies_at
+    (a : NativeCopiedRows.Copy q.addresses.size (NativeMarkedFiberJobs.slots f.roots.size
+      (fun i => optName out.roots[i]?))) :
+    out.sourceCopies a.role a.slot.val=
+      let loc := NativeMarkedFiberJobs.location f.roots.size (fun i => optName out.roots[i]?)
+        ⟨0,NativeGraftedNames.first _⟩ a
+      out.sourceFunction loc.tree loc.site := by
+  exact NativeSourceRowBuckets.actual f.roots.size (fun i => optName out.roots[i]?)
+    ⟨0,NativeGraftedNames.first _⟩ (fun loc => out.sourceFunction loc.tree loc.site) out.sourceRows out.sourceRows_eq a
+
+def Output.forest (eps : 0<ε) : NativeMemoryJobs.Forest N :=
+  let lookup := out.sourceOrdinal
+  let trees := fun i => optTree out.roots[i]?
+  let names : NativeMarkedFiberJobs.Anchors N trees := fun i => optName out.roots[i]?
+  let fallback : Location trees := ⟨0,NativeGraftedNames.first _⟩
+  let source : (i : Nat)→Site (trees i)→Fin (sourceCount q+1) := fun i u => lookup i (rank u)
+  let copied := out.sourceCopies
+  { count := f.roots.size
+    trees := trees
+    names := names
+    fallback := fallback
+    shapes := fun i => by
+      change OrderedCuts.Hierarchy (optTree out.roots[i.val]?)
+      rw [out.get i]
+      exact (install fees (NativeGraftedNames.book f.roots[i])).hierarchy
+    positive := fun i => by
+      change CompleteNativeGrid.PositiveWidths (optTree out.roots[i.val]?)
+      rw [out.get i]
+      exact (install fees (NativeGraftedNames.book f.roots[i])).positive eps (f.roots[i].positive eps (f.member i))
+    sourceLimit := limit
+    sourceFactor := ε
+    sourceCount := sourceCount q
+    source := source
+    sourceOrdinal := lookup
+    sourceNumbered := fun _ _ => rfl
+    sourceCopies := copied
+    sourceCopied := fun a => out.sourceCopies_at a
+    preorder := NativeGraftSourceSchedule.order b
+    complete := NativeGraftSourceSchedule.complete b }
+
+theorem Output.source_original (eps : 0<ε) (i : Nat) (u : Site ((out.forest eps).trees i)) :
+    (out.forest eps).source i u=((optSource out.roots[i]? u).map
+      (fun v => (NativeShadowGroups.embed q v).castSucc)).getD (Fin.last (sourceCount q)) :=
+  out.sourceOrdinal_at i u
 
 theorem Output.mode (eps : 0<ε) (v : Vertex q) :
     ∃(r : Fin (out.forest eps).count) (x : Site ((out.forest eps).trees r.val)),(out.forest eps).names r.val x=some (role q v) := by

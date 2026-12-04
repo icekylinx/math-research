@@ -1,5 +1,6 @@
 import NativeGraftHostAttachment
 import NativeGraftAtomContainers
+import NativeCertificateCachedBills
 
 /-! An atom's cached numerical certificate now prices its actual hard
 host projections link by link. A shared physical preorder and one LCA

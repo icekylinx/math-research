@@ -1,3 +1,94 @@
+import NativeSoftBodyCalendar
+import NativeSoftBodyEntries
+import NativeCappedObserverAgenda
+import NativeSoftBodyIndexedRoots
+import NativeCappedObserverTrace
+import NativeSoftBodyObservations
+import NativeCappedFrameOwners
+import NativeCappedFrameQuery
+import NativeSubatomClockPhysical
+import NativeSubatomClockTours
+import NativePricedDiscovery
+import NativeDiscoveryRoutes
+import NativeDiscoveryTravel
+import NativeDiscoveryOrder
+import NativeDiscoveryMetric
+import NativeDiscoveryDirectory
+import NativeSubatomClockDispatch
+import NativeDiscoveryVolume
+import NativeSubatomDiscoveryBudget
+import NativeCallbackSourceCache
+import NativeGraftSourceDirectory
+import NativeOldSourceCache
+import NativeCallbackSourceStream
+import NativeSourceRowBuckets
+import NativeDiscoveryOccurrences
+import NativeDiscoveryTailLists
+import NativeDiscoveryLocalBills
+import NativeDiscoveryLocalRoutes
+import NativeDiscoveryPeriod
+import NativeDiscoveryTables
+import NativeDiscoveryHierarchy
+import NativeSubatomClockForest
+import NativeSubatomExteriorCap
+import NativeBranchLightGraph
+import NativeGraftSourceMap
+import NativeGraftSourceComponents
+import NativeGraftSourceTable
+import NativeGraftSourceState
+import NativeGraftSourceProgram
+import NativeGraftCombinedNames
+import NativeGraftCutLookup
+import NativeGraftInnerSources
+import NativeGraftCombinedPockets
+import NativeGraftCombinedForest
+import NativeGraftCombinedRoster
+import NativeGraftCombinedMetric
+import NativeGraftCombinedSupport
+import NativeGraftOuterSupport
+import NativeGraftScheduleCheck
+import NativeGraftSourceSchedule
+import NativeGraftProjectedOrder
+import NativeGraftCombinedSchedule
+import NativeGraftCombinedBills
+import NativeGraftPhysicalRouter
+import NativeSoftBodyTiming
+import NativeSoftBodyPopulation
+import NativeSoftBodyActualVolume
+import NativeSoftBodyClosure
+import NativeSoftBodyPassiveRun
+import NativeSoftBodyPurchase
+import NativeSoftBodyPending
+import NativeSoftBodyNotifications
+import NativeSoftBodyOrder
+import NativeSoftBodyForce
+import NativeSoftBodyPrices
+import NativeSoftBodyPayments
+import NativeSoftBodyCompleted
+import NativeSoftBodyAuxProgram
+import NativeSoftBodyPositions
+import NativeSoftBodyTransaction
+import NativeSoftBodyCarryLeaf
+import NativeSoftBodyRetainedAgenda
+import NativeSoftBodyRetainedRoots
+import NativeSoftBodyRefinement
+import NativeSoftBodyDelivery
+import NativeDiscoveryPackets
+import NativeDiscoveryReserves
+import NativeDiscoveryMounted
+import NativeLargeDiscovery
+import NativeExteriorCursor
+import NativeExteriorResidency
+import NativeExteriorVisits
+import NativeExteriorProbePopulation
+import NativeExteriorProbeRent
+import NativeExteriorCoordinates
+import NativeExteriorProbeLedger
+import NativeGraftGateHeight
+import NativeGraftPositiveScale
+import NativeGraftSourceHierarchy
+import NativeGraftNormalizedSource
+import NativeMemorySourceVolume
 import NativeSubatomSparseOrder
 import NativeSubatomPlanningLegs
 import NativeSubatomScaleSource
@@ -6457,3 +6548,689 @@ import Discovery
 #check UndirectedSSSP.NativeCappedMemoryChronology.deadline
 
 #check UndirectedSSSP.NativeCappedMemoryPrices.actual
+
+#check UndirectedSSSP.NativeSoftBodyCalendar.timely
+
+#print axioms UndirectedSSSP.NativeSoftBodyCalendar.timely
+
+#check UndirectedSSSP.NativeSoftBodyCalendar.cuts
+
+#print axioms UndirectedSSSP.NativeSoftBodyCalendar.cuts
+
+#check UndirectedSSSP.NativeSoftBodyEntries.Entry.ready
+
+#print axioms UndirectedSSSP.NativeSoftBodyEntries.Entry.ready
+
+#check UndirectedSSSP.NativeSoftBodyEntries.Entry.segment
+
+#print axioms UndirectedSSSP.NativeSoftBodyEntries.Entry.segment
+
+#check UndirectedSSSP.NativeCappedObserverAgenda.run
+
+#print axioms UndirectedSSSP.NativeCappedObserverAgenda.run
+
+#check UndirectedSSSP.NativeSoftBodyIndexedRoots.run
+
+#print axioms UndirectedSSSP.NativeSoftBodyIndexedRoots.run
+
+#check UndirectedSSSP.NativeCappedObserverTrace.active
+
+#print axioms UndirectedSSSP.NativeCappedObserverTrace.active
+
+#check UndirectedSSSP.NativeSoftBodyObservations.live
+
+#print axioms UndirectedSSSP.NativeSoftBodyObservations.live
+
+#check UndirectedSSSP.NativeSoftBodyObservations.Seen.owner
+
+#print axioms UndirectedSSSP.NativeSoftBodyObservations.Seen.owner
+
+#check UndirectedSSSP.NativeCappedFrameOwners.valid
+
+#print axioms UndirectedSSSP.NativeCappedFrameOwners.valid
+
+#check UndirectedSSSP.NativeCappedFrameQuery.actual
+
+#print axioms UndirectedSSSP.NativeCappedFrameQuery.actual
+
+#check UndirectedSSSP.NativeSubatomClockPhysical.physical
+
+#print axioms UndirectedSSSP.NativeSubatomClockPhysical.physical
+
+#check UndirectedSSSP.NativeSubatomClockPhysical.ready
+
+#print axioms UndirectedSSSP.NativeSubatomClockPhysical.ready
+
+#check UndirectedSSSP.NativeSubatomClockPhysical.preorder
+
+#print axioms UndirectedSSSP.NativeSubatomClockPhysical.preorder
+
+#check UndirectedSSSP.NativeSubatomClockTours.order
+
+#print axioms UndirectedSSSP.NativeSubatomClockTours.order
+
+#check UndirectedSSSP.NativeSubatomClockTours.mass
+
+#print axioms UndirectedSSSP.NativeSubatomClockTours.mass
+
+#check UndirectedSSSP.NativePricedDiscovery.agrees
+
+#print axioms UndirectedSSSP.NativePricedDiscovery.agrees
+
+#check UndirectedSSSP.NativePricedDiscovery.work
+
+#print axioms UndirectedSSSP.NativePricedDiscovery.work
+
+#check UndirectedSSSP.NativeDiscoveryRoutes.actual
+
+#print axioms UndirectedSSSP.NativeDiscoveryRoutes.actual
+
+#check UndirectedSSSP.NativeDiscoveryRoutes.adjacent
+
+#print axioms UndirectedSSSP.NativeDiscoveryRoutes.adjacent
+
+#check UndirectedSSSP.NativeDiscoveryTravel.actual
+
+#print axioms UndirectedSSSP.NativeDiscoveryTravel.actual
+
+#check UndirectedSSSP.NativeDiscoveryOrder.legal
+
+#print axioms UndirectedSSSP.NativeDiscoveryOrder.legal
+
+#check UndirectedSSSP.NativeDiscoveryMetric.diameter
+
+#print axioms UndirectedSSSP.NativeDiscoveryMetric.diameter
+
+#check UndirectedSSSP.NativeDiscoveryMetric.sweep
+
+#print axioms UndirectedSSSP.NativeDiscoveryMetric.sweep
+
+#check UndirectedSSSP.NativeDiscoveryMetric.price
+
+#print axioms UndirectedSSSP.NativeDiscoveryMetric.price
+
+#check UndirectedSSSP.NativeDiscoveryDirectory.run
+
+#print axioms UndirectedSSSP.NativeDiscoveryDirectory.run
+
+#check UndirectedSSSP.NativeSubatomClockDispatch.prepare
+
+#print axioms UndirectedSSSP.NativeSubatomClockDispatch.prepare
+
+#check UndirectedSSSP.NativeDiscoveryVolume.seed_count
+
+#print axioms UndirectedSSSP.NativeDiscoveryVolume.seed_count
+
+#check UndirectedSSSP.NativeDiscoveryVolume.rows_total
+
+#print axioms UndirectedSSSP.NativeDiscoveryVolume.rows_total
+
+#check UndirectedSSSP.NativeDiscoveryVolume.work
+
+#print axioms UndirectedSSSP.NativeDiscoveryVolume.work
+
+#check UndirectedSSSP.NativeSubatomDiscoveryBudget.work
+
+#print axioms UndirectedSSSP.NativeSubatomDiscoveryBudget.work
+
+#check UndirectedSSSP.NativeCallbackSourceCache.actual
+
+#print axioms UndirectedSSSP.NativeCallbackSourceCache.actual
+
+#check UndirectedSSSP.NativeCallbackSourceCache.reader_at
+
+#print axioms UndirectedSSSP.NativeCallbackSourceCache.reader_at
+
+#check UndirectedSSSP.NativeCallbackSourceCache.named
+
+#print axioms UndirectedSSSP.NativeCallbackSourceCache.named
+
+#check UndirectedSSSP.NativeCallbackSourceCache.source_reads
+
+#print axioms UndirectedSSSP.NativeCallbackSourceCache.source_reads
+
+#check UndirectedSSSP.NativeCallbackSourceCache.element_reads
+
+#print axioms UndirectedSSSP.NativeCallbackSourceCache.element_reads
+
+#check UndirectedSSSP.NativeCallbackSourceCache.visits
+
+#print axioms UndirectedSSSP.NativeCallbackSourceCache.visits
+
+#check UndirectedSSSP.NativeCallbackSourceCache.volume
+
+#print axioms UndirectedSSSP.NativeCallbackSourceCache.volume
+
+#check UndirectedSSSP.NativeCallbackSourceCache.work
+
+#print axioms UndirectedSSSP.NativeCallbackSourceCache.work
+
+#check UndirectedSSSP.NativeGraftSourceDirectory.exact
+
+#print axioms UndirectedSSSP.NativeGraftSourceDirectory.exact
+
+#check UndirectedSSSP.NativeGraftSourceDirectory.lookup
+
+#print axioms UndirectedSSSP.NativeGraftSourceDirectory.lookup
+
+#check UndirectedSSSP.NativeGraftSourceDirectory.slots
+
+#print axioms UndirectedSSSP.NativeGraftSourceDirectory.slots
+
+#check UndirectedSSSP.NativeGraftSourceDirectory.named
+
+#print axioms UndirectedSSSP.NativeGraftSourceDirectory.named
+
+#check UndirectedSSSP.NativeOldSourceCache.actual
+
+#print axioms UndirectedSSSP.NativeOldSourceCache.actual
+
+#check UndirectedSSSP.NativeOldSourceCache.live
+
+#print axioms UndirectedSSSP.NativeOldSourceCache.live
+
+#check UndirectedSSSP.NativeOldSourceCache.volume
+
+#print axioms UndirectedSSSP.NativeOldSourceCache.volume
+
+#check UndirectedSSSP.NativeOldSourceCache.work_exact
+
+#print axioms UndirectedSSSP.NativeOldSourceCache.work_exact
+
+#check UndirectedSSSP.NativeCallbackSourceStream.array_stream
+
+#print axioms UndirectedSSSP.NativeCallbackSourceStream.array_stream
+
+#check UndirectedSSSP.NativeCallbackSourceStream.actual
+
+#print axioms UndirectedSSSP.NativeCallbackSourceStream.actual
+
+#check UndirectedSSSP.NativeCallbackSourceStream.records_actual
+
+#print axioms UndirectedSSSP.NativeCallbackSourceStream.records_actual
+
+#check UndirectedSSSP.NativeCallbackSourceStream.marked
+
+#print axioms UndirectedSSSP.NativeCallbackSourceStream.marked
+
+#check UndirectedSSSP.NativeCallbackSourceStream.volume
+
+#print axioms UndirectedSSSP.NativeCallbackSourceStream.volume
+
+#check UndirectedSSSP.NativeSourceRowBuckets.mapped
+
+#print axioms UndirectedSSSP.NativeSourceRowBuckets.mapped
+
+#check UndirectedSSSP.NativeSourceRowBuckets.refines
+
+#print axioms UndirectedSSSP.NativeSourceRowBuckets.refines
+
+#check UndirectedSSSP.NativeSourceRowBuckets.actual
+
+#print axioms UndirectedSSSP.NativeSourceRowBuckets.actual
+
+#check UndirectedSSSP.NativeSourceRowBuckets.volume
+
+#print axioms UndirectedSSSP.NativeSourceRowBuckets.volume
+
+#check UndirectedSSSP.NativeDiscoveryOccurrences.legal
+
+#print axioms UndirectedSSSP.NativeDiscoveryOccurrences.legal
+
+#check UndirectedSSSP.NativeDiscoveryTailLists.children
+
+#print axioms UndirectedSSSP.NativeDiscoveryTailLists.children
+
+#check UndirectedSSSP.NativeDiscoveryLocalBills.children
+
+#print axioms UndirectedSSSP.NativeDiscoveryLocalBills.children
+
+#check UndirectedSSSP.NativeDiscoveryLocalBills.launches
+
+#print axioms UndirectedSSSP.NativeDiscoveryLocalBills.launches
+
+#check UndirectedSSSP.NativeDiscoveryLocalRoutes.adjacent
+
+#print axioms UndirectedSSSP.NativeDiscoveryLocalRoutes.adjacent
+
+#check UndirectedSSSP.NativeDiscoveryLocalRoutes.placed
+
+#print axioms UndirectedSSSP.NativeDiscoveryLocalRoutes.placed
+
+#check UndirectedSSSP.NativeDiscoveryPeriod.actual
+
+#print axioms UndirectedSSSP.NativeDiscoveryPeriod.actual
+
+#check UndirectedSSSP.NativeDiscoveryTables.written
+
+#print axioms UndirectedSSSP.NativeDiscoveryTables.written
+
+#check UndirectedSSSP.NativeDiscoveryTables.measured
+
+#print axioms UndirectedSSSP.NativeDiscoveryTables.measured
+
+#check UndirectedSSSP.NativeDiscoveryHierarchy.children
+
+#print axioms UndirectedSSSP.NativeDiscoveryHierarchy.children
+
+#check UndirectedSSSP.NativeDiscoveryHierarchy.index
+
+#print axioms UndirectedSSSP.NativeDiscoveryHierarchy.index
+
+#check UndirectedSSSP.NativeDiscoveryHierarchy.forest
+
+#print axioms UndirectedSSSP.NativeDiscoveryHierarchy.forest
+
+#check UndirectedSSSP.NativeSubatomClockForest.forest
+
+#print axioms UndirectedSSSP.NativeSubatomClockForest.forest
+
+#check UndirectedSSSP.NativeSubatomClockForest.paid
+
+#print axioms UndirectedSSSP.NativeSubatomClockForest.paid
+
+#check UndirectedSSSP.NativeSubatomExteriorCap.atom
+
+#print axioms UndirectedSSSP.NativeSubatomExteriorCap.atom
+
+#check UndirectedSSSP.NativeBranchLightGraph.light
+
+#print axioms UndirectedSSSP.NativeBranchLightGraph.light
+
+#check UndirectedSSSP.NativeBranchLightGraph.defer
+
+#print axioms UndirectedSSSP.NativeBranchLightGraph.defer
+
+#check UndirectedSSSP.NativeBranchLightGraph.connected
+
+#print axioms UndirectedSSSP.NativeBranchLightGraph.connected
+
+#check UndirectedSSSP.NativeGraftSourceMap.priced
+
+#print axioms UndirectedSSSP.NativeGraftSourceMap.priced
+
+#check UndirectedSSSP.NativeGraftSourceComponents.representative
+
+#print axioms UndirectedSSSP.NativeGraftSourceComponents.representative
+
+#check UndirectedSSSP.NativeGraftSourceTable.exact
+
+#print axioms UndirectedSSSP.NativeGraftSourceTable.exact
+
+#check UndirectedSSSP.NativeGraftSourceState.valid
+
+#print axioms UndirectedSSSP.NativeGraftSourceState.valid
+
+#check UndirectedSSSP.NativeGraftSourceProgram.oldCount
+
+#print axioms UndirectedSSSP.NativeGraftSourceProgram.oldCount
+
+#check UndirectedSSSP.NativeGraftCombinedNames.projection
+
+#print axioms UndirectedSSSP.NativeGraftCombinedNames.projection
+
+#check UndirectedSSSP.NativeGraftCutLookup.actual
+
+#print axioms UndirectedSSSP.NativeGraftCutLookup.actual
+
+#check UndirectedSSSP.NativeGraftInnerSources.support
+
+#print axioms UndirectedSSSP.NativeGraftInnerSources.support
+
+#check UndirectedSSSP.NativeGraftCombinedPockets.actual
+
+#print axioms UndirectedSSSP.NativeGraftCombinedPockets.actual
+
+#check UndirectedSSSP.NativeGraftCombinedForest.actual
+
+#print axioms UndirectedSSSP.NativeGraftCombinedForest.actual
+
+#check UndirectedSSSP.NativeGraftCombinedRoster.valid
+
+#print axioms UndirectedSSSP.NativeGraftCombinedRoster.valid
+
+#check UndirectedSSSP.NativeGraftCombinedMetric.priced
+
+#print axioms UndirectedSSSP.NativeGraftCombinedMetric.priced
+
+#check UndirectedSSSP.NativeGraftCombinedMetric.physical
+
+#print axioms UndirectedSSSP.NativeGraftCombinedMetric.physical
+
+#check UndirectedSSSP.NativeGraftCombinedMetric.permutation
+
+#print axioms UndirectedSSSP.NativeGraftCombinedMetric.permutation
+
+#check UndirectedSSSP.NativeGraftCombinedSupport.container
+
+#print axioms UndirectedSSSP.NativeGraftCombinedSupport.container
+
+#check UndirectedSSSP.NativeGraftOuterSupport.cover
+
+#print axioms UndirectedSSSP.NativeGraftOuterSupport.cover
+
+#check UndirectedSSSP.NativeGraftScheduleCheck.passed
+
+#print axioms UndirectedSSSP.NativeGraftScheduleCheck.passed
+
+#check UndirectedSSSP.NativeGraftSourceSchedule.complete
+
+#print axioms UndirectedSSSP.NativeGraftSourceSchedule.complete
+
+#check UndirectedSSSP.NativeGraftProjectedOrder.roster_eq
+
+#print axioms UndirectedSSSP.NativeGraftProjectedOrder.roster_eq
+
+#check UndirectedSSSP.NativeGraftCombinedSchedule.actual
+
+#print axioms UndirectedSSSP.NativeGraftCombinedSchedule.actual
+
+#check UndirectedSSSP.NativeGraftCombinedSchedule.copies
+
+#print axioms UndirectedSSSP.NativeGraftCombinedSchedule.copies
+
+#check UndirectedSSSP.NativeGraftCombinedBills.budget
+
+#print axioms UndirectedSSSP.NativeGraftCombinedBills.budget
+
+#check UndirectedSSSP.NativeGraftCombinedBills.mass
+
+#print axioms UndirectedSSSP.NativeGraftCombinedBills.mass
+
+#check UndirectedSSSP.NativeGraftCombinedBills.path
+
+#print axioms UndirectedSSSP.NativeGraftCombinedBills.path
+
+#check UndirectedSSSP.NativeGraftPhysicalRouter.installed
+
+#print axioms UndirectedSSSP.NativeGraftPhysicalRouter.installed
+
+#check UndirectedSSSP.NativeGraftPhysicalRouter.select
+
+#print axioms UndirectedSSSP.NativeGraftPhysicalRouter.select
+
+#check UndirectedSSSP.NativeSoftBodyTiming.earlier
+
+#print axioms UndirectedSSSP.NativeSoftBodyTiming.earlier
+
+#check UndirectedSSSP.NativeSoftBodyTiming.deadline
+
+#print axioms UndirectedSSSP.NativeSoftBodyTiming.deadline
+
+#check UndirectedSSSP.NativeSoftBodyPopulation.unique
+
+#print axioms UndirectedSSSP.NativeSoftBodyPopulation.unique
+
+#check UndirectedSSSP.NativeSoftBodyPopulation.bound
+
+#print axioms UndirectedSSSP.NativeSoftBodyPopulation.bound
+
+#check UndirectedSSSP.NativeSoftBodyActualVolume.queries_at
+
+#print axioms UndirectedSSSP.NativeSoftBodyActualVolume.queries_at
+
+#check UndirectedSSSP.NativeSoftBodyActualVolume.tickets_at
+
+#print axioms UndirectedSSSP.NativeSoftBodyActualVolume.tickets_at
+
+#check UndirectedSSSP.NativeSoftBodyActualVolume.total
+
+#print axioms UndirectedSSSP.NativeSoftBodyActualVolume.total
+
+#check UndirectedSSSP.NativeSoftBodyClosure.callback
+
+#print axioms UndirectedSSSP.NativeSoftBodyClosure.callback
+
+#check UndirectedSSSP.NativeSoftBodyPassiveRun.forest
+
+#print axioms UndirectedSSSP.NativeSoftBodyPassiveRun.forest
+
+#check UndirectedSSSP.NativeSoftBodyPassiveRun.local_seed
+
+#print axioms UndirectedSSSP.NativeSoftBodyPassiveRun.local_seed
+
+#check UndirectedSSSP.NativeSoftBodyPurchase.earlier
+
+#print axioms UndirectedSSSP.NativeSoftBodyPurchase.earlier
+
+#check UndirectedSSSP.NativeSoftBodyPending.offered
+
+#print axioms UndirectedSSSP.NativeSoftBodyPending.offered
+
+#check UndirectedSSSP.NativeSoftBodyPending.taken
+
+#print axioms UndirectedSSSP.NativeSoftBodyPending.taken
+
+#check UndirectedSSSP.NativeSoftBodyPending.offer_work
+
+#print axioms UndirectedSSSP.NativeSoftBodyPending.offer_work
+
+#check UndirectedSSSP.NativeSoftBodyPending.take_work
+
+#print axioms UndirectedSSSP.NativeSoftBodyPending.take_work
+
+#check UndirectedSSSP.NativeSoftBodyNotifications.delivered
+
+#print axioms UndirectedSSSP.NativeSoftBodyNotifications.delivered
+
+#check UndirectedSSSP.NativeSoftBodyOrder.Seen.before_of_lt
+
+#print axioms UndirectedSSSP.NativeSoftBodyOrder.Seen.before_of_lt
+
+#check UndirectedSSSP.NativeSoftBodyOrder.Seen.unique_root
+
+#print axioms UndirectedSSSP.NativeSoftBodyOrder.Seen.unique_root
+
+#check UndirectedSSSP.NativeSoftBodyOrder.Seen.serial_of_lt
+
+#print axioms UndirectedSSSP.NativeSoftBodyOrder.Seen.serial_of_lt
+
+#check UndirectedSSSP.NativeSoftBodyForce.force_upper
+
+#print axioms UndirectedSSSP.NativeSoftBodyForce.force_upper
+
+#check UndirectedSSSP.NativeSoftBodyPrices.Seen.lower
+
+#print axioms UndirectedSSSP.NativeSoftBodyPrices.Seen.lower
+
+#check UndirectedSSSP.NativeSoftBodyPayments.predecessor
+
+#print axioms UndirectedSSSP.NativeSoftBodyPayments.predecessor
+
+#check UndirectedSSSP.NativeSoftBodyCompleted.first
+
+#print axioms UndirectedSSSP.NativeSoftBodyCompleted.first
+
+#check UndirectedSSSP.NativeSoftBodyCompleted.completed
+
+#print axioms UndirectedSSSP.NativeSoftBodyCompleted.completed
+
+#check UndirectedSSSP.NativeSoftBodyAuxProgram.run
+
+#print axioms UndirectedSSSP.NativeSoftBodyAuxProgram.run
+
+#check UndirectedSSSP.NativeSoftBodyPositions.volume
+
+#print axioms UndirectedSSSP.NativeSoftBodyPositions.volume
+
+#check UndirectedSSSP.NativeSoftBodyPositions.positions_exact
+
+#print axioms UndirectedSSSP.NativeSoftBodyPositions.positions_exact
+
+#check UndirectedSSSP.NativeSoftBodyPositions.order_entries
+
+#print axioms UndirectedSSSP.NativeSoftBodyPositions.order_entries
+
+#check UndirectedSSSP.NativeSoftBodyTransaction.actual
+
+#print axioms UndirectedSSSP.NativeSoftBodyTransaction.actual
+
+#check UndirectedSSSP.NativeSoftBodyCarryLeaf.root
+
+#print axioms UndirectedSSSP.NativeSoftBodyCarryLeaf.root
+
+#check UndirectedSSSP.NativeSoftBodyRetainedAgenda.run
+
+#print axioms UndirectedSSSP.NativeSoftBodyRetainedAgenda.run
+
+#check UndirectedSSSP.NativeSoftBodyRetainedRoots.run
+
+#print axioms UndirectedSSSP.NativeSoftBodyRetainedRoots.run
+
+#check UndirectedSSSP.NativeSoftBodyRefinement.actual
+
+#print axioms UndirectedSSSP.NativeSoftBodyRefinement.actual
+
+#check UndirectedSSSP.NativeSoftBodyDelivery.scalar
+
+#print axioms UndirectedSSSP.NativeSoftBodyDelivery.scalar
+
+#check UndirectedSSSP.NativeSoftBodyDelivery.exterior
+
+#print axioms UndirectedSSSP.NativeSoftBodyDelivery.exterior
+
+#check UndirectedSSSP.NativeDiscoveryPackets.budget
+
+#print axioms UndirectedSSSP.NativeDiscoveryPackets.budget
+
+#check UndirectedSSSP.NativeDiscoveryReserves.read
+
+#print axioms UndirectedSSSP.NativeDiscoveryReserves.read
+
+#check UndirectedSSSP.NativeDiscoveryMounted.actual_bill
+
+#print axioms UndirectedSSSP.NativeDiscoveryMounted.actual_bill
+
+#check UndirectedSSSP.NativeLargeDiscovery.work
+
+#print axioms UndirectedSSSP.NativeLargeDiscovery.work
+
+#check UndirectedSSSP.NativeExteriorCursor.charged
+
+#print axioms UndirectedSSSP.NativeExteriorCursor.charged
+
+#check UndirectedSSSP.NativeExteriorResidency.frames
+
+#print axioms UndirectedSSSP.NativeExteriorResidency.frames
+
+#check UndirectedSSSP.NativeExteriorVisits.twice
+
+#print axioms UndirectedSSSP.NativeExteriorVisits.twice
+
+#check UndirectedSSSP.NativeExteriorProbePopulation.actual
+
+#print axioms UndirectedSSSP.NativeExteriorProbePopulation.actual
+
+#check UndirectedSSSP.NativeExteriorProbeRent.actual
+
+#print axioms UndirectedSSSP.NativeExteriorProbeRent.actual
+
+#check UndirectedSSSP.NativeExteriorCoordinates.resume
+
+#print axioms UndirectedSSSP.NativeExteriorCoordinates.resume
+
+#check UndirectedSSSP.NativeExteriorProbeLedger.actual
+
+#print axioms UndirectedSSSP.NativeExteriorProbeLedger.actual
+
+#check UndirectedSSSP.NativeGraftGateHeight.record
+
+#print axioms UndirectedSSSP.NativeGraftGateHeight.record
+
+#check UndirectedSSSP.NativeGraftGateHeight.gate
+
+#print axioms UndirectedSSSP.NativeGraftGateHeight.gate
+
+#check UndirectedSSSP.NativeGraftGateHeight.cap
+
+#print axioms UndirectedSSSP.NativeGraftGateHeight.cap
+
+#check UndirectedSSSP.NativeGraftPositiveScale.view
+
+#print axioms UndirectedSSSP.NativeGraftPositiveScale.view
+
+#check UndirectedSSSP.NativeGraftPositiveScale.ordered
+
+#print axioms UndirectedSSSP.NativeGraftPositiveScale.ordered
+
+#check UndirectedSSSP.NativeGraftPositiveScale.allowance
+
+#print axioms UndirectedSSSP.NativeGraftPositiveScale.allowance
+
+#check UndirectedSSSP.NativeGraftSourceHierarchy.below_pocket
+
+#print axioms UndirectedSSSP.NativeGraftSourceHierarchy.below_pocket
+
+#check UndirectedSSSP.NativeGraftSourceHierarchy.actual
+
+#print axioms UndirectedSSSP.NativeGraftSourceHierarchy.actual
+
+#check UndirectedSSSP.NativeGraftNormalizedSource.safe
+
+#print axioms UndirectedSSSP.NativeGraftNormalizedSource.safe
+
+#check UndirectedSSSP.NativeGraftNormalizedSource.bounded
+
+#print axioms UndirectedSSSP.NativeGraftNormalizedSource.bounded
+
+#check UndirectedSSSP.NativeGraftNormalizedSource.aggregate
+
+#print axioms UndirectedSSSP.NativeGraftNormalizedSource.aggregate
+
+#check UndirectedSSSP.NativeMemorySourceVolume.emitted_count
+
+#print axioms UndirectedSSSP.NativeMemorySourceVolume.emitted_count
+
+#check UndirectedSSSP.NativeMemorySourceVolume.rows
+
+#print axioms UndirectedSSSP.NativeMemorySourceVolume.rows
+
+#check UndirectedSSSP.NativeMemorySourceVolume.buckets
+
+#print axioms UndirectedSSSP.NativeMemorySourceVolume.buckets
+
+#check UndirectedSSSP.NativeMemorySourceVolume.cells_exact
+
+#print axioms UndirectedSSSP.NativeMemorySourceVolume.cells_exact
+
+#check UndirectedSSSP.NativeMemorySourceVolume.allocated
+
+#print axioms UndirectedSSSP.NativeMemorySourceVolume.allocated
+
+#check UndirectedSSSP.NativeMemorySourceVolume.readWork_bound
+
+#print axioms UndirectedSSSP.NativeMemorySourceVolume.readWork_bound
+
+#check UndirectedSSSP.NativeMemoryJobs.copySource_eq
+
+#print axioms UndirectedSSSP.NativeMemoryJobs.copySource_eq
+
+#check UndirectedSSSP.NativeMemoryGraft.Piece.sourceCells_read
+
+#print axioms UndirectedSSSP.NativeMemoryGraft.Piece.sourceCells_read
+
+#check UndirectedSSSP.NativeMemoryGraft.Piece.sourceRows_eq
+
+#print axioms UndirectedSSSP.NativeMemoryGraft.Piece.sourceRows_eq
+
+#check UndirectedSSSP.NativeMemoryGraft.Output.sourceRows_eq
+
+#print axioms UndirectedSSSP.NativeMemoryGraft.Output.sourceRows_eq
+
+#check UndirectedSSSP.NativeMemoryGraft.Output.sourceCopies_at
+
+#print axioms UndirectedSSSP.NativeMemoryGraft.Output.sourceCopies_at
+
+#check UndirectedSSSP.NativeMemoryGraft.Output.source_original
+
+#print axioms UndirectedSSSP.NativeMemoryGraft.Output.source_original
+
+#check UndirectedSSSP.NativeCappedMetricExecution.observed_run
+
+#print axioms UndirectedSSSP.NativeCappedMetricExecution.observed_run
+
+#check UndirectedSSSP.NativeCappedMetricExecution.run
+
+#check UndirectedSSSP.NativeCappedMemoryPrices.observed
+
+#print axioms UndirectedSSSP.NativeCappedMemoryPrices.observed
