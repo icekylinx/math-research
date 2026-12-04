@@ -82,9 +82,9 @@ theorem final (δ ε ν : ℝ) :
     320 2 (fun i _ => each i)
   have buckets := local_count D.count xs
   have total : xs.length=(NativeMemoryJobs.roster q p D).length := by
-    change ((NativePassiveRoster.arrange (NativeGroupedSolve.geometry q p) (NativeMemoryJobs.roster q p D)).map _).length=_
+    change ((NativePassiveRoster.arrange (NativeGroupedSolve.geometry q p) (NativeMemoryJobs.physicalRoster q p D)).map _).length=_
     rw [List.length_map]
-    exact (NativePassiveRosterVolume.perm _ _).length_eq
+    exact (NativePassiveRosterVolume.perm _ _).length_eq.trans (NativeMemoryJobs.physicalRoster_perm q p D).length_eq
   rw [total] at buckets
   unfold NativeMemoryCallbackVolume.population
   rw [←NativeGraftInventory.range_indices]

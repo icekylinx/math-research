@@ -63,10 +63,10 @@ theorem requests (δ ε ν : ℝ) (x y : Handle q D) (xm : x∈roster q p D) (ym
     NativeMemoryJobs.unique q p D δ ε ν a b ha hb (congrArg (fun v => OrderedCuts.original
       (physical ν D.count (NativeMemoryJobs.requests q p D δ ε ν) v)) eq)
   apply List.pairwise_map.mpr
-  apply (NativePassiveRoster.order G (roster q p D)).imp_of_mem
+  apply (NativePassiveRoster.order G (NativeMemoryJobs.physicalRoster q p D)).imp_of_mem
   intro a b ha hb before ay bx
-  have aeq := inject a y ((NativePassiveRoster.members ..).mp ha) ym ay
-  have beq := inject b x ((NativePassiveRoster.members ..).mp hb) xm bx
+  have aeq := inject a y ((NativeMemoryJobs.orderedRoster_members ..).mp ha) ym ay
+  have beq := inject b x ((NativeMemoryJobs.orderedRoster_members ..).mp hb) xm bx
   subst a
   subst b
   exact lt.not_ge (before j oy ox vy vx)
@@ -86,7 +86,7 @@ theorem actual (δ ε : ℝ) (x y : Handle q D) (xm : x∈roster q p D) (ym : y�
     (NativeMemoryRear.target q p D δ ε y ym j (by simpa only [NativeRoles.table_read] using oy) modeY) root group
     (by simp [NativePassiveForest.virtual_code,vx]) (by simp [NativePassiveForest.virtual_code,vy])
     _ _ (requests q p D δ ε μ x y xm ym j ox oy vx vy lt) valid widths
-  · exact List.mem_map_of_mem ((NativePassiveRoster.members ..).mpr xm)
-  · exact List.mem_map_of_mem ((NativePassiveRoster.members ..).mpr ym)
+  · exact List.mem_map_of_mem ((NativeMemoryJobs.orderedRoster_members ..).mpr xm)
+  · exact List.mem_map_of_mem ((NativeMemoryJobs.orderedRoster_members ..).mpr ym)
 
 end UndirectedSSSP.NativeMemoryRadiusOrder

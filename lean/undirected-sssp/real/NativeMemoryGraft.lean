@@ -2,6 +2,7 @@ import NativeGraftedNames
 import NativeCallbackLeaves
 import NativeMemoryJobs
 import NativeFiberGatePrices
+import NativeGraftSourceRows
 
 /-! The final positive, individually named forest consumed by the memory
 executor. All roots share one actual fee table. Within an old leaf,
@@ -80,6 +81,12 @@ variable {fees : Fees q ε}
 def Piece.name (z : Piece fees b) (u : Site z.tree) : Option (Address N) :=
   NativeCallbackLeaves.name z.shell (z.built ▸ u)
 
+def Piece.source (z : Piece fees b) : Site z.tree→Option (Vertex q) := by
+  obtain ⟨one,shell,placed,t,built⟩ := z
+  subst t
+  subst shell
+  exact NativeCallbackOrigins.read (row fees one) (NativeGraftSourceRows.sources one) one.root.tree 0
+
 theorem Piece.hierarchy (z : Piece fees b) : OrderedCuts.Hierarchy z.tree := by
   rw [z.built]
   exact NativeZeroGraft.hierarchy Slot.tree (fun s => NativeFiberRefinement.ordered s.price _) z.shell none
@@ -115,6 +122,24 @@ def optName : (p : Option (Piece fees b))→Site (optTree p)→Option (Address N
   | none,_ => none
   | some z,u => z.name u
 
+def optSource : (z : Option (Piece fees b))→Site (optTree z)→Option (Vertex q)
+  | none,_ => none
+  | some z,u => z.source u
+
+abbrev sourceCount (q : mask.Quotient) :=
+  (NativeRadialCompiler.referenceGraph q).reference.index.size+4*(8*q.addresses.size)+4*(8*q.addresses.size)
+
+def physicalOrder (q : mask.Quotient) (limit : Nat) : List (Fin (sourceCount q+1)) :=
+  ((NativePhysicalPreorder.run (NativeIntegerRouting.state (NativeShadowMerge.records q limit))).sites.map Fin.castSucc)++
+    [Fin.last (sourceCount q)]
+
+theorem physicalOrder_perm (q : mask.Quotient) (limit : Nat) :
+    (physicalOrder q limit).Perm (List.finRange (sourceCount q+1)) := by
+  have original := NativePhysicalPreorder.partition (NativeIntegerRouting.state (NativeShadowMerge.records q limit))
+    (NativeIntegerRouting.good (NativeShadowMerge.records q limit)) (NativeRecordLegs.edges q limit)
+  rw [List.finRange_succ_last]
+  exact (original.map Fin.castSucc).append_right _
+
 structure Output (f : Forest b) (d : Directory b f) (fees : Fees q ε) where
   roots : Array (Piece fees b)
   stored : roots=d.store.map (install fees)
@@ -140,6 +165,11 @@ def Output.forest (eps : 0<ε) : NativeMemoryJobs.Forest N where
   positive := fun i => by
     rw [out.get i]
     exact (install fees (NativeGraftedNames.book f.roots[i])).positive eps (f.roots[i].positive eps (f.member i))
+  sourceCount := sourceCount q
+  source := fun i u => ((optSource out.roots[i]? u).map
+    (fun v => (NativeShadowGroups.embed q v).castSucc)).getD (Fin.last (sourceCount q))
+  preorder := physicalOrder q limit
+  complete := physicalOrder_perm q limit
 
 theorem Output.mode (eps : 0<ε) (v : Vertex q) :
     ∃(r : Fin (out.forest eps).count) (x : Site ((out.forest eps).trees r.val)),(out.forest eps).names r.val x=some (role q v) := by

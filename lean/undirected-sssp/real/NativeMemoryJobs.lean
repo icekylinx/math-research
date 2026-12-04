@@ -3,6 +3,7 @@ import NativeMemoryPlan
 import NativeMemorySparsePlan
 import NativePassiveForest
 import NativePassiveRoster
+import NativeCertificateCopyRoster
 
 /-! A source-seeded, memory-lane job family for the actual quotient.
 Registration uses old fibers, while each real or virtual pointer uses
@@ -34,6 +35,10 @@ structure Forest (n : Nat) where
   fallback : Location trees
   shapes : ∀ i : Fin count, Hierarchy (trees i.val)
   positive : ∀ i : Fin count, PositiveWidths (trees i.val)
+  sourceCount : Nat
+  source : (i : Nat)→MarkTree.Site (trees i)→Fin (sourceCount+1)
+  preorder : List (Fin (sourceCount+1))
+  complete : preorder.Perm (List.finRange (sourceCount+1))
 
 variable {n m N c k : Nat} {s : Fin n} {es : InputEdges n m ℝ≥0} {mask : SourceMask es s}
 variable (q : mask.Quotient) (p : Parameters) (D : Forest q.addresses.size)
@@ -72,7 +77,21 @@ abbrev targets (δ ε : ℝ) :=
 
 abbrev request (δ ε ν : ℝ) := NativeLaneForest.request ν (start q p D δ) (targets q p D δ ε)
 
-abbrev orderedRoster := NativePassiveRoster.arrange G (roster q p D)
+def copySource (a : Handle q D) : Fin (D.sourceCount+1) :=
+  let loc := NativeMarkedFiberJobs.location D.count D.names D.fallback (drop a)
+  D.source loc.tree loc.site
+
+def physicalRoster := NativeCertificateCopies.roster (copySource q D) (roster q p D) D.preorder
+
+theorem physicalRoster_perm : (physicalRoster q p D).Perm (roster q p D) :=
+  NativeCertificateCopyRoster.perm (copySource q D) (roster q p D) D.preorder
+    (D.complete.nodup_iff.mpr (List.nodup_finRange _))
+    (fun _ _ => D.complete.mem_iff.mpr (List.mem_finRange _))
+
+abbrev orderedRoster := NativePassiveRoster.arrange G (physicalRoster q p D)
+
+theorem orderedRoster_members (a : Handle q D) : a∈orderedRoster q p D ↔ a∈roster q p D :=
+  (NativePassiveRoster.members G (physicalRoster q p D) a).trans (physicalRoster_perm q p D).mem_iff
 
 abbrev requests (δ ε ν : ℝ) := (orderedRoster q p D).map (request q p D δ ε ν)
 abbrev frames (δ ε ν : ℝ) := NativePassiveForest.frames ν D.count (requests q p D δ ε ν)
@@ -105,7 +124,7 @@ theorem unique (δ ε ν : ℝ) (a b : Handle q D) (ha : a∈roster q p D) (hb :
   have onA := ((roster_exact q p D a).mp ha).2
   have onB := ((roster_exact q p D b).mp hb).2
   obtain ⟨prior,bank⟩ := NativePassiveForest.decode ν (start q p D δ) (targets q p D δ ε) (orderedRoster q p D)
-    a b ((NativePassiveRoster.members ..).mpr ha) ((NativePassiveRoster.members ..).mpr hb) (root_valid q p D δ a onA) equal
+    a b ((orderedRoster_members ..).mpr ha) ((orderedRoster_members ..).mpr hb) (root_valid q p D δ a onA) equal
   exact NativeLaneIdentity.unique T δ D.names D.count D.fallback a b (Bool.and_eq_true_iff.mp onA).1
     (Bool.and_eq_true_iff.mp onB).1 prior bank
 
