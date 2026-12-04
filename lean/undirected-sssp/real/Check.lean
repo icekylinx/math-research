@@ -1,3 +1,10 @@
+import NativeRadialCompiler
+import NativeLocalCenters
+import HeapThresholdReport
+import ReferenceFineScales
+import NativeCopiedAdmission
+import ReferenceFineDepth
+import ReferenceFinePhysical
 import NativeRoundRegistration
 import NativeClockOffsets
 import NativeWarmGrid
@@ -944,3 +951,24 @@ import Discovery
 #print axioms UndirectedSSSP.NativeCopiedRounds.labels_eq_reference
 #print axioms UndirectedSSSP.NativeCopiedRows.candidates_count
 #print axioms UndirectedSSSP.NativeRoundRegistration.solve_registered
+#print axioms UndirectedSSSP.ReferenceFinePhysical.replacement
+#print axioms UndirectedSSSP.ReferenceFinePhysical.crossing
+#print axioms UndirectedSSSP.ReferenceFinePhysical.walk_radius
+#print axioms UndirectedSSSP.ReferenceFinePhysical.fine
+#print axioms UndirectedSSSP.ReferenceFineDepth.depth_lt
+#print axioms UndirectedSSSP.NativeCopiedAdmission.covers_grid
+#print axioms UndirectedSSSP.NativeCopiedAdmission.receiver
+#print axioms UndirectedSSSP.NativeCopiedAdmission.Paid.serial
+#print axioms UndirectedSSSP.NativeCopiedAdmission.read
+#print axioms UndirectedSSSP.ReferenceFineScales.fine
+#print axioms UndirectedSSSP.ReferenceFineScales.dense_count
+#print axioms UndirectedSSSP.ReferenceFineScales.approximates
+#print axioms UndirectedSSSP.ReferenceFineScales.links
+#print axioms UndirectedSSSP.HeapThresholdReport.exact_handles
+#print axioms UndirectedSSSP.HeapThresholdReport.failed
+#print axioms UndirectedSSSP.HeapThresholdReport.batch_work
+#print axioms UndirectedSSSP.NativeLocalCenters.route
+#print axioms UndirectedSSSP.NativeLocalCenters.quasigeodesic
+#print axioms UndirectedSSSP.NativeRadialCompiler.half_block
+#print axioms UndirectedSSSP.NativeRadialCompiler.budgets
+#print axioms UndirectedSSSP.NativeRadialCompiler.no_peak

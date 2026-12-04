@@ -1,3 +1,10 @@
+import NativeRadialCompiler
+import NativeLocalCenters
+import HeapThresholdReport
+import ReferenceFineScales
+import NativeCopiedAdmission
+import ReferenceFineDepth
+import ReferenceFinePhysical
 import NativeRoundRegistration
 import NativeClockOffsets
 import NativeWarmGrid

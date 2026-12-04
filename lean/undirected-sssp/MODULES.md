@@ -94,6 +94,12 @@ The section numbers refer to [Four Iterated Logarithms for Undirected Shortest P
 
 [`ForcedCrossingPatched`](real/ForcedCrossingPatched.lean) runs the same seven jobs through the retained-bank executor, verifies their complete typed records and checks the original-edge output again.
 
+## Concrete radial inputs and copied admission
+
+For §§5.3 and 7.2, [ReferenceFinePhysical](real/ReferenceFinePhysical.lean) replaces each auxiliary incidence by retained tree edges at or below its price. [ReferenceFineDepth](real/ReferenceFineDepth.lean) proves that the recovered arm has depth strictly below the postorder threshold. [ReferenceFineScales](real/ReferenceFineScales.lean) builds the dense bare quotient, bounds the number of slots including isolated coarse-pivot copies, and derives both arm estimates. [NativeRadialCompiler](real/NativeRadialCompiler.lean) instantiates the paper block size, numerical guards, detour prices and SCC envelope on the positive source quotient. Its `no_peak` applies to each protected radial segment with its physical rows.
+
+For §§7–9, [NativeLocalCenters](real/NativeLocalCenters.lean) bounds selected subwords against all walks in the center graph. [NativeCopiedAdmission](real/NativeCopiedAdmission.lean) proves that registered paid transfers reach specific copies and give exact recipient reads. [HeapThresholdReport](real/HeapThresholdReport.lean) scans the Fibonacci heap's root and child lists with threshold pruning and bounds the number of key tests in terms of reported handles and the root-list length.
+
 ## Theorem 1.1
 
 [`NativeGroupedSolve`](real/NativeGroupedSolve.lean) verifies the original-input output checker for a supplied certified grouped compiler. [`NativeCopiedSolve`](real/NativeCopiedSolve.lean) executes a supplied layout with separate clock and memory copies and recovers the tree on the original edge IDs. [`NativeCopiedRounds`](real/NativeCopiedRounds.lean) discharges the layout and receipt premises on all inputs using its explicit round schedule. For the paper’s grouped schedule one must construct the geometric old forest with bounded word lifts, derive the paid timing bounds of its common copies, and schedule their callbacks. The general time bound also requires charging all localized priority updates, warm-region projection, and their transfers to the global ledger. The four Prim passes, body completion, radial SCCs, and inter-root archive maintenance already have measured bounds.

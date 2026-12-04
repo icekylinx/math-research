@@ -29,7 +29,7 @@ The vector still names their actual auxiliary IDs via `armSlot`. -/
 def treeRows (out : Result) : OriginalSSSP.Edges (out.reference.index.size+1) (ReferenceOwners.uncut out).length :=
   (ReferenceRadialAuxiliary.armRows out).map (projectRow out)
 
-private theorem tree_read (out : Result) (eta : ℝ≥0) (positive : ∀ i, 0 < (es i).cost) (j : ArmIndex out) :
+theorem tree_read (out : Result) (eta : ℝ≥0) (positive : ∀ i, 0 < (es i).cost) (j : ArmIndex out) :
     (compile out eta positive).get (ReferenceFineSelection.armSlot out eta positive j) =
       (treeRows out).get j := by
   rw [compile,ReferenceFineSelection.armSlot,
