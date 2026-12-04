@@ -1,8 +1,8 @@
 cff-version: 1.2.0
-message: "Cite the preprint and version you used."
+message: "Cite the edition you used. Version-specific BibTeX entries are in preprints/preprints.bib."
 title: "Math Research"
 authors:
   - family-names: Liu
     given-names: Yilin
     orcid: https://orcid.org/0009-0000-1373-9654
-repository-code: https://github.com/icekylinx/algorithm-frontier
+repository-code: https://github.com/icekylinx/math-research

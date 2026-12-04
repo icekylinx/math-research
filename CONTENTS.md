@@ -39,4 +39,6 @@
 | [Sign changes of Kloosterman sums on moduli with at most three prime factors](preprints/kloosterman-signs/) | [v1](preprints/kloosterman-signs/v1/paper.pdf) | — |
 | [Failure of the Li–Liu spectral hypothesis R under Dirichlet GRH](preprints/li-liu-spectral-hypothesis/) | [v1](preprints/li-liu-spectral-hypothesis/v1/paper.pdf) | — |
 
+[BibTeX for all editions](preprints/preprints.bib) · [Version index (CSV)](preprints/versions.csv)
+
 From `preprints/`, run `sha256sum -c SHA256SUMS` to check all mirrored PDFs and sources.
