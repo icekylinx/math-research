@@ -1,3 +1,24 @@
+import NativeBranchAtomTrees
+import NativeLargeSubatomGraph
+import NativeCappedFrameChain
+import NativeCappedShape
+import NativeCappedVisitor
+import NativeCappedChildService
+import NativeCappedGroupLaunch
+import NativeCappedGroupReturn
+import NativeCappedExhaustion
+import NativePassiveGroups
+import NativePassiveFrames
+import NativePassiveForest
+import NativePassiveRoster
+import NativePassiveContainers
+import NativeMemoryRear
+import NativePassiveSequence
+import NativeMemoryRadiusOrder
+import NativePassiveRosterVolume
+import NativeSortedLookup
+import NativeMemoryRootLookup
+import NativeMemoryRootCost
 import NativeBranchCalendarGeometry
 import NativeBranchComponents
 import NativeBranchTables
@@ -3341,3 +3362,77 @@ import Discovery
 #print axioms UndirectedSSSP.NativeMemoryBodyVolume.actual_body_population
 
 #print axioms UndirectedSSSP.NativeMemoryBodyVolume.actual_root_tests
+
+#print axioms UndirectedSSSP.NativeBranchAtomTrees.volume
+
+#print axioms UndirectedSSSP.NativeBranchAtomTrees.spanning
+
+#print axioms UndirectedSSSP.NativeBranchAtomTrees.replace
+
+#print axioms UndirectedSSSP.NativeLargeSubatomGraph.numbered
+
+#print axioms UndirectedSSSP.NativeLargeSubatomGraph.positive
+
+#print axioms UndirectedSSSP.NativeLargeSubatomGraph.bounded
+
+#print axioms UndirectedSSSP.NativeLargeSubatomGraph.connected
+
+#print axioms UndirectedSSSP.NativeLargeSubatomGraph.auxiliary
+
+#print axioms UndirectedSSSP.NativeCappedFrameChain.frames
+
+#print axioms UndirectedSSSP.NativeCappedShape.localValid
+
+#print axioms UndirectedSSSP.NativeCappedVisitor.physical
+
+#print axioms UndirectedSSSP.NativeCappedChildService.laws
+
+#print axioms UndirectedSSSP.NativeCappedGroupLaunch.prepared
+
+#print axioms UndirectedSSSP.NativeCappedGroupReturn.group
+
+#print axioms UndirectedSSSP.NativeCappedExhaustion.run
+
+#print axioms UndirectedSSSP.NativeCappedExhaustion.root
+
+#print axioms UndirectedSSSP.NativeCappedExhaustion.physical
+
+#print axioms UndirectedSSSP.NativePassiveGroups.separate
+
+#print axioms UndirectedSSSP.NativePassiveGroups.micro
+
+#print axioms UndirectedSSSP.NativePassiveGroups.before_real
+
+#print axioms UndirectedSSSP.NativePassiveFrames.population
+
+#print axioms UndirectedSSSP.NativePassiveFrames.separate
+
+#print axioms UndirectedSSSP.NativePassiveForest.decode
+
+#print axioms UndirectedSSSP.NativePassiveRoster.members
+
+#print axioms UndirectedSSSP.NativePassiveRoster.order
+
+#print axioms UndirectedSSSP.NativePassiveContainers.rear
+
+#print axioms UndirectedSSSP.NativeMemoryRear.actual
+
+#print axioms UndirectedSSSP.NativePassiveSequence.rear
+
+#print axioms UndirectedSSSP.NativeMemoryRadiusOrder.actual
+
+#print axioms UndirectedSSSP.NativePassiveRosterVolume.perm
+
+#print axioms UndirectedSSSP.NativeSortedLookup.exact
+
+#print axioms UndirectedSSSP.NativeSortedLookup.comparisons
+
+#print axioms UndirectedSSSP.NativeMemoryRootLookup.plan_exact
+
+#print axioms UndirectedSSSP.NativeMemoryRootLookup.bank_size
+
+#print axioms UndirectedSSSP.NativeMemoryRootCost.actual_arrays
+
+#print axioms UndirectedSSSP.NativeMemoryRootCost.actual_queries
+
+#print axioms UndirectedSSSP.NativeMemoryRootCost.grouping_and_queries

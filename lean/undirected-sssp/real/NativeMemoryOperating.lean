@@ -48,7 +48,7 @@ theorem allowance (δ ε : ℝ) (ep : 0≤ε) (a : Handle q D) :
     (pointer q p D δ ε a).position.container.height≤2*ε*NativeBodyMemory.radius G a.site := by
   have bounds := NativeMemoryRegistration.allowance q p D ε ep a
   apply le_trans _ bounds.2
-  simp only [pointer,NativeMemoryJobs.targets,NativeMemoryPlan.plan]
+  simp only [pointer,NativeMemoryJobs.targets_exact,NativeMemoryPlan.plan]
   split
   · exact NativeEndpointMotion.target_height _ _ _ _ _ bounds.1
   · exact (NativeEndpointMotion.fixed_height _).le.trans bounds.1
@@ -56,7 +56,7 @@ theorem allowance (δ ε : ℝ) (ep : 0≤ε) (a : Handle q D) :
 theorem stationary (δ ε : ℝ) (a : Handle q D) (mode : direction a.role.role=none) :
     (pointer q p D δ ε a).position=fixed (anchor (pointer q p D δ ε a).position) := by
   rw [show anchor (pointer q p D δ ε a).position=_ from (NativeMemoryJobs.targets q p D δ ε a).source]
-  simp only [pointer,NativeMemoryJobs.targets,NativeMemoryPlan.plan]
+  simp only [pointer,NativeMemoryJobs.targets_exact,NativeMemoryPlan.plan]
   split
   · rw [mode]; exact NativeEndpointMotion.target_fixed .. 
   · rfl
@@ -64,7 +64,7 @@ theorem stationary (δ ε : ℝ) (a : Handle q D) (mode : direction a.role.role=
 theorem rear (δ ε : ℝ) (a : Handle q D) (mode : direction a.role.role=some false) :
     Rear (anchor (pointer q p D δ ε a).position) (pointer q p D δ ε a).position := by
   rw [show anchor (pointer q p D δ ε a).position=_ from (NativeMemoryJobs.targets q p D δ ε a).source]
-  simp only [pointer,NativeMemoryJobs.targets,NativeMemoryPlan.plan]
+  simp only [pointer,NativeMemoryJobs.targets_exact,NativeMemoryPlan.plan]
   split
   · rw [mode]; exact NativeEndpointMotion.target_rear .. 
   · exact Or.inl rfl

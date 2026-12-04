@@ -137,6 +137,21 @@ private theorem array_find (rows : Array α) (test : α → Bool)
     rw [indexedTest_at hj'] at before
     simp only [← eq, Array.getElem_toList, before, Bool.false_eq_true, not_false_eq_true]
 
+/-- Binary search on an already cached array. The array is retained by the
+caller; each query reads only the tested midpoint and the final result. -/
+def searchArray (rows : Array α) (test : α → Bool) : Option α × Nat :=
+  let found := threshold (indexedTest rows test) 0 rows.size
+  (rows[found.1]?,found.2)
+
+theorem searchArray_exact (rows : Array α) (test : α → Bool)
+    (ordered : rows.toList.Pairwise (fun a b => test a = true → test b = true)) :
+    (searchArray rows test).1=rows.toList.find? test :=
+  array_find rows test ordered
+
+theorem searchArray_comparisons (rows : Array α) (test : α → Bool) :
+    (searchArray rows test).2≤rows.size.log2+1 :=
+  threshold_comparisons _ _ _ _ Nat.lt_log2_self
+
 variable {tree : MarkTree.Tree ℝ}
 
 private def path : {tree : MarkTree.Tree ℝ} → Site tree → List (Container tree × ℝ)

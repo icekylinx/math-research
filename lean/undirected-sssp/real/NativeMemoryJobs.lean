@@ -1,5 +1,8 @@
 import NativeLaneForest
 import NativeMemoryPlan
+import NativeMemoryRootLookup
+import NativePassiveForest
+import NativePassiveRoster
 
 /-! A source-seeded, memory-lane job family for the actual quotient.
 Registration uses old fibers, while each real or virtual pointer uses
@@ -60,16 +63,22 @@ theorem height (δ : ℝ) (i : Fin D.count) : BarrierOrder.HeightOrdered (oldTre
     ((first q p D δ i.val).positive (D.positive i))
 
 abbrev targets (δ ε : ℝ) :=
-  NativeMemoryPlan.plan T M ε (start q p D δ) (roster q p D) (height q p D δ)
+  NativeMemoryRootLookup.plan T M ε (start q p D δ) (roster q p D) (height q p D δ)
+
+@[simp] theorem targets_exact (δ ε : ℝ) :
+    targets q p D δ ε=NativeMemoryPlan.plan T M ε (start q p D δ) (roster q p D) (height q p D δ) :=
+  NativeMemoryRootLookup.plan_exact _ _ _ _ _ _
 
 abbrev request (δ ε ν : ℝ) := NativeLaneForest.request ν (start q p D δ) (targets q p D δ ε)
 
-abbrev requests (δ ε ν : ℝ) := (roster q p D).map (request q p D δ ε ν)
-abbrev frames (δ ε ν : ℝ) := NativeLaneForest.frames D.count (requests q p D δ ε ν)
+abbrev orderedRoster := NativePassiveRoster.arrange G (roster q p D)
+
+abbrev requests (δ ε ν : ℝ) := (orderedRoster q p D).map (request q p D δ ε ν)
+abbrev frames (δ ε ν : ℝ) := NativePassiveForest.frames ν D.count (requests q p D δ ε ν)
 abbrev trees (δ ε ν : ℝ) := NativeExtremeAnchors.trees' (frames q p D δ ε ν)
 
 abbrev clock (δ ε ν : ℝ) (a : Handle q D) :=
-  NativeLaneForest.physical D.count (requests q p D δ ε ν) (request q p D δ ε ν a)
+  NativePassiveForest.physical ν D.count (requests q p D δ ε ν) (request q p D δ ε ν a)
 
 def scope (δ ε : ℝ) (a : Handle q D) := AffordablePlacement.front ((targets q p D δ ε a).position.container)
 
@@ -94,8 +103,8 @@ theorem unique (δ ε ν : ℝ) (a b : Handle q D) (ha : a∈roster q p D) (hb :
     (equal : original (clock q p D δ ε ν a)=original (clock q p D δ ε ν b)) : a=b := by
   have onA := ((roster_exact q p D a).mp ha).2
   have onB := ((roster_exact q p D b).mp hb).2
-  obtain ⟨prior,bank⟩ := NativeLaneForest.decode ν (start q p D δ) (targets q p D δ ε) (roster q p D)
-    a b ha hb (root_valid q p D δ a onA) equal
+  obtain ⟨prior,bank⟩ := NativePassiveForest.decode ν (start q p D δ) (targets q p D δ ε) (orderedRoster q p D)
+    a b ((NativePassiveRoster.members ..).mpr ha) ((NativePassiveRoster.members ..).mpr hb) (root_valid q p D δ a onA) equal
   exact NativeLaneIdentity.unique T δ D.names D.count D.fallback a b (Bool.and_eq_true_iff.mp onA).1
     (Bool.and_eq_true_iff.mp onB).1 prior bank
 
@@ -143,6 +152,7 @@ theorem lookup (δ ε : ℝ) (a : Handle q D) (listed : a∈roster q p D) (body 
   intro old root
   obtain ⟨v,y,_,_,origin,_,found,_⟩ := NativeMemoryPlan.computes T M ε (start q p D δ) (roster q p D)
     (height q p D δ) a listed body owned root.isLt mode
-  exact ⟨v,y,origin,found⟩
+  refine ⟨v,y,origin,?_⟩
+  simpa only [targets_exact] using found
 
 end UndirectedSSSP.NativeMemoryJobs

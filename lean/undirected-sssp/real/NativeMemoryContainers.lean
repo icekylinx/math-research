@@ -102,7 +102,7 @@ theorem actual (δ ε : ℝ) (body : Fin (geometry q p).bodyCount) (x : Handle q
   have bound : i<D.count := NativeMemoryJobs.root_valid q p D δ x ((NativeMemoryJobs.roster_exact q p D x).mp listed).2
   obtain ⟨v,u,_,read,_,_,loc,_⟩ := NativeMemoryPlan.computes T M ε (NativeMemoryJobs.start q p D δ)
     (NativeMemoryJobs.roster q p D) (NativeMemoryJobs.height q p D δ) x listed body owner bound mode
-  exact ⟨v,u,NativeMemoryJobs.height q p D δ ⟨i,bound⟩,read,loc⟩
+  exact ⟨v,u,NativeMemoryJobs.height q p D δ ⟨i,bound⟩,read,by simpa only [pointer,NativeMemoryJobs.targets_exact] using loc⟩
 
 theorem pass (δ ε : ℝ) (ep : 0≤ε) (body : Fin (geometry q p).bodyCount) (x y : Handle q D)
     (xs : x∈NativeMemoryJobs.roster q p D) (ys : y∈NativeMemoryJobs.roster q p D)
