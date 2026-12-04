@@ -23,7 +23,8 @@ def ordinaryOps :=
     NativeTwoPass.work (NativeLocalFastOwners.quotient es conn s) (NativeLocalFastOwners.connected es conn s) +
     NativeLocalMacroIndex.additions es conn s + (NativeLocalMacroIndex.order es conn s).2 +
     NativePlanningDepths.additions t.tree + v*j + 4*e +
-    NativeLocalStateBank.shellWork input + (NativeDistortedBank.rows es conn s j).length
+    NativeLocalStateBank.shellWork input + (NativeDistortedBank.rows es conn s j).length +
+    NativeSubatomRadialGuard.work input + e
 
 def ops := if NativeLocalModes.mode v j=.recursive then ordinaryOps es conn s j else baseOps es
 
@@ -59,6 +60,11 @@ theorem per_graph : ops es conn s j ≤ 6000*(e+v*(bits (bits (v+3))+j+1)) := by
     change NativeLocalStateBank.shellWork (q es conn s j)≤_ at shell
     have hi : 4*v*(3+4*bits (bits (v+2))+j)≤12*v+16*(v*k)+4*(v*j) := by
       exact sh.trans_eq (by ring)
+    have guard := NativeSubatomRadialGuard.cost (q es conn s j)
+    change NativeSubatomRadialGuard.work (q es conn s j)≤v*(NativeLocalFastStage.exponent v+j)+2*e at guard
+    have wid := Nat.mul_le_mul_left v (Nat.add_le_add_right (NativeLocalFastStage.exponent_le v) j)
+    have cap : v*(3+4*bits (bits (v+2))+j)≤3*v+4*(v*k)+v*j := by
+      exact (Nat.mul_le_mul_left v (Nat.add_le_add_right (Nat.add_le_add_left (Nat.mul_le_mul_left 4 swap) 3) j)).trans_eq (by ring)
     unfold ordinaryOps
     change _≤6000*(e+v*(k+j+1))
     simp only [Nat.mul_add,Nat.mul_one] at sums ⊢

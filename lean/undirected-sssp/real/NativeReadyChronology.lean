@@ -49,7 +49,7 @@ structure History (item : ReadyItems.Registration rows) {tree : MarkTree.Tree �
       ∃ earlier ∈ state.samples, earlier.reading.event.serial ≤ o.reading.event.serial ∧
         Emitted item loc earlier z state.book
 
-private theorem commit (item : ReadyItems.Registration rows) {tree : MarkTree.Tree ℝ} (loc : Addressing A T tree)
+theorem commit (item : ReadyItems.Registration rows) {tree : MarkTree.Tree ℝ} (loc : Addressing A T tree)
     (site : MarkTree.Site tree) (a : A) (cuts : MarkTree.Site tree → Cut ℝ) (fire : Fire) (state : State A T tree)
     (prior : History item loc state) : History item loc (NativePhysicalCalendar.act loc rows site a cuts fire state) := by
   let o := snapshot loc rows site a cuts fire state

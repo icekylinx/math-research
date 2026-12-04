@@ -1,6 +1,6 @@
 import NativeLaneForest
 import NativeMemoryPlan
-import NativeMemoryRootLookup
+import NativeMemorySparsePlan
 import NativePassiveForest
 import NativePassiveRoster
 
@@ -63,11 +63,12 @@ theorem height (δ : ℝ) (i : Fin D.count) : BarrierOrder.HeightOrdered (oldTre
     ((first q p D δ i.val).positive (D.positive i))
 
 abbrev targets (δ ε : ℝ) :=
-  NativeMemoryRootLookup.plan T M ε (start q p D δ) (roster q p D) (height q p D δ)
+  NativeMemorySparsePlan.plan T M ε (start q p D δ) (roster q p D) (height q p D δ)
 
-@[simp] theorem targets_exact (δ ε : ℝ) :
-    targets q p D δ ε=NativeMemoryPlan.plan T M ε (start q p D δ) (roster q p D) (height q p D δ) :=
-  NativeMemoryRootLookup.plan_exact _ _ _ _ _ _
+@[simp] theorem targets_exact (δ ε : ℝ) (a : Handle q D) :
+    (targets q p D δ ε a).position=
+      (NativeMemoryPlan.plan T M ε (start q p D δ) (roster q p D) (height q p D δ) a).position :=
+  NativeMemorySparsePlan.position _ _ _ _ _ _ _
 
 abbrev request (δ ε ν : ℝ) := NativeLaneForest.request ν (start q p D δ) (targets q p D δ ε)
 

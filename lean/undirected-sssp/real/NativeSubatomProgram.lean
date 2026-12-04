@@ -1,5 +1,6 @@
 import NativeLargeSubatomGraph
 import NativeBareRanks
+import NativeSubatomRadialGuard
 
 /-! The ordinary local compilation pass shared by rooted atoms and recursive
 subatoms. Base instances materialize the actual ordered merge forest. Larger
@@ -39,7 +40,14 @@ theorem base_cut (allow : ℝ→Prop) (down : ∀{x y},x≤y → allow y → all
 abbrev q := NativeDistortedBank.input es conn s j
 abbrev grid := NativeDistortedBank.grid es conn s j
 
-def keep := NativePlanningDetours.original es conn s j
+def keep := (NativePlanningDetours.original es conn s j).zipWith (· && ·)
+  (NativeSubatomRadialGuard.mask (q es conn s j))
+
+theorem kept (i : Fin m) : (keep es conn s j).get i=true ↔
+    (NativePlanningDetours.original es conn s j).get i=true ∧
+    (NativeSubatomRadialGuard.mask (q es conn s j)).get i=true := by
+  rw [show (keep es conn s j).get i=_ from Vector.getElem_zipWith i.isLt]
+  exact Bool.and_eq_true_iff
 
 def rows : List (Arc n m) :=
   let allowed := (keep es conn s j).get
@@ -77,7 +85,10 @@ theorem numbered (C : ℝ≥0) (covers : (C:ℝ)≤2^j) (rec : NativeLocalModes.
       rcases List.mem_append.mp hi with lh|rh
       · exact ih (by omega) i lh
       · obtain rfl := List.mem_singleton.mp rh
-        exact NativePlanningDetours.survives es conn s j covers v id N used selected (by omega : 0+k<N)
+        apply (kept es conn s j _).mpr
+        exact ⟨NativePlanningDetours.survives es conn s j covers v id N used selected (by omega : 0+k<N),
+          NativeSubatomRadialGuard.survives es conn s j C covers ((NativeLocalModes.large n j).mp rec).1
+            v id N used selected (by omega : 0+k<N)⟩
   exact claims N le_rfl
 
 inductive Stage (n m : Nat) where
