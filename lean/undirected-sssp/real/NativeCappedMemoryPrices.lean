@@ -23,7 +23,7 @@ open NativeCappedShape (Own)
 open NativeCappedMetricCache (Seed Cover)
 open NativeSplitBlocks (Index)
 open OriginalOutput (IsDistance)
-private theorem licensed {A T V I : Type} [DecidableEq A] [DecidableEq T] {G : OriginalOutput.Graph V ℝ≥0 I}
+theorem licensed {A T V I : Type} [DecidableEq A] [DecidableEq T] {G : OriginalOutput.Graph V ℝ≥0 I}
     {pts : NativeClockGaps.Anchors A V} {point : T → V}
     (slots : NativeColdOffers.Handles A h) (leaders : Array (Index h)) (j : NativeRootForest.Job A T)
     (rows : PhysicalBusiness.GraphRows G point) (model : RoleBaselines.Model V) (src : V)

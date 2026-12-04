@@ -130,4 +130,14 @@ theorem reserve (C : Nat) (positive : 0<C) (K : ℝ) (Kpos : 0≤K) (t : Tree n 
   change billed none built≤_ at sum
   linarith
 
+/-- Local caps and gaps with individually charged, nonuniform physical link prices. -/
+theorem measured_allowance (C : Nat) (positive : 0<C) (t : Tree n I Metric) (order : Ordered t) :
+    allowance none (native C positive t)≤3*t.links.length+
+      4*(C:ℝ)*(t.links.length+(t.links.map (fun e => (e.height.length:ℝ)/e.height.height)).sum) := by
+  have count := congrArg List.length (routed C positive none t).links
+  simp only [List.length_map,volume] at count
+  have bound := priced none (native C positive t)
+  rw [show (native C positive t).links.length=t.links.length from count] at bound
+  exact bound.trans (add_le_add_right (NativeScaleMass.measured_bills C positive t order) _)
+
 end UndirectedSSSP.NativeScaleClocks

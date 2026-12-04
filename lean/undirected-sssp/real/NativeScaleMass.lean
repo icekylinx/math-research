@@ -191,4 +191,44 @@ theorem global (C : Nat) (pos : 0<C) (K : ℝ) (Kpos : 0≤K) (t : Tree n I Metr
   rw [same] at total
   exact (by simpa [border] using telescopes C none built (safe C pos t order) : billed none built≤primitive C built) |>.trans total
 
+/-- The global bill with a separate actual certificate price for each retained link. -/
+theorem measured_bills (C : Nat) (positive : 0<C) (t : Tree n I Metric) (order : Ordered t) :
+    billed none (native C positive t)≤4*(C:ℝ)*(t.links.length+ (t.links.map (fun e => (e.height.length:ℝ)/e.height.height)).sum) := by
+  let ratio := fun e : Metric => (e.length:ℝ)/e.height
+  have bound (p : Option Header) (u : Tree n I Level) (valid : Safe C p u) :
+      primitive C u≤4*(C:ℝ)*(u.links.length+(u.links.map (fun e => ratio e.height.node.metric)).sum) := by
+    induction u generalizing p with
+    | leaf => simp [primitive,Tree.links]
+    | join l e r il ir =>
+      obtain ⟨good,height,_,_,_,ls,rs⟩ := valid
+      have a := il _ ls
+      have b := ir _ rs
+      let m := e.height.node.metric
+      have pos := good.positive.trans_le (good.ladder.at_least good.positive)
+      have unit : m.height≤e.height.now.tape.unit+e.height.now.tape.unit := height ▸ good.upper.le
+      have seen : m.length+ m.height=(1+ratio m)*m.height := by
+        dsimp [ratio];field_simp [ne_of_gt m.positive];ring
+      have nonnegative : 0≤1+ratio m := add_nonneg zero_le_one (div_nonneg m.length.coe_nonneg m.positive.le)
+      have atNode : fee C e.height≤4*(C:ℝ)*(1+ratio m) := by
+        apply (div_le_iff₀ pos).mpr
+        calc
+          2*(C:ℝ)*(m.height+m.length)=2*(C:ℝ)*((1+ratio m)*m.height) := by rw [add_comm m.height,seen]
+          _≤2*(C:ℝ)*((1+ratio m)*(e.height.now.tape.unit+e.height.now.tape.unit)) := by gcongr
+          _=_ := by ring
+      change fee C e.height+primitive C l+primitive C r≤_
+      simp only [Tree.links,List.map_cons,List.sum_cons,List.map_append,List.sum_append,List.length_cons,List.length_append,Nat.cast_add,Nat.cast_one]
+      dsimp [m] at atNode
+      nlinarith only [a,b,atNode]
+  have safe_ := safe C positive t order
+  have charge := (telescopes C none _ safe_)
+  simp only [border,Option.elim_none,add_zero] at charge
+  have bill := charge.trans (bound none _ safe_)
+  have kept := metric_kept C positive none t
+  have amt := congrArg (fun es => (es.map ratio).sum) kept
+  simp only [List.map_map,Function.comp_def] at amt
+  have count := congrArg List.length kept
+  simp only [List.length_map] at count
+  rw [count,amt] at bill
+  exact bill
+
 end UndirectedSSSP.NativeScaleMass
