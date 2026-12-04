@@ -220,7 +220,7 @@ def Valid {tree : MarkTree.Tree ℝ} (loc : Addressing A T tree) (rows : GraphRo
     (src : V) (state : State A T tree) : Prop :=
   PhysicalBusiness.Sound graph src point state.book.physical ∧ ∀ o ∈ state.samples, Logged loc rows o state.book
 
-private theorem act_valid {tree : MarkTree.Tree ℝ} (loc : Addressing A T tree) (rows : GraphRows graph point)
+theorem act_valid {tree : MarkTree.Tree ℝ} (loc : Addressing A T tree) (rows : GraphRows graph point)
     (site : Site tree) (handle : A) (assigned : loc.handle site = some handle) (cuts : Site tree → Cut ℝ)
     (fire : Fire) (state : State A T tree) (src : V) (before : Valid loc rows src state) :
     Valid loc rows src (act loc rows site handle cuts fire state) := by

@@ -1,4 +1,4 @@
-import NativeRoundedWide
+import NativeBroadMesh
 import NativeRadialCompiler
 import NativeBaseForest
 import LocalWords
@@ -129,12 +129,11 @@ def edges (C : ℝ≥0) : OriginalSSSP.Edges (8*N) (demands q).length :=
 def macroRow (i : Id q) := decide (classify q ((entries q).get i) ≠ .radial)
 
 def mesh (C : ℝ≥0) :=
-  let rounded := NativeRoundedWide.data q
-  NativeGrid.mesh (edges q C) (fun i => (rounded.get (physicalSite i)).1) (macroRow q)
-    (exponent N) (by unfold exponent; omega)
+  let bank := NativeBroadMesh.project q physicalSite (edges q C) (macroRow q)
+  NativeBroadMesh.mesh q physicalSite bank
 
 theorem mesh_names (C : ℝ≥0) : LocalPlacement.NamesNear (edges q C) (mesh q C) (macroRow q) :=
-  NativeGrid.names (edges q C) (fun i => NativeRoundedWide.W q (physicalSite i)) (macroRow q) (exponent N) (by unfold exponent; omega)
+  NativeBroadMesh.names q physicalSite (edges q C) (macroRow q)
 
 set_option maxHeartbeats 1200000 in
 theorem radial_step (dist : Fin N → ℝ≥0) (ε : ℝ) (e : Request q.numerical)

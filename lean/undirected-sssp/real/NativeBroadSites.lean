@@ -16,13 +16,16 @@ local notation "I" => NativeShortMesh.mesh q
 local notation "addr" => NativeShortCodes.address q
 local notation "P" => NativeRoundedWide.padding N
 
-def live : List (Block (I)) := (List.finRange _).filter (fun c => decide (NativePaddedGrids.Active (I) c))
+def live : List (Block (I)) :=
+  let roots := NativeShellDiscovery.roots (I)
+  let price := (I).radius
+  (List.finRange _).filter (fun c => decide (0<price.get (roots.get c)))
 def packed := NativePaidSlots.pack (live q)
 abbrev Class := Fin (packed q).size
 abbrev short (c : Class q) := (packed q).roots.get c
 
 private theorem listed (c : Block (I)) : c∈live q ↔ NativePaddedGrids.Active (I) c := by
-  simp only [live,List.mem_filter,FiniteMetric.member_range,true_and,decide_eq_true_eq]
+  simp only [live,List.mem_filter,FiniteMetric.member_range,true_and,decide_eq_true_eq,NativeShellDiscovery.root_read]
 
 theorem count : (packed q).size≤(NativePaddedGrids.positives (I)).card := by
   have same : (live q).toFinset=NativePaddedGrids.positives (I) := by
