@@ -28,12 +28,12 @@ def Priced (prices : Model V) (loc : Addressing A T tree) (state : State A T tre
   BookOK prices g src point state.book ∧
     ∀ a, prices.baseline (loc.ports.template a).address ≤ state.machine.key a
 
-theorem act_priced (prices : Model V) (loc : Addressing A T tree) (rows : GraphRows g point)
+theorem act_lower (prices : Model V) (loc : Addressing A T tree) (rows : GraphRows g point)
     (metric : ∀ v, IsDistance g src v (prices.distance v))
     (typed : ∀ b ∈ rows.batches, ∀ r ∈ b.rows, prices.Typed r)
     (registered : Registered loc.ports rows)
     (site : Site tree) (handle : A) (cuts : Site tree → Cut ℝ) (fire : Fire)
-    (state : State A T tree) (key : fire.key = state.machine.key handle)
+    (state : State A T tree) (key : prices.baseline (loc.ports.template handle).address ≤ fire.key)
     (prior : Priced (g := g) (src := src) (point := point) prices loc state) :
     Priced (g := g) (src := src) (point := point) prices loc
       (NativePhysicalCalendar.act loc rows site handle cuts fire state) := by
@@ -46,7 +46,7 @@ theorem act_priced (prices : Model V) (loc : Addressing A T tree) (rows : GraphR
   let result := ClosedPhysicalRoot.work ports rows used handle fire.key state.book
   let start := {state.machine with body := result.1, finished := fun a =>
     a == handle || state.machine.finished a}
-  have paid : prices.baseline c.address ≤ c.key := key ▸ prior.2 handle
+  have paid : prices.baseline c.address ≤ c.key := key
   have book : BookOK prices g src point result.1 := by
     refine ⟨RoleBaselines.commit prices ports rows metric typed used handle fire.key state.book prior.1.1,?_⟩
     intro e member
@@ -74,6 +74,17 @@ theorem act_priced (prices : Model V) (loc : Addressing A T tree) (rows : GraphR
     change prices.baseline (ports.template (ports.destination q.target)).address ≤ q.scalar
     rw [targets q inRows eq]
     exact safe q inRows
+
+theorem act_priced (prices : Model V) (loc : Addressing A T tree) (rows : GraphRows g point)
+    (metric : ∀ v, IsDistance g src v (prices.distance v))
+    (typed : ∀ b ∈ rows.batches, ∀ r ∈ b.rows, prices.Typed r)
+    (registered : Registered loc.ports rows)
+    (site : Site tree) (handle : A) (cuts : Site tree → Cut ℝ) (fire : Fire)
+    (state : State A T tree) (key : fire.key = state.machine.key handle)
+    (prior : Priced (g := g) (src := src) (point := point) prices loc state) :
+    Priced (g := g) (src := src) (point := point) prices loc
+      (NativePhysicalCalendar.act loc rows site handle cuts fire state) :=
+  act_lower prices loc rows metric typed registered site handle cuts fire state (key ▸ prior.2 handle) prior
 
 private theorem licensed {sub : MarkTree.Tree ℝ}
     (prices : Model V) (loc : Addressing A T tree) (rows : GraphRows g point)

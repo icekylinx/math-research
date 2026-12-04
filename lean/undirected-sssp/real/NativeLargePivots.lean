@@ -1,4 +1,5 @@
 import NativePlanningDetours
+import NativePhysicalRoot
 import NativeDeletionVolume
 
 /-! The large bounded-distortion instance uses the four-pass physical
@@ -22,7 +23,7 @@ abbrev limit := ReferencePivots.cap
 def tree :=
   let graph := OriginalLocal.tagged es
   let kept := (HandledPrimMST.four graph conn).kept
-  MSTTreeBuilder.rooted graph (TruncatedPrim.rows graph) kept s (HandledPrimMST.spanning graph conn s)
+  NativePhysicalRoot.rooted graph (TruncatedPrim.rows graph) kept s (HandledPrimMST.spanning graph conn s)
 
 def shape (t : Named n m) := AutomaticMarkedMST.shape t .nil .nil
 def pick (t : Named n m) (s : Fin n) := ReferencePivots.select (Vector.replicate n 1) (shape t) s

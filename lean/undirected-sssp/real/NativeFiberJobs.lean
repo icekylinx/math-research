@@ -113,7 +113,7 @@ def roster {A : Type*} : (t : MarkTree.Tree ℝ) → (Site t → Option A) → O
   | .vertex b, names => (names (.vertex b)).map Sites.leaf
   | .join l _ r, names => combine (roster l (fun x => names (.left x))) (roster r (fun x => names (.right x)))
 
-private theorem roster_iff {A : Type*} (t : MarkTree.Tree ℝ) (names : Site t → Option A) (a : A) :
+theorem roster_iff {A : Type*} (t : MarkTree.Tree ℝ) (names : Site t → Option A) (a : A) :
     contains (roster t names) a ↔ ∃ u, names u = some a := by
   induction t with
   | vertex b =>
