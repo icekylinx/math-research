@@ -298,6 +298,16 @@ theorem shape_nodup {g : Graph n m W} {ids : List (Fin m)} {t : Named n m} (vali
   simpa only [preorder_count,PostorderMarks.labels,List.count_nil,Nat.add_zero] using
     List.nodup_iff_count_le_one.mp (named_nodup valid) x
 
+/-- A physical lower pivot labels at most one emitted cut of any rooted tree. -/
+theorem scan_distinct {g : Graph n m W} {ids : List (Fin m)} {t : Named n m} (valid : Good g ids t)
+    {P : Type*} [LinearOrder P] (pivot : Fin n → Bool) (price : Dart m → P) :
+    ((scan pivot price (shape t none .nil .nil) none []).map Cut.lower).Nodup := by
+  let f := shape t none .nil .nil
+  have distinct := (shape_nodup valid).filter pivot
+  have post := (post_perm pivot f).nodup_iff.mpr distinct
+  have ordered := lower_sublist pivot price f none []
+  simpa only [List.map_nil,List.append_nil] using ordered.nodup (by simpa using post)
+
 open TruncatedPrim (tail head)
 
 inductive Incoming (g : Graph n m W) (ids : List (Fin m)) :
@@ -454,12 +464,8 @@ theorem compiled_cut (out : ReferencePivots.Result g included) {cut} (found : cu
 
 /-- Every lower pivot is reached by at most one emitted corridor. -/
 theorem compiled_distinct (out : ReferencePivots.Result g included) :
-    ((compile out).map Cut.lower).Nodup := by
-  let labels := (PostorderMarks.labels Prod.fst (shapeOf out)).filter (pivotBits out)
-  have distinct : labels.Nodup := (shape_nodup out.tree.valid).filter _
-  have post := (post_perm (pivotBits out) (shapeOf out)).nodup_iff.mpr distinct
-  have ordered := lower_sublist (pivotBits out) (price out) (shapeOf out) none []
-  simpa only [compile,List.map_nil,List.append_nil] using ordered.nodup (by simpa using post)
+    ((compile out).map Cut.lower).Nodup :=
+  scan_distinct out.tree.valid (pivotBits out) (price out)
 
 theorem compiled_request (out : ReferencePivots.Result g included) {r}
     (found : r∈requests (pivotBits out) (shapeOf out) none []) :
