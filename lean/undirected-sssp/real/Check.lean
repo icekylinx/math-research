@@ -1,3 +1,38 @@
+import NativeBranchPieces
+import NativeBranchPieceBanks
+import NativeNamedPreorderCuts
+import NativeBranchGapDistances
+import NativeBranchGapCharges
+import NativeBranchGapBills
+import NativeSubatomProgram
+import NativeSubatomProgramCost
+import NativeLargeSubatomPrograms
+import NativeCappedAuxNames
+import NativeCappedAuxRoster
+import NativeCappedBankReads
+import NativeCappedPhysicalOrigins
+import NativeCappedOwnedRanks
+import NativeCappedDirectorySites
+import NativeCappedCompiledDirectory
+import NativeCappedCompiledNode
+import NativeCappedCompiledShape
+import NativeCappedMemoryExhaustion
+import NativeMemoryUnit
+import NativeMemoryPriceBounds
+import NativeMemoryPassivePrice
+import NativeMemoryPassiveVariants
+import NativeGraftPassivePrices
+import NativeMemoryTerminalBanks
+import NativeMemorySameBase
+import NativeMemoryProgram
+import NativeGraftSource
+import NativeMemorySamplePayments
+import NativeMemoryActualCuts
+import NativeClockVolume
+import NativeGraftTreeVolume
+import NativeMemoryCallbackVolume
+import NativeMemoryTreeVolume
+import NativeMemoryIndexVolume
 import NativeBranchAtomTrees
 import NativeLargeSubatomGraph
 import NativeCappedFrameChain
@@ -3436,3 +3471,141 @@ import Discovery
 #print axioms UndirectedSSSP.NativeMemoryRootCost.actual_queries
 
 #print axioms UndirectedSSSP.NativeMemoryRootCost.grouping_and_queries
+
+#print axioms UndirectedSSSP.NativeBranchPieces.volume
+
+#print axioms UndirectedSSSP.NativeBranchPieces.atomic
+
+#print axioms UndirectedSSSP.NativeBranchPieces.compared
+
+#print axioms UndirectedSSSP.NativeBranchPieces.mass
+
+#print axioms UndirectedSSSP.NativeBranchPieceBanks.cells
+
+#print axioms UndirectedSSSP.NativeBranchPieceBanks.width_id
+
+#print axioms UndirectedSSSP.NativeBranchPieceBanks.address
+
+#print axioms UndirectedSSSP.NativeBranchPieceBanks.measure
+
+#print axioms UndirectedSSSP.NativeBranchPieceBanks.preorder
+
+#print axioms UndirectedSSSP.NativeNamedPreorderCuts.fundamental
+
+#print axioms UndirectedSSSP.NativeNamedPreorderCuts.contiguous
+
+#print axioms UndirectedSSSP.NativeNamedPreorderCuts.intersection
+
+#print axioms UndirectedSSSP.NativeBranchGapDistances.price
+
+#print axioms UndirectedSSSP.NativeBranchGapDistances.realized
+
+#print axioms UndirectedSSSP.NativeBranchGapCharges.cut_budget
+
+#print axioms UndirectedSSSP.NativeBranchGapCharges.all
+
+#print axioms UndirectedSSSP.NativeBranchGapBills.total
+
+#print axioms UndirectedSSSP.NativeSubatomProgram.base_cut
+
+#print axioms UndirectedSSSP.NativeSubatomProgram.numbered
+
+#print axioms UndirectedSSSP.NativeSubatomProgram.row_count
+
+#print axioms UndirectedSSSP.NativeSubatomProgramCost.per_graph
+
+#print axioms UndirectedSSSP.NativeLargeSubatomPrograms.catalog
+
+#print axioms UndirectedSSSP.NativeLargeSubatomPrograms.work
+
+#print axioms UndirectedSSSP.NativeCappedAuxNames.unique
+
+#print axioms UndirectedSSSP.NativeCappedAuxRoster.branch
+
+#print axioms UndirectedSSSP.NativeCappedBankReads.leaf
+
+#print axioms UndirectedSSSP.NativeCappedBankReads.sentinel
+
+#print axioms UndirectedSSSP.NativeCappedBankReads.head
+
+#print axioms UndirectedSSSP.NativeCappedPhysicalOrigins.direct
+
+#print axioms UndirectedSSSP.NativeCappedPhysicalOrigins.rankSite
+
+#print axioms UndirectedSSSP.NativeCappedOwnedRanks.cover
+
+#print axioms UndirectedSSSP.NativeCappedOwnedRanks.separate
+
+#print axioms UndirectedSSSP.NativeCappedDirectorySites.lookup
+
+#print axioms UndirectedSSSP.NativeCappedCompiledDirectory.places
+
+#print axioms UndirectedSSSP.NativeCappedCompiledNode.node
+
+#print axioms UndirectedSSSP.NativeCappedCompiledShape.build
+
+#print axioms UndirectedSSSP.NativeCappedMemoryExhaustion.prepared
+
+#print axioms UndirectedSSSP.NativeCappedMemoryExhaustion.exhausted
+
+#print axioms UndirectedSSSP.NativeCappedMemoryExhaustion.samples
+
+#print axioms UndirectedSSSP.NativeMemoryUnit.positive
+
+#print axioms UndirectedSSSP.NativeMemoryUnit.soft
+
+#print axioms UndirectedSSSP.NativeMemoryUnit.edge
+
+#print axioms UndirectedSSSP.NativeMemoryPriceBounds.regular
+
+#print axioms UndirectedSSSP.NativeMemoryPriceBounds.short_cap
+
+#print axioms UndirectedSSSP.NativeMemoryPassivePrice.actual
+
+#print axioms UndirectedSSSP.NativeMemoryPassiveVariants.actual
+
+#print axioms UndirectedSSSP.NativeGraftPassivePrices.common
+
+#print axioms UndirectedSSSP.NativeMemoryTerminalBanks.late
+
+#print axioms UndirectedSSSP.NativeMemorySameBase.actual
+
+#print axioms UndirectedSSSP.NativeMemoryProgram.ports
+
+#print axioms UndirectedSSSP.NativeMemoryProgram.paid_at
+
+#print axioms UndirectedSSSP.NativeGraftSource.source
+
+#print axioms UndirectedSSSP.NativeMemorySamplePayments.predecessor
+
+#print axioms UndirectedSSSP.NativeMemoryActualCuts.admits_at
+
+#print axioms UndirectedSSSP.NativeClockVolume.atom
+
+#print axioms UndirectedSSSP.NativeClockVolume.clipped
+
+#print axioms UndirectedSSSP.NativeGraftTreeVolume.entry
+
+#print axioms UndirectedSSSP.NativeGraftTreeVolume.pocket
+
+#print axioms UndirectedSSSP.NativeGraftTreeVolume.forest
+
+#print axioms UndirectedSSSP.NativeMemoryCallbackVolume.piece
+
+#print axioms UndirectedSSSP.NativeMemoryCallbackVolume.forest
+
+#print axioms UndirectedSSSP.NativeMemoryCallbackVolume.actual
+
+#print axioms UndirectedSSSP.NativeMemoryTreeVolume.local_count
+
+#print axioms UndirectedSSSP.NativeMemoryTreeVolume.final
+
+#print axioms UndirectedSSSP.NativeMemoryTreeVolume.actual
+
+#print axioms UndirectedSSSP.NativeMemoryIndexVolume.actual_nodes
+
+#print axioms UndirectedSSSP.NativeMemoryIndexVolume.actual_euler
+
+#print axioms UndirectedSSSP.NativeMemoryIndexVolume.actual_tape
+
+#print axioms UndirectedSSSP.NativeMemoryIndexVolume.allocated

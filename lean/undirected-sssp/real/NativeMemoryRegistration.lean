@@ -1,4 +1,5 @@
 import NativeMemoryJobs
+import NativeMemoryUnit
 
 /-! The two-placement job book contains every generated passive and
 reverse active memory transition of a selected old row. The packet
@@ -25,38 +26,13 @@ local notation "T" => NativeRoles.table G
 local notation "M" => fromGeometry G
 local notation "E" => HardeningPipeline.edges q.numerical
 
-private def floorOf (xs : List ℝ) : ℝ := xs.foldr min 1
+abbrev weights := NativeMemoryUnit.weights q
+abbrev micro := NativeMemoryUnit.unit q
 
-private theorem floor_pos (xs : List ℝ) (positive : ∀ x∈xs,0<x) : 0<floorOf xs := by
-  induction xs with
-  | nil => exact zero_lt_one
-  | cons x xs ih => exact lt_min (positive x List.mem_cons_self) (ih fun y hy => positive y (List.mem_cons_of_mem _ hy))
+theorem micro_positive : 0<micro q := NativeMemoryUnit.positive q
 
-private theorem floor_le {x : ℝ} {xs : List ℝ} (member : x∈xs) : floorOf xs≤x := by
-  induction xs with
-  | nil => contradiction
-  | cons y ys ih =>
-    rcases List.mem_cons.mp member with rfl | tail
-    · exact min_le_left ..
-    · exact (min_le_right ..).trans (ih tail)
-
-def weights := (List.finRange q.packed.size).map fun i => ((E).get i).weight.val
-def micro := floorOf (weights q)/32
-
-theorem micro_positive : 0<micro q := by
-  apply div_pos _ (by norm_num)
-  apply floor_pos
-  intro w hw
-  obtain ⟨i,_,rfl⟩ := List.mem_map.mp hw
-  exact_mod_cast (show 0<((E).get i).weight from (HardeningPipeline.edges_get q.numerical i) ▸ NativeGroupedSolve.positive q i)
-
-theorem micro_below (i : Fin q.packed.size) : micro q<((E).get i).weight.val/16 := by
-  have lower := floor_le (List.mem_map_of_mem (f := fun j => ((E).get j).weight.val) (List.mem_finRange i))
-  have positive := micro_positive q
-  change 0<floorOf (weights q)/32 at positive
-  change floorOf (weights q)≤_ at lower
-  unfold micro
-  linarith
+theorem micro_below (i : Fin q.packed.size) : micro q<((E).get i).weight.val/16 :=
+  NativeMemoryUnit.virtual q i
 
 theorem soft (x : Fin q.addresses.size) (j : Fin (geometry q p).bodyCount) (owned : (G).owner.get x=some j) :
     0<radius G x := NativeBodyMemory.fromGeometry_positive _ _ _ _ _ _ _ _ _ x j owned
