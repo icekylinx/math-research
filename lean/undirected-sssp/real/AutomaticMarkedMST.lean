@@ -22,7 +22,7 @@ def vertices : Named n m→List (Fin n)
 theorem vertex_mem (t : Named n m) (x : Fin n) : x∈vertices t ↔ x∈t.sites := by
   induction t <;> simp_all [vertices,Named.sites]
 
-private theorem vertex_unique {g : Graph n m W} {ids : List (Fin m)} {t : Named n m}
+theorem vertex_unique {g : Graph n m W} {ids : List (Fin m)} {t : Named n m}
     (good : Good g ids t) : (vertices t).Nodup := by
   induction good with
   | vertex v => simp [vertices]
@@ -54,7 +54,7 @@ theorem shape_all {g : Graph n m W} {ids : List (Fin m)} {s : Site n} (r : Roote
 private theorem size_labels (t : F A) : t.size=(labels id t).length := by
   induction t <;> simp_all [TreeMarks.Forest.size,labels]; omega
 
-private theorem shape_size {g : Graph n m W} {ids : List (Fin m)} {s : Site n} (r : Rooted g ids s) :
+theorem shape_size {g : Graph n m W} {ids : List (Fin m)} {s : Site n} (r : Rooted g ids s) :
     (shape r.tree .nil .nil).size=n := by
   let ls := labels id (shape r.tree .nil .nil)
   have all : ls.toFinset=Finset.univ := Finset.eq_univ_iff_forall.mpr (fun x => List.mem_toFinset.mpr (shape_all r x))

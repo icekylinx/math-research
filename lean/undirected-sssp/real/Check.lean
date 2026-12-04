@@ -1,3 +1,24 @@
+import NativeGateCoordinates
+import NativeGateShells
+import NativeMacroFamilies
+import ReferenceMacroSpread
+import NativeLocalArmBounds
+import NativeLocalEntrance
+import NativeLocalPivots
+import NativeFrameFold
+import NativeBaseLowHosts
+import NativeMatchRows
+import NativeBaseLastEntry
+import NativeWarmInstall
+import NativeGateNames
+import NativeLocalGatePass
+import NativeGateTreePaths
+import NativeTreeGates
+import NativeBaseReentries
+import NativeBodyDonors
+import NativeBankAdmissions
+import NativeDonorBank
+import NativeShadowQuotient
 import NativeOwnerCounts
 import NativeShadowPaths
 import NativeStationRounds
@@ -1292,3 +1313,62 @@ import Discovery
 #print axioms UndirectedSSSP.NativeOwnerCounts.initial
 #print axioms UndirectedSSSP.NativeOwnerCounts.update
 #print axioms UndirectedSSSP.NativeOwnerCounts.covers
+#print axioms UndirectedSSSP.NativeShadowQuotient.event_count
+#print axioms UndirectedSSSP.NativeShadowQuotient.connected_iff
+#print axioms UndirectedSSSP.NativeShadowQuotient.named_iff
+#print axioms UndirectedSSSP.NativeShadowQuotient.acyclic
+#print axioms UndirectedSSSP.NativeDonorBank.empty_good
+#print axioms UndirectedSSSP.NativeDonorBank.attach_valid
+#print axioms UndirectedSSSP.NativeDonorBank.batch_fits
+#print axioms UndirectedSSSP.NativeDonorBank.commit_valid
+#print axioms UndirectedSSSP.NativeBankAdmissions.attach_stock
+#print axioms UndirectedSSSP.NativeBankAdmissions.commit_stock
+#print axioms UndirectedSSSP.NativeBankAdmissions.deliver_mass
+#print axioms UndirectedSSSP.NativeBodyDonors.run_checked
+#print axioms UndirectedSSSP.NativeBodyDonors.body
+#print axioms UndirectedSSSP.NativeBaseReentries.step_at
+#print axioms UndirectedSSSP.NativeBaseReentries.paper_checked
+#print axioms UndirectedSSSP.NativeTreeGates.value_exact
+#print axioms UndirectedSSSP.NativeTreeGates.emitted
+#print axioms UndirectedSSSP.NativeTreeGates.counted
+#print axioms UndirectedSSSP.NativeGateTreePaths.exact_path
+#print axioms UndirectedSSSP.NativeLocalGatePass.tree
+#print axioms UndirectedSSSP.NativeLocalGatePass.real_id
+#print axioms UndirectedSSSP.NativeLocalGatePass.exact
+#print axioms UndirectedSSSP.NativeLocalGatePass.comparisons
+#print axioms UndirectedSSSP.NativeGateNames.macro_named
+#print axioms UndirectedSSSP.NativeGateNames.same_detour
+#print axioms UndirectedSSSP.NativeGateNames.price_exact
+#print axioms UndirectedSSSP.NativeGateNames.packet_origin
+#print axioms UndirectedSSSP.NativeGateNames.sweep_work
+#print axioms UndirectedSSSP.NativeWarmInstall.outstanding
+#print axioms UndirectedSSSP.NativeWarmInstall.run_paid
+#print axioms UndirectedSSSP.NativeWarmInstall.body
+#print axioms UndirectedSSSP.NativeBaseLastEntry.terminal
+#print axioms UndirectedSSSP.NativeMatchRows.light_exits
+#print axioms UndirectedSSSP.NativeMatchRows.read_exact
+#print axioms UndirectedSSSP.NativeMatchRows.on_path
+#print axioms UndirectedSSSP.NativeBaseLowHosts.host_before
+#print axioms UndirectedSSSP.NativeBaseLowHosts.reached
+#print axioms UndirectedSSSP.NativeBaseLowHosts.low_edge
+#print axioms UndirectedSSSP.NativeBaseLowHosts.paper_checked
+#print axioms UndirectedSSSP.NativeFrameFold.exact
+#print axioms UndirectedSSSP.NativeLocalPivots.pivot_count
+#print axioms UndirectedSSSP.NativeLocalPivots.deleted
+#print axioms UndirectedSSSP.NativeLocalEntrance.lifted
+#print axioms UndirectedSSSP.NativeLocalEntrance.blocks
+#print axioms UndirectedSSSP.NativeLocalEntrance.sparse
+#print axioms UndirectedSSSP.NativeLocalEntrance.block_work
+#print axioms UndirectedSSSP.NativeLocalArmBounds.marked_owner
+#print axioms UndirectedSSSP.NativeLocalArmBounds.depth
+#print axioms UndirectedSSSP.NativeLocalArmBounds.height
+#print axioms UndirectedSSSP.ReferenceMacroSpread.arm_bound
+#print axioms UndirectedSSSP.ReferenceMacroSpread.job_bound
+#print axioms UndirectedSSSP.ReferenceMacroSpread.original_bound
+#print axioms UndirectedSSSP.NativeMacroFamilies.same_family
+#print axioms UndirectedSSSP.NativeMacroFamilies.support_spread
+#print axioms UndirectedSSSP.NativeGateShells.sandwiched
+#print axioms UndirectedSSSP.NativeGateCoordinates.reachable_order
+#print axioms UndirectedSSSP.NativeGateCoordinates.reached_state
+#print axioms UndirectedSSSP.NativeGateCoordinates.radius_bound
+#print axioms UndirectedSSSP.NativeGateCoordinates.packet_bound

@@ -16,7 +16,7 @@ open MSTTreeBuilder (Named Good)
 open ReferenceDetours (Host)
 open Bottleneck (Path)
 
-private theorem seal_erase {A : Type*} (w : A → Nat) (k : Nat) (t : Forest A) :
+theorem seal_erase {A : Type*} (w : A → Nat) (k : Nat) (t : Forest A) :
     (sealHosts w k t).1.map Prod.fst=t := by
   induction t with
   | nil => rfl
@@ -28,7 +28,7 @@ private theorem seal_erase {A : Type*} (w : A → Nat) (k : Nat) (t : Forest A) 
     simp only [sealHosts,ec,es]
     split <;> simp [Forest.map,ic,is]
 
-private theorem branch_erase {A : Type*} (t : Forest (A×Bool)) :
+theorem branch_erase {A : Type*} (t : Forest (A×Bool)) :
     (branch t).1.map Prod.fst=t.map Prod.fst := by
   induction t with
   | nil => rfl
@@ -64,7 +64,7 @@ private theorem edge_rename {A B : Type*} (f : A → B) (t : Forest A) {x y : A}
     · exact .inr (.inl (ic lc))
     · exact .inr (.inr (is rs))
 
-private theorem from_dart {n m : Nat} {W : Type*} {net : TruncatedPrim.Graph n m W}
+theorem from_dart {n m : Nat} {W : Type*} {net : TruncatedPrim.Graph n m W}
     {ls : List (Fin m)} {t : Named n m} (good : Good net ls t) (d : Dart m) (mem : d.1∈t.ids) :
     AutomaticMarkedMST.adjacent t (tail net d) (head net d) := by
   induction good with

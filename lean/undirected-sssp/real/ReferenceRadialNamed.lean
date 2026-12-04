@@ -132,7 +132,7 @@ private theorem same_pivot_index (out : Result) {a b : Host out}
     exact ReferencePivots.nodes_nodup _ _
   exact Fin.ext (nd.getElem_inj_iff.mp equal)
 
-private theorem matched_support (out : Result) (factor : ℝ≥0)
+theorem matched_support (out : Result) (factor : ℝ≥0)
     (same : out.reference=HostReference.compile g factor included)
     (id : Fin m) {x y : Fin n} {w : ℝ≥0}
     (inc : Incident (OriginalRows.graph (HardeningPipeline.edges es)) id x w y)

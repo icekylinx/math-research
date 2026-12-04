@@ -92,7 +92,7 @@ theorem index_present {out : Result} (batch : Batch out) (row : FullId out) :
       contradiction)
     exact folded.2 (.inr ⟨slot,List.mem_finRange _,identity⟩)
 
-private theorem indexed_request (out : Result) (positive : ∀ i, 0<(es i).cost)
+theorem indexed_request (out : Result) (positive : ∀ i, 0<(es i).cost)
     (j : Fin (ReferenceOwners.compileDetours out positive).count) :
     let r := (ReferenceOwners.compileDetours out positive).jobs.get j
     r.left=ReferenceOwnerCoverage.arm out (out.reference.edges.get r.id).left ∧

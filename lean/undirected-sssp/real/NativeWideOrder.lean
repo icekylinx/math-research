@@ -42,7 +42,7 @@ private theorem native_bounds (x : Fin n) (pos : 0<g.radius x) :
     bottom g x (g.level x)≤g.radius x ∧ g.radius x < bottom g x (g.level x)*g.factor :=
   ⟨g.lower x pos,by rw [←next_bottom]; exact g.upper x pos⟩
 
-private theorem memory_bounds (c : Copy n) (pos : 0<g.radius c.site) :
+theorem memory_bounds (c : Copy n) (pos : 0<g.radius c.site) :
     g.radius c.site < score g c*g.factor^2 ∧ score g c ≤ g.radius c.site*g.factor := by
   have f := fits_self g c
   have tight := native_bounds g c.site pos
@@ -302,7 +302,7 @@ theorem paid_order (names : LocalPlacement.NamesNear es g mac) (one : 1<g.factor
   · exact .inl s
   · exact .inr ⟨eq,a,h,rfl,rfl,List.mem_filter.mpr ⟨back,by exact test⟩⟩
 
-private theorem path_le (names : LocalPlacement.NamesNear es g mac) (one : 1<g.factor)
+theorem path_le (names : LocalPlacement.NamesNear es g mac) (one : 1<g.factor)
     {x y : Copy n} (p : Bottleneck.Path (Step g es mac admit) x y) : rank g x≤rank g y := by
   induction p with
   | nil => rfl
