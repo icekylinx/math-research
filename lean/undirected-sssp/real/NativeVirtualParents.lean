@@ -372,6 +372,14 @@ def assemble (times : Times g) (sites : List (Container g)) : Assembly g :=
   let kept := distinct sorted.1
   ⟨kept.1,run [] kept.1,sorted.2,kept.2⟩
 
+theorem assemble_order (times : Times g) (sites : List (Container g)) :
+    (assemble times sites).nodes.Pairwise (fun a b => a.enter<b.enter) :=
+  distinct_order _ (sorted_order times sites)
+
+theorem assemble_rows (times : Times g) (sites : List (Container g)) :
+    (assemble times sites).parents.rows.map Prod.fst=(assemble times sites).nodes :=
+  run_rows [] _
+
 theorem assemble_sites (times : Times g) (sites : List (Container g)) (c : Container g) :
     c ∈ (assemble times sites).nodes.map Node.old ↔ c ∈ sites := by
   simp only [assemble,List.mem_map]

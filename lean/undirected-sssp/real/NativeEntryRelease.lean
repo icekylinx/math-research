@@ -78,13 +78,13 @@ private theorem entry_history (rows : GraphRows g point) (seeds : List Nat) (job
         exact ih _ (by simpa only [NativeRootForest.run,active,ite_true] using retained) tail
     · exact ih book history opened
 
-private def EarlyReads {tree : MarkTree.Tree ℝ} (rows : GraphRows g point) (state : State A T tree) : Prop :=
+def EarlyReads {tree : MarkTree.Tree ℝ} (rows : GraphRows g point) (state : State A T tree) : Prop :=
   DirectReceipts.History rows state.book ∧
   (∀ o ∈ state.samples, o.reading.event.serial < state.book.next) ∧
   ∀ o ∈ state.samples, ∀ sender ∈ state.book.samples, sender.1.serial < o.reading.event.serial →
     ∀ i d, DirectReceipts.Written rows sender i .receipt d → RawRetirement.Covers (o.before.bank.raw i) d
 
-private theorem act_earlier {tree : MarkTree.Tree ℝ} (loc : Addressing A T tree) (rows : GraphRows g point)
+theorem act_earlier {tree : MarkTree.Tree ℝ} (loc : Addressing A T tree) (rows : GraphRows g point)
     (site : MarkTree.Site tree) (a : A) (cuts : MarkTree.Site tree → Cut ℝ) (f : Fire) (state : State A T tree)
     (before : EarlyReads rows state) :
     EarlyReads rows (NativePhysicalCalendar.act loc rows site a cuts f state) := by

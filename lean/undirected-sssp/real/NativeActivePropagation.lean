@@ -31,14 +31,14 @@ section Archive
 variable {A T V Id : Type*} [DecidableEq A] [DecidableEq T]
 variable {g : OriginalOutput.Graph V ℝ≥0 Id} {point : T → V}
 
-private def LiteralOffers (rows : GraphRows g point) {tree : MarkTree.Tree ℝ}
+def LiteralOffers (rows : GraphRows g point) {tree : MarkTree.Tree ℝ}
     (loc : Addressing A T tree) (state : State A T tree) : Prop :=
   ∀ o ∈ state.samples, ∀ batch ∈ rows.batches, ∀ physical, ExteriorWrites.FixedSource batch o.reading.event o.snapshot physical →
     ∀ row ∈ batch.rows, ∀ target scalar, RegisteredReceivers.intended physical row = some (target,scalar) →
       ProxyCalendar.emit o.reading.event target scalar
         (fun _ => o.reading.cut (loc.address (loc.ports.destination target))) ∈ state.book.offers
 
-private theorem commit (rows : GraphRows g point) {tree : MarkTree.Tree ℝ} (loc : Addressing A T tree)
+theorem commit (rows : GraphRows g point) {tree : MarkTree.Tree ℝ} (loc : Addressing A T tree)
     (site : MarkTree.Site tree) (a : A) (cuts : MarkTree.Site tree → Cut ℝ) (fire : Fire) (state : State A T tree)
     (prior : LiteralOffers rows loc state) :
     LiteralOffers rows loc (NativePhysicalCalendar.act loc rows site a cuts fire state) := by

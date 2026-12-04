@@ -1,3 +1,47 @@
+import NativeGateBlockSweep
+import NativeGateBlockFlow
+import NativeGateBlockClosure
+import NativeSubatomGateRows
+import NativeSubatomGateThreshold
+import NativeGateBlockCost
+import NativeSubatomGateGeometry
+import NativeSubatomShadowParents
+import NativeSubatomShadowLinks
+import NativeCappedFrontierFloor
+import NativeCappedExteriorFloor
+import NativeCappedTimelyReceipt
+import NativeCappedFrontierLaunch
+import NativeCappedBandFrontier
+import NativeCappedFrontierScan
+import NativeCappedFrontierFrame
+import NativeCappedFrontierFrames
+import NativeCappedFrontierDispatch
+import NativeCappedFrontierExecution
+import NativeCappedMemoryDeadlines
+import NativeCappedMetricPlaces
+import NativeCappedMetricProgram
+import NativeCappedMetricPivot
+import NativeCappedLicensedScan
+import NativeCappedLicensedFrames
+import NativeCappedMetricCache
+import NativeGraftHardPaths
+import NativeCappedScalarOrder
+import NativeCappedRouteOrder
+import NativeCappedCutSpans
+import NativeCappedOrderedSweep
+import NativeCappedCutFrames
+import NativeCappedCutExecution
+import NativeCappedMemoryChronology
+import NativeCappedMemoryEffects
+import NativeCappedMemoryDelivery
+import NativeMemoryOrdinalLookup
+import NativeMemoryIndexedParents
+import NativeMemoryAssemblyIndex
+import NativeMemoryIndexedAncestry
+import NativeMemoryAffordableIndex
+import NativeMemoryVirtualIndex
+import NativeMemoryIndexedPlacement
+import NativeMemoryIndexCost
 import NativeBranchReserves
 import NativeBranchPieceHorizons
 import NativeBranchWidthRuns
@@ -3885,3 +3929,215 @@ import Discovery
 #print axioms UndirectedSSSP.NativeMemoryPhysicalProgram.exhausted
 
 #print axioms UndirectedSSSP.NativeMemoryPhysicalProgram.samples
+
+#print axioms UndirectedSSSP.NativeGateBlockSweep.closed
+
+#print axioms UndirectedSSSP.NativeGateBlockFlow.boundary
+
+#print axioms UndirectedSSSP.NativeGateBlockFlow.offered
+
+#print axioms UndirectedSSSP.NativeGateBlockFlow.arrived
+
+#print axioms UndirectedSSSP.NativeGateBlockClosure.exact
+
+#print axioms UndirectedSSSP.NativeSubatomGateRows.sorted
+
+#print axioms UndirectedSSSP.NativeSubatomGateRows.bidirectional
+
+#print axioms UndirectedSSSP.NativeSubatomGateThreshold.run
+
+#print axioms UndirectedSSSP.NativeSubatomGateThreshold.exact
+
+#print axioms UndirectedSSSP.NativeGateBlockCost.trace
+
+#print axioms UndirectedSSSP.NativeGateBlockCost.paid
+
+#print axioms UndirectedSSSP.NativeSubatomGateGeometry.physical
+
+#print axioms UndirectedSSSP.NativeSubatomGateGeometry.pays
+
+#print axioms UndirectedSSSP.NativeSubatomShadowParents.stored
+
+#print axioms UndirectedSSSP.NativeSubatomShadowParents.arm
+
+#print axioms UndirectedSSSP.NativeSubatomShadowLinks.physical
+
+#print axioms UndirectedSSSP.NativeSubatomShadowLinks.admitted
+
+#print axioms UndirectedSSSP.NativeSubatomShadowLinks.count
+
+#print axioms UndirectedSSSP.NativeCappedFrontierFloor.step
+
+#print axioms UndirectedSSSP.NativeCappedFrontierFloor.physical
+
+#print axioms UndirectedSSSP.NativeCappedExteriorFloor.run
+
+#print axioms UndirectedSSSP.NativeCappedExteriorFloor.siblings
+
+#print axioms UndirectedSSSP.NativeCappedTimelyReceipt.leaf
+
+#print axioms UndirectedSSSP.NativeCappedTimelyReceipt.publish
+
+#print axioms UndirectedSSSP.NativeCappedFrontierLaunch.prepared
+
+#print axioms UndirectedSSSP.NativeCappedBandFrontier.paid
+
+#print axioms UndirectedSSSP.NativeCappedBandFrontier.missed
+
+#print axioms UndirectedSSSP.NativeCappedBandFrontier.next
+
+#print axioms UndirectedSSSP.NativeCappedFrontierScan.scan
+
+#print axioms UndirectedSSSP.NativeCappedFrontierFrame.piece
+
+#print axioms UndirectedSSSP.NativeCappedFrontierFrame.sweep
+
+#print axioms UndirectedSSSP.NativeCappedFrontierFrames.frames
+
+#print axioms UndirectedSSSP.NativeCappedFrontierDispatch.compiled
+
+#print axioms UndirectedSSSP.NativeCappedFrontierExecution.run
+
+#print axioms UndirectedSSSP.NativeCappedMemoryDeadlines.actual
+
+#print axioms UndirectedSSSP.NativeCappedMemoryDeadlines.received_bound
+
+#print axioms UndirectedSSSP.NativeCappedMetricPlaces.child
+
+#print axioms UndirectedSSSP.NativeCappedMetricPlaces.pairs
+
+#print axioms UndirectedSSSP.NativeCappedMetricPlaces.radius
+
+#print axioms UndirectedSSSP.NativeCappedMetricProgram.actual
+
+#print axioms UndirectedSSSP.NativeCappedMetricPivot.issued
+
+#print axioms UndirectedSSSP.NativeCappedLicensedScan.scan
+
+#print axioms UndirectedSSSP.NativeCappedLicensedFrames.frames
+
+#print axioms UndirectedSSSP.NativeCappedMetricCache.group
+
+#print axioms UndirectedSSSP.NativeCappedMetricCache.first
+
+#print axioms UndirectedSSSP.NativeCappedMetricCache.child
+
+#print axioms UndirectedSSSP.NativeGraftHardPaths.path_exact
+
+#print axioms UndirectedSSSP.NativeCappedScalarOrder.deadline
+
+#print axioms UndirectedSSSP.NativeCappedScalarOrder.writer_before
+
+#print axioms UndirectedSSSP.NativeCappedRouteOrder.physical
+
+#print axioms UndirectedSSSP.NativeCappedRouteOrder.cut
+
+#print axioms UndirectedSSSP.NativeCappedCutSpans.order
+
+#print axioms UndirectedSSSP.NativeCappedCutSpans.parent
+
+#print axioms UndirectedSSSP.NativeCappedCutSpans.spatial
+
+#print axioms UndirectedSSSP.NativeCappedCutSpans.time
+
+#print axioms UndirectedSSSP.NativeCappedOrderedSweep.scan
+
+#print axioms UndirectedSSSP.NativeCappedOrderedSweep.sweep
+
+#print axioms UndirectedSSSP.NativeCappedCutFrames.ordinal
+
+#print axioms UndirectedSSSP.NativeCappedCutFrames.frames
+
+#print axioms UndirectedSSSP.NativeCappedCutExecution.begun
+
+#print axioms UndirectedSSSP.NativeCappedMemoryChronology.spans
+
+#print axioms UndirectedSSSP.NativeCappedMemoryChronology.order
+
+#print axioms UndirectedSSSP.NativeCappedMemoryChronology.deadline
+
+#print axioms UndirectedSSSP.NativeCappedMemoryChronology.writer_before
+
+#print axioms UndirectedSSSP.NativeCappedMemoryEffects.actual
+
+#print axioms UndirectedSSSP.NativeCappedMemoryDelivery.scalar
+
+#print axioms UndirectedSSSP.NativeCappedMemoryDelivery.exterior
+
+#print axioms UndirectedSSSP.NativeMemoryOrdinalLookup.size
+
+#print axioms UndirectedSSSP.NativeMemoryOrdinalLookup.comparisons
+
+#print axioms UndirectedSSSP.NativeMemoryOrdinalLookup.found
+
+#print axioms UndirectedSSSP.NativeMemoryOrdinalLookup.work
+
+#print axioms UndirectedSSSP.NativeMemoryIndexedParents.root
+
+#print axioms UndirectedSSSP.NativeMemoryIndexedParents.parent
+
+#print axioms UndirectedSSSP.NativeMemoryIndexedParents.each
+
+#print axioms UndirectedSSSP.NativeMemoryIndexedParents.work
+
+#print axioms UndirectedSSSP.NativeMemoryAssemblyIndex.strict
+
+#print axioms UndirectedSSSP.NativeMemoryAssemblyIndex.correct
+
+#print axioms UndirectedSSSP.NativeMemoryAssemblyIndex.locate
+
+#print axioms UndirectedSSSP.NativeMemoryAssemblyIndex.before
+
+#print axioms UndirectedSSSP.NativeMemoryAssemblyIndex.work
+
+#print axioms UndirectedSSSP.NativeMemoryIndexedAncestry.injective
+
+#print axioms UndirectedSSSP.NativeMemoryIndexedAncestry.step
+
+#print axioms UndirectedSSSP.NativeMemoryIndexedAncestry.edge
+
+#print axioms UndirectedSSSP.NativeMemoryIndexedAncestry.iterates
+
+#print axioms UndirectedSSSP.NativeMemoryIndexedAncestry.lift
+
+#print axioms UndirectedSSSP.NativeMemoryIndexedAncestry.ancestry
+
+#print axioms UndirectedSSSP.NativeMemoryAffordableIndex.widths
+
+#print axioms UndirectedSSSP.NativeMemoryAffordableIndex.comparisons
+
+#print axioms UndirectedSSSP.NativeMemoryAffordableIndex.selected
+
+#print axioms UndirectedSSSP.NativeMemoryVirtualIndex.leaf
+
+#print axioms UndirectedSSSP.NativeMemoryVirtualIndex.located
+
+#print axioms UndirectedSSSP.NativeMemoryVirtualIndex.recovered
+
+#print axioms UndirectedSSSP.NativeMemoryVirtualIndex.highest
+
+#print axioms UndirectedSSSP.NativeMemoryVirtualIndex.comparisons
+
+#print axioms UndirectedSSSP.NativeMemoryIndexedPlacement.named
+
+#print axioms UndirectedSSSP.NativeMemoryIndexedPlacement.holds
+
+#print axioms UndirectedSSSP.NativeMemoryIndexedPlacement.comparisons
+
+#print axioms UndirectedSSSP.NativeMemoryIndexedPlacement.physical
+
+#print axioms UndirectedSSSP.NativeMemoryIndexCost.preparation
+
+#print axioms UndirectedSSSP.NativeMemoryIndexCost.queries
+
+#print axioms UndirectedSSSP.NativeMemoryIndexCost.payload
+
+#print axioms UndirectedSSSP.NativeMemoryIndexCost.levels
+
+#print axioms UndirectedSSSP.NativeVirtualParents.assemble_order
+
+#print axioms UndirectedSSSP.NativeVirtualParents.assemble_rows
+
+#print axioms UndirectedSSSP.NativeActivePropagation.commit
+
+#print axioms UndirectedSSSP.NativeEntryRelease.act_earlier
