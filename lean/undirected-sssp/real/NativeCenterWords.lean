@@ -62,7 +62,8 @@ theorem activeMask_exact (rows : List (Occurrence g ports factor)) (i : Fin q) :
   simp [read]
 
 def active (rows : List (Occurrence g ports factor)) : List (Fin q) :=
-  (List.finRange q).filter fun i => (activeMask rows).get i
+  let mask := activeMask rows
+  (List.finRange q).filter mask.get
 
 theorem active_exact (rows : List (Occurrence g ports factor)) (i : Fin q) :
     i ∈ active rows ↔ ∃ e ∈ rows, i=e.fromPort ∨ i=e.toPort := by
@@ -102,7 +103,7 @@ theorem numbered_incidence (one : 1 ≤ K) (ε : ℝ) (rate : ℝ≥0) (rows : L
       (number (center rows[i].toPort)) := by
   refine ⟨_,rfl,rfl,Or.inl ⟨?_,?_⟩⟩ <;> rw [get_row]
 
-private theorem segment (one : 1≤K) (ε : ℝ) (factor rate : ℝ≥0)
+theorem segment (one : 1≤K) (ε : ℝ) (factor rate : ℝ≥0)
     (rows : List (Occurrence g ports factor)) (stubs : List (Defining g ports K))
     (dist : Fin n → ℝ≥0) (v : Nat → Fin q) (ids : Nat → Fin rows.length) (N : Nat)
     (occurs : ∀ i < N, (rows[ids i]).fromPort = v i ∧ (rows[ids i]).toPort = v (i+1) ∧

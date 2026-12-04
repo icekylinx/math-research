@@ -1,3 +1,34 @@
+import NativeShadowRun
+import NativeVariableRun
+import NativeVariablePhases
+import NativeLocalSelected
+import NativeAtomPhases
+import NativeCenterLegs
+import NativeAtomCeilings
+import NativeAtomCapIndex
+import NativeVariableGates
+import NativeForestLinkCuts
+import NativeUnitEncoding
+import NativeSharedPlanning
+import NativeCenterMask
+import NativeColdAdmission
+import NativePlanningDetours
+import NativePlanningRoutes
+import NativePlanningDepths
+import NativeDistortedBank
+import NativeLocalModes
+import NativeDistortionScale
+import NativeUnitLabels
+import NativePhysicalSubsequence
+import NativeOuterUnits
+import NativeColdRanks
+import NativeColdFrontier
+import NativeColdRegistration
+import NativeColdGeometry
+import NativeColdValidity
+import NativeColdArchive
+import NativeScaleDivergence
+import NativeOuterMetric
 import NativeColdPreserve
 import NativeAtomClock
 import NativeAtomSnapshot
@@ -2517,3 +2548,103 @@ import Discovery
 #print axioms UndirectedSSSP.NativeColdPreserve.scanned
 #print axioms UndirectedSSSP.NativeColdPreserve.swept
 #print axioms UndirectedSSSP.NativeColdPreserve.frames
+#print axioms UndirectedSSSP.NativeOuterMetric.physical
+#print axioms UndirectedSSSP.NativeOuterMetric.metric
+#print axioms UndirectedSSSP.NativeOuterMetric.short
+#print axioms UndirectedSSSP.NativeOuterMetric.bracket
+#print axioms UndirectedSSSP.NativeScaleDivergence.raw
+#print axioms UndirectedSSSP.NativeScaleDivergence.calibrated
+#print axioms UndirectedSSSP.NativeScaleDivergence.boundary
+#print axioms UndirectedSSSP.NativeScaleDivergence.equal_unit
+#print axioms UndirectedSSSP.NativeColdArchive.initial
+#print axioms UndirectedSSSP.NativeColdArchive.acted
+#print axioms UndirectedSSSP.NativeColdValidity.pivot
+#print axioms UndirectedSSSP.NativeColdValidity.leaf
+#print axioms UndirectedSSSP.NativeColdValidity.run
+#print axioms UndirectedSSSP.NativeColdValidity.begun
+#print axioms UndirectedSSSP.NativeColdGeometry.build
+#print axioms UndirectedSSSP.NativeColdGeometry.measured
+#print axioms UndirectedSSSP.NativeColdGeometry.physical
+#print axioms UndirectedSSSP.NativeColdRegistration.registered
+#print axioms UndirectedSSSP.NativeColdFrontier.children
+#print axioms UndirectedSSSP.NativeColdFrontier.suffix
+#print axioms UndirectedSSSP.NativeColdFrontier.size
+#print axioms UndirectedSSSP.NativeColdRanks.direct
+#print axioms UndirectedSSSP.NativeColdRanks.unique
+#print axioms UndirectedSSSP.NativeOuterUnits.metric
+#print axioms UndirectedSSSP.NativeOuterUnits.short
+#print axioms UndirectedSSSP.NativeOuterUnits.bank
+#print axioms UndirectedSSSP.NativeOuterUnits.normalized
+#print axioms UndirectedSSSP.NativePhysicalSubsequence.quote_exact
+#print axioms UndirectedSSSP.NativePhysicalSubsequence.budget
+#print axioms UndirectedSSSP.NativeUnitLabels.post
+#print axioms UndirectedSSSP.NativeUnitLabels.slots
+#print axioms UndirectedSSSP.NativeUnitLabels.ordered
+#print axioms UndirectedSSSP.NativeUnitLabels.equal_iff
+#print axioms UndirectedSSSP.NativeDistortionScale.spec
+#print axioms UndirectedSSSP.NativeLocalModes.large
+#print axioms UndirectedSSSP.NativeLocalModes.finite_bits
+#print axioms UndirectedSSSP.NativeLocalModes.base_comparisons
+#print axioms UndirectedSSSP.NativeLocalModes.ordinary_scale
+#print axioms UndirectedSSSP.NativeDistortedBank.numbered
+#print axioms UndirectedSSSP.NativeDistortedBank.actual
+#print axioms UndirectedSSSP.NativeDistortedBank.size
+#print axioms UndirectedSSSP.NativeDistortedBank.work
+#print axioms UndirectedSSSP.NativePlanningDepths.read
+#print axioms UndirectedSSSP.NativePlanningDepths.visits
+#print axioms UndirectedSSSP.NativePlanningRoutes.arm
+#print axioms UndirectedSSSP.NativePlanningRoutes.detour
+#print axioms UndirectedSSSP.NativePlanningDetours.exact_test
+#print axioms UndirectedSSSP.NativePlanningDetours.route
+#print axioms UndirectedSSSP.NativePlanningDetours.survives
+#print axioms UndirectedSSSP.NativePlanningDetours.setup
+#print axioms UndirectedSSSP.NativeColdAdmission.attained
+#print axioms UndirectedSSSP.NativeColdAdmission.admits
+#print axioms UndirectedSSSP.NativeColdAdmission.exact
+#print axioms UndirectedSSSP.NativeCenterMask.bitmap
+#print axioms UndirectedSSSP.NativeCenterMask.connected
+#print axioms UndirectedSSSP.NativeCenterMask.stubs
+#print axioms UndirectedSSSP.NativeCenterMask.centers
+#print axioms UndirectedSSSP.NativeCenterMask.entered
+#print axioms UndirectedSSSP.NativeCenterMask.mask
+#print axioms UndirectedSSSP.NativeSharedPlanning.prepare
+#print axioms UndirectedSSSP.NativeSharedPlanning.occurrence
+#print axioms UndirectedSSSP.NativeSharedPlanning.route_volume
+#print axioms UndirectedSSSP.NativeUnitEncoding.forest_exact
+#print axioms UndirectedSSSP.NativeUnitEncoding.forest_volume
+#print axioms UndirectedSSSP.NativeForestLinkCuts.exact
+#print axioms UndirectedSSSP.NativeVariableGates.common
+#print axioms UndirectedSSSP.NativeVariableGates.below
+#print axioms UndirectedSSSP.NativeVariableGates.singleton
+#print axioms UndirectedSSSP.NativeAtomCapIndex.Compiled.gate_exact
+#print axioms UndirectedSSSP.NativeAtomCapIndex.Compiled.actual
+#print axioms UndirectedSSSP.NativeAtomCapIndex.Compiled.rounded
+#print axioms UndirectedSSSP.NativeAtomCapIndex.Compiled.positive
+#print axioms UndirectedSSSP.NativeAtomCapIndex.Compiled.scaled
+#print axioms UndirectedSSSP.NativeAtomCeilings.positive
+#print axioms UndirectedSSSP.NativeAtomCeilings.row
+#print axioms UndirectedSSSP.NativeAtomCeilings.stub
+#print axioms UndirectedSSSP.NativeAtomCeilings.all_short
+#print axioms UndirectedSSSP.NativeAtomCeilings.shoulder_paid
+#print axioms UndirectedSSSP.NativeAtomCeilings.plan
+#print axioms UndirectedSSSP.NativeCenterLegs.numbered
+#print axioms UndirectedSSSP.NativeCenterLegs.padded
+#print axioms UndirectedSSSP.NativeCenterLegs.link
+#print axioms UndirectedSSSP.NativeAtomPhases.plan
+#print axioms UndirectedSSSP.NativeAtomPhases.restricted
+#print axioms UndirectedSSSP.NativeLocalSelected.original
+#print axioms UndirectedSSSP.NativeLocalSelected.stored
+#print axioms UndirectedSSSP.NativeLocalSelected.all
+#print axioms UndirectedSSSP.NativeLocalSelected.bounded
+#print axioms UndirectedSSSP.NativeVariablePhases.operation
+#print axioms UndirectedSSSP.NativeVariablePhases.defining
+#print axioms UndirectedSSSP.NativeVariablePhases.stubs
+#print axioms UndirectedSSSP.NativeVariablePhases.plan
+#print axioms UndirectedSSSP.NativeVariablePhases.legs
+#print axioms UndirectedSSSP.NativeVariableRun.gates_at
+#print axioms UndirectedSSSP.NativeVariableRun.retained_exact
+#print axioms UndirectedSSSP.NativeVariableRun.exact
+#print axioms UndirectedSSSP.NativeVariableRun.valid
+#print axioms UndirectedSSSP.NativeShadowRun.key_exact
+#print axioms UndirectedSSSP.NativeShadowRun.shadow_exact
+#print axioms UndirectedSSSP.NativeShadowRun.exact

@@ -1,5 +1,6 @@
 import NativeVariableCertificates
 import NativeAtomAssembly
+import NativeVariableRun
 
 /-! Compile all genuine variable-gate atoms using one shared leaf
 directory and one sparse occurrence partition. Runtime local blocks and
@@ -40,10 +41,10 @@ structure Prepared where
   partition : rows=NativeAtomRouting.batches directory Occurrence.fromPort (occurrences q)
 
 def prepare : Prepared q front back :=
-  let state := NativeVariableAtoms.state q front back
+  let state := NativeVariableRun.build q front back
   let directory := NativeLeafBlocks.build state
   let rows := NativeAtomRouting.batches directory Occurrence.fromPort (occurrences q)
-  ⟨state,rfl,NativeMergeHierarchy.build_valid _,directory,rows,rfl⟩
+  ⟨state,NativeVariableRun.exact q front back,NativeVariableRun.valid q front back,directory,rows,rfl⟩
 
 structure Local (t : Node q) where
   block : Block (4*(8*N))
