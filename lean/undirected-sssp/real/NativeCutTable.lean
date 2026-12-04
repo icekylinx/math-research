@@ -20,8 +20,9 @@ variable {g : MarkTree.Tree ℝ}
 structure Face where
   earlier : Cut ℝ
   later : Cut ℝ
+  nominal : ℝ
 
-def fromCell (cell : Slice ℝ) : Face := ⟨cell.rightCut,lowerCut cell.lower⟩
+def fromCell (cell : Slice ℝ) : Face := ⟨cell.rightCut,lowerCut cell.lower,cell.nominal⟩
 
 def read (data : Array Face) (index owner ticket : Nat) : Option (Cut ℝ) :=
   data[index]?.map fun f => if ticket ≤ owner then f.earlier else f.later
@@ -43,7 +44,7 @@ def enter (data : Array Face) (start : Nat) (left : Width l) (cell : Slice ℝ) 
   data.setIfInBounds (start+extent left+1) (fromCell cell)
 
 def leaf (data : Array Face) (address : Nat) (cut : Cut ℝ) : Array Face :=
-  data.setIfInBounds address ⟨cut,cut⟩
+  data.setIfInBounds address ⟨cut,cut,cut.endpoint⟩
 
 /-- Replay only the writes belonging to the active path. The live evaluator can
 make each such write on entry and keep it during all contained callbacks. -/
@@ -86,7 +87,7 @@ theorem outside (path : Path g) (start : Nat) (data : Array Face) (i : Nat)
 
 private theorem lookup_other (data : Array Face) (start : Nat) (owner ticket : Nat) (a b : Cut ℝ)
     (within : start < data.size) :
-    read (data.setIfInBounds start ⟨a,b⟩) start owner ticket = some (if ticket≤owner then a else b) := by
+    read (data.setIfInBounds start ⟨a,b,a.endpoint⟩) start owner ticket = some (if ticket≤owner then a else b) := by
   simp [read,Array.getElem?_setIfInBounds_self_of_lt within]
 
 /-- A physical read of the LCA slot after entering the observed path equals the

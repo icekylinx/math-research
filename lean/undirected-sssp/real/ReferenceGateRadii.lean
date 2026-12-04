@@ -71,7 +71,7 @@ private theorem cut_prices (out : Result) {cut} (emitted : cut∈ReferenceCorrid
     exact fun _ h => of_decide_eq_true (List.mem_filter.mp h).2
   exact ⟨paid p left,paid q right⟩
 
-private theorem named (out : Result) {i : EdgeId out} (found : i∈selected out) : i∈out.tree.tree.ids := by
+theorem named (out : Result) {i : EdgeId out} (found : i∈selected out) : i∈out.tree.tree.ids := by
   by_contra absent
   obtain ⟨part⟩ := ReferenceOwnerSeparation.fundamental (tagged out) (selected out)
     (fun j h => (ReferenceMarkedForest.union_fixed out.first out.connected j).mp h) found
@@ -97,27 +97,28 @@ private theorem uncut_tag (out : Result) {x y : Host out} {cap : ℝ≥0} {ids :
       (by simpa [max_eq_left high.le] using f)
     simp only [tag,ite_eq_right costly,tie,eq]
 
+theorem tree_step (out : Result) {x y : Host out} {cap : ℝ≥0} {d : Dart (HostReferencePairs.representatives out.reference.edges).length}
+    (found : d.1∈selected out) (pays : ((red out).get d.1).weight≤cap)
+    (fromX : tail (tagged out) d=x) (toY : head (tagged out) d=y) : tag out cap x=tag out cap y := by
+  subst x y
+  by_cases blocked : d.1∈ReferenceOwners.cutIds out
+  · obtain ⟨c,emitted,key⟩ := List.mem_map.mp blocked
+    have bounds := cut_prices out emitted
+    have bound : ReferenceCorridors.price out c.edge≤cap := by
+      change ((red out).get c.edge.1).weight≤cap
+      rwa [key]
+    have a := bounds.1.trans bound
+    have b := bounds.2.trans bound
+    cases l : c.edge.2 <;> cases r : d.2 <;>
+      simp [tail,head,l,key] at a b <;> simp [tag,tail,head,r,a,b]
+  · have mem := (ReferenceOwners.uncut_iff out d.1).mpr ⟨named out found,blocked⟩
+    apply uncut_tag out (ids:=[d.1]) (fun j hj => List.mem_singleton.mp hj ▸ mem)
+      (fun j h => List.mem_singleton.mp h ▸ pays)
+    exact .cons ⟨d,List.mem_singleton_self _,rfl,rfl⟩ (.nil _)
+
 theorem full (out : Result) (i : FullId out) {cap : ℝ≥0} (cheap : (out.reference.edges.get i).weight≤cap) :
     tag out cap (out.reference.edges.get i).left = tag out cap (out.reference.edges.get i).right := by
   have path := ReferenceMarkedForest.full_reference_bottleneck out.reference.edges out.first out.connected i
-  have step {x y : Host out} {d : Dart (HostReferencePairs.representatives out.reference.edges).length}
-      (found : d.1∈selected out) (pays : ((red out).get d.1).weight≤cap)
-      (fromX : tail (tagged out) d=x) (toY : head (tagged out) d=y) : tag out cap x=tag out cap y := by
-    subst x y
-    by_cases blocked : d.1∈ReferenceOwners.cutIds out
-    · obtain ⟨c,emitted,key⟩ := List.mem_map.mp blocked
-      have bounds := cut_prices out emitted
-      have bound : ReferenceCorridors.price out c.edge≤cap := by
-        change ((red out).get c.edge.1).weight≤cap
-        rwa [key]
-      have a := bounds.1.trans bound
-      have b := bounds.2.trans bound
-      cases l : c.edge.2 <;> cases r : d.2 <;>
-        simp [tail,head,l,key] at a b <;> simp [tag,tail,head,r,a,b]
-    · have mem := (ReferenceOwners.uncut_iff out d.1).mpr ⟨named out found,blocked⟩
-      apply uncut_tag out (ids:=[d.1]) (fun j hj => List.mem_singleton.mp hj ▸ mem)
-        (fun j h => List.mem_singleton.mp h ▸ pays)
-      exact .cons ⟨d,List.mem_singleton_self _,rfl,rfl⟩ (.nil _)
   have go {x y : Host out} (p : MSTCutReplacement.Reach (tagged out)
       ((selected out).toFinset.filter (fun j => ((red out).get j).weight≤(out.reference.edges.get i).weight)) x y) :
       tag out cap x=tag out cap y := by
@@ -126,7 +127,7 @@ theorem full (out : Result) (i : FullId out) {cap : ℝ≥0} (cheap : (out.refer
     | cons a _ ih =>
       obtain ⟨d,member,x,y⟩ := a
       obtain ⟨kept,small⟩ := Finset.mem_filter.mp member
-      exact (step (List.mem_toFinset.mp kept) (small.trans cheap) x y).trans ih
+      exact (tree_step out (List.mem_toFinset.mp kept) (small.trans cheap) x y).trans ih
   exact go path
 
 theorem changed {out : Result} {x y : Host out} {cap : ℝ≥0}

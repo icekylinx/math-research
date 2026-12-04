@@ -207,13 +207,13 @@ private theorem unique_bracket (gs : List (List V)) (nd : gs.flatten.Nodup) {A B
 
 /-- Any undirected walk remaining after additional marks are inserted lies
 inside a single strict postorder component. -/
-theorem component [DecidableEq V] (t : Forest (V×Bool)) (small : Small k t)
+theorem component_group [DecidableEq V] (t : Forest (V×Bool))
     (nd : (labels Prod.fst t).Nodup) (extra : V→Prop) (x : V)
     (present : x∈labels Prod.fst t) (clear : x∉flags t) :
-    ∃G : List V,G.length<k ∧ ∀y,ReflTransGen (fun a b =>
+    ∃G∈groups t, ∀y,ReflTransGen (fun a b =>
       edge Prod.fst t a b ∧ a∉flags t ∧ b∉flags t ∧ extra a ∧ extra b) x y → y∈G := by
   obtain ⟨G,mem,gx⟩ := cover t present clear
-  refine ⟨G,size_groups t small _ mem,?_⟩
+  refine ⟨G,mem,?_⟩
   intro y walk
   induction walk with
   | refl => exact gx
@@ -221,5 +221,15 @@ theorem component [DecidableEq V] (t : Forest (V×Bool)) (small : Small k t)
     obtain ⟨H,hit,ha,hb⟩ := edge_group t step.1 step.2.1 step.2.2.1
     have eq := unique_bracket (groups t) (unique_groups t nd) mem hit ih ha
     exact eq ▸ hb
+
+/-- Any undirected walk remaining after additional marks are inserted lies
+inside a single strict postorder component. -/
+theorem component [DecidableEq V] (t : Forest (V×Bool)) (small : Small k t)
+    (nd : (labels Prod.fst t).Nodup) (extra : V→Prop) (x : V)
+    (present : x∈labels Prod.fst t) (clear : x∉flags t) :
+    ∃G : List V,G.length<k ∧ ∀y,ReflTransGen (fun a b =>
+      edge Prod.fst t a b ∧ a∉flags t ∧ b∉flags t ∧ extra a ∧ extra b) x y → y∈G := by
+  obtain ⟨G,mem,inside⟩ := component_group t nd extra x present clear
+  exact ⟨G,size_groups t small _ mem,inside⟩
 
 end UndirectedSSSP.PostorderMarks

@@ -110,23 +110,33 @@ private theorem leaf_local (base : Nat) (data : Array Face) (cut : Cut ℝ) : Lo
   apply Array.getElem?_setIfInBounds_ne
   omega
 
+/-- Each active branching ancestor retains its complete current entry in its
+static middle slot, including the nominal value used for a warm correction. -/
+def Frames : {g : MarkTree.Tree ℝ} → NativeCutPatches.Path g → Nat → Array Face → Prop
+  | _,.leaf _ _,_,_ => True
+  | _,.left cell lw _ child,base,data =>
+    data[base+extent lw+1]?=some (NativeCutTable.fromCell cell) ∧ Frames child (base+1) data
+  | _,.right cell lw _ child,base,data =>
+    data[base+extent lw+1]?=some (NativeCutTable.fromCell cell) ∧ Frames child (base+extent lw+2) data
+
 /-- The callback can issue any number of leaf-offset queries against this one array. -/
 structure Located {g : MarkTree.Tree ℝ} (base : Nat) (old : Array Face) (s : Snapshot) (v : Visit g) : Prop where
   event : s.event=v.event
   address : s.address=base+offset v.path.site
   locality : Local base (size g) old s.data
   cuts : ∀ t : Site g, NativeCutTable.read s.data (base+slot v.path.site t) (offset v.path.site) (offset t) = some (v.path.cuts t)
+  frames : Frames v.path base s.data
 
 private theorem Located.before {g : MarkTree.Tree ℝ} {base : Nat} {old mid : Array Face} {s : Snapshot} {v : Visit g}
     (loc : Located base mid s v) (early : Local base (size g) old mid) : Located base old s v :=
-  ⟨loc.event,loc.address,early.trans loc.locality,loc.cuts⟩
+  ⟨loc.event,loc.address,early.trans loc.locality,loc.cuts,loc.frames⟩
 
 private theorem Located.left {l r : MarkTree.Tree ℝ} {base : Nat} {old mid : Array Face} {s : Snapshot}
     {v : Visit l} (lw : Width l) (rw : Width r) (cell : Slice ℝ) (loc : Located (base+1) mid s v)
     (previous : Local base (size (.join l cell.width r)) old mid)
     (written : mid[base+size l+1]?=some (NativeCutTable.fromCell cell)) :
     Located base old s (Visit.left cell lw rw v) := by
-  refine ⟨loc.event,?_,previous.trans (loc.locality.widen (by omega) (by simp only [size]; omega)),?_⟩
+  refine ⟨loc.event,?_,previous.trans (loc.locality.widen (by omega) (by simp only [size]; omega)),?_,?_⟩
   · simpa only [Visit.left,NativeCutPatches.Path.site,offset,Nat.add_assoc] using loc.address
   · intro t
     cases t with
@@ -141,6 +151,9 @@ private theorem Located.left {l r : MarkTree.Tree ℝ} {base : Nat} {old mid : A
         NativeCalendarCoverage.View.left,NativeCalendarCoverage.View.identity,PhysicalBusiness.leftView,id_eq]
       rw [show base+(size l+1) = base+size l+1 by omega,untouched,written]
       rfl
+  · refine ⟨?_,loc.frames⟩
+    rw [NativeCutTable.extent_exact]
+    exact (loc.locality.outside _ (.inr (by omega))).trans written
 
 private theorem Located.right {l r : MarkTree.Tree ℝ} {base : Nat} {old mid : Array Face} {s : Snapshot}
     {v : Visit r} (lw : Width l) (rw : Width r) (cell : Slice ℝ) (loc : Located (base+extent lw+2) mid s v)
@@ -148,7 +161,7 @@ private theorem Located.right {l r : MarkTree.Tree ℝ} {base : Nat} {old mid : 
     (written : mid[base+size l+1]?=some (NativeCutTable.fromCell cell)) :
     Located base old s (Visit.right cell lw rw v) := by
   have width := NativeCutTable.extent_exact lw
-  refine ⟨loc.event,?_,previous.trans (loc.locality.widen (by omega) (by simp only [size]; omega)),?_⟩
+  refine ⟨loc.event,?_,previous.trans (loc.locality.widen (by omega) (by simp only [size]; omega)),?_,?_⟩
   · simpa only [Visit.right,NativeCutPatches.Path.site,offset,width,Nat.add_assoc] using loc.address
   · intro t
     cases t with
@@ -163,6 +176,9 @@ private theorem Located.right {l r : MarkTree.Tree ℝ} {base : Nat} {old mid : 
       simpa only [Visit.right,NativeCutPatches.Path.site,slot,offset,NativeCutPatches.Path.cuts,
         NativeCalendarCoverage.View.right,NativeCalendarCoverage.View.identity,PhysicalBusiness.rightView,
         id_eq,NativeCutTable.read,Nat.add_le_add_iff_left,width,Nat.add_assoc] using loc.cuts t
+  · refine ⟨?_,loc.frames⟩
+    rw [width]
+    exact (loc.locality.outside _ (.inl (by omega))).trans written
 
 def Emits (observe : Snapshot → A) (base : Nat) (old : Array Face) (a : A) (v : Visit g) : Prop :=
   ∃ s, a=observe s ∧ Located base old s v
@@ -195,7 +211,7 @@ theorem correct {σ A : Type*} (observe : Snapshot → A) {g : MarkTree.Tree ℝ
       · simp only [run,NativeCutPatches.run,ask,live,↓reduceIte,Output.values,Output.one]
         let issued := {f with serial := serial}
         let snap : Snapshot := ⟨issued,base,leaf data base hi⟩
-        refine ⟨by trivial,by trivial,leaf_local base data hi,.cons ⟨snap,rfl,⟨rfl,by simp [snap,offset,NativeCutPatches.Path.site],?_,?_⟩⟩ .nil⟩
+        refine ⟨by trivial,by trivial,leaf_local base data hi,.cons ⟨snap,rfl,⟨rfl,by simp [snap,offset,NativeCutPatches.Path.site],?_,?_,trivial⟩⟩ .nil⟩
         · exact leaf_local base data hi
         · intro t
           cases t
