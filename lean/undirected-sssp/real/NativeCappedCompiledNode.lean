@@ -1,4 +1,4 @@
-import NativeCappedCompiledDirectory
+import NativeCappedTemporalLayout
 import NativeCappedPrepared
 
 /-! Successful execution of the actual recursive constructor produces
@@ -47,20 +47,21 @@ local notation "lookup" => NativeColdGeometry.read slots.names
 local notation "bank" => NativeColdOffsets.build h n whole
 
 include uniq positive in
-theorem node (k : Nat) {t : Tree} (head : Head A t) (scope : Range h) {p : Option ℝ} {id lo : Nat}
+theorem built (k : Nat) {t : Tree} (head : Head A t) (scope : Range h) {p : Option ℝ} {id lo : Nat}
     (valid : Valid lookup reserve id lo (head.view (p:=p))) (ok : Ready lookup fallback spare paths table (head.view (p:=p)))
     (place : In whole (cell head)) (depth : size t≤k) (ids : id+size t≤n) (bounds : Holds scope head.segment)
     (name : Site t → Option A) (num : Numbered lookup lo name) :
-    ∃code,NativeColdBuild.node table bank k head scope=some code ∧ Nonempty (Shape slots (bank).leaders k code name) := by
+    ∃code,NativeColdBuild.node table bank k head scope=some code ∧ Nonempty (Shape slots (bank).leaders k code name) ∧
+      (NativeCappedScopedRanks.Scoped slots scope head.segment → NativeCappedTemporalLayout.Layout slots k code name) := by
   classical
   induction k generalizing t p id lo scope with
   | zero =>
     cases head with
-    | real => exact ⟨_,rfl,⟨⟨trivial⟩⟩⟩
+    | real => exact ⟨_,rfl,⟨⟨trivial⟩⟩,fun _ => trivial⟩
     | clock => simp [size] at depth
   | succ k ih =>
     cases head with
-    | real => exact ⟨_,rfl,⟨⟨trivial⟩⟩⟩
+    | real => exact ⟨_,rfl,⟨⟨trivial⟩⟩,fun _ => trivial⟩
     | @clock l r w pos rad j band left right =>
       have form : j=id := valid.1
       have good := NativeColdRanks.direct left right valid.2.2.2.2.1 valid.2.2.2.2.2
@@ -92,7 +93,9 @@ theorem node (k : Nat) {t : Tree} (head : Head A t) (scope : Range h) {p : Optio
           valid.2.2.2.2.1 valid.2.2.2.2.2 (xs.get i) (members i)
         have child (i : Fin (tail.length+1)) :
             ∃code,NativeColdBuild.node table bank k (xs.get i).head (bands.row i)=some code ∧
-              Nonempty (Shape slots (bank).leaders k code (name ∘ embed (xs.get i).route)) := by
+              Nonempty (Shape slots (bank).leaders k code (name ∘ embed (xs.get i).route)) ∧
+              (NativeCappedScopedRanks.Scoped slots (bands.row i) (xs.get i).head.segment →
+                NativeCappedTemporalLayout.Layout slots k code (name ∘ embed (xs.get i).route)) := by
           obtain ⟨u,v,high⟩ := origin i
           obtain ⟨sub,smaller⟩ := NativeCappedSubtrees.direct lookup fallback spare paths table reserve pos rad j band left right
             (parent:=p) valid ok (xs.get i) (members i)
@@ -132,7 +135,7 @@ theorem node (k : Nat) {t : Tree} (head : Head A t) (scope : Range h) {p : Optio
         let directory := NativeCappedCompiledDirectory.directory whole xs sites n bounds_
         let group : Group G pts h (Program G pts h k) t := ⟨w,pos,rad,tail.length,scope,paths_.paths,directory,
           fun i => (xs.get i).tree,fun i => (xs.get i).route,codes⟩
-        refine ⟨Sum.inr group,?_,?_⟩
+        refine ⟨Sum.inr group,?_,?_,?_⟩
         · simp only [NativeColdBuild.node,readStop,cs]
           change (do
             let gaps ← Packet.get table j (xs.map (fun x => x.head.id))
@@ -142,9 +145,36 @@ theorem node (k : Nat) {t : Tree} (head : Head A t) (scope : Range h) {p : Optio
               Group G pts h (Program G pts h k) t)) : Option (Program G pts h (k+1) t))=some (.inr group)
           simp only [checked,all,bind,Option.bind_some];rw [one];rfl
         · let located := NativeCappedCompiledDirectory.places slots whole uniq xs sites origin roster scope fits fit n bounds_ indexed
-          refine ⟨⟨⟨bands,located,(show 0≤rad by rw [valid.2.1];exact positive id),?_,?_,?_⟩,fun i => Classical.choice (Classical.choose_spec (child i)).2⟩⟩
+          refine ⟨⟨⟨bands,located,(show 0≤rad by rw [valid.2.1];exact positive id),?_,?_,?_⟩,fun i => Classical.choice (Classical.choose_spec (child i)).2.1⟩⟩
           · exact NativeCappedCompiledDirectory.named slots whole uniq xs sites origin roster scope fits fit n bounds_ indexed name num
           · exact NativeCappedOwnedRanks.separate slots xs lo name num origin roster
           · exact NativeCappedOwnedRanks.cover slots xs lo name num origin roster
+        · intro scopeOK
+          have scopedChild (i : Fin (tail.length+1)) := NativeCappedScopedRanks.next slots xs roster fit scope fits scopeOK i
+          refine ⟨⟨?_,?_,?_,?_⟩,fun i => (Classical.choose_spec (child i)).2.2 (scopedChild i)⟩
+          · intro x a included named
+            obtain ⟨i,selected,inside,_⟩ := NativeCappedScopedRanks.child slots xs roster fit scope fits scopeOK whole uniq sites n
+              bounds_ indexed origin x a included named
+            exact ⟨i,selected,inside⟩
+          · intro i a
+            change Own (name ∘ embed (xs.get i).route) a ↔ ∃x,NativeColdIntervals.Includes (bounds_.get i) x ∧ slots.names.get x=some a
+            rw [indexed]
+            exact NativeCappedTemporalLayout.member slots xs lo name num origin i (bands.row i) (scopedChild i) a
+          · intro i
+            have eq : paths_.paths.anchor.get i=NativePhysicalPackets.anchor lookup fallback (xs.get i).head :=
+              NativePhysicalPackets.original lookup fallback spare paths hd tail i
+            change Own (name ∘ embed (xs.get i).route) (paths_.paths.anchor.get i)
+            rw [eq];exact NativeCappedTemporalLayout.anchor slots xs lo name num origin roster i fallback
+          · exact NativeCappedTemporalLayout.ordered slots xs lo name num origin roster
+
+include uniq positive in
+theorem node (k : Nat) {t : Tree} (head : Head A t) (scope : Range h) {p : Option ℝ} {id lo : Nat}
+    (valid : Valid lookup reserve id lo (head.view (p:=p))) (ok : Ready lookup fallback spare paths table (head.view (p:=p)))
+    (place : In whole (cell head)) (depth : size t≤k) (ids : id+size t≤n) (bounds : Holds scope head.segment)
+    (name : Site t → Option A) (num : Numbered lookup lo name) :
+    ∃code,NativeColdBuild.node table bank k head scope=some code ∧ Nonempty (Shape slots (bank).leaders k code name) := by
+  obtain ⟨code,compiled,shape,_⟩ := built slots fallback spare paths table reserve positive whole uniq n k head scope
+    valid ok place depth ids bounds name num
+  exact ⟨code,compiled,shape⟩
 
 end UndirectedSSSP.NativeCappedCompiledNode

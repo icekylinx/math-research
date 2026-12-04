@@ -50,13 +50,13 @@ def prices (pick : Address N→Fin K) (id : Nat) (op : NativeRoles.Operation E) 
 private theorem tracked {r : NativeRoles.Role} (v : r.real=false) : NativeMemoryCopies.tracks r=true := by
   cases r <;> simp_all [NativeRoles.Role.real,NativeMemoryCopies.tracks]
 
-theorem common :
-    ∃pick : Address N→Fin K,pick src=start ∧ ∀e,active q P e → Nonempty (path q P old delta e.tail) →
+theorem with_slots :
+    ∃pick : Address N→Fin K,pick src=start ∧ (∀v,pick v≤(old).last v) ∧ ∀e,active q P e → Nonempty (path q P old delta e.tail) →
       match e with
       | .original id op => NativeGraftRegistration.variant q limit delta positive epsilon pick id op ∧ prices q limit pick id op
       | .host w => NativeGraftRegistration.hook q limit delta positive epsilon pick w := by
-  obtain ⟨pick,source,compiled⟩ := NativeGraftRegistration.common q limit delta positive epsilon (by norm_num [epsilon])
-  refine ⟨pick,source,?_⟩
+  obtain ⟨pick,source,below,compiled⟩ := NativeGraftRegistration.with_slots q limit delta positive epsilon (by norm_num [epsilon])
+  refine ⟨pick,source,below,?_⟩
   intro e selected reached
   have offered := compiled e selected reached
   cases e with
@@ -69,5 +69,13 @@ theorem common :
     exact NativeMemoryPassiveVariants.actual q P D delta epsilon delta.coe_nonneg (by norm_num [delta])
       (by norm_num [epsilon]) (by norm_num [epsilon,delta]) (by norm_num [NativeRadialCompiler.parameters])
       (NativeGraftWords.all_shapes q limit delta positive) start _ stored j oa ob vx vy v gen pass left right
+
+theorem common :
+    ∃pick : Address N→Fin K,pick src=start ∧ ∀e,active q P e → Nonempty (path q P old delta e.tail) →
+      match e with
+      | .original id op => NativeGraftRegistration.variant q limit delta positive epsilon pick id op ∧ prices q limit pick id op
+      | .host w => NativeGraftRegistration.hook q limit delta positive epsilon pick w := by
+  obtain ⟨pick,source,_,offered⟩ := with_slots q limit
+  exact ⟨pick,source,offered⟩
 
 end UndirectedSSSP.NativeGraftPassivePrices

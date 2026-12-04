@@ -148,4 +148,73 @@ theorem prior {x y : Fin n} {i : Fin m} (edge : Uses G.edges x i y) {dx dy : ℝ
       (tc.trans_le ((mul_le_mul_of_nonneg_left ((NativeBranchWindows.low_le G y).trans lower) zero_le).trans targetDue))
     exact right.trans_lt ((NativeBranchSchedule.bridge_order G (bridge G edge same gap.1)).trans_le left)
 
+/-- The capped interpreter uses the left endpoint of the half-open cell.
+The low barrier and the first physical service both occur on this grid. -/
+structure Cell (x : Fin n) (d : ℝ≥0) (e : Fin (agenda).length) : Prop where
+  region : owner e=comp x
+  left : time e≤32*d
+  high : 32*d<time e+(win x).low ∨ (win x).low=0 ∧ time e=0
+  barrier : 32*(win x).low≤time e
+  beforeEnd : time e≤32*(win x).stop
+  widthRank : ((NativeBranchSchedule.table G).get e).position.rank.val=(win x).lowRank
+
+theorem cell {x : Fin n} {d : ℝ≥0} (lo : rad x≤d) (hi : d≤len x) :
+    ∃e,Cell G x d e := by
+  by_cases z : rad x=0
+  · obtain ⟨e,s⟩ := scheduled G lo hi
+    have low : (win x).low=0 := by rw [NativeBranchWindows.empty G z]
+    have timeEq : time e=0 := by
+      have bound := s.beforeEnd
+      rw [NativeBranchWindows.empty G z] at bound
+      exact le_antisymm (by simpa using bound) zero_le
+    exact ⟨e,s.region,timeEq ▸ zero_le,.inr ⟨low,timeEq⟩,by simp [low,timeEq],s.beforeEnd,s.widthRank⟩
+  have pos := lt_of_le_of_ne zero_le (Ne.symm z)
+  obtain ⟨floor_,upper,strict,_⟩ := NativeBranchWindows.brackets G pos
+  let q := (win x).low
+  have good : 0<q := by
+    by_contra! no
+    change rad x<2*q at upper
+    rw [le_antisymm no zero_le,mul_zero] at upper
+    exact pos.asymm upper
+  let j := ⌊32*d/q⌋₊
+  have left : (j:ℝ≥0)*q≤32*d := (le_div_iff₀ good).mp (Nat.floor_le zero_le)
+  have right : 32*d<(j:ℝ≥0)*q+q := by
+    have hit := (div_lt_iff₀ good).mp (Nat.lt_floor_add_one (32*d/q))
+    simpa only [add_mul,one_mul] using hit
+  have lb : 32≤j := by
+    apply Nat.le_floor
+    apply (le_div_iff₀ good).mpr
+    exact mul_le_mul_of_nonneg_left (floor_.trans lo) zero_le
+  have bound : j≤NativeBranchBarriers.last (win x) := by
+    have whole := mul_le_mul_of_nonneg_left (hi.trans strict.le) (show (0:ℝ≥0)≤32 by norm_num)
+    rw [←last_tick G x pos] at whole
+    exact_mod_cast (le_of_mul_le_mul_right (left.trans whole) good)
+  obtain ⟨e,cc,at_,level⟩ := tick G x pos j bound
+  refine ⟨e,cc,at_ ▸ left,.inl (at_ ▸ right),?_,?_,level⟩
+  · rw [at_]
+    exact mul_le_mul_of_nonneg_right (by exact_mod_cast lb) zero_le
+  · exact (at_ ▸ left).trans (mul_le_mul_of_nonneg_left (hi.trans strict.le) zero_le)
+
+theorem cell_prior {x y : Fin n} {i : Fin m} (edge : Uses G.edges x i y) {dx dy : ℝ≥0}
+    {a b : Fin (agenda).length} (sender : Cell G x dx a) (target : Cell G y dy b)
+    (upper : dy≤len y) (tight : dx+(G.edges.get i).weight≤dy)
+    (paid : (win x).low+(win y).low≤32*(G.edges.get i).weight) (positive : 0<rad y) : rank b<rank a := by
+  by_cases same : comp x=comp y
+  · apply NativeBranchSchedule.local_order G (sender.region.trans (same.trans target.region.symm))
+    have high := target.high.resolve_right (fun bad => by
+      have cover := (NativeBranchWindows.brackets G positive).2.1
+      rw [bad.1,mul_zero] at cover
+      exact positive.asymm cover)
+    have step := mul_le_mul_of_nonneg_left tight (show (0:ℝ≥0)≤32 by norm_num)
+    rw [mul_add] at step
+    have fee : (win y).low≤32*(G.edges.get i).weight := (le_add_of_nonneg_left zero_le).trans paid
+    exact lt_of_add_lt_add_right (((add_le_add sender.left fee).trans step).trans_lt high)
+  · have gap := (NativeBranchWindows.barriers G edge same).resolve_right (fun wrong =>
+      (le_add_of_nonneg_left (zero_le : 0≤dx)).trans (tight.trans upper) |>.not_gt wrong.2)
+    obtain ⟨_,ob,_,tb⟩ := NativeBranchSchedule.port_reads G x
+    obtain ⟨oc,_,tc,_⟩ := NativeBranchSchedule.port_reads G y
+    have left := backwards G (sender.region.trans ob.symm) (sender.beforeEnd.trans_eq tb.symm)
+    have right := backwards G (oc.trans target.region.symm) (tc.trans_le target.barrier)
+    exact right.trans_lt ((NativeBranchSchedule.bridge_order G (bridge G edge same gap.1)).trans_le left)
+
 end UndirectedSSSP.NativeBranchServiceOrder

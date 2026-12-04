@@ -61,13 +61,13 @@ def hook (pick : Address N→Fin K) (w : NativeRoles.Wake N) : Prop :=
     (NativeCopiedRows.compiled (edges:=E) T (P).guard (L).placement (L).permits).batches ∧
     test ((δ:ℝ)*w.beta) (clock x) (clock y)=true
 
-theorem common (ep : 0≤ε) :
-    ∃pick : Address N→Fin K,pick src=start ∧ ∀e,active q P e → Nonempty (path q P old δ e.tail) →
+theorem with_slots (ep : 0≤ε) :
+    ∃pick : Address N→Fin K,pick src=start ∧ (∀v,pick v≤(old).last v) ∧ ∀e,active q P e → Nonempty (path q P old δ e.tail) →
       match e with
       | .original id op => variant q limit δ pos ε pick id op
       | .host w => hook q limit δ pos ε pick w := by
   obtain ⟨pick,initial,below,common⟩ := NativeGraftWords.common q limit δ pos
-  refine ⟨pick,initial,?_⟩
+  refine ⟨pick,initial,below,?_⟩
   intro e selected reached
   obtain ⟨paid,issued⟩ := common e selected reached
   have guard : 1≤(P).guard := by norm_num [NativeRadialCompiler.parameters]
@@ -92,5 +92,13 @@ theorem common (ep : 0≤ε) :
     have onZ := (NativeMemoryCopies.native_live G older.placement scope z r).1
     exact ⟨NativeCopiedRows.compiled_wake T (P).guard (L).placement (L).permits selected.1 _ _ onA onZ,
       NativeMemoryOperating.hook q P D δ ε δ.coe_nonneg (NativeGraftWords.all_shapes q limit δ pos) w selected.1 _ _ l r paid⟩
+
+theorem common (ep : 0≤ε) :
+    ∃pick : Address N→Fin K,pick src=start ∧ ∀e,active q P e → Nonempty (path q P old δ e.tail) →
+      match e with
+      | .original id op => variant q limit δ pos ε pick id op
+      | .host w => hook q limit δ pos ε pick w := by
+  obtain ⟨pick,initial,_,offered⟩ := with_slots q limit δ pos ε ep
+  exact ⟨pick,initial,offered⟩
 
 end UndirectedSSSP.NativeGraftRegistration

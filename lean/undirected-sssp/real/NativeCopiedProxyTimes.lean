@@ -158,36 +158,38 @@ private theorem transferred {L : Layout q params c r} {a : Copy q.addresses.size
   cases same
   exact ⟨x.archived,rfl,x.logged.assigned.trans (congrArg some x.handle)⟩
 
-/-- The receiver may already have fired when the compatible sentinel
-runs. If it still needs the scalar, the first consumer's archived cut is
-no later than the ideal cut and is paid by the same geometric unit. -/
-theorem shared (L : Layout q params c r) (ordered : Ordered L) (route : Routing L) {a : Copy q.addresses.size c}
-    (ideal : Seen L a) (row : Registered (HardeningPipeline.edges q.numerical) c) (z : ℝ≥0) (selection : Selected L ideal row z)
-    (same : L.placement.root a = L.placement.root row.head) (distinct : a ≠ row.head) (cover : Covers L row.head)
-    (limit : ℝ) (paid : ideal.record.1.key + barrier ideal.sample.reading.address (ideal.root.job.location.address row.head) ≤ limit)
-    (value : charge q params row z ≤ limit) : ∃ y : Seen L row.head, y.record.1.key ≤ limit := by
-  obtain ⟨past,archived,order,_,_,stored⟩ := NativeCopiedReadyRows.earlier L ordered ideal row selection.registered
-    selection.ready selection.live selection.scope z selection.retired selection.effect
-  obtain ⟨y⟩ := NativeCopiedAdmission.seen L ordered row.head cover (same ▸ ideal.enabled)
+/-- A literal scalar read from a recorded cut supplies the same local deadline
+for direct writes, terminal writes, ready items and host wakes. -/
+theorem shared_offer (L : Layout q params c r) (ordered : Ordered L) (route : Routing L)
+    {a head : Copy q.addresses.size c} (ideal : Seen L a)
+    (past : Sample (Copy q.addresses.size c) (Copy q.addresses.size c) ideal.root.job.tree)
+    (archived : past∈ideal.root.samples) (order : past.reading.event.serial≤ideal.record.1.serial)
+    (price : ℝ) (stored : ProxyCalendar.emit past.reading.event (headFire L head) price
+      (fun _ => past.reading.cut (ideal.root.job.location.address (ideal.root.job.location.ports.destination (headFire L head))))∈
+      ideal.root.after.offers)
+    (same : L.placement.root a=L.placement.root head) (distinct : a≠head) (cover : Covers L head)
+    (limit : ℝ) (paid : ideal.record.1.key+barrier ideal.sample.reading.address (ideal.root.job.location.address head)≤limit)
+    (value : price≤limit) : ∃y : Seen L head,y.record.1.key≤limit := by
+  obtain ⟨y⟩ := NativeCopiedAdmission.seen L ordered head cover (same ▸ ideal.enabled)
   let run := ideal.root
   have mem := (NativeRootForest.entered (compiled L) L.seeds (jobs L) (GraphForest.initial L.source) run ideal.opened).1
   have equality := ideal.shared ordered y same
   let sampled := inRun y run equality
   obtain ⟨observed,event,atHead⟩ := transferred y run equality
-  have address : run.job.location.address row.head = sampled.reading.address := route.inverse _ mem _ _ atHead
+  have address : run.job.location.address head = sampled.reading.address := route.inverse _ mem _ _ atHead
   have different : ideal.sample.reading.address ≠ sampled.reading.address := by
     intro eq
     have start := ideal.logged.assigned.trans (congrArg some ideal.handle)
     change run.job.location.handle ideal.sample.reading.address = some a at start
     rw [eq,atHead] at start
     exact distinct (Option.some.inj start).symm
-  let target := headFire L row.head
+  let target := headFire L head
   have home : target.root = run.job.id := same.symm.trans ideal.home.symm
   have destination : target.address = sampled.reading.event.address := by
-    change row.head.index.val = (inRun y run equality).reading.event.address
+    change head.index.val = (inRun y run equality).reading.event.address
     rw [event,y.address]
-  have loc : run.job.location.ports.destination target = row.head := route.decode _ mem _
-  change ProxyCalendar.emit past.reading.event target (charge q params row z) (fun _ => past.reading.cut
+  have loc : run.job.location.ports.destination target = head := route.decode _ mem _
+  change ProxyCalendar.emit past.reading.event target price (fun _ => past.reading.cut
     (run.job.location.address (run.job.location.ports.destination target))) ∈ run.after.offers at stored
   rw [loc,address] at stored
   let env := GraphForest.initial (A := Copy q.addresses.size c) L.source
@@ -201,12 +203,24 @@ theorem shared (L : Layout q params c r) (ordered : Ordered L) (route : Routing 
   change sampled.reading ∈ run.result.2 at reader
   change _ ∈ run.result.1.book.offers at stored
   rw [actual] at first current reader stored
-  change ideal.record.1.key + barrier ideal.sample.reading.address (run.job.location.address row.head) ≤ limit at paid
+  change ideal.record.1.key + barrier ideal.sample.reading.address (run.job.location.address head) ≤ limit at paid
   rw [address] at paid
   have bound := NativeChronology.proxy_deadline (compiled L) run.job run.before (registered L route mem)
     (injective L mem) (route.nonnegative _ mem) first current reader order different target home destination
-    (charge q params row z) limit paid value stored
+    price limit paid value stored
   exact ⟨y,by change (inRun y run equality).reading.event.key ≤ limit at bound; rwa [event] at bound⟩
+
+/-- The receiver may already have fired when the compatible sentinel
+runs. If it still needs the scalar, the first consumer's archived cut is
+no later than the ideal cut and is paid by the same geometric unit. -/
+theorem shared (L : Layout q params c r) (ordered : Ordered L) (route : Routing L) {a : Copy q.addresses.size c}
+    (ideal : Seen L a) (row : Registered (HardeningPipeline.edges q.numerical) c) (z : ℝ≥0) (selection : Selected L ideal row z)
+    (same : L.placement.root a = L.placement.root row.head) (distinct : a ≠ row.head) (cover : Covers L row.head)
+    (limit : ℝ) (paid : ideal.record.1.key + barrier ideal.sample.reading.address (ideal.root.job.location.address row.head) ≤ limit)
+    (value : charge q params row z ≤ limit) : ∃ y : Seen L row.head, y.record.1.key ≤ limit := by
+  obtain ⟨past,archived,order,_,_,stored⟩ := NativeCopiedReadyRows.earlier L ordered ideal row selection.registered
+    selection.ready selection.live selection.scope z selection.retired selection.effect
+  exact shared_offer L ordered route ideal past archived order (charge q params row z) stored same distinct cover limit paid value
 
 /-- Paper clock payment cases for a selected once-only physical row.
 Both alternatives produce an archived observation of the real target. -/

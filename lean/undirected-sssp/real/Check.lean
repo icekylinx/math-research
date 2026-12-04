@@ -1,3 +1,57 @@
+import NativeBranchReserves
+import NativeBranchPieceHorizons
+import NativeBranchWidthRuns
+import NativeBranchPieceCalendars
+import NativeBranchPieceEvents
+import NativeBranchPieceChildren
+import NativeBranchPieceAccess
+import NativeBranchOpeningBudget
+import NativeBranchPieceScan
+import NativeInducedParts
+import NativeBranchAtomPrograms
+import NativeCappedScopedRanks
+import NativeCappedOfferBook
+import NativeCappedKeyDrops
+import NativeCappedReceipts
+import NativeCappedReceiptExecution
+import NativeCappedPartitionStep
+import NativeCappedRouteCuts
+import NativeCappedFenceSweep
+import NativeCappedFenceScan
+import NativeCappedFenceFrame
+import NativeCappedFenceFrames
+import NativeCappedFenceCache
+import NativeCappedFenceExecution
+import NativeCappedBuilderReadback
+import NativeCappedProgramRanges
+import NativeCappedMemoryPartition
+import NativeCappedColdDeadline
+import NativeCappedTemporalLayout
+import NativeCappedMemoryLayout
+import NativeGraftGateReceipts
+import NativeMemoryPassiveSelection
+import NativeMemoryPassiveClosure
+import NativeGraftPassivePaths
+import NativeMemoryFirstPayment
+import NativeGraftRetired
+import NativeMemoryExteriorMotion
+import NativeGraftExteriorRows
+import NativeMemoryActiveObserver
+import NativeMemoryScalarDelivery
+import NativeGraftLowClocks
+import NativeMemoryActiveShort
+import NativeGraftEmitter
+import NativeMemoryPaidOrder
+import NativeMemoryJumpTable
+import NativeMemoryAncestorSearch
+import NativeMemoryAncestorTotal
+import NativePhysicalReserveTree
+import NativePhysicalReserveTable
+import NativePhysicalReserveAnchors
+import NativePhysicalReserveRoutes
+import NativeMemoryPhysicalRoutes
+import NativeMemoryPhysicalPlan
+import NativeMemoryPhysicalProgram
 import NativeBranchPieces
 import NativeBranchPieceBanks
 import NativeNamedPreorderCuts
@@ -3609,3 +3663,225 @@ import Discovery
 #print axioms UndirectedSSSP.NativeMemoryIndexVolume.actual_tape
 
 #print axioms UndirectedSSSP.NativeMemoryIndexVolume.allocated
+
+#print axioms UndirectedSSSP.NativeBranchReserves.diameter
+
+#print axioms UndirectedSSSP.NativeBranchReserves.total
+
+#print axioms UndirectedSSSP.NativeBranchPieceHorizons.certificate
+
+#print axioms UndirectedSSSP.NativeBranchPieceHorizons.calendar_slots
+
+#print axioms UndirectedSSSP.NativeBranchWidthRuns.ordered
+
+#print axioms UndirectedSSSP.NativeBranchWidthRuns.extracts
+
+#print axioms UndirectedSSSP.NativeBranchPieceCalendars.members
+
+#print axioms UndirectedSSSP.NativeBranchPieceCalendars.ordering
+
+#print axioms UndirectedSSSP.NativeBranchPieceCalendars.end_at
+
+#print axioms UndirectedSSSP.NativeBranchPieceEvents.volume
+
+#print axioms UndirectedSSSP.NativeBranchPieceEvents.posts
+
+#print axioms UndirectedSSSP.NativeBranchPieceEvents.read
+
+#print axioms UndirectedSSSP.NativeBranchPieceEvents.served
+
+#print axioms UndirectedSSSP.NativeBranchPieceChildren.build
+
+#print axioms UndirectedSSSP.NativeBranchPieceChildren.diameter
+
+#print axioms UndirectedSSSP.NativeBranchPieceChildren.gap
+
+#print axioms UndirectedSSSP.NativeBranchPieceAccess.handles
+
+#print axioms UndirectedSSSP.NativeBranchPieceAccess.ordinal
+
+#print axioms UndirectedSSSP.NativeBranchPieceAccess.directory
+
+#print axioms UndirectedSSSP.NativeBranchPieceAccess.resolve
+
+#print axioms UndirectedSSSP.NativeBranchOpeningBudget.initial
+
+#print axioms UndirectedSSSP.NativeBranchOpeningBudget.total
+
+#print axioms UndirectedSSSP.NativeBranchPieceScan.compile
+
+#print axioms UndirectedSSSP.NativeBranchPieceScan.tick
+
+#print axioms UndirectedSSSP.NativeBranchPieceScan.contains
+
+#print axioms UndirectedSSSP.NativeBranchPieceScan.probes
+
+#print axioms UndirectedSSSP.NativeInducedParts.row_ordinal
+
+#print axioms UndirectedSSSP.NativeInducedParts.up
+
+#print axioms UndirectedSSSP.NativeInducedParts.connected
+
+#print axioms UndirectedSSSP.NativeInducedParts.mass
+
+#print axioms UndirectedSSSP.NativeBranchAtomPrograms.staged
+
+#print axioms UndirectedSSSP.NativeBranchAtomPrograms.volume
+
+#print axioms UndirectedSSSP.NativeBranchAtomPrograms.work
+
+#print axioms UndirectedSSSP.NativeBranchServiceOrder.cell
+
+#print axioms UndirectedSSSP.NativeBranchServiceOrder.cell_prior
+
+#print axioms UndirectedSSSP.NativeCappedScopedRanks.next
+
+#print axioms UndirectedSSSP.NativeCappedScopedRanks.child
+
+#print axioms UndirectedSSSP.NativeCappedOfferBook.callback
+
+#print axioms UndirectedSSSP.NativeCappedOfferBook.initial
+
+#print axioms UndirectedSSSP.NativeCappedKeyDrops.step
+
+#print axioms UndirectedSSSP.NativeCappedReceipts.publish
+
+#print axioms UndirectedSSSP.NativeCappedReceiptExecution.memory
+
+#print axioms UndirectedSSSP.NativeCappedPartitionStep.formed
+
+#print axioms UndirectedSSSP.NativeCappedPartitionStep.pieces
+
+#print axioms UndirectedSSSP.NativeCappedPartitionStep.elsewhere
+
+#print axioms UndirectedSSSP.NativeCappedRouteCuts.earlier
+
+#print axioms UndirectedSSSP.NativeCappedRouteCuts.later
+
+#print axioms UndirectedSSSP.NativeCappedFenceSweep.join
+
+#print axioms UndirectedSSSP.NativeCappedFenceSweep.hot
+
+#print axioms UndirectedSSSP.NativeCappedFenceScan.scan
+
+#print axioms UndirectedSSSP.NativeCappedFenceFrame.sweep
+
+#print axioms UndirectedSSSP.NativeCappedFenceFrames.frames
+
+#print axioms UndirectedSSSP.NativeCappedFenceCache.flattened
+
+#print axioms UndirectedSSSP.NativeCappedFenceCache.initial
+
+#print axioms UndirectedSSSP.NativeCappedFenceExecution.physical
+
+#print axioms UndirectedSSSP.NativeCappedBuilderReadback.get
+
+#print axioms UndirectedSSSP.NativeCappedProgramRanges.build
+
+#print axioms UndirectedSSSP.NativeCappedMemoryPartition.actual
+
+#print axioms UndirectedSSSP.NativeCappedColdDeadline.missed
+
+#print axioms UndirectedSSSP.NativeCappedTemporalLayout.anchor
+
+#print axioms UndirectedSSSP.NativeCappedTemporalLayout.ordered
+
+#print axioms UndirectedSSSP.NativeCappedMemoryLayout.actual
+
+#print axioms UndirectedSSSP.NativeCappedCompiledNode.built
+
+#print axioms UndirectedSSSP.NativeCalendarCoverage.committed_floors
+
+#print axioms UndirectedSSSP.NativeGraftGateReceipts.high
+
+#print axioms UndirectedSSSP.NativeGraftGateReceipts.late
+
+#print axioms UndirectedSSSP.NativeMemoryPassiveSelection.predecessor
+
+#print axioms UndirectedSSSP.NativeMemoryPassiveClosure.completed
+
+#print axioms UndirectedSSSP.NativeGraftPassivePaths.lift
+
+#print axioms UndirectedSSSP.NativeMemoryFirstPayment.actual
+
+#print axioms UndirectedSSSP.NativeGraftRetired.actual
+
+#print axioms UndirectedSSSP.NativeMemoryExteriorMotion.actual
+
+#print axioms UndirectedSSSP.NativeGraftExteriorRows.actual
+
+#print axioms UndirectedSSSP.NativeMemoryActiveObserver.actual
+
+#print axioms UndirectedSSSP.NativeMemoryScalarDelivery.actual
+
+#print axioms UndirectedSSSP.NativeGraftLowClocks.low
+
+#print axioms UndirectedSSSP.NativeMemoryActiveShort.actual
+
+#print axioms UndirectedSSSP.NativeGraftEmitter.installed
+
+#print axioms UndirectedSSSP.NativeMemoryPaidOrder.actual
+
+#print axioms UndirectedSSSP.NativeCopiedProxyTimes.shared_offer
+
+#print axioms UndirectedSSSP.NativeGraftRegistration.with_slots
+
+#print axioms UndirectedSSSP.NativeGraftPassivePrices.with_slots
+
+#print axioms UndirectedSSSP.NativeMemoryJumpTable.power
+
+#print axioms UndirectedSSSP.NativeMemoryJumpTable.indexed
+
+#print axioms UndirectedSSSP.NativeMemoryJumpTable.work
+
+#print axioms UndirectedSSSP.NativeMemoryAncestorSearch.comparisons
+
+#print axioms UndirectedSSSP.NativeMemoryAncestorSearch.highest
+
+#print axioms UndirectedSSSP.NativeMemoryAncestorTotal.comparisons
+
+#print axioms UndirectedSSSP.NativeMemoryAncestorTotal.complete
+
+#print axioms UndirectedSSSP.NativePhysicalReserveTree.reached
+
+#print axioms UndirectedSSSP.NativePhysicalReserveTree.measured
+
+#print axioms UndirectedSSSP.NativePhysicalReserveTable.read
+
+#print axioms UndirectedSSSP.NativePhysicalReserveTable.reaches
+
+#print axioms UndirectedSSSP.NativePhysicalReserveTable.pairs
+
+#print axioms UndirectedSSSP.NativePhysicalReserveTable.allocated
+
+#print axioms UndirectedSSSP.NativePhysicalReserveAnchors.radius
+
+#print axioms UndirectedSSSP.NativePhysicalReserveRoutes.original_tree
+
+#print axioms UndirectedSSSP.NativePhysicalReserveRoutes.original_number
+
+#print axioms UndirectedSSSP.NativePhysicalReserveRoutes.original_offset
+
+#print axioms UndirectedSSSP.NativePhysicalReserveRoutes.original_embed
+
+#print axioms UndirectedSSSP.NativePhysicalReserveRoutes.direct
+
+#print axioms UndirectedSSSP.NativeMemoryPhysicalRoutes.realized
+
+#print axioms UndirectedSSSP.NativeMemoryPhysicalRoutes.priced
+
+#print axioms UndirectedSSSP.NativeMemoryPhysicalPlan.prepared
+
+#print axioms UndirectedSSSP.NativeMemoryPhysicalPlan.exhausted
+
+#print axioms UndirectedSSSP.NativeMemoryPhysicalPlan.samples
+
+#print axioms UndirectedSSSP.NativeMemoryPhysicalPlan.radius
+
+#print axioms UndirectedSSSP.NativeMemoryPhysicalPlan.pairs
+
+#print axioms UndirectedSSSP.NativeMemoryPhysicalProgram.compiled
+
+#print axioms UndirectedSSSP.NativeMemoryPhysicalProgram.exhausted
+
+#print axioms UndirectedSSSP.NativeMemoryPhysicalProgram.samples

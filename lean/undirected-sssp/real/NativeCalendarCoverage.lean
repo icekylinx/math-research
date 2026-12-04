@@ -66,7 +66,7 @@ private theorem proposals_have_cut {c : ProxyCalendar.Fire} (rows : GraphRows g 
   exact all rows.batches (snapshot,[]) (fun _ h => by contradiction)
 
 omit [DecidableEq A] in
-private theorem committed_floors {tree : MarkTree.Tree ℝ}
+theorem committed_floors {tree : MarkTree.Tree ℝ}
     (loc : Addressing A T tree) (rows : GraphRows g point)
     (a : A) (key : ℝ) (cuts : Site tree → Cut ℝ) (book : ClosedPhysicalRoot.Book A T) :
     ∀ o ∈ (ClosedPhysicalRoot.work loc.ports rows (NativePhysicalCalendar.cutsFor loc cuts)
