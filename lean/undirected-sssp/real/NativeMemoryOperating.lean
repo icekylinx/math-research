@@ -91,7 +91,7 @@ private theorem apart (δ ε : ℝ) (r : currentRow q D) (onA : NativeMemoryJobs
     (onB : NativeMemoryJobs.enabled q p D r.head=true) :
     original (origin (pointer q p D δ ε r.tail))≠original (origin (pointer q p D δ ε r.head)) := by
   rw [origin_eq,origin_eq]
-  exact NativeLaneIdentity.original_distinct q p D.names D.count D.fallback δ (strip q D r)
+  exact NativeRegularOrderedFrames.original_distinct q p (NativeMemoryFirstRoster.order D) D.names D.count D.fallback δ (strip q D r)
     (Bool.and_eq_true_iff.mp onA).1 (Bool.and_eq_true_iff.mp onB).1
 
 theorem first (δ ε : ℝ) (dp : 0≤δ) (guard : 1≤p.guard) (shape : ∀ i,Hierarchy (D.trees i))
@@ -99,7 +99,7 @@ theorem first (δ ε : ℝ) (dp : 0≤δ) (guard : 1≤p.guard) (shape : ∀ i,H
     (registered : r∈NativeCopiedRows.register ops (raw q p D δ ε sourceSlot).placement (raw q p D δ ε sourceSlot).permits) :
     test (NativeDelays.operation δ p.guard T r.op).work (NativeMemoryJobs.start q p D δ r.tail)
       (NativeMemoryJobs.start q p D δ r.head)=true :=
-  NativeRegularFiberExecution.operation q p D.names D.count D.fallback _ _ D.positive δ sourceSlot shape dp guard
+  NativeRegularOrderedPayments.operation q p (NativeMemoryFirstRoster.order D) D.names D.count D.fallback _ _ D.positive δ sourceSlot shape dp guard
     (strip q D r) (unroll q p D δ ε sourceSlot r registered)
 
 /-- The actual two placements of every registered numbered row fit the
@@ -157,16 +157,16 @@ theorem hook (δ ε : ℝ) (dp : 0≤δ) (shape : ∀i,Hierarchy (D.trees i))
   let z : Copy q.addresses.size (capacity q D) := ⟨⟨wake.guest,.late⟩,k⟩
   have dx : drop x=a := NativeMemoryCopies.drop_lift .. 
   have dy : drop y=z := NativeMemoryCopies.drop_lift ..
-  have prior := NativeRegularFiberExecution.hook q p D.names D.count D.fallback (fun _ => 0) (fun _ => 0)
+  have prior := NativeRegularOrderedPayments.hook q p (NativeMemoryFirstRoster.order D) D.names D.count D.fallback (fun _ => 0) (fun _ => 0)
     D.positive δ shape dp wake generated j k host guest paid
-  change test (δ*wake.beta) (NativeRegularFiberExecution.clock T δ D.names D.count D.fallback a)
-    (NativeRegularFiberExecution.clock T δ D.names D.count D.fallback z)=true at prior
+  change test (δ*wake.beta) (NativeRegularOrderedFrames.clock (NativeMemoryFirstRoster.order D) T δ D.names D.count D.fallback a)
+    (NativeRegularOrderedFrames.clock (NativeMemoryFirstRoster.order D) T δ D.names D.count D.fallback z)=true at prior
   have saved : test (δ*wake.beta) (NativeMemoryJobs.start q p D δ x) (NativeMemoryJobs.start q p D δ y)=true := by
     simpa only [NativeMemoryJobs.start,dx,dy] using prior
   have separate : original (NativeMemoryJobs.start q p D δ x)≠original (NativeMemoryJobs.start q p D δ y) := by
     intro eq
     simp only [NativeMemoryJobs.start,dx,dy] at eq
-    have orig := NativeLaneIdentity.old_keys T δ D.names _ _ eq
+    have orig := NativeRegularOrderedFrames.old_keys (NativeMemoryFirstRoster.order D) T δ D.names _ _ eq
     have nameA := (NativeMarkedFiberJobs.actual_mark D.names D.count D.fallback a host).2
     have nameZ := (NativeMarkedFiberJobs.actual_mark D.names D.count D.fallback z guest).2
     rw [NativeMarkedFiberJobs.key_inj D.trees orig] at nameA

@@ -55,8 +55,8 @@ theorem first (δ : ℝ) (i : Nat) :
     rank.lpack (NativeMemoryJobs.oldTrees q p D δ i)≤5*rank.lpack (D.trees i) := by
   have bound := NativeExtremeGroups.physical_size (D.trees i)
     (NativeRegularFiberExecution.config (NativeRoles.table (NativeGroupedSolve.geometry q p)) δ D.names i)
-    (leaves (D.trees i))
-  rw [leaf_length] at bound
+    ((NativeMemoryFirstRoster.order D).rows i)
+  rw [(NativeMemoryFirstRoster.order D).complete i |>.length_eq,leaf_length] at bound
   change rank.lpack (NativeMemoryJobs.oldTrees q p D δ i)+2≤_ at bound
   omega
 

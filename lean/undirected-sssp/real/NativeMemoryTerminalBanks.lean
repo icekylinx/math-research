@@ -52,7 +52,7 @@ theorem bottom_le {v c : Nat} (table : Table v ℝ) (a : NativeCopiedRows.Copy v
 
 theorem old_base (δ : ℝ) (a b : Handle q D) (matchRole : base a.role=base b.role)
     (slot : NativeMemoryCopies.old a.slot=NativeMemoryCopies.old b.slot) : start q p D δ a=start q p D δ b := by
-  apply congrArg (NativeRegularFiberExecution.moved T δ D.names)
+  apply congrArg (NativeRegularOrderedFrames.moved (NativeMemoryFirstRoster.order D) T δ D.names)
   change (NativeMarkedFiberJobs.table D.count D.names D.fallback).location (base a.role) (NativeMemoryCopies.old a.slot)=_
   rw [matchRole,slot]
   rfl

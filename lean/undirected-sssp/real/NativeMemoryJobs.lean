@@ -4,6 +4,8 @@ import NativeMemorySparsePlan
 import NativePassiveForest
 import NativePassiveRoster
 import NativeCertificateCopyRoster
+import NativeMemoryFirstRoster
+import NativeRegularOrderedPayments
 
 /-! A source-seeded, memory-lane job family for the actual quotient.
 Registration uses old fibers, while each real or virtual pointer uses
@@ -28,17 +30,6 @@ open NativeFiberJobs (Family)
 open OrderedCuts (Location Hierarchy original)
 open CompleteNativeGrid (PositiveWidths)
 
-structure Forest (n : Nat) where
-  count : Nat
-  trees : Nat → ClockTree
-  names : Anchors n trees
-  fallback : Location trees
-  shapes : ∀ i : Fin count, Hierarchy (trees i.val)
-  positive : ∀ i : Fin count, PositiveWidths (trees i.val)
-  sourceCount : Nat
-  source : (i : Nat)→MarkTree.Site (trees i)→Fin (sourceCount+1)
-  preorder : List (Fin (sourceCount+1))
-  complete : preorder.Perm (List.finRange (sourceCount+1))
 
 variable {n m N c k : Nat} {s : Fin n} {es : InputEdges n m ℝ≥0} {mask : SourceMask es s}
 variable (q : mask.Quotient) (p : Parameters) (D : Forest q.addresses.size)
@@ -58,10 +49,10 @@ theorem roster_exact (a : Handle q D) :
   rw [roster,NativeMemoryTargets.copies_exact,NativeMemoryTargets.oldCopies_exact]
   simp [enabled,NativeMemoryCopies.drop,and_assoc]
 
-abbrev first (δ : ℝ) := NativeRegularFiberExecution.frames T δ D.names
+abbrev first (δ : ℝ) := NativeRegularOrderedFrames.frames (NativeMemoryFirstRoster.order D) T δ D.names
 abbrev oldTrees (δ : ℝ) := NativeExtremeAnchors.trees' (first q p D δ)
 abbrev start (δ : ℝ) (a : Handle q D) :=
-  NativeRegularFiberExecution.clock T δ D.names D.count D.fallback (drop a)
+  NativeRegularOrderedFrames.clock (NativeMemoryFirstRoster.order D) T δ D.names D.count D.fallback (drop a)
 
 theorem height (δ : ℝ) (i : Fin D.count) : BarrierOrder.HeightOrdered (oldTrees q p D δ i.val) :=
   NativeBodyExtremes.ordered ((first q p D δ i.val).ordered (D.shapes i))
@@ -125,7 +116,7 @@ theorem unique (δ ε ν : ℝ) (a b : Handle q D) (ha : a∈roster q p D) (hb :
   have onB := ((roster_exact q p D b).mp hb).2
   obtain ⟨prior,bank⟩ := NativePassiveForest.decode ν (start q p D δ) (targets q p D δ ε) (orderedRoster q p D)
     a b ((orderedRoster_members ..).mpr ha) ((orderedRoster_members ..).mpr hb) (root_valid q p D δ a onA) equal
-  exact NativeLaneIdentity.unique T δ D.names D.count D.fallback a b (Bool.and_eq_true_iff.mp onA).1
+  exact NativeRegularOrderedFrames.unique (NativeMemoryFirstRoster.order D) T δ D.names D.count D.fallback a b (Bool.and_eq_true_iff.mp onA).1
     (Bool.and_eq_true_iff.mp onB).1 prior bank
 
 private theorem real_roster (a : Handle q D) (active : enabled q p D a=true) (real : NativeBaseJobs.real T a.role=true) :

@@ -47,7 +47,7 @@ theorem actual (δ ε : ℝ) (dp : 0≤δ) (guard : 1≤p.guard) (shape : ∀i,H
   have old := NativeMemoryTerminalBanks.old_base q p D δ a r.tail role slot
   have paid := NativeMemoryOperating.first q p D δ ε dp guard shape sourceSlot r registered
   rw [←old,←NativeMemoryOperating.origin_eq q p D δ ε a,←NativeMemoryOperating.origin_eq q p D δ ε r.head] at paid
-  have apart := NativeLaneIdentity.original_distinct q p D.names D.count D.fallback δ (NativeMemoryOperating.strip q D r)
+  have apart := NativeRegularOrderedFrames.original_distinct q p (NativeMemoryFirstRoster.order D) D.names D.count D.fallback δ (NativeMemoryOperating.strip q D r)
     (Bool.and_eq_true_iff.mp onA).1 (Bool.and_eq_true_iff.mp onB).1
   have orig : original (origin (pointer q p D δ ε a))≠original (origin (pointer q p D δ ε r.head)) := by
     rw [NativeMemoryOperating.origin_eq,NativeMemoryOperating.origin_eq,old]

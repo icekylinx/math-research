@@ -75,7 +75,7 @@ theorem allowance (ε : ℝ) (ep : 0≤ε) (a : Handle q D) :
         simpa using NativeMemoryOrder.affordable_bounds G (soft q p) a.site listed ep
 
 abbrev prior (δ : ℝ) (sourceSlot : Fin (capacity q D)) :=
-  NativeRegularFiberExecution.program q p D.names D.count D.fallback (fun _ => 0) (fun _ => 0) D.positive δ sourceSlot
+  NativeRegularOrderedPayments.program q p (NativeMemoryFirstRoster.order D) D.names D.count D.fallback (fun _ => 0) (fun _ => 0) D.positive δ sourceSlot
 abbrev raw (δ ε : ℝ) (sourceSlot : Fin (capacity q D)) :=
   NativeMemoryJobs.raw q p D δ ε (micro q) (micro_positive q) sourceSlot
 abbrev oldRow := Registered (HardeningPipeline.edges q.numerical) (capacity q D)
