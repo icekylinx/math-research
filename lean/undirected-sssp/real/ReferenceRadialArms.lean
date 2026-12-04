@@ -200,7 +200,7 @@ theorem recorded_arm (out : Result) (x : Host out) :
   rw [site] at paid len
   exact ⟨item,root,vs,ids,read,pivot,paid,len,depth⟩
 
-private theorem route_edges_paid (out : Result) {root x vs ids radius}
+theorem route_edges_paid (out : Result) {root x vs ids radius}
     (route : PaidRoute out root x vs ids radius) {id : ReducedId out} (present : id∈ids) :
     ((reduced out).get id).weight ≤ radius := by
   induction route with
@@ -273,7 +273,7 @@ private theorem paid_uncut {out : Result} {root x vs ids radius}
     · exact ⟨(id,false),kept,lo,hi⟩
     · exact ⟨(id,true),kept,lo,hi⟩
 
-private theorem recovery_owner (out : Result) {x : Host out} {item : Item out}
+theorem recovery_owner (out : Result) {x : Host out} {item : Item out}
     (read : (ReferenceOwners.recover out).get x = some item) :
     ReferenceRadialReplay.owner out x = pivotHost out item.arm.owner := by
   have site := ReferenceOwners.recover_indexed out read

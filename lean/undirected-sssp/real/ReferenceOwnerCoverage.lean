@@ -431,7 +431,7 @@ private theorem one_back {W : Type*} (g : Graph n m W) (ids : List (Fin m)) (d :
   have backwards := one_step g ids (i,!face) kept
   cases face <;> exact backwards
 
-private theorem named_span {W : Type*} {g : Graph n m W} {full : List (Fin m)} {t : Named n m}
+theorem named_span {W : Type*} {g : Graph n m W} {full : List (Fin m)} {t : Named n m}
     (good : Good g full t) {x : Fin n} (site : x∈t.sites) : Walk g t.ids t.root x := by
   induction good with
   | vertex v =>

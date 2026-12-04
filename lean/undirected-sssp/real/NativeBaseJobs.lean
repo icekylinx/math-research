@@ -349,6 +349,78 @@ theorem address_inverse (q : mask.Quotient) (params : Parameters) (ε : ℝ) (po
     exact lookup (cache q params) q.source (state q params ε) (NativeMergeHierarchy.build_valid _) i t rd
   exact inverse pos a found
 
+/-- Static job ports used by the passive closure with native-radius
+memory. The dense clock decoder and original ticket root are retained. -/
+theorem job_ports (q : mask.Quotient) (params : Parameters) (ε : ℝ) (positive : Positive q params ε)
+    {job : NativeRootForest.Job (Copy q.addresses.size 1) (Copy q.addresses.size 1)}
+    (member : job ∈ NativeCopiedAdmission.jobs (layout q params ε positive)) :
+    job.location.ports = NativeCopiedRows.ports (cache q params) (placed q params ε) (rootCopy q)
+      job.id (fun a => (((cache q params).get a.site).radius : ℝ)) := by
+  obtain ⟨calibrated,calIn,rfl⟩ := List.mem_map.mp member
+  obtain ⟨j,_,rfl⟩ := List.mem_map.mp calIn
+  obtain ⟨i,_,built⟩ := List.mem_filterMap.mp j.property
+  obtain ⟨t,rd,handles,hh,eq⟩ := (rootJob_shape q params ε positive i _).mp built
+  have old : j.val.original.location.ports = NativeCopiedRows.ports (cache q params) (placed q params ε)
+      (rootCopy q) j.val.original.id (fun a => (((cache q params).get a.site).radius : ℝ)) := by
+    rw [eq]
+    rfl
+  exact congrArg (fun p : ClosedPhysicalRoot.Ports (Copy q.addresses.size 1) (Copy q.addresses.size 1) =>
+    {p with destination := fun f => Copy.decode (rootCopy q) f.address}) old
+
+theorem occupied_role (q : mask.Quotient) (params : Parameters) (ε : ℝ) (positive : Positive q params ε)
+    {job : NativeRootForest.Job (Copy q.addresses.size 1) (Copy q.addresses.size 1)}
+    (member : job ∈ NativeCopiedAdmission.jobs (layout q params ε positive)) :
+    ∃ a : Copy q.addresses.size 1, real (cache q params) a.role = true ∧
+      job.id = (placed q params ε).root a := by
+  obtain ⟨calibrated,calIn,rfl⟩ := List.mem_map.mp member
+  obtain ⟨j,_,rfl⟩ := List.mem_map.mp calIn
+  obtain ⟨i,_,built⟩ := List.mem_filterMap.mp j.property
+  obtain ⟨t,rd,handles,hh,eq⟩ := (rootJob_shape q params ε positive i _).mp built
+  obtain ⟨a,owns⟩ := ArchiveRoot.occupied handles
+  obtain ⟨v,atSite⟩ := (roster_exact (leaf (cache q params) q.source) t a).mp ⟨_,hh,owns⟩
+  obtain ⟨name,isReal⟩ := (leaf_mem _ _ _ _).mp atSite
+  refine ⟨a,isReal,?_⟩
+  change j.val.original.id = ((NativeBaseCuts.table (state q params ε)).get (base a.role).index).tree
+  rw [eq,base_real (Bool.and_eq_true_iff.mp isReal).1,name,NativeBaseCuts.get_embed (state q params ε) (NativeMergeHierarchy.build_valid _) i t rd v]
+  rfl
+
+private theorem project_injective {trees : Nat → MarkTree.Tree ℝ} {r : Nat} {tree : MarkTree.Tree ℝ}
+    (eq : trees r = tree) (a b : Location trees) (ha : a.tree = r) (hb : b.tree = r)
+    (same : project eq a = project eq b) : a = b := by
+  obtain ⟨j,u⟩ := a
+  obtain ⟨k,v⟩ := b
+  change j = r at ha
+  change k = r at hb
+  subst j k tree
+  have h : u = v := by simpa [project] using same
+  cases h
+  rfl
+
+/-- Two old bases in this job share a represented leaf exactly when
+they have the same dense old name. Alias roles can use the same leaf. -/
+theorem address_eq_base (q : mask.Quotient) (params : Parameters) (ε : ℝ) (positive : Positive q params ε)
+    {job : NativeRootForest.Job (Copy q.addresses.size 1) (Copy q.addresses.size 1)}
+    (member : job ∈ NativeCopiedAdmission.jobs (layout q params ε positive)) (a b : Copy q.addresses.size 1)
+    (first : (placed q params ε).root a = job.id) (second : (placed q params ε).root b = job.id) :
+    job.location.address a = job.location.address b ↔ base a.role = base b.role := by
+  obtain ⟨calibrated,calIn,rfl⟩ := List.mem_map.mp member
+  obtain ⟨j,_,rfl⟩ := List.mem_map.mp calIn
+  obtain ⟨i,_,built⟩ := List.mem_filterMap.mp j.property
+  obtain ⟨t,rd,handles,hh,eq⟩ := (rootJob_shape q params ε positive i _).mp built
+  change j.val.original.location.address a = j.val.original.location.address b ↔ _
+  change (placed q params ε).root a = j.val.original.id at first
+  change (placed q params ε).root b = j.val.original.id at second
+  rw [eq] at first second ⊢
+  constructor
+  · intro same
+    let st := state q params ε
+    have sameAt := project_injective (NativeBaseCuts.family_read st i t rd) _ _ first second same
+    exact Address.index_injective (NativeBaseCuts.table_injective st (NativeMergeHierarchy.build_valid _) sameAt)
+  · intro same
+    change project (NativeBaseCuts.family_read (state q params ε) i t rd) ((NativeBaseCuts.table _).get (base a.role).index) =
+      project (NativeBaseCuts.family_read (state q params ε) i t rd) ((NativeBaseCuts.table _).get (base b.role).index)
+    rw [same]
+
 /-- The native entry point on every input source quotient. All vertices may
 keep the hard/soft designations of the supplied paper parameters. -/
 def solve (es : InputEdges n m ℝ≥0) (s : Fin n) (params : Parameters) (ε : ℝ) (ep : 0 < ε)

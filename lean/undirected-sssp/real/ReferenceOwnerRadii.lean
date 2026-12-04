@@ -26,7 +26,7 @@ private abbrev reduced (out : Result) := HostReferencePairs.reduce out.reference
 private abbrev tagged (out : Result) := ReferenceMarkedForest.graph (reduced out)
 private abbrev selected (out : Result) := ReferenceMarkedForest.unionIds out.first out.connected
 
-private theorem named_in_selected {n m : Nat} {W : Type*} {g : Graph n m W}
+theorem named_in_selected {n m : Nat} {W : Type*} {g : Graph n m W}
     {full : List (Fin m)} {t : Named n m} (good : Good g full t) : t.ids⊆full := by
   induction good with
   | vertex => simp [Named.ids]
@@ -81,7 +81,7 @@ private theorem route_endpoints {out : Result} {root end_ vertices ids radius}
     · obtain ⟨left,right⟩ := ih previously
       exact ⟨List.mem_cons_of_mem _ left,List.mem_cons_of_mem _ right⟩
 
-private theorem route_ids {out : Result} {root end_ vertices ids radius}
+theorem route_ids {out : Result} {root end_ vertices ids radius}
     (path : PaidRoute out root end_ vertices ids radius) : ids⊆ReferenceOwners.uncut out := by
   induction path with
   | seed => exact fun _ h => (List.not_mem_nil h).elim
@@ -91,7 +91,7 @@ private theorem route_ids {out : Result} {root end_ vertices ids radius}
     · exact adjacent_kept edge
     · exact ih earlier
 
-private theorem route_walk {out : Result} {root end_ vertices ids radius}
+theorem route_walk {out : Result} {root end_ vertices ids radius}
     (route : PaidRoute out root end_ vertices ids radius) : Walk (tagged out) ids root end_ := by
   induction route with
   | seed => exact .nil _
@@ -156,14 +156,12 @@ private theorem radius_bound {out : Result} {root end_ vertices ids radius}
   | step past edge fresh ih =>
     exact max_le (ih (fun j h => paid j (List.mem_cons_of_mem _ h))) (paid _ List.mem_cons_self)
 
-/-- The max price on the exact recorded owner arm is bounded by the cap
-of every competing retained walk between the same endpoints. -/
-theorem recovered_radius_le (out : Result) {x : Host out} {item : ReferenceOwners.Item out}
-    (read : (ReferenceOwners.recover out).get x=some item) {cap : ℝ≥0} {keep : List (EdgeId out)}
-    (subset : keep⊆ReferenceOwners.uncut out) (paid : ∀ id∈keep,((reduced out).get id).weight≤cap)
-    (walk : Walk (tagged out) keep (ReferenceDetours.pivotHost out item.arm.owner) x) :
-    item.radius≤cap := by
-  obtain ⟨vs,ids,route⟩ := ReferenceOwners.recovered_paid_route out read
+/-- The simple recorded arm minimizes the bottleneck among all retained
+walks between these endpoints. -/
+theorem route_minimax (out : Result) {root x vs ids radius} (route : PaidRoute out root x vs ids radius)
+    {cap : ℝ≥0} {keep : List (EdgeId out)} (subset : keep⊆ReferenceOwners.uncut out)
+    (paid : ∀ i∈keep,((reduced out).get i).weight≤cap) (walk : Walk (tagged out) keep root x) :
+    radius≤cap := by
   apply radius_bound route
   intro i used
   have retained : i∈selected out := uncut_selected out (route_ids route used)
@@ -172,8 +170,17 @@ theorem recovered_radius_le (out : Result) {x : Host out} {item : ReferenceOwner
   by_contra high
   have blocked : i∉keep := fun inWalk => high (paid i inWalk)
   exact route_cross route part used (part.constant (fun _ h => uncut_selected out (subset h)) blocked walk)
+/-- The max price on the exact recorded owner arm is bounded by the cap
+of every competing retained walk between the same endpoints. -/
+theorem recovered_radius_le (out : Result) {x : Host out} {item : ReferenceOwners.Item out}
+    (read : (ReferenceOwners.recover out).get x=some item) {cap : ℝ≥0} {keep : List (EdgeId out)}
+    (subset : keep⊆ReferenceOwners.uncut out) (paid : ∀ id∈keep,((reduced out).get id).weight≤cap)
+    (walk : Walk (tagged out) keep (ReferenceDetours.pivotHost out item.arm.owner) x) :
+    item.radius≤cap := by
+  obtain ⟨vs,ids,route⟩ := ReferenceOwners.recovered_paid_route out read
+  exact route_minimax out route subset paid walk
 
-private theorem reversed {out : Result} {keep : List (EdgeId out)} {x y : Host out}
+theorem reversed {out : Result} {keep : List (EdgeId out)} {x y : Host out}
     (path : Walk (tagged out) keep x y) : Walk (tagged out) keep y x := by
   apply Kruskal.reverse_path (r := TruncatedPrim.arc (tagged out) keep) ?_ path
   rintro a b ⟨⟨id,face⟩,kept,rfl,rfl⟩

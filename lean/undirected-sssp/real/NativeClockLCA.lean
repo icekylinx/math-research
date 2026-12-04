@@ -330,4 +330,30 @@ theorem index_size (g : MarkTree.Tree ℝ) :
   have bound := RMQSize.linear (size g)
   omega
 
+/-- Numeric Euler slot selected by the same shared range-minimum tables as query. -/
+def sampleIndex (idx : Index g) (i j : Nat) : Nat :=
+  EulerRMQ.query (depth idx.samples) idx.ranges (min i j) (max i j)
+
+theorem sample_min (x y : Site g) :
+    Attains (fun i => (visit g (fun a => (a,a.height)) 0 i).2)
+      (min (offset x) (offset y)) (max (offset x) (offset y)+1)
+      (sampleIndex (prepare g) (offset x) (offset y)) := by
+  let data := array g
+  let lo := min (offset x) (offset y)
+  let hi := max (offset x) (offset y)
+  have ds : data.size=size g := array_size g
+  have valid : hi<data.size := ds ▸ max_lt (offset_lt x) (offset_lt y)
+  have steps : SignBlocks.UnitSteps (depth data) data.size := by
+    intro i h
+    have h' : i+1 < size g := ds ▸ h
+    simpa only [depth,data,array_read i (by omega : i < size g),array_read (i+1) h'] using
+      unit_steps g (fun a => (a,a.height)) 0 i h'
+  let z := sampleIndex (prepare g) (offset x) (offset y)
+  have best : Attains (depth data) lo (hi+1) z :=
+    (RMQSize.index _ _ _ _ steps ((min_le_left ..).trans (le_max_left ..)) valid).1
+  have fits : z < size g := by have := best.2.1; omega
+  refine ⟨best.1,best.2.1,fun i hl hr => ?_⟩
+  have ok : i < size g := by change i<hi+1 at hr; omega
+  simpa only [depth,data,array_read z fits,array_read i ok] using best.2.2 i hl hr
+
 end UndirectedSSSP.NativeClockLCA
