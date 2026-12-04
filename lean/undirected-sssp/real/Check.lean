@@ -1,3 +1,17 @@
+import NativeAtomReserves
+import NativeLargeGateSeeds
+import NativeLargeGateGeometry
+import NativeSubtreeHostMetric
+import NativeLocalShoulders
+import NativeCappedBands
+import NativeCappedFootprint
+import NativeMemoryGraft
+import NativeCallbackLeaves
+import NativePocketOrigin
+import NativeGraftedNames
+import NativeGraftRanks
+import NativeLargeRadiusBudget
+import NativeLargeCutRows
 import NativeCappedPrepared
 import NativeCappedBuildTotal
 import NativeSubtreeMasses
@@ -3068,3 +3082,69 @@ import Discovery
 #print axioms UndirectedSSSP.NativeCappedPrepared.accepted
 #print axioms UndirectedSSSP.NativeCappedPrepared.built
 #print axioms UndirectedSSSP.NativeCappedPrepared.memory
+#print axioms UndirectedSSSP.NativeLargeCutRows.emit_eq
+#print axioms UndirectedSSSP.NativeLargeCutRows.listed
+#print axioms UndirectedSSSP.NativeLargeCutRows.paid
+#print axioms UndirectedSSSP.NativeLargeCutRows.oriented
+#print axioms UndirectedSSSP.NativeLargeCutRows.size
+#print axioms UndirectedSSSP.NativeLargeCutRows.sparse
+#print axioms UndirectedSSSP.NativeLargeRadiusBudget.inside
+#print axioms UndirectedSSSP.NativeLargeRadiusBudget.depth
+#print axioms UndirectedSSSP.NativeLargeRadiusBudget.arm_length
+#print axioms UndirectedSSSP.NativeLargeRadiusBudget.project
+#print axioms UndirectedSSSP.NativeLargeRadiusBudget.bounds
+#print axioms UndirectedSSSP.NativeGraftRanks.quote
+#print axioms UndirectedSSSP.NativeGraftRanks.source
+#print axioms UndirectedSSSP.NativeGraftRanks.extent
+#print axioms UndirectedSSSP.NativeGraftedNames.build
+#print axioms UndirectedSSSP.NativeGraftedNames.marked
+#print axioms UndirectedSSSP.NativeGraftedNames.positive
+#print axioms UndirectedSSSP.NativePocketOrigin.exact
+#print axioms UndirectedSSSP.NativeCallbackLeaves.indexed
+#print axioms UndirectedSSSP.NativeCallbackLeaves.name_at
+#print axioms UndirectedSSSP.NativeCallbackLeaves.across
+#print axioms UndirectedSSSP.NativeCallbackLeaves.within
+#print axioms UndirectedSSSP.NativeMemoryGraft.run
+#print axioms UndirectedSSSP.NativeMemoryGraft.all
+#print axioms UndirectedSSSP.NativeMemoryGraft.Output.mode
+#print axioms UndirectedSSSP.NativeCappedFootprint.confined
+#print axioms UndirectedSSSP.NativeCappedFootprint.actual
+#print axioms UndirectedSSSP.NativeCappedFootprint.barrier
+#print axioms UndirectedSSSP.NativeCappedBands.members
+#print axioms UndirectedSSSP.NativeCappedBands.left
+#print axioms UndirectedSSSP.NativeCappedBands.right
+#print axioms UndirectedSSSP.NativeCappedBands.responds
+#print axioms UndirectedSSSP.NativeLocalShoulders.links
+#print axioms UndirectedSSSP.NativeLocalShoulders.incident
+#print axioms UndirectedSSSP.NativeLocalShoulders.point_injective
+#print axioms UndirectedSSSP.NativeLocalShoulders.radius
+#print axioms UndirectedSSSP.NativeLocalShoulders.edge
+#print axioms UndirectedSSSP.NativeLocalShoulders.nonnegative
+#print axioms UndirectedSSSP.NativeLocalShoulders.subtree
+#print axioms UndirectedSSSP.NativeSubtreeHostMetric.nonnegative
+#print axioms UndirectedSSSP.NativeSubtreeHostMetric.shoulder
+#print axioms UndirectedSSSP.NativeSubtreeHostMetric.certificate
+#print axioms UndirectedSSSP.NativeSubtreeHostMetric.bill
+#print axioms UndirectedSSSP.NativeSubtreeHostMetric.route
+#print axioms UndirectedSSSP.NativeSubtreeHostMetric.diameter
+#print axioms UndirectedSSSP.NativeLargeGateGeometry.physical
+#print axioms UndirectedSSSP.NativeLargeGateGeometry.macro_changes
+#print axioms UndirectedSSSP.NativeLargeGateGeometry.endpoints
+#print axioms UndirectedSSSP.NativeLargeGateGeometry.ordered
+#print axioms UndirectedSSSP.NativeLargeGateGeometry.route
+#print axioms UndirectedSSSP.NativeLargeGateGeometry.geometry
+#print axioms UndirectedSSSP.NativeLargeGateGeometry.acyclic
+#print axioms UndirectedSSSP.NativeLargeGateSeeds.grouped
+#print axioms UndirectedSSSP.NativeLargeGateSeeds.volume
+#print axioms UndirectedSSSP.NativeLargeGateSeeds.seed_count
+#print axioms UndirectedSSSP.NativeLargeGateSeeds.read
+#print axioms UndirectedSSSP.NativeLargeGateSeeds.large_gate
+#print axioms UndirectedSSSP.NativeLargeGateSeeds.acyclic
+#print axioms UndirectedSSSP.NativeLargeGateSeeds.block_count
+#print axioms UndirectedSSSP.NativeLargeGateSeeds.work
+#print axioms UndirectedSSSP.NativeAtomReserves.build
+#print axioms UndirectedSSSP.NativeAtomReserves.read
+#print axioms UndirectedSSSP.NativeAtomReserves.nonnegative
+#print axioms UndirectedSSSP.NativeAtomReserves.reserve
+#print axioms UndirectedSSSP.NativeAtomReserves.path
+#print axioms UndirectedSSSP.NativeAtomReserves.writes

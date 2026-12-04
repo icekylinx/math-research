@@ -1,3 +1,17 @@
+import NativeAtomReserves
+import NativeLargeGateSeeds
+import NativeLargeGateGeometry
+import NativeSubtreeHostMetric
+import NativeLocalShoulders
+import NativeCappedBands
+import NativeCappedFootprint
+import NativeMemoryGraft
+import NativeCallbackLeaves
+import NativePocketOrigin
+import NativeGraftedNames
+import NativeGraftRanks
+import NativeLargeRadiusBudget
+import NativeLargeCutRows
 import NativeCappedPrepared
 import NativeCappedBuildTotal
 import NativeSubtreeMasses
