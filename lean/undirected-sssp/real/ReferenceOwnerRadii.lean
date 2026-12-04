@@ -121,7 +121,7 @@ private theorem other_cross (out : Result) {i j : EdgeId out}
 
 /-- Every edge on the recorded simple route separates that route's two
 endpoints in its fundamental partition. -/
-private theorem route_cross {out : Result} {root end_ vertices ids radius}
+theorem route_cross {out : Result} {root end_ vertices ids radius}
     (path : PaidRoute out root end_ vertices ids radius) {id : EdgeId out}
     (part : Fundamental (tagged out) (selected out) id) (found : id∈ids) :
     part.side root≠part.side end_ := by

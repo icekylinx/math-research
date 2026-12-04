@@ -37,7 +37,7 @@ def scan (lo hi : Nat) (a : Nat) (h : Nat) (acc : Pass) : Pass :=
 
 def cover (lo hi : Nat) (p : Piece) := scan lo hi p.start p.height ⟨[],0⟩
 
-private theorem accumulate (lo hi a h : Nat) (acc : Pass) :
+theorem accumulate (lo hi a h : Nat) (acc : Pass) :
     (scan lo hi a h acc).pieces=(cover lo hi ⟨a,h⟩).pieces++acc.pieces ∧
       (scan lo hi a h acc).probes=(cover lo hi ⟨a,h⟩).probes+acc.probes := by
   induction h generalizing a acc with
@@ -57,7 +57,7 @@ private theorem accumulate (lo hi a h : Nat) (acc : Pass) :
       · rw [y.2,v.2,x.2,u.2]
         simp [Nat.add_assoc,Nat.add_comm,Nat.add_left_comm]
 
-private theorem children (lo hi a h : Nat) (touch : ¬(hi≤a ∨ a+2^(h+1)≤lo))
+theorem children (lo hi a h : Nat) (touch : ¬(hi≤a ∨ a+2^(h+1)≤lo))
     (partial_ : ¬(lo≤a ∧ a+2^(h+1)≤hi)) :
     let whole := cover lo hi ⟨a,h+1⟩
     let l := cover lo hi ⟨a,h⟩
