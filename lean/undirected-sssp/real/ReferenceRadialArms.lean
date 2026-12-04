@@ -68,7 +68,7 @@ private theorem fold_other (out : Result) (table : Prices out) (xs : List (Item 
     rw [List.foldl_cons, ih (update out table item) (fun h => missing (List.mem_cons_of_mem _ h))]
     exact update_other out table item x (fun e => missing (List.mem_cons.mpr (.inl e.symm)))
 
-private theorem trace_kind (out : Result) {item : Item out} (found : item ∈ items out) :
+theorem trace_kind (out : Result) {item : Item out} (found : item ∈ items out) :
     (item.record.parent = none ∧ item.record.depth = 0 ∧
       ReferenceCorridors.pivotBits out item.record.site = true) ∨
     ∃ prior ∈ items out, ∃ id : ReducedId out,
@@ -142,6 +142,14 @@ private theorem prices_value (out : Result) {item : Item out} (found : item ∈ 
     change extend ((reduced out).get id).weight (table.get y) =
       extend ((reduced out).get id).weight ((prices out).get y)
     rw [unfolded y,fold_other out _ _ _ yMissing,update_other out _ _ _ apart]
+
+theorem parent_radius (out : Result) {item : Item out} (found : item ∈ items out)
+    {y : Host out} {id : ReducedId out} (parent : item.record.parent=some (y,id)) :
+    ((prices out).get item.record.site).radius =
+      max ((prices out).get y).radius ((reduced out).get id).weight := by
+  have value := prices_value out found
+  rw [parent] at value
+  exact congrArg ArmPrice.radius value
 
 private theorem recorded_route_leaves (out : Result) (depth : Nat) :
     ∀ item ∈ items out, item.record.depth = depth →

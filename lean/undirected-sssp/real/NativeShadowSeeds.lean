@@ -21,7 +21,8 @@ def block : Vertex q → Block q :=
   fun x => (ranks.get (index (decode x))).rev
 
 def groups : Vector (List (Vertex q)) (blocks q) :=
-  BusinessIndex.bucketed (fun x => some (block q x)) (List.finRange (4*(8*N)))
+  let positions := block q
+  BusinessIndex.bucketed (fun x => some (positions x)) (List.finRange (4*(8*N)))
 
 theorem grouped (x : Vertex q) (c : Block q) : x∈(groups q).get c ↔ block q x=c := by
   rw [groups,BusinessIndex.bucketed_at]
@@ -75,13 +76,14 @@ theorem back_at (limit : Nat) (c : Block q) : (back q limit).get c.rev=(seed q l
 /-- The two numerical sweeps agree exactly with the shadow proof's seeds. -/
 def computed (limit : Nat) : Vector Price (4*(8*N)) :=
   let p := input q limit
-  let inward := NativeShadowSweep.values p false
-  let outward := NativeShadowSweep.values p true
-  Vector.ofFn (fun x => max (max (inward.get (block q x)) (outward.get (block q x).rev)) (star q (role q x).site))
+  let values := NativeShadowSweep.execute p
+  let positions := p.position
+  let radii := p.radius
+  Vector.ofFn (fun x => max (max (values.1.get (positions x)) (values.2.get (positions x).rev)) (radii x))
 
 theorem computed_at (limit : Nat) (x : Vertex q) : (computed q limit).get x=ShadowCompiler.price (input q limit) x := by
   rw [show (computed q limit).get x=_ from Vector.getElem_ofFn x.isLt]
-  rw [NativeShadowSweep.values_exact,NativeShadowSweep.values_exact]
+  rw [NativeShadowSweep.execute_exact]
   rfl
 
 theorem large_gate (limit : Nat) (x : Vertex q) (large : limit≤((groups q).get (block q x)).length) :

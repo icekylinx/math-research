@@ -45,7 +45,7 @@ theorem shape_unique {g : Graph n m W} {ids : List (Fin m)} {t : Named n m} (goo
   intro x
   simpa only [shape_counts,labels,List.count_nil,Nat.add_zero] using List.nodup_iff_count_le_one.mp (vertex_unique good) x
 
-private theorem shape_all {g : Graph n m W} {ids : List (Fin m)} {s : Site n} (r : Rooted g ids s) (x : Site n) :
+theorem shape_all {g : Graph n m W} {ids : List (Fin m)} {s : Site n} (r : Rooted g ids s) (x : Site n) :
     x∈labels id (shape r.tree .nil .nil) := by
   apply List.count_pos_iff.mp
   rw [shape_counts]

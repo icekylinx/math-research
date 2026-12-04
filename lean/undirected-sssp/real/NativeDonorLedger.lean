@@ -138,7 +138,7 @@ private theorem split_cost (P S a b : Nat) (sourceSize : P ≤ S) :
   simp only [Nat.add_mul,Nat.mul_add,Nat.mul_comm 4 a,Nat.mul_comm 4 b]
   omega
 
-private theorem group_card (h : Hook n) (slots : Vector Route n) (unique : h.handles.Nodup) :
+theorem group_card (h : Hook n) (slots : Vector Route n) (unique : h.handles.Nodup) :
     h.handles.length = (group h slots (.child h.child)).card + (group h slots (.ready h.child)).card := by
   let a := group h slots (.child h.child)
   let b := group h slots (.ready h.child)

@@ -600,6 +600,23 @@ theorem owner_index_edge (out : Result) {x y : Host out} {i : Fin (Edges out)}
   have real := (ReferenceMarkedForest.selected_row _ _ _ _ _ _).mp (owner_adjacency out used par)
   exact ⟨real.2.1,eq ▸ real.1⟩
 
+theorem owner_index_record (out : Result) {x y : Host out} {i : Fin (Edges out)}
+    (hit : (ownerIndex out).parents.get x=some (y,i)) :
+    ∃ item∈(ReferenceOwners.trace out).items,
+      item.record.site=x ∧ item.record.parent=some (y,i) := by
+  obtain ⟨row,used,site,parent⟩ := (fromRecords_edge (ownerRecords out) (owner_records_length out)
+    (owner_nonloop out) (ReferenceOwners.trace_parent_order out) x y i).mp hit
+  obtain ⟨item,found,rfl⟩ := List.mem_map.mp used
+  exact ⟨item,found,site,parent⟩
+
+theorem owner_index_child (out : Result) {item : ReferenceOwners.Item out}
+    (found : item∈(ReferenceOwners.trace out).items) {y : Host out} {i : Fin (Edges out)}
+    (parent : item.record.parent=some (y,i)) :
+    (ownerIndex out).parents.get item.record.site=some (y,i) := by
+  apply (fromRecords_edge (ownerRecords out) (owner_records_length out)
+    (owner_nonloop out) (ReferenceOwners.trace_parent_order out) _ _ _).mpr
+  exact ⟨item.record,List.mem_map.mpr ⟨item,found,rfl⟩,rfl,parent⟩
+
 /-- An inherited link contains an uncut owner-tree edge and a real projected
 walk in its recorded parent-to-child direction. Its exact charged stamp is
 attained by a descendant finite gate or corridor endpoint demand. -/

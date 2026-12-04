@@ -1,3 +1,4 @@
+import NativeLocalBase
 import NativeBaseForest
 import NativeCenterWords
 import NativeCappedForest
@@ -75,25 +76,12 @@ def record (rate : ℝ≥0) (e : Link g ports K) (id : Nat) :
     NativeMergeHierarchy.Link (q+q) Nat ℝ :=
   ⟨number e.tail,number e.head,id,((rate*e.cost:ℝ≥0):ℝ)⟩
 
-private def cmp (a b : NativeMergeHierarchy.Link (q+q) Nat ℝ) := decide (a.height≤b.height)
-
 def stream (rate : ℝ≥0) (rows : List (Link g ports K)) :=
-  sort (cmp (q := q)) (rows.zipIdx.map fun e => record rate e.1 e.2)
+  NativeLocalBase.order (NativeLocalCenters.edges rate rows)
 
 theorem sort_order (rate : ℝ≥0) (rows : List (Link g ports K)) :
-    (stream rate rows).1.Pairwise (fun a b => a.height≤b.height) := by
-  rw [stream,sort_correct]
-  have tr (a b c : NativeMergeHierarchy.Link (q+q) Nat ℝ) (h : cmp a b=true) (k : cmp b c=true) :
-      cmp a c=true := decide_eq_true ((of_decide_eq_true h).trans (of_decide_eq_true k))
-  have total (a b : NativeMergeHierarchy.Link (q+q) Nat ℝ) : (cmp a b || cmp b a)=true := by
-    simpa only [cmp,Bool.or_eq_true,decide_eq_true_eq] using le_total a.height b.height
-  exact (List.pairwise_mergeSort tr total _).imp of_decide_eq_true
-
-private theorem recorded (rate : ℝ≥0) (rows : List (Link g ports K)) (i : Fin rows.length) :
-    record rate rows[i] i.val ∈ (stream rate rows).1 := by
-  rw [stream,sort_correct,List.mem_mergeSort]
-  apply List.mem_map.mpr
-  exact ⟨(rows[i],i.val),by rw [List.mk_mem_zipIdx_iff_getElem?,List.getElem?_eq_getElem i.isLt]; rfl,rfl⟩
+    (stream rate rows).1.Pairwise (fun a b => a.height≤b.height) :=
+  NativeLocalBase.ordered _
 
 def build (rate : ℝ≥0) (rows : List (Link g ports K)) := NativeMergeHierarchy.build (stream rate rows).1
 def roots (rate : ℝ≥0) (rows : List (Link g ports K)) (r : Nat) := contract (NativeBaseCuts.family (build rate rows) r)
@@ -130,9 +118,14 @@ theorem physical_row (rate : ℝ≥0) (rows : List (Link g ports K)) (i : Fin ro
   let ls := (stream rate rows).1
   let x := number rows[i].tail
   let y := number rows[i].head
-  have arc : NativeMergeHierarchy.Arc ls (· ≤ fee) x y :=
-    ⟨_,recorded rate rows i,budget,Or.inl ⟨rfl,rfl⟩⟩
-  have path := Bottleneck.Path.cons arc (Bottleneck.Path.nil _)
+  let es := NativeLocalCenters.edges rate rows
+  have one : LocalArms.Uses es x i y := by
+    refine ⟨_,rfl,rfl,.inl ⟨?_,?_⟩⟩ <;> rw [show es.get i=(rows[i]).edge rate from NativeLocalCenters.edges_get rate rows i] <;> rfl
+  have small : ((es.get i).weight:ℝ)≤fee := by
+    rw [show es.get i=(rows[i]).edge rate from NativeLocalCenters.edges_get rate rows i]
+    exact budget
+  have path := (NativeLocalBase.threshold es (·≤fee) (fun h k => h.trans k)).mpr
+    (Bottleneck.Path.cons ⟨i,one,small⟩ (Bottleneck.Path.nil _))
   exact ⟨NativeBaseCuts.same_root ls (sort_order rate rows) _ (fun h k => h.trans k) path,
     test_project _ _ _ (NativeBaseCuts.paid ls (sort_order rate rows) path)⟩
 
@@ -163,9 +156,15 @@ theorem short_paid (one : 1≤K) (ε : ℝ≥0) (fl : 1≤factor) (rows : List (
 
 theorem sort_charge (rate : ℝ≥0) (rows : List (Link g ports K)) :
     (stream rate rows).2 ≤ rows.length*Accounting.bits rows.length := by
-  let xs := rows.zipIdx.map (fun e => record rate e.1 e.2)
-  have size : xs.length=rows.length := by simp [xs]
-  have fit : xs.length ≤ 2^Accounting.bits rows.length := size ▸ Nat.lt_log2_self.le
-  simpa only [stream,xs,List.length_map,List.length_zipIdx] using sort_comparisons (cmp (q := q)) _ xs fit
+  apply NativeLocalBase.compares
+  exact (List.length_filter_le _ (List.finRange rows.length)).trans_eq List.length_finRange
+
+theorem sort_ports (rate : ℝ≥0) (rows : List (Link g ports K)) :
+    (stream rate rows).2 ≤ (q+q)*Accounting.bits (q+q) :=
+  NativeLocalBase.compares _ (NativeLocalBase.size _)
+
+theorem finite_sort (rate : ℝ≥0) (rows : List (Link g ports K)) (small : q+q≤2*(Accounting.bits (q+q+2))^4) :
+    (stream rate rows).2 ≤ 40*(q+q) :=
+  NativeLocalBase.finite_sort _ small
 
 end UndirectedSSSP.NativeAtomMerges

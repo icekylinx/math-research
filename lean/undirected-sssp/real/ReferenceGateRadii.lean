@@ -53,7 +53,7 @@ private theorem propagate_uncut (out : Result) {x y : Host out} {cap : ℝ≥0} 
   · exact (ReferenceRadialArms.route_edges_paid out rx a).trans (le_max_left _ _)
   · exact (afford i b).trans (le_max_right _ _)
 
-private theorem cut_prices (out : Result) {cut} (emitted : cut∈ReferenceCorridors.compile out) :
+theorem cut_prices (out : Result) {cut} (emitted : cut∈ReferenceCorridors.compile out) :
     radius out (tail (tagged out) cut.edge)≤ReferenceCorridors.price out cut.edge ∧
       radius out (head (tagged out) cut.edge)≤ReferenceCorridors.price out cut.edge := by
   obtain ⟨p,q,left,right⟩ := ReferenceOwnerCoverage.cut_retained_walks out emitted

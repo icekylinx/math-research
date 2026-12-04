@@ -26,7 +26,7 @@ theorem Arc.reverse {out : Result} {limit x y} (h : Arc out limit x y) : Arc out
   obtain ⟨c,mem,bound,ends⟩ := h
   exact ⟨c,mem,bound,ends.elim (fun e => .inr e.symm) (fun e => .inl e.symm)⟩
 
-private theorem uncut_owner (out : Result) {x y : Host out}
+theorem uncut_owner (out : Result) {x y : Host out}
     (walk : Walk (tagged out) (ReferenceOwners.uncut out) x y) : owner out x=owner out y := by
   obtain ⟨_,ds,pivot,route⟩ := ReferenceGateRadii.recorded out x
   obtain ⟨item,read⟩ := ReferenceOwnerCoverage.complete out y
@@ -34,7 +34,7 @@ private theorem uncut_owner (out : Result) {x y : Host out}
     (ReferenceOwnerRadii.recovered_owner out read pivot
       ((TruncatedPrim.widen (ReferenceOwnerRadii.route_ids route) (ReferenceOwnerRadii.route_walk route)).append walk))).symm
 
-private theorem cut_owner (out : Result) {cut} (emitted : cut∈ReferenceCorridors.compile out) :
+theorem cut_owner (out : Result) {cut} (emitted : cut∈ReferenceCorridors.compile out) :
     owner out (tail (tagged out) cut.edge)=cut.upper ∧ owner out (head (tagged out) cut.edge)=cut.lower := by
   obtain ⟨a,b,readA,readB,ownerA,ownerB,_,_⟩ := ReferenceOwnerRadii.cut_radii out emitted
   exact ⟨(ReferenceRadialArms.recovery_owner out readA).trans ownerA,
