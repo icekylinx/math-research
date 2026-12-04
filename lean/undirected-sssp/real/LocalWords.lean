@@ -124,6 +124,39 @@ private theorem last_macro (mac : Nat → Bool) (N : Nat) (h : ∃ i, i<N ∧ ma
   apply Bool.eq_false_iff.mpr
   exact Nat.findGreatest_is_greatest afterJ (by omega)
 
+/-- Splice radial subword lifts at the actual macro rows, which reset their
+heads to native inward. The row identifiers survive each splice. -/
+theorem emit_segments {es : Edges n m} {g : Mesh n} {mac : Fin m → Bool}
+    (v : Nat → Fin n) (id : Nat → Fin m) (N : Nat)
+    (edges : ∀ i<N, Uses es (v i) (id i) (v (i+1)))
+    (radial : ∀ s l, s+l≤N → (∀ i, s≤i → i<s+l → mac (id i)=false) →
+      Emits es g mac v id s l) : Emits es g mac v id 0 N := by
+  have solve (k : Nat) (hk : k≤N) : Emits es g mac v id 0 k := by
+    induction k using Nat.strong_induction_on with
+    | ind k ih =>
+      by_cases someMacro : ∃i, i<k ∧ mac (id i)=true
+      · obtain ⟨j,before,isMacro,after⟩ := last_macro (fun i => mac (id i)) k someMacro
+        obtain ⟨z,site,allowed,old⟩ := ih j before (by omega)
+        have realEdge : Uses es z.site (id j) (v (j+1)) := by simpa only [site,Nat.zero_add] using edges j (by omega)
+        have link := original_row (mac := mac) realEdge
+          (show advance g (mac (id j)) z (v (j+1))=some (native (v (j+1)) .inward) by
+            rw [isMacro]; exact macro_native z _ allowed)
+        let remain := k-(j+1)
+        have split : j+1+remain=k := by dsimp [remain]; omega
+        obtain ⟨d,ds,live,last⟩ := radial
+          (j+1) remain (by omega) (fun i lo hi => after i (by omega) (by omega))
+        refine ⟨d,by simpa only [split,Nat.zero_add] using ds,live,?_⟩
+        have joined := (Lift.row old link).append last
+        have shape := slice_join id 0 (j+1) remain
+        rw [split,Nat.zero_add] at shape
+        rw [shape]
+        simpa only [slice,Nat.zero_add] using joined
+      · apply radial 0 k (by omega)
+        intro i _ hi
+        apply Bool.eq_false_iff.mpr
+        exact fun yes => someMacro ⟨i,by omega,yes⟩
+  exact solve N le_rfl
+
 /-- Any finite protected word, with an arbitrary mixture of macros and radial
 steps, lifts from its native inward address using exactly its original IDs. -/
 theorem protected_word {es : Edges n m} {f : Forest es} (minimal : RootMinimal es f) (large : 2≤n)
@@ -132,32 +165,8 @@ theorem protected_word {es : Edges n m} {f : Forest es} (minimal : RootMinimal e
     (v : Nat → Fin n) (id : Nat → Fin m) (N : Nat) (edges : ∀i<N, Uses es (v i) (id i) (v (i+1)))
     (opt : Protected es v id N C) :
     Emits es (NativeGrid.mesh es (radii es f) (macroRow es f) p hp) (macroRow es f) v id 0 N := by
-  let g := NativeGrid.mesh es (radii es f) (macroRow es f) p hp
-  have solve (k : Nat) (hk : k≤N) : Emits es g (macroRow es f) v id 0 k := by
-    induction k using Nat.strong_induction_on with
-    | ind k ih =>
-      by_cases someMacro : ∃i, i<k ∧ macroRow es f (id i)=true
-      · obtain ⟨j,before,mac,after⟩ := last_macro (fun i => macroRow es f (id i)) k someMacro
-        obtain ⟨z,site,allowed,old⟩ := ih j before (by omega)
-        have realEdge : Uses es z.site (id j) (v (j+1)) := by simpa only [site,Nat.zero_add] using edges j (by omega)
-        have link := original_row (mac := macroRow es f) realEdge
-          (show advance g (macroRow es f (id j)) z (v (j+1))=some (native (v (j+1)) .inward) by
-            rw [mac]; exact macro_native z _ allowed)
-        let remain := k-(j+1)
-        have split : j+1+remain=k := by dsimp [remain]; omega
-        obtain ⟨d,ds,live,last⟩ := compiled_radial minimal large p hp cpos scale wide v id N edges opt
-          (j+1) remain (by omega) (fun i lo hi => after i (by omega) (by omega))
-        refine ⟨d,by simpa only [split,Nat.zero_add] using ds,live,?_⟩
-        have joined := (Lift.row old link).append last
-        have shape := slice_join id 0 (j+1) remain
-        rw [split,Nat.zero_add] at shape
-        rw [shape]
-        simpa only [slice,Nat.zero_add] using joined
-      · apply compiled_radial minimal large p hp cpos scale wide v id N edges opt 0 k (by omega)
-        intro i _ hi
-        apply Bool.eq_false_iff.mpr
-        exact fun yes => someMacro ⟨i,by omega,yes⟩
-  exact solve N le_rfl
+  exact emit_segments v id N edges
+    (compiled_radial minimal large p hp cpos scale wide v id N edges opt)
 
 /-- Ordinary input shortestness is a single scalar condition on the whole
 numbered word; no separate subword oracle is required. -/

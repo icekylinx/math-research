@@ -56,7 +56,7 @@ def budgets :=
   NativeRadialSCC.compileBudgets (geometry q P) rad (detours q)
     (prices out (rad).eta (positive q) (P).block (P).blockPositive) (radii out) (distortion N)
 
-private theorem guard_constants :
+theorem guard_constants :
     (NativeGrouping.hardeningInput (HardeningPipeline.edges q.numerical)
       (geometry q P).stage.old.label (P).block (P).half (P).halfPositive
       (P).candidate (P).comparable (P).guard (P).envelopeDenominator).Constants := by

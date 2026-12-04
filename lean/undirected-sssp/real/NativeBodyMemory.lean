@@ -295,7 +295,7 @@ theorem bodyOrder_sorted (g : HardeningPipeline.Geometry es p) (j : Fin g.bodyCo
     (bodyOrder g j).Pairwise (fun x y => x.2 ≤ y.2) :=
   ordered_sorted _ _
 
-private theorem radius_positive_of_soft (g : HardeningPipeline.Geometry es p)
+theorem radius_positive_of_soft (g : HardeningPipeline.Geometry es p)
     (positive : ∀ i, 0 < (es i).cost) (x : Fin n)
     (soft : g.stage.hard.get x = false) : 0 < radius g x := by
   have zeroWalk {q y : Fin n} {w : ℝ≥0}

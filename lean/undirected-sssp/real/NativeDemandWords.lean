@@ -37,7 +37,7 @@ def Selected (e : Request es) : Prop :=
     | .host w => 0 < radius g w.guest ∧
         Protected.triple (dist w.host) ≤ Protected.triple (dist w.guest) + radius g w.guest
 
-private theorem actual_host {w : NativeRoles.Wake n} (mem : w ∈ NativeRoles.wakes (NativeRoles.table g)) :
+theorem actual_host {w : NativeRoles.Wake n} (mem : w ∈ NativeRoles.wakes (NativeRoles.table g)) :
     w.host = ((NativeRoles.table g).get w.guest).host := by
   obtain ⟨v,_,row⟩ := List.mem_filterMap.mp mem
   dsimp only at row
@@ -126,7 +126,7 @@ private theorem append_step {x y z : Fin n} {a b u v : ℝ≥0}
   | nil => simpa using NativeProtectedWords.Word.cons edge (.nil z)
   | cons first _ ih => simpa only [add_assoc] using NativeProtectedWords.Word.cons first (ih edge)
 
-private theorem physical_step
+theorem physical_step
     (edgeStep : ∀ op : NativeRoles.Operation (HardeningPipeline.edges es),
       dist op.tail.site + NativeRoleWords.weight es op = dist op.head.site →
       NativeProtectedWords.Step g dist op.tail.site op.head.site (NativeRoleWords.weight es op)
