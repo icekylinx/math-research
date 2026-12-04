@@ -39,6 +39,10 @@ def group (old : ClockTree) (w : ℝ) (xs : List (Site old)) : Group old w :=
   ⟨packet w d,fun x => port w d (slot keys (rank x)),packetBound w d,
     NativeFiberRefinement.ordered w d,fun positive => NativeFiberRefinement.positive positive d⟩
 
+theorem group_rank (old : ClockTree) (w : ℝ) (xs : List (Site old)) (x : Site old) (member : x∈xs) :
+    rank ((group old w xs).slot x)=(xs.map rank).idxOf (rank x) :=
+  (port_rank ..).trans (known _ _ (List.mem_map.mpr ⟨x,member,rfl⟩))
+
 theorem group_unique (old : ClockTree) (w : ℝ) (xs : List (Site old)) {u v : Site old}
     (inU : u∈xs) (inV : v∈xs) (atPort : (group old w xs).slot u=(group old w xs).slot v) : u=v := by
   let keys := xs.map rank

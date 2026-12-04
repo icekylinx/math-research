@@ -1,3 +1,39 @@
+import NativeBranchCalendarGeometry
+import NativeBranchComponents
+import NativeBranchTables
+import NativeBranchRanks
+import NativeBranchRankScan
+import NativeBranchWindows
+import NativeBranchPayments
+import NativeBranchBoxes
+import NativeBranchAgenda
+import NativeBranchHandles
+import NativeBranchBarriers
+import NativeBranchSchedule
+import NativeBranchServiceOrder
+import NativeBranchDispatch
+import NativeBranchEvaluation
+import NativeCappedProbeLedger
+import NativeCappedLeafGroup
+import NativeCappedFinalRoster
+import NativeCappedSpatial
+import NativeCappedResidency
+import NativeCappedRangeState
+import NativeCappedSavedRoster
+import NativeCappedFrameState
+import NativeCappedCloseState
+import NativeCappedCheckpoint
+import NativeCappedContacts
+import NativeCappedPause
+import NativeMemoryContainers
+import NativeMemoryShort
+import NativeMemoryLaunch
+import NativeGraftRegistration
+import NativeGraftInventory
+import NativeMemoryCapacity
+import NativeMemoryVolume
+import NativeBucketVolume
+import NativeMemoryBodyVolume
 import NativeGraftObstructions
 import NativeSwitchBlocks
 import NativeMemoryOperating
@@ -3211,3 +3247,97 @@ import Discovery
 #print axioms UndirectedSSSP.NativeLargeInternalRows.total
 
 #print axioms UndirectedSSSP.NativeGraftEnumeration.vector_indices
+
+#print axioms UndirectedSSSP.NativeBranchCalendarGeometry.ofInput
+
+#print axioms UndirectedSSSP.NativeBranchCalendarGeometry.ofFine
+
+#print axioms UndirectedSSSP.NativeBranchComponents.localize
+
+#print axioms UndirectedSSSP.NativeBranchTables.storage
+
+#print axioms UndirectedSSSP.NativeBranchRanks.neighbor
+
+#print axioms UndirectedSSSP.NativeBranchRanks.upper
+
+#print axioms UndirectedSSSP.NativeBranchRankScan.work
+
+#print axioms UndirectedSSSP.NativeBranchWindows.comparisons
+
+#print axioms UndirectedSSSP.NativeBranchPayments.calendar_slots
+
+#print axioms UndirectedSSSP.NativeBranchBoxes.slots
+
+#print axioms UndirectedSSSP.NativeBranchAgenda.chronological
+
+#print axioms UndirectedSSSP.NativeBranchHandles.raw_read
+
+#print axioms UndirectedSSSP.NativeBranchBarriers.reads
+
+#print axioms UndirectedSSSP.NativeBranchSchedule.bridge_order
+
+#print axioms UndirectedSSSP.NativeBranchSchedule.work
+
+#print axioms UndirectedSSSP.NativeBranchServiceOrder.scheduled
+
+#print axioms UndirectedSSSP.NativeBranchServiceOrder.prior
+
+#print axioms UndirectedSSSP.NativeBranchDispatch.exact
+
+#print axioms UndirectedSSSP.NativeBranchDispatch.prior
+
+#print axioms UndirectedSSSP.NativeBranchEvaluation.needed
+
+#print axioms UndirectedSSSP.NativeBranchEvaluation.finished
+
+#print axioms UndirectedSSSP.NativeBranchEvaluation.result
+
+#print axioms UndirectedSSSP.NativeCappedProbeLedger.total
+
+#print axioms UndirectedSSSP.NativeCappedLeafGroup.cold
+
+#print axioms UndirectedSSSP.NativeCappedFinalRoster.complete
+
+#print axioms UndirectedSSSP.NativeCappedSpatial.join
+
+#print axioms UndirectedSSSP.NativeCappedResidency.hot_
+
+#print axioms UndirectedSSSP.NativeCappedRangeState.scan
+
+#print axioms UndirectedSSSP.NativeCappedSavedRoster.one
+
+#print axioms UndirectedSSSP.NativeCappedFrameState.frame
+
+#print axioms UndirectedSSSP.NativeCappedCloseState.frame
+
+#print axioms UndirectedSSSP.NativeCappedCheckpoint.fresh
+
+#print axioms UndirectedSSSP.NativeCappedContacts.advanced
+
+#print axioms UndirectedSSSP.NativeCappedPause.outcome
+
+#print axioms UndirectedSSSP.NativeMemoryContainers.pass
+
+#print axioms UndirectedSSSP.NativeMemoryShort.pass
+
+#print axioms UndirectedSSSP.NativeMemoryLaunch.installed
+
+#print axioms UndirectedSSSP.NativeGraftRegistration.common
+
+#print axioms UndirectedSSSP.NativeGraftInventory.run_inventory
+
+#print axioms UndirectedSSSP.NativeMemoryCapacity.run_capacity
+
+#print axioms UndirectedSSSP.NativeMemoryCapacity.doubled_capacity
+
+#print axioms UndirectedSSSP.NativeMemoryVolume.dense_addresses
+
+#print axioms UndirectedSSSP.NativeMemoryVolume.actual_roster
+
+#print axioms UndirectedSSSP.NativeMemoryVolume.actual_batches
+
+#print axioms UndirectedSSSP.NativeBucketVolume.bucket_mass
+
+#print axioms UndirectedSSSP.NativeMemoryBodyVolume.actual_body_population
+
+#print axioms UndirectedSSSP.NativeMemoryBodyVolume.actual_root_tests

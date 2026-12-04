@@ -41,19 +41,19 @@ theorem moved_anchor {t : ClockTree} (front : Bool) (c : AffordablePlacement.Con
     | right x => exact congrArg Site.right (ih x h)
     | left _ => exact False.elim h
 
-private def fronts {l r : ClockTree} {w : ℝ} : Position (.join l w r) → Option (Site (.join l w r))
+def fronts {l r : ClockTree} {w : ℝ} : Position (.join l w r) → Option (Site (.join l w r))
   | .first x => some x
   | _ => none
 
-private def backs {l r : ClockTree} {w : ℝ} : Position (.join l w r) → Option (Site (.join l w r))
+def backs {l r : ClockTree} {w : ℝ} : Position (.join l w r) → Option (Site (.join l w r))
   | .last x => some x
   | _ => none
 
-private def lefts {l r : ClockTree} {w : ℝ} : Position (.join l w r) → Option (Position l)
+def lefts {l r : ClockTree} {w : ℝ} : Position (.join l w r) → Option (Position l)
   | .left p => some p
   | _ => none
 
-private def rights {l r : ClockTree} {w : ℝ} : Position (.join l w r) → Option (Position r)
+def rights {l r : ClockTree} {w : ℝ} : Position (.join l w r) → Option (Position r)
   | .right p => some p
   | _ => none
 
@@ -62,7 +62,7 @@ def assemble : (t : ClockTree) → List (Position t) → Frame t
   | .join l w r,xs => .fork w (group _ w (xs.filterMap fronts)) (group _ w (xs.filterMap backs))
     (assemble l (xs.filterMap lefts)) (assemble r (xs.filterMap rights))
 
-private theorem partition {l r : ClockTree} {w : ℝ} (xs : List (Position (.join l w r))) :
+theorem partition {l r : ClockTree} {w : ℝ} (xs : List (Position (.join l w r))) :
     (xs.filterMap fronts).length + (xs.filterMap backs).length+
       (xs.filterMap lefts).length+(xs.filterMap rights).length=xs.length := by
   induction xs with
