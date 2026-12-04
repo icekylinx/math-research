@@ -97,6 +97,46 @@ theorem divided {s : Tape h} (valid : Safe s) {g : Fin (2^h)} {stop} (old : Segm
   dsimp only [replacement]
   exact ⟨keepLeft,right,by simp [heads],by simp⟩
 
+/-- Every other interval keeps its original piece owners and attained
+winner exactly when the current interval is cut. -/
+theorem unaffected {s : Tape h} (valid : Safe s) {g other : Fin (2^h)} {stop z : Nat}
+    (active : Segment s g stop) (i : Fin (2^h)) (inside : g.val<i.val ∧ i.val<stop)
+    (previous : Segment s other z) (same : other≠g) :
+    Range (split s i).state.cells other z ∧ (split s i).state.ends.get other=z := by
+  have inHome : Inside g.val stop i := ⟨inside.1.le,inside.2⟩
+  have here := (active.find i inHome).1
+  have limit := active.limit
+  let piece := current s i
+  have origin := (active.find i inHome).2.1
+  have bounds := (NativeSplitPieces.partition g.val stop (top h)).1 piece origin
+  have separate := separated previous active same
+  have otherFirst : NativeSplitBinding.Disjoint other.val z g.val i.val := by
+    rcases separate with low|high
+    · exact .inl low
+    · exact .inr (inside.2.le.trans high)
+  have otherLast : NativeSplitBinding.Disjoint other.val z i.val stop := by
+    rcases separate with low|high
+    · exact .inl (low.trans inside.1.le)
+    · exact .inr high
+  have distinct : i≠other := by
+    intro eq
+    have bad := NativeSplitBinding.apart separate (x:=i) (by rw [eq];exact ⟨le_rfl,previous.nonempty⟩) inHome
+    exact bad
+  have original := NativeSplitBinding.before valid.1 valid.2 previous
+  have survived := keep original piece i.val g.val stop ⟨bounds.2.2.1,bounds.2.2.2.1⟩ separate
+  have first := NativeSplitBinding.unrelated survived g i.val inside.1 otherFirst
+  have both := NativeSplitBinding.unrelated first i stop inside.2 otherLast
+  constructor
+  · rw [updated s i g stop here limit inside];exact both
+  · rw [updated s i g stop here limit inside]
+    change (put (put s.ends g i.val) i stop).get other=z
+    simp [distinct,Ne.symm same,previous.limit]
+
+/-- The left endpoint of an existing interval makes no alteration. -/
+theorem boundary {s : Tape h} {g : Fin (2^h)} {stop : Nat} (active : Segment s g stop) :
+    (split s g).state=s :=
+  skipped s g g stop (active.find g ⟨le_rfl,active.nonempty⟩).1 active.limit (fun yes => (Nat.lt_irrefl _) yes.1)
+
 /-- The complete representation invariant is preserved by a genuine,
 boundary or repeated split. The caller only supplies its existing tape. -/
 theorem split_valid (s : Tape h) (valid : Safe s) (i : Fin (2^h)) : Safe (split s i).state := by
@@ -116,31 +156,8 @@ theorem split_valid (s : Tape h) (valid : Safe s) (i : Fin (2^h)) : Safe (split 
       by_cases before : x.val<i.val
       · exact ⟨g,i.val,l,limL,site.1,before⟩
       · exact ⟨i,stop,r,limR,le_of_not_gt before,site.2⟩
-    · let piece := current s i
-      have origin := (active.find i inHome).2.1
-      have bounds := (NativeSplitPieces.partition g.val stop (top h)).1 piece origin
-      have separate := separated previous active same
-      have otherFirst : NativeSplitBinding.Disjoint other.val z g.val i.val := by
-        rcases separate with low|high
-        · exact .inl low
-        · exact .inr (inside.2.le.trans high)
-      have otherLast : NativeSplitBinding.Disjoint other.val z i.val stop := by
-        rcases separate with low|high
-        · exact .inl (low.trans inside.1.le)
-        · exact .inr high
-      have distinct : i≠other := by
-        intro eq
-        have bad := NativeSplitBinding.apart separate (x:=i) (by rw [eq];exact ⟨le_rfl,previous.nonempty⟩) inHome
-        exact bad
-      have original := NativeSplitBinding.before valid.1 valid.2 previous
-      have survived := keep original piece i.val g.val stop ⟨bounds.2.2.1,bounds.2.2.2.1⟩ separate
-      have first := NativeSplitBinding.unrelated survived g i.val inside.1 otherFirst
-      have both := NativeSplitBinding.unrelated first i stop inside.2 otherLast
-      refine ⟨other,z,?_,?_,site⟩
-      · rw [updated s i g stop here limit inside];exact both
-      · rw [updated s i g stop here limit inside]
-        change (put (put s.ends g i.val) i stop).get other=z
-        simp [distinct,Ne.symm same,previous.limit]
+    · have outside := unaffected valid active i inside previous same
+      exact ⟨other,z,outside.1,outside.2,site⟩
   · have off : ¬(g.val<i.val ∧ i.val<stop) := fun yes => fresh yes.1
     rw [skipped s i g stop here limit off]
     exact valid
