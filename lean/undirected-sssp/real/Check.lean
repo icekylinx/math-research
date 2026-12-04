@@ -1,3 +1,24 @@
+import NativeGraftObstructions
+import NativeSwitchBlocks
+import NativeMemoryOperating
+import NativeGraftExterior
+import NativeGraftMoves
+import NativeGraftCallbacks
+import NativeGraftLocations
+import NativeGraftSlots
+import NativeGraftWords
+import NativeCappedEffects
+import NativeCappedMarks
+import NativeCappedClosure
+import NativeCappedLeafEffects
+import NativeCappedProbeCounts
+import NativeNamedCuts
+import NativeSmallBranchTree
+import NativeSmallBranchMetrics
+import NativeLargeSubatoms
+import NativeLargeSubatomVolume
+import NativeLargeInternalRows
+import NativeGraftEnumeration
 import NativeAtomReserves
 import NativeLargeGateSeeds
 import NativeLargeGateGeometry
@@ -3148,3 +3169,45 @@ import Discovery
 #print axioms UndirectedSSSP.NativeAtomReserves.reserve
 #print axioms UndirectedSSSP.NativeAtomReserves.path
 #print axioms UndirectedSSSP.NativeAtomReserves.writes
+
+#print axioms UndirectedSSSP.NativeGraftObstructions.failed
+
+#print axioms UndirectedSSSP.NativeSwitchBlocks.outside
+
+#print axioms UndirectedSSSP.NativeMemoryOperating.hook
+
+#print axioms UndirectedSSSP.NativeGraftExterior.exterior
+
+#print axioms UndirectedSSSP.NativeGraftMoves.switch
+
+#print axioms UndirectedSSSP.NativeGraftCallbacks.paid
+
+#print axioms UndirectedSSSP.NativeGraftLocations.switch
+
+#print axioms UndirectedSSSP.NativeGraftSlots.numbered
+
+#print axioms UndirectedSSSP.NativeGraftWords.common
+
+#print axioms UndirectedSSSP.NativeCappedEffects.served
+
+#print axioms UndirectedSSSP.NativeCappedMarks.get
+
+#print axioms UndirectedSSSP.NativeCappedClosure.scan
+
+#print axioms UndirectedSSSP.NativeCappedLeafEffects.stable
+
+#print axioms UndirectedSSSP.NativeCappedProbeCounts.actual
+
+#print axioms UndirectedSSSP.NativeNamedCuts.crosses
+
+#print axioms UndirectedSSSP.NativeSmallBranchTree.threshold
+
+#print axioms UndirectedSSSP.NativeSmallBranchMetrics.brackets
+
+#print axioms UndirectedSSSP.NativeLargeSubatoms.work
+
+#print axioms UndirectedSSSP.NativeLargeSubatomVolume.bounded
+
+#print axioms UndirectedSSSP.NativeLargeInternalRows.total
+
+#print axioms UndirectedSSSP.NativeGraftEnumeration.vector_indices
