@@ -278,6 +278,30 @@ theorem initial_valid {tree : MarkTree.Tree ℝ} (loc : Addressing A T tree) (ro
     Valid loc rows src (initial (tree := tree) book force opening) :=
   ⟨sound, fun _ h => by contradiction⟩
 
+/-- A direct native executor may assemble the timing plan during its run.
+Every decorated plan uses the same physical book and observation laws. -/
+theorem interpreted {tree : MarkTree.Tree ℝ} (loc : Addressing A T tree) (rows : GraphRows graph point)
+    {lo : ℝ} {hi : Cut ℝ} (template : Plan (State A T tree) tree lo hi)
+    (state : State A T tree) (src : V) (valid : Valid loc rows src state) :
+    let out := NativeSchedule.run (decorate loc rows template id id) state.book.next state
+    Valid loc rows src out.1 ∧
+      NativeSchedule.Serial state.book.next (out.2.map Reading.event) ∧
+      (∀ i, NativeCuts.Occurrences (lowerCut lo) hi (out.2.map fun r => r.cut i)) ∧
+      (∀ r ∈ out.2, NativeSchedule.Positioned lo hi r) ∧
+      out.1.book.next = state.book.next + out.2.length ∧
+      out.1.samples.map Sample.reading = out.2.reverse ++ state.samples.map Sample.reading := by
+  let plan := decorate loc rows template id id
+  let history := ScalarExecution.executed (fun s _ t => Valid loc rows src s → Valid loc rows src t)
+    plan (licensed loc rows template id id src) state.book.next state
+  have agreement := decorate_run loc rows template id id state.book.next state rfl
+  have same : (liftReading (id : Site tree → Site tree) id) = id := by
+    funext r
+    cases r
+    rfl
+  exact ⟨chain_valid rows history valid,NativeSchedule.serials plan ..,fun i => NativeSchedule.occurrences plan i ..,
+    (fun r h => NativeSchedule.positioned plan state.book.next state r h),agreement.1,
+    by simpa only [same,List.map_id_fun,id_eq] using agreement.2⟩
+
 theorem run_spec {tree : MarkTree.Tree ℝ} (loc : Addressing A T tree) (rows : GraphRows graph point)
     (layout : Layout (State A T tree) tree) (lo : ℝ) (hi : Cut ℝ) (bounds : (lowerCut lo).Included hi)
     (state : State A T tree) (src : V) (valid : Valid loc rows src state) :
@@ -288,20 +312,7 @@ theorem run_spec {tree : MarkTree.Tree ℝ} (loc : Addressing A T tree) (rows : 
       (∀ r ∈ out.2, NativeSchedule.Positioned lo hi r) ∧
       out.1.book.next = state.book.next + out.2.length ∧
       out.1.samples.map Sample.reading = out.2.reverse ++ state.samples.map Sample.reading := by
-  let template := NativeSchedule.compile layout lo hi bounds
-  let plan := decorate loc rows template id id
-  let out := NativeSchedule.run plan state.book.next state
-  have history := ScalarExecution.executed (fun s _ t => Valid loc rows src s → Valid loc rows src t)
-    plan (licensed loc rows template id id src) state.book.next state
-  have agreement := decorate_run loc rows template id id state.book.next state rfl
-  have same : (liftReading (id : Site tree → Site tree) id) = id := by
-    funext r
-    cases r
-    rfl
-  refine ⟨chain_valid rows history valid,NativeSchedule.serials plan ..,fun i => NativeSchedule.occurrences plan i ..,
-    (fun r h => NativeSchedule.positioned plan state.book.next state r h),agreement.1,?_⟩
-  change out.1.samples.map Sample.reading = out.2.reverse ++ state.samples.map Sample.reading
-  simpa only [same, List.map_id_fun, id_eq] using agreement.2
+  exact interpreted loc rows (NativeSchedule.compile layout lo hi bounds) state src valid
 
 /-- At every emitted reading the final book contains the actual physical
 sample at that same event, calculated using the reading's own gate. -/

@@ -117,7 +117,7 @@ theorem work : (trace q).pops≤n+2*m ∧ (trace q).scans≤2*m ∧ (trace q).co
 def scatter (ls : List (Discovery.Record (Fin n) Unit × Nat)) :=
   ls.foldr (fun p t => t.set p.1.site.val p.2 p.1.site.isLt) (Vector.replicate n 0)
 
-private theorem scatter_read {ls : List (Discovery.Record (Fin n) Unit × Nat)} (level : Fin n → Nat)
+theorem scatter_read {ls : List (Discovery.Record (Fin n) Unit × Nat)} (level : Fin n → Nat)
     (valid : ∀ p∈ls,p.2=level p.1.site) {x : Fin n} (has : ∃p∈ls,p.1.site=x) : (scatter ls).get x=level x := by
   induction ls with
   | nil => simp at has

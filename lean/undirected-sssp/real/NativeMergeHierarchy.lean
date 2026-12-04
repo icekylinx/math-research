@@ -475,6 +475,15 @@ theorem query_keeps (s : State n I W) (x y : Fin n) :
 theorem query_union_find (s : State n I W) (x : Fin n) :
     ((query s x).1.uf,(query s x).2.2)=RankedUnionFind.perform s.uf (.find x) := rfl
 
+theorem query_owns (s : State n I W) (good : Valid s) (x : Fin n) :
+    ∃ t,s.trees.get (query s x).2.1=some t ∧ x∈t.leaves :=
+  (good.cells _ x).mpr rfl
+
+theorem query_member (s : State n I W) (good : Valid s) (x : Fin n) (t : Tree n I W)
+    (read : s.trees.get (query s x).2.1=some t) (y : Fin n) :
+    y∈t.leaves ↔ (query s y).2.1=(query s x).2.1 :=
+  (owns_read read).symm.trans (good.cells _ y)
+
 /-- Cut every parent whose own height is too large. Leaf membership records
 the same native names both before and after a cut. -/
 def Tree.Cut (allow : W → Prop) : Tree n I W → Fin n → Fin n → Prop

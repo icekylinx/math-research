@@ -1,3 +1,55 @@
+import NativeChildBuckets
+import NativeSplitRegisters
+import NativeBareHandles
+import NativeRaggedOffsets
+import NativeSplitPieces
+import NativeGapRelease
+import NativeClockJobs
+import NativeBareAgenda
+import NativeDyadicTicks
+import NativeBareBoxes
+import NativeBarePayments
+import NativePassivePackets
+import NativeLaneVirtual
+import NativeMemoryRegistration
+import NativeMemoryJobs
+import NativeLaneForest
+import NativeMemoryPlan
+import NativeProjectedOrder
+import NativeForestCatalog
+import NativeGroupCatalog
+import NativeGroupChildren
+import NativeClockGaps
+import NativeClockPhysical
+import NativeClockMachine
+import NativeLaneIdentity
+import NativeMemoryTargets
+import NativeLaneGeometry
+import NativeLaneAnchors
+import NativeBareLocalBanks
+import NativeBareCompact
+import NativeGroupedSlots
+import NativeGroupRosters
+import NativeCapturedQueries
+import NativeBareAtoms
+import NativeBareWindows
+import NativeBareRankScan
+import NativeCursorPlan
+import NativeScopedPlacements
+import NativeBodyExtremes
+import NativePhysicalExtremes
+import NativeMemoryCopies
+import NativeMergeCaptures
+import NativeRoutingIds
+import NativeScaleClocks
+import NativeScaleSetup
+import NativeBareRanks
+import NativeBareTables
+import NativeBareAncestry
+import NativeReportIndex
+import NativeIntegerBuckets
+import NativeShadowRouting
+import NativeIntegerRouting
 import NativeScaleMass
 import NativeScaleRoots
 import NativeScaleTape
@@ -1718,3 +1770,177 @@ import Discovery
 #print axioms UndirectedSSSP.NativeScaleRoots.assign_leaves
 #print axioms UndirectedSSSP.NativeScaleMass.safe
 #print axioms UndirectedSSSP.NativeScaleMass.global
+#print axioms UndirectedSSSP.NativeIntegerRouting.bounded
+#print axioms UndirectedSSSP.NativeIntegerRouting.meeting
+#print axioms UndirectedSSSP.NativeIntegerRouting.parent_reads
+#print axioms UndirectedSSSP.NativeIntegerRouting.straddles
+#print axioms UndirectedSSSP.NativeShadowRouting.numbered
+#print axioms UndirectedSSSP.NativeShadowRouting.query_count
+#print axioms UndirectedSSSP.NativeShadowRouting.parent_reads
+#print axioms UndirectedSSSP.NativeShadowRouting.classes
+#print axioms UndirectedSSSP.NativeShadowRouting.root_classes
+#print axioms UndirectedSSSP.NativeShadowRouting.straddles
+#print axioms UndirectedSSSP.NativeIntegerBuckets.perm
+#print axioms UndirectedSSSP.NativeIntegerBuckets.stable
+#print axioms UndirectedSSSP.NativeIntegerBuckets.pair_sorted
+#print axioms UndirectedSSSP.NativeIntegerBuckets.pair_cells
+#print axioms UndirectedSSSP.NativeReportIndex.permutation
+#print axioms UndirectedSSSP.NativeReportIndex.read
+#print axioms UndirectedSSSP.NativeReportIndex.count
+#print axioms UndirectedSSSP.NativeBareAncestry.parent
+#print axioms UndirectedSSSP.NativeBareAncestry.localize
+#print axioms UndirectedSSSP.NativeBareTables.horizon
+#print axioms UndirectedSSSP.NativeBareTables.get
+#print axioms UndirectedSSSP.NativeBareTables.additions
+#print axioms UndirectedSSSP.NativeBareTables.storage
+#print axioms UndirectedSSSP.NativeBareRanks.neighbor
+#print axioms UndirectedSSSP.NativeBareRanks.upper
+#print axioms UndirectedSSSP.NativeBareRanks.indices
+#print axioms UndirectedSSSP.NativeBareRanks.fee_at
+#print axioms UndirectedSSSP.NativeBareRanks.fee_bound
+#print axioms UndirectedSSSP.NativeScaleSetup.construction
+#print axioms UndirectedSSSP.NativeScaleSetup.comparisons
+#print axioms UndirectedSSSP.NativeScaleClocks.routed
+#print axioms UndirectedSSSP.NativeScaleClocks.geometry
+#print axioms UndirectedSSSP.NativeScaleClocks.reserve
+#print axioms UndirectedSSSP.NativeRoutingIds.slot_injective
+#print axioms UndirectedSSSP.NativeRoutingIds.unique
+#print axioms UndirectedSSSP.NativeRoutingIds.read
+#print axioms UndirectedSSSP.NativeMergeCaptures.simulation
+#print axioms UndirectedSSSP.NativeMergeCaptures.parent_reads
+#print axioms UndirectedSSSP.NativeMergeCaptures.owns
+#print axioms UndirectedSSSP.NativeMergeCaptures.members
+#print axioms UndirectedSSSP.NativeMemoryCopies.native_live
+#print axioms UndirectedSSSP.NativeMemoryCopies.represented
+#print axioms UndirectedSSSP.NativeMemoryCopies.compiled
+#print axioms UndirectedSSSP.NativePhysicalExtremes.strict_order
+#print axioms UndirectedSSSP.NativePhysicalExtremes.realized
+#print axioms UndirectedSSSP.NativeBodyExtremes.lookup
+#print axioms UndirectedSSSP.NativeBodyExtremes.comparisons
+#print axioms UndirectedSSSP.NativeBodyExtremes.paid
+#print axioms UndirectedSSSP.NativeBodyExtremes.passive
+#print axioms UndirectedSSSP.NativeBodyExtremes.active
+#print axioms UndirectedSSSP.NativeScopedPlacements.assemble
+#print axioms UndirectedSSSP.NativeScopedPlacements.population
+#print axioms UndirectedSSSP.NativeScopedPlacements.separate
+#print axioms UndirectedSSSP.NativeCursorPlan.geometry
+#print axioms UndirectedSSSP.NativeCursorPlan.compile
+#print axioms UndirectedSSSP.NativeBareRankScan.level
+#print axioms UndirectedSSSP.NativeBareRankScan.once
+#print axioms UndirectedSSSP.NativeBareRankScan.work
+#print axioms UndirectedSSSP.NativeBareWindows.windows
+#print axioms UndirectedSSSP.NativeBareWindows.numbered
+#print axioms UndirectedSSSP.NativeBareWindows.brackets
+#print axioms UndirectedSSSP.NativeBareWindows.barriers
+#print axioms UndirectedSSSP.NativeBareWindows.comparisons
+#print axioms UndirectedSSSP.NativeBareAtoms.internal
+#print axioms UndirectedSSSP.NativeBareAtoms.small
+#print axioms UndirectedSSSP.NativeBareAtoms.spanning
+#print axioms UndirectedSSSP.NativeBareAtoms.agrees
+#print axioms UndirectedSSSP.NativeBareAtoms.between
+#print axioms UndirectedSSSP.NativeCapturedQueries.received
+#print axioms UndirectedSSSP.NativeCapturedQueries.owns
+#print axioms UndirectedSSSP.NativeCapturedQueries.component
+#print axioms UndirectedSSSP.NativeGroupRosters.next
+#print axioms UndirectedSSSP.NativeGroupRosters.unique
+#print axioms UndirectedSSSP.NativeGroupRosters.linear
+#print axioms UndirectedSSSP.NativeGroupedSlots.read
+#print axioms UndirectedSSSP.NativeGroupedSlots.bucket_mass
+#print axioms UndirectedSSSP.NativeBareCompact.get
+#print axioms UndirectedSSSP.NativeBareCompact.connected
+#print axioms UndirectedSSSP.NativeBareCompact.mass
+#print axioms UndirectedSSSP.NativeBareLocalBanks.lift
+#print axioms UndirectedSSSP.NativeBareLocalBanks.size
+#print axioms UndirectedSSSP.NativeBareLocalBanks.shell_work
+#print axioms UndirectedSSSP.NativeLaneAnchors.rank_point
+#print axioms UndirectedSSSP.NativeLaneAnchors.inverse
+#print axioms UndirectedSSSP.NativeLaneAnchors.different_test
+#print axioms UndirectedSSSP.NativeLaneAnchors.inherited
+#print axioms UndirectedSSSP.NativeLaneAnchors.prior
+#print axioms UndirectedSSSP.NativeLaneGeometry.distinct
+#print axioms UndirectedSSSP.NativeLaneGeometry.all
+#print axioms UndirectedSSSP.NativeLaneGeometry.forward
+#print axioms UndirectedSSSP.NativeMemoryTargets.oldCopies
+#print axioms UndirectedSSSP.NativeMemoryTargets.copies_bound
+#print axioms UndirectedSSSP.NativeMemoryTargets.located
+#print axioms UndirectedSSSP.NativeMemoryTargets.found
+#print axioms UndirectedSSSP.NativeLaneIdentity.unique
+#print axioms UndirectedSSSP.NativeLaneIdentity.original_distinct
+#print axioms UndirectedSSSP.NativeClockMachine.source
+#print axioms UndirectedSSSP.NativeClockMachine.ordered
+#print axioms UndirectedSSSP.NativeClockMachine.persistent
+#print axioms UndirectedSSSP.NativeClockMachine.initialized
+#print axioms UndirectedSSSP.NativeClockPhysical.reference_min
+#print axioms UndirectedSSSP.NativeClockPhysical.reference_reads
+#print axioms UndirectedSSSP.NativeClockPhysical.actual
+#print axioms UndirectedSSSP.NativeClockGaps.priced
+#print axioms UndirectedSSSP.NativeClockGaps.installed
+#print axioms UndirectedSSSP.NativeClockGaps.bridge_credit
+#print axioms UndirectedSSSP.NativeGroupChildren.children
+#print axioms UndirectedSSSP.NativeGroupCatalog.complete
+#print axioms UndirectedSSSP.NativeGroupCatalog.fresh_complete
+#print axioms UndirectedSSSP.NativeGroupCatalog.parents
+#print axioms UndirectedSSSP.NativeForestCatalog.invariants
+#print axioms UndirectedSSSP.NativeForestCatalog.linear
+#print axioms UndirectedSSSP.NativeForestCatalog.node_injective
+#print axioms UndirectedSSSP.NativeProjectedOrder.acyclic
+#print axioms UndirectedSSSP.NativeProjectedOrder.together
+#print axioms UndirectedSSSP.NativeProjectedOrder.forward
+#print axioms UndirectedSSSP.NativeMemoryPlan.selects
+#print axioms UndirectedSSSP.NativeMemoryPlan.computes
+#print axioms UndirectedSSSP.NativeLaneForest.recovered
+#print axioms UndirectedSSSP.NativeLaneForest.decode
+#print axioms UndirectedSSSP.NativeLaneForest.permits
+#print axioms UndirectedSSSP.NativeMemoryJobs.handle
+#print axioms UndirectedSSSP.NativeMemoryJobs.registered_price
+#print axioms UndirectedSSSP.NativeMemoryJobs.lookup
+#print axioms UndirectedSSSP.NativeMemoryRegistration.micro_positive
+#print axioms UndirectedSSSP.NativeMemoryRegistration.micro_below
+#print axioms UndirectedSSSP.NativeMemoryRegistration.allowance
+#print axioms UndirectedSSSP.NativeMemoryRegistration.installed
+#print axioms UndirectedSSSP.NativeLaneVirtual.paid
+#print axioms UndirectedSSSP.NativeLaneVirtual.passive
+#print axioms UndirectedSSSP.NativeLaneVirtual.active
+#print axioms UndirectedSSSP.NativeLaneVirtual.terminal
+#print axioms UndirectedSSSP.NativePassivePackets.population
+#print axioms UndirectedSSSP.NativePassivePackets.backwards
+#print axioms UndirectedSSSP.NativePassivePackets.real_after
+#print axioms UndirectedSSSP.NativePassivePackets.forwards
+#print axioms UndirectedSSSP.NativeBarePayments.certificate
+#print axioms UndirectedSSSP.NativeBarePayments.count_price
+#print axioms UndirectedSSSP.NativeBarePayments.calendar_slots
+#print axioms UndirectedSSSP.NativeBareBoxes.grouped
+#print axioms UndirectedSSSP.NativeBareBoxes.located
+#print axioms UndirectedSSSP.NativeBareBoxes.covers
+#print axioms UndirectedSSSP.NativeBareBoxes.tick_at
+#print axioms UndirectedSSSP.NativeBareBoxes.slots
+#print axioms UndirectedSSSP.NativeDyadicTicks.order_iff
+#print axioms UndirectedSSSP.NativeDyadicTicks.sorted
+#print axioms UndirectedSSSP.NativeDyadicTicks.perm
+#print axioms UndirectedSSSP.NativeDyadicTicks.cells
+#print axioms UndirectedSSSP.NativeBareAgenda.size
+#print axioms UndirectedSSSP.NativeBareAgenda.physical
+#print axioms UndirectedSSSP.NativeBareAgenda.present
+#print axioms UndirectedSSSP.NativeBareAgenda.chronological
+#print axioms UndirectedSSSP.NativeClockJobs.Job.native
+#print axioms UndirectedSSSP.NativeClockJobs.Job.archive
+#print axioms UndirectedSSSP.NativeClockJobs.physical
+#print axioms UndirectedSSSP.NativeGapRelease.once
+#print axioms UndirectedSSSP.NativeGapRelease.released
+#print axioms UndirectedSSSP.NativeGapRelease.initial_budget
+#print axioms UndirectedSSSP.NativeSplitPieces.logarithmic
+#print axioms UndirectedSSSP.NativeSplitPieces.partition
+#print axioms UndirectedSSSP.NativeRaggedOffsets.starts
+#print axioms UndirectedSSSP.NativeRaggedOffsets.at_eq
+#print axioms UndirectedSSSP.NativeRaggedOffsets.read
+#print axioms UndirectedSSSP.NativeRaggedOffsets.size
+#print axioms UndirectedSSSP.NativeBareHandles.index
+#print axioms UndirectedSSSP.NativeBareHandles.key_read
+#print axioms UndirectedSSSP.NativeBareHandles.raw_read
+#print axioms UndirectedSSSP.NativeSplitRegisters.minimum
+#print axioms UndirectedSSSP.NativeSplitRegisters.decreased
+#print axioms UndirectedSSSP.NativeChildBuckets.proper
+#print axioms UndirectedSSSP.NativeChildBuckets.smaller
+#print axioms UndirectedSSSP.NativeChildBuckets.sorted
+#print axioms UndirectedSSSP.NativeChildBuckets.storage
+#print axioms UndirectedSSSP.NativeChildBuckets.Index.smaller
