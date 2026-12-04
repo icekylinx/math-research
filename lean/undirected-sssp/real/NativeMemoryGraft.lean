@@ -165,6 +165,7 @@ def Output.forest (eps : 0<ε) : NativeMemoryJobs.Forest N where
   positive := fun i => by
     rw [out.get i]
     exact (install fees (NativeGraftedNames.book f.roots[i])).positive eps (f.roots[i].positive eps (f.member i))
+  sourceLimit := limit
   sourceCount := sourceCount q
   source := fun i u => ((optSource out.roots[i]? u).map
     (fun v => (NativeShadowGroups.embed q v).castSucc)).getD (Fin.last (sourceCount q))

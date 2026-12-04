@@ -54,7 +54,6 @@ open NativeMemoryJobs (Forest Handle capacity)
 variable {n m : Nat} {source : Fin n} {es : InputEdges n m ℝ≥0} {mask : SourceMask es source}
 variable {q : mask.Quotient} {p : Parameters} {D : Forest q.addresses.size} {δ ε : ℝ} {slot : Fin (capacity q D)}
 local notation "L" => NativeMemoryRegistration.raw q p D δ ε slot
-local notation "roads" => NativeMemoryPhysicalRoutes.roads q p D
 local notation "code_" => NativeMemoryPhysicalProgram.compile q p D δ ε slot
 local notation "E" => NativeCappedMemoryForest.Entry q p D δ ε slot
 
@@ -72,8 +71,7 @@ theorem actual (e : E) : (entry e).Paid := by
   have made := NativeMemoryPhysicalProgram.compiled q p D δ ε slot j listed
   obtain ⟨candidate,good,⟨shape⟩⟩ := NativeMemoryPhysicalPlan.prepared q p D δ ε slot j listed
   obtain rfl := Option.some.inj (made.symm.trans good)
-  have pos := NativePhysicalReserveTable.nonnegative roads j.original.tree j.original.location.handle
-  have layout := NativeCappedMemoryLayout.actual q p D δ ε slot code.geometry.spare roads code.geometry.reserve pos j listed code.code made
+  have layout := NativeCappedMemoryDeadlines.compiled_layout q p D δ ε slot j listed
   have fits := NativeCappedProgramRanges.build code.geometry.packets code.geometry.reserve slots.names j.original.tree widths made
   have inj : Function.Injective (fun a => (j.original.location.ports.template a).address) := by
     intro a b eq

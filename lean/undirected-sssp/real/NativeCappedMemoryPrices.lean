@@ -81,8 +81,7 @@ theorem actual (j : J) (listed : j∈(L).jobs) (book : ClosedPhysicalRoot.Book H
   have made := NativeMemoryPhysicalProgram.compiled q p D δ ε slot j listed
   obtain ⟨p_,good,⟨shape⟩⟩ := NativeMemoryPhysicalPlan.prepared q p D δ ε slot j listed
   obtain rfl := Option.some.inj (made.symm.trans good)
-  have positive := NativePhysicalReserveTable.nonnegative roads j.original.tree j.original.location.handle
-  have layout := NativeCappedMemoryLayout.actual q p D δ ε slot code.geometry.spare roads code.geometry.reserve positive j listed code.code made
+  have layout := NativeCappedMemoryDeadlines.compiled_layout q p D δ ε slot j listed
   have fits := NativeCappedProgramRanges.build code.geometry.packets code.geometry.reserve slots.names j.original.tree widths made
   have initial := NativeCappedStart.initial q p D δ ε slot j listed dist metric code.geometry.reserve book honest
   have same := NativeCappedStart.phase q p D δ ε slot j listed dist metric

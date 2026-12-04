@@ -1,3 +1,4 @@
+import NativeCappedKernel
 import NativeCappedCutFrames
 
 /-! The genuine capped interpreter preserves physical cut chronology at
@@ -70,17 +71,21 @@ theorem terminal (p : Terminal t) (win : NativeColdProgram.Window) (path : Path 
             intro a;cases a;rfl
           exact NativeCappedCutSpans.one _ ⟨read,valid,rfl⟩
 
-theorem run (k : Nat) {t} (p : Program G pts h k t) (name : Site t→Option A)
+omit [DecidableEq T] in
+theorem observed (business : NativeCappedKernel.Visitor A T full h)
+    (atLeaf : ∀{t} (p : Terminal t) (win : NativeColdProgram.Window) (path : Path full t) (s : State A T full h),
+      Span (Window path win.2.lo win.2.hi) s.samples (NativeCappedKernel.terminal business p win path s).1.samples)
+    (k : Nat) {t} (p : Program G pts h k t) (name : Site t→Option A)
     (shape : Shape slots leaders k p name) (layout : Layout slots k p name)
     (win : NativeColdProgram.Window) (path : Path full t) (mono : Monotone path)
     (mem : Saved k p) (ok : Valid k p mem) (s : State A T full h) :
-    let out := NativeCappedProgram.run slots leaders loc rows k p win path mem s
+    let out := NativeCappedKernel.run slots leaders business k p win path mem s
     Span (Window path win.2.lo win.2.hi) s.samples out.1.samples ∧ ∀cache,out.2=some cache→Valid k p cache := by
   induction k generalizing t win s with
-  | zero => exact ⟨terminal slots loc rows p win path s,fun _ _ => trivial⟩
+  | zero => exact ⟨atLeaf p win path s,fun _ _ => trivial⟩
   | succ k ih =>
     cases p with
-    | inl p => exact ⟨terminal slots loc rows p win path s,fun _ _ => trivial⟩
+    | inl p => exact ⟨atLeaf p win path s,fun _ _ => trivial⟩
     | inr g =>
       let latest := NativeCappedProgram.refresh g.range mem.cursor mem.first win.2.lo s
       let visit := NativeClockMachine.enter g.width g.positive g.reserve win.2 mem.cursor (fun _ => some latest.1)
@@ -88,7 +93,7 @@ theorem run (k : Nat) {t} (p : Program G pts h k t) (name : Site t→Option A)
       let good := fun i (v : (a : Fin (g.count+1)) × Saved k (g.child a)) => v.1=i ∧ Valid k (g.child v.1) v.2
       let dispatch : (f : NativeClockMachine.Frame g.width) → NativeColdOrder.Service A T full h g.count ((i : Fin (g.count+1)) × Saved k (g.child i)) :=
         fun f => ⟨fun p => ⟨p.index,fresh k (g.child p.index) p.key⟩,fun _ v live =>
-          let result := NativeCappedProgram.run slots leaders loc rows k (g.child v.1) ⟨_,.localCell f⟩
+          let result := NativeCappedKernel.run slots leaders business k (g.child v.1) ⟨_,.localCell f⟩
             (NativeColdTerminal.descend f (g.route v.1) path) v.2 live
           (result.1,result.2.map (fun a => ⟨v.1,a⟩))⟩
       have warm (f) (i) (v : (a : Fin (g.count+1)) × Saved k (g.child a)) (live) (fits : good i v) :
@@ -109,10 +114,23 @@ theorem run (k : Nat) {t} (p : Program G pts h k t) (name : Site t→Option A)
       · rintro x ⟨f,hf,within⟩
         exact NativeCappedCutSpans.widen path (order.inside f hf).1 (order.inside f hf).2.1 x within
       · intro cache saved
-        simp only [NativeCappedProgram.run] at saved
+        simp only [NativeCappedKernel.run] at saved
         split at saved
         · obtain rfl := Option.some.inj saved;exact all.2
         · contradiction
+
+theorem run (k : Nat) {t} (p : Program G pts h k t) (name : Site t→Option A)
+    (shape : Shape slots leaders k p name) (layout : Layout slots k p name)
+    (win : NativeColdProgram.Window) (path : Path full t) (mono : Monotone path)
+    (mem : Saved k p) (ok : Valid k p mem) (s : State A T full h) :
+    let out := NativeCappedProgram.run slots leaders loc rows k p win path mem s
+    Span (Window path win.2.lo win.2.hi) s.samples out.1.samples ∧ ∀cache,out.2=some cache→Valid k p cache := by
+  rw [←NativeCappedKernel.physical slots leaders loc rows k p win path mem s]
+  apply observed slots leaders (NativeCappedKernel.callback slots loc rows) _ k p name shape layout win path mono mem ok s
+  intro t p w path s
+  cases p with
+  | quiet => exact NativeCappedCutSpans.idle _ _
+  | leaf b => exact terminal slots loc rows (.leaf b) w path s
 
 theorem begun (k : Nat) (p : Program G pts h k full) (shape : Shape slots leaders k p loc.handle)
     (layout : Layout slots k p loc.handle) (lo : ℝ) (hi : Cut ℝ) (s : State A T full h) :

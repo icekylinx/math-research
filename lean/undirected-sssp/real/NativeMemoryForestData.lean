@@ -18,6 +18,7 @@ structure Forest (n : Nat) where
   fallback : Location trees
   shapes : ∀ i : Fin count, Hierarchy (trees i.val)
   positive : ∀ i : Fin count, PositiveWidths (trees i.val)
+  sourceLimit : Nat
   sourceCount : Nat
   source : (i : Nat)→MarkTree.Site (trees i)→Fin (sourceCount+1)
   preorder : List (Fin (sourceCount+1))

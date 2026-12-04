@@ -175,6 +175,21 @@ theorem actual (j : J) (listed : j∈(L).jobs) :
     have valid := NativeColdRegistration.registered program.geometry.reserve lookup none 0 0 tree widths
     have measure := (NativeColdGeometry.measured program.geometry.reserve lookup none 0 0 tree widths).1
     have ready := NativePacketReady.materialized lookup (L).source program.geometry.spare streets view.view valid (n:=view.nextNode) (by simpa using measure.ge)
-    exact fromView real streets lookup (fun x => NativeColdGeometry.physical tree real x) (L).source program.geometry.packets bank view.nextNode view.view valid ready seen
+    have reserveEq : program.geometry.reserve=NativePhysicalReserveTable.reserve streets tree real := by
+      change (NativeMemoryPhysicalPlan.build q p D δ ε slot j listed).reserve=_
+      rw [NativeMemoryPhysicalPlan.build_eq]
+      rfl
+    have physical : Valid lookup (NativePhysicalReserveTable.reserve streets tree real) 0 0 view.view := by
+      rw [←reserveEq]
+      exact valid
+    have spareEq : program.geometry.spare=NativePhysicalReserveTable.spare streets tree real := by
+      change (NativeMemoryPhysicalPlan.build q p D δ ε slot j listed).spare=_
+      rw [NativeMemoryPhysicalPlan.build_eq]
+      rfl
+    have physicalReady : Ready lookup (L).source (NativePhysicalReserveTable.spare streets tree real)
+        streets program.geometry.packets view.view := by
+      rw [←spareEq]
+      exact ready
+    exact fromView real streets lookup (fun x => NativeColdGeometry.physical tree real x) (L).source program.geometry.packets bank view.nextNode view.view physical physicalReady seen
 
 end UndirectedSSSP.NativeCappedMetricProgram

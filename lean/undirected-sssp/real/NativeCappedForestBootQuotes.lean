@@ -19,7 +19,6 @@ variable (q : mask.Quotient) (p : Parameters) (D : Forest q.addresses.size) (δ 
 local notation "H" => Handle q D
 local notation "L" => NativeMemoryRegistration.raw q p D δ ε slot
 local notation "J" => NativeCopiedForest.Job q.addresses.size (2*capacity q D) D.count
-local notation "roads" => NativeMemoryPhysicalRoutes.roads q p D
 local notation "code_" => NativeMemoryPhysicalProgram.compile q p D δ ε slot
 local notation "attachedJob" => fun reserve (j : J) (listed : j∈(L).jobs) =>
   (NativeClockMemory.attach q p D reserve (NativeCopiedCalibration.upper (NativeGroupedSolve.prepared q p)) j
@@ -36,8 +35,7 @@ theorem boot_upper (j : J) (listed : j∈(L).jobs) (book : ClosedPhysicalRoot.Bo
   have made := NativeMemoryPhysicalProgram.compiled q p D δ ε slot j listed
   obtain ⟨p_,good,⟨shape⟩⟩ := NativeMemoryPhysicalPlan.prepared q p D δ ε slot j listed
   obtain rfl := Option.some.inj (made.symm.trans good)
-  have positive := NativePhysicalReserveTable.nonnegative roads j.original.tree j.original.location.handle
-  have layout := NativeCappedMemoryLayout.actual q p D δ ε slot compiled.geometry.spare roads compiled.geometry.reserve positive j listed compiled.code made
+  have layout := NativeCappedMemoryDeadlines.compiled_layout q p D δ ε slot j listed
   have fits := NativeCappedProgramRanges.build compiled.geometry.packets compiled.geometry.reserve slots.names j.original.tree widths made
   have inj : Function.Injective (fun a => (j.original.location.ports.template a).address) := by
     intro a b eq;change (j.original.location.ports.template a).address=(j.original.location.ports.template b).address at eq

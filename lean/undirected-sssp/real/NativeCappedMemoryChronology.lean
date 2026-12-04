@@ -26,7 +26,6 @@ local notation "H" => Handle q D
 local notation "L" => NativeMemoryRegistration.raw q p D δ ε slot
 local notation "J" => NativeCopiedForest.Job q.addresses.size (2*capacity q D) D.count
 local notation "G" => OriginalRows.graph (HardeningPipeline.edges q.numerical)
-local notation "roads" => NativeMemoryPhysicalRoutes.roads q p D
 local notation "code_" => NativeMemoryPhysicalProgram.compile q p D δ ε slot
 local notation "task" => fun reserve (j : J) (listed : j∈(L).jobs) =>
   (NativeClockMemory.attach q p D reserve (NativeCopiedCalibration.upper (NativeGroupedSolve.prepared q p)) j
@@ -43,8 +42,7 @@ theorem spans (j : J) (listed : j∈(L).jobs) (book : ClosedPhysicalRoot.Book H 
   have made := NativeMemoryPhysicalProgram.compiled q p D δ ε slot j listed
   obtain ⟨p_,good,⟨shape⟩⟩ := NativeMemoryPhysicalPlan.prepared q p D δ ε slot j listed
   obtain rfl := Option.some.inj (made.symm.trans good)
-  have positive := NativePhysicalReserveTable.nonnegative roads j.original.tree j.original.location.handle
-  have layout := NativeCappedMemoryLayout.actual q p D δ ε slot c.geometry.spare roads c.geometry.reserve positive j listed c.code made
+  have layout := NativeCappedMemoryDeadlines.compiled_layout q p D δ ε slot j listed
   exact NativeCappedCutExecution.begun slots c.code.leaders j.original.location (NativeCopiedReceipts.compiled L) _ c.code.program
     shape layout (job.opening book) (job.cap book) (NativeColdPhysical.mount slots (job.initial book))
 

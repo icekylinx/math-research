@@ -1,9 +1,11 @@
 import NativeCappedMemory
 import NativePlanningRoutes
+import NativeMemoryCertificateRouter
 
-/-! A shared physical MST distance cache for actual memory handles. Each
-quote uses one LCA and three root-length reads. The witness follows real
-original edge IDs and includes the exact offset change of the roles. -/
+/-! Shared original-certificate distance quotes for actual memory handles.
+Checked sources in one certificate component use its common LCA cache.
+A prepared-MST cache gives a total physical fallback for other addresses.
+Both branches retain real original edges and exact role offsets. -/
 
 noncomputable section
 set_option quotPrecheck false
@@ -68,12 +70,26 @@ theorem realized (x y : Fin q.addresses.size) :
 
 def vertical (a b : H) : ℝ≥0 := ⟨|(pts).offset b-(pts).offset a|,abs_nonneg _⟩
 
-def roads : (a b : H)→Leg (OriginalRows.graph E) pts a b :=
+def fallback : (a b : H)→Leg (OriginalRows.graph E) pts a b :=
   let lengths := horizontal q p
   fun a b =>
     ⟨lengths ((pts).site a) ((pts).site b),Classical.choice (realized q p _ _),vertical q p D a b,le_rfl⟩
 
-theorem priced (a b : H) :
-    (roads q p D a b).cost=(horizontal q p ((pts).site a) ((pts).site b):ℝ)+|(pts).offset b-(pts).offset a| := rfl
+theorem fallback_priced (a b : H) :
+    (fallback q p D a b).cost=(horizontal q p ((pts).site a) ((pts).site b):ℝ)+|(pts).offset b-(pts).offset a| := rfl
+
+/-- The closure owns one shared component table and one certificate metric. -/
+def quotes := NativeMemoryCertificateRouter.quotes q p D D.sourceLimit (fallback q p D)
+
+def prices : H→H→ℝ≥0 :=
+  let cached := quotes q p D
+  fun a b => (cached a b).amount
+
+def roads : (a b : H)→Leg (OriginalRows.graph E) pts a b :=
+  let cached := quotes q p D
+  fun a b => (cached a b).leg
+
+theorem priced (a b : H) : (roads q p D a b).cost=(prices q p D a b:ℝ) :=
+  NativeCertificateRouter.Quote.priced _
 
 end UndirectedSSSP.NativeMemoryPhysicalRoutes
