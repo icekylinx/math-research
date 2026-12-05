@@ -14,7 +14,7 @@ local instance : NativeCuts.Clock ℝ := ProxyCalendar.realClock
 set_option quotPrecheck false
 set_option maxHeartbeats 1100000
 
-private theorem cover {h m : Nat} {area : Range h} (b : NativeColdBands.Children area m)
+theorem cover {h m : Nat} {area : Range h} (b : NativeColdBands.Children area m)
     (i l : Fin (m+1)) (ord : i.val≤l.val) (x : NativeSplitBlocks.Index h) (hit : Includes (b.span i l ord) x) :
     ∃c : Fin (m+1),i.val≤c.val ∧ c.val≤l.val ∧ Includes (b.row c) x := by
   have find (j : Fin (m+1)) (lo : (b.row 0).first.val≤x.val) (hi : x.val≤(b.row j).last.val) :
