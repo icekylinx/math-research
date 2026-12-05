@@ -96,17 +96,32 @@ theorem batched (s : Index n r) (ok : Earlier home s.calendar) (xs : List (Recei
   have first : Paid home s t := ⟨ok,rfl,le_rfl,rfl,rfl⟩
   exact trans home first (fold home (submit home cur c) (fun a h x => (submitted home cur c a h x).1) xs t ok)
 
+def child (s : Index n r) (items : List (NativeSoftBodyChildInbox.Item n)) : Index n r :=
+  items.foldl (fun out item => submit home cur c out (item.ticket,item.price)) {s with batches:=s.batches+1}
+
+theorem child_paid (s : Index n r) (ok : Earlier home s.calendar) (items : List (NativeSoftBodyChildInbox.Item n)) :
+    Paid home s (child home cur c s items) := by
+  let start := {s with batches:=s.batches+1}
+  have base : Paid home s start := ⟨ok,rfl,le_rfl,rfl,rfl⟩
+  exact trans home base (fold home _ (fun a h item => (submitted home cur c a h (item.ticket,item.price)).1) items start ok)
+
 def body (adjust : Fin n→ℝ≥0→ℝ) (s : Index n r) (row : Residual n) : Index n r :=
   let next := row.prices.foldl (batch home cur c) {s with rows:=s.rows+1}
-  row.forward.foldl (route home cur c adjust) next
+  let buried := row.childPrices.toList.foldl (child home cur c) next
+  let returned := batch home cur c buried row.stale
+  row.forward.foldl (route home cur c adjust) returned
 
 theorem handled (adjust : Fin n→ℝ≥0→ℝ) (s : Index n r) (ok : Earlier home s.calendar) (row : Residual n) :
     Paid home s (body home cur c adjust s row) := by
   let t := {s with rows:=s.rows+1}
   have first : Paid home s t := ⟨ok,rfl,le_rfl,rfl,rfl⟩
-  have middle := fold home (batch home cur c) (batched home cur c) row.prices t ok
-  exact trans home (trans home first middle) (fold home (route home cur c adjust)
-    (fun a h x => (routed home cur c adjust a h x).1) row.forward _ middle.early)
+  let after_ := row.prices.foldl (batch home cur c) t
+  have middle : Paid home s after_ := trans home first (fold home (batch home cur c) (batched home cur c) row.prices t ok)
+  let buried := row.childPrices.toList.foldl (child home cur c) after_
+  have kids : Paid home s buried := trans home middle (fold home (child home cur c) (child_paid home cur c) row.childPrices.toList after_ middle.early)
+  let returned := batch home cur c buried row.stale
+  have older : Paid home s returned := trans home kids (batched home cur c buried kids.early row.stale)
+  exact trans home older (fold home (route home cur c adjust) (fun a h x => (routed home cur c adjust a h x).1) row.forward returned older.early)
 
 def arm (adjust : Fin n→ℝ≥0→ℝ) (s : Index n r) (rows : Vector (Residual n) b) : Index n r :=
   (List.finRange b).foldl (fun a j => body home cur c adjust a (rows.get j)) s

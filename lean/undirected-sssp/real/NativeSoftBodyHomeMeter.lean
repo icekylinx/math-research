@@ -25,8 +25,10 @@ structure Meter where
   childWrites : Nat
   frameReads : Nat
   frameChanges : Nat
+  childHeapWork : Nat
+  childInspections : Nat
 
-def zero : Meter := ⟨0,0,0,0,0,0,0,0,0,0,0,0,0,0,0⟩
+def zero : Meter := ⟨0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0⟩
 
 def record (m : Meter) (r : Resident n w b) : Meter :=
   {m with heapWork:=m.heapWork+r.state.bank.work,suffixWork:=m.suffixWork+r.state.coldWork,
@@ -34,7 +36,8 @@ def record (m : Meter) (r : Resident n w b) : Meter :=
     seeks:=m.seeks+r.seeks,crossings:=m.crossings+r.crossings,installs:=m.installs+r.state.bank.installs,
     costReads:=m.costReads+1,childChecks:=m.childChecks+r.state.bank.shared.children.checks,
     childWrites:=m.childWrites+r.state.bank.shared.children.written,
-    frameReads:=m.frameReads+r.state.bank.shared.children.stampReads,frameChanges:=m.frameChanges+r.state.bank.shared.children.changed}
+    frameReads:=m.frameReads+r.state.bank.shared.children.stampReads,frameChanges:=m.frameChanges+r.state.bank.shared.children.changed,
+    childHeapWork:=m.childHeapWork+r.state.bank.shared.children.rack.work,childInspections:=m.childInspections+r.state.bank.shared.children.rack.visits}
 
 def observe (before : Meter) (pool : Pool n (width : Fin b→Nat)) : Meter :=
   let base := {before with bodyReads:=before.bodyReads+pool.lookups,bodyWrites:=before.bodyWrites+pool.writes}

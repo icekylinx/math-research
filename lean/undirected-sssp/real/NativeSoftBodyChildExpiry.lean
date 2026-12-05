@@ -1,3 +1,4 @@
+import NativeSoftBodyChildPrune
 import NativeSoftBodyHomeCrossings
 import NativeSoftBodyGrowingSupply
 import NativeSoftBodyChildPotential
@@ -60,11 +61,6 @@ def flush (s : Shared n m b) (id : Nat) : Shared n m b :=
   let sent := sweep owner s id out.1
   {sent with children:=out.2,checks:=s.checks+out.1.length}
 
-def stage (s : State n m b) (i : Fin m) : State n m b :=
-  match s.bank.active.get i with
-  | none => s
-  | some held => {s with bank:={s.bank with shared:=flush owner s.bank.shared held.target.child}}
-
 theorem flushed (P : Carry n b→Prop) (add : ∀s,P s→∀x,P (note owner s x)) (s : Shared n m b) (id : Nat) (ok : P s.carry) :
     P (flush owner s id).carry := by
   have one (w : Shared n m b) (x : Fin n) (h : P w.carry) : P (stopTicket owner w id x).carry := by
@@ -87,6 +83,25 @@ theorem empty_after (s : Shared n m b) (id : Nat) (xs : List (NativeSoftBodyChil
   have done_ := NativeSoftBodyChildInbox.consumed s.children id xs found
   exact ⟨done_.2.1,congrArg (fun ys : List (NativeSoftBodyChildInbox.Item n)=>s.checks+ys.length) done_.1,done_.2.2.2⟩
 
+def deep (s : Shared n m b) (id : Nat) : Shared n m b :=
+  let gone := NativeSoftBodyChildPrune.prune s.children.rack id
+  let start := {s with children:={s.children with rack:=gone.rack}}
+  gone.owners.foldl (flush owner) start
+
+theorem deep_carry (P : Carry n b→Prop) (add : ∀s,P s→∀x,P (note owner s x)) (s : Shared n m b) (id : Nat)
+    (ok : P s.carry) : P (deep owner s id).carry := by
+  have all (ids : List Nat) (start : Shared n m b) (ready : P start.carry) :
+      P (ids.foldl (flush owner) start).carry := by
+    induction ids generalizing start with
+    | nil => exact ready
+    | cons j js ih => exact ih _ (flushed owner P add start j ready)
+  exact all _ _ ok
+
+def stage (s : State n m b) (i : Fin m) : State n m b :=
+  match s.bank.active.get i with
+  | none => s
+  | some held => {s with bank:={s.bank with shared:=deep owner s.bank.shared held.target.child}}
+
 structure Context (owner : Fin n→Option (Fin b)) where
   accept : Carry n b→Prop
   note_ : ∀s,accept s→∀x,accept (note owner s x)
@@ -102,8 +117,8 @@ private theorem staged (s : State n m b) (i : Fin m) (ready : Good addr owner ho
   | none => simpa only [stage,held] using And.intro ready ok
   | some a =>
     simp only [stage,held]
-    refine ⟨⟨ready.locals,ready.held,?_⟩,flushed owner extra.accept extra.note_ _ _ ok⟩
-    exact flushed owner (NativeSoftBodyFrontierTransaction.Valid addr owner home degree book)
+    refine ⟨⟨ready.locals,ready.held,?_⟩,deep_carry owner extra.accept extra.note_ _ _ ok⟩
+    exact deep_carry owner (NativeSoftBodyFrontierTransaction.Valid addr owner home degree book)
       (NativeSoftBodyGrowingDelivery.noted owner addr home degree book) _ _ ready.carry
 
 def close (s : State n m b) (i : Fin m) :=

@@ -1,3 +1,4 @@
+import NativeSoftBodyNestedOpen
 import NativeSoftBodyLocalBank
 import NativeSoftBodyHomeNative
 
@@ -41,7 +42,9 @@ def run (bank : Bank n row.global.size row.plan.spine.width) (raw : Carry n b) :
   fun j : Fin b =>
     let offered := NativeSoftBodyLocalBank.feed compare src owners headers row idx addr ports p step.cursor raw.storage staged (raw.inbox.pending.get j)
     let poll := NativeSoftBodyGrowingPoll.drain t.view t.spine physical one compare src owners t.directory p offered.state.bank
-    let closed := NativeSoftBodyChildExpiry.closeList one owners headers t.directory step.cursor {offered.state with bank:=poll.bank} poll.closeNow
+    let fine := NativeSoftBodyLiveTransfer.Test.admits compare src t.directory.donor.slots (NativeSoftBodyGrowingAt.frame owners p)
+    let children := NativeSoftBodyNestedOpen.run one fine compare poll.bank p.address.exit itinerary
+    let closed := NativeSoftBodyChildExpiry.closeList one owners headers t.directory step.cursor {offered.state with bank:=children} poll.closeNow
     let out := drain row.global.toVector owner closed raw
     let next : Resident row.global.size row.plan.spine.width 1 :=
       ⟨out.1,step.cursor,r.deferred,r.rawReads+offered.reads,r.polls+poll.probes,r.seeks+step.probes,
@@ -85,6 +88,6 @@ def archive (bank : Bank n row.global.size row.plan.spine.width) : NativeSoftBod
   let lift := fun item : NativeSoftBodyChildInbox.Item row.global.size =>
     (⟨name item.ticket,item.price,item.spine,item.next⟩ : NativeSoftBodyChildInbox.Item n)
   ⟨bank.residual,s.forward.map name,s.children.queues.map (List.map lift),
-    s.children.residual.map (fun p => (name p.1,p.2))⟩
+    s.children.unclaimed.map (fun p => (name p.1,p.2))⟩
 
 end UndirectedSSSP.NativeSoftBodyLocalVisit

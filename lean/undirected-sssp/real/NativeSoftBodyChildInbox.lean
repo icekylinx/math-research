@@ -1,3 +1,4 @@
+import NativeSoftBodyChildCells
 import NativeSoftBodyLightAddresses
 import NativeSoftBodyInterleavedOwners
 
@@ -27,12 +28,13 @@ structure State (n : Nat) where
   exitDepth : Option Nat
   stampReads : Nat
   changed : Nat
+  rack : NativeSoftBodyChildCells.Rack n
 
 def initial (idx : NativeCutPatches.Index g) (ticket : Fin n→Site g) (base : Nat) : State n :=
   let table := NativeSoftBodyLightAddresses.prepare idx base
-  ⟨Vector.ofFn (fun x=>table[NativePassiveDeltas.ordinal (ticket x)]?.getD []),#[[]],[],0,0,[],none,0,0⟩
+  ⟨Vector.ofFn (fun x=>table[NativePassiveDeltas.ordinal (ticket x)]?.getD []),#[[]],[],0,0,[],none,0,0,NativeSoftBodyChildCells.initial n (NativePassiveDeltas.leaves g) base⟩
 
-def reserve (s : State n) : State n := {s with queues:=s.queues.push []}
+def reserve (s : State n) : State n := {s with queues:=s.queues.push [],rack:=NativeSoftBodyChildCells.reserve s.rack}
 
 def reject (s : State n) (x : Fin n) (z : ℝ) : State n :=
   {s with residual:=(x,z)::s.residual,checks:=s.checks+1}
@@ -46,9 +48,13 @@ def place (s : State n) (t : Target) (x : Fin n) (z : ℝ) : State n :=
         paths := set s.paths x tail
         queues := s.queues.setIfInBounds t.child (item::batch)
         checks := s.checks+1
-        written := s.written+1}
+        written := s.written+1
+        rack := NativeSoftBodyChildCells.put s.rack t.child (NativeSoftBodyChildCells.slot item.spine item.next) x z}
     else reject s x z
   | _,_ => reject s x z
+
+def unclaimed (s : State n) :=
+  s.residual++s.rack.rejected.map (fun p => (p.2.1,p.2.2))++s.rack.moves.map (fun m => (m.2.1,m.2.2))
 
 def take (s : State n) (id : Nat) : List (Item n) × State n :=
   match s.queues[id]? with
