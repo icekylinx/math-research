@@ -151,7 +151,7 @@ theorem ticked {A T : Type} [DecidableEq T] (addr : Addressing T n) (owner : Fin
     have size := replace s.calendar.slabs i []
     simp only [List.length_nil,Nat.add_zero] at size
     simp only [tick,room,↓reduceDIte]
-    refine ⟨h.1,?_,?_,by omega,Nat.le_succ _,rfl,?_⟩
+    refine ⟨h.1,?_,?_,by change (s.calendar.inspected+1)+s.calendar.cursor=s.calendar.inspected+(s.calendar.cursor+1);omega,Nat.le_succ _,rfl,?_⟩
     · intro k hk z hz
       change z∈(set s.calendar.slabs i []).get k at hz
       by_cases eq : k=i

@@ -100,8 +100,9 @@ def execute (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (carry :
   let page := NativeSoftBodyGrowingDirectory.prepare plans loc body slots
   let words := NativeCappedFrameOwners.build view (NativeCutPatches.index full)
   let leaf : NativeSoftBodyWarmProgram.Select (visitor slots loc family) view (NativeClockBlueprint.size full)
-      (NativeSoftBodyGrowingPool.context addr owner home degree (width plans)) := fun win pos fit space within s headers =>
-    select addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono
+      (NativeSoftBodyGrowingPool.context addr owner home degree (width plans)) := by
+    intro bit tag node win id parent pos fit space within s headers
+    exact select addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono
       rooted w src ordinal ranked view inverse compare plans page words rfl win pos fit space within s headers
   let op := NativeSoftBodyWarmProgram.run slots code.leaders (visitor slots loc family) view (NativeClockBlueprint.size full)
     table (@leaf) code.depth code.program ⟨none,.root lo hi⟩ (NativeSoftBodyFusedTraversal.origin view _) verified
@@ -121,8 +122,9 @@ theorem executed (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (ca
   let page := NativeSoftBodyGrowingDirectory.prepare plans loc body slots
   let words := NativeCappedFrameOwners.build view (NativeCutPatches.index full)
   let leaf : NativeSoftBodyWarmProgram.Select (visitor slots loc family) view (NativeClockBlueprint.size full)
-      (NativeSoftBodyGrowingPool.context addr owner home degree (width plans)) := fun win pos fit space within s headers =>
-    select addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono
+      (NativeSoftBodyGrowingPool.context addr owner home degree (width plans)) := by
+    intro bit tag node win id parent pos fit space within s headers
+    exact select addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono
       rooted w src ordinal ranked view inverse compare plans page words rfl win pos fit space within s headers
   let op := NativeSoftBodyWarmProgram.run slots code.leaders (visitor slots loc family) view (NativeClockBlueprint.size full)
     table (@leaf) code.depth code.program ⟨none,.root lo hi⟩ (NativeSoftBodyFusedTraversal.origin view _) verified
