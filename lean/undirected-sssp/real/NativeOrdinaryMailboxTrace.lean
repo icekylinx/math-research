@@ -44,6 +44,28 @@ theorem first {x z : B} {es : List E} (h : Trace before after x es z)
         · exact hit
         · exact prior _ tail
 
+/-- A designated future receiver excludes the case where the envelope simply remains pending throughout the interval. -/
+theorem byReceiver {x z : B} {prior tail : List E} {target : E}
+    (tr : Trace before after x (prior++target::tail) z)
+    (waiting : B→Prop) (accept : E→Prop) (kept : ∀e,waiting (before e) → ¬accept e → waiting (after e))
+    (initial : waiting x) (hit : accept target) :
+    ∃ls c rs,prior++[target]=ls++c::rs ∧ accept c ∧ waiting (before c) ∧ ∀b∈ls,¬accept b := by
+  induction prior generalizing x with
+  | nil =>
+    cases tr with
+    | cons _ tail_ => exact ⟨[],target,[],rfl,hit,initial,by simp⟩
+  | cons a as ih =>
+    cases tr with
+    | cons _ tail_ =>
+      by_cases now : accept a
+      · exact ⟨[],a,as++[target],rfl,now,initial,by simp⟩
+      · obtain ⟨ls,c,rs,eq,accepted,pending,none_⟩ := ih tail_ (kept a initial now)
+        refine ⟨a::ls,c,rs,congrArg (List.cons a) eq,accepted,pending,?_⟩
+        intro b hb
+        rcases List.mem_cons.mp hb with rfl|mem
+        · exact now
+        · exact none_ _ mem
+
 variable {A S M : Type} {h k : Nat} (d : Driver A S M h k) (bank : S→B)
 variable (probe : ∀r flags s,bank (d.probe r flags s).1=bank s)
 local notation "before_" => fun (c : Call S M k) => bank c.before
