@@ -25,10 +25,12 @@ local notation "r" => entry P
 local notation "ok" => registered P
 local notation "C" => fun k : I => NativeOrdinaryWorldCalls.Call W (Memo P (r k) (ok k)) (r k).2.tail.length
 
-structure Event where
-  ticket : A
-  packet : I
-  call : C packet
+structure PacketEvent (TicketIndex PacketIndex : Type) (Callback : PacketIndex → Type) where
+  ticket : TicketIndex
+  packet : PacketIndex
+  call : Callback packet
+
+abbrev Event := PacketEvent A I C
 
 local notation "j" => fun (a : A) (k : I) => a.val-(offsets P).get k
 local notation "d" => fun k : I => NativeOrdinaryOutputSweep.driver P (r k) (ok k)
@@ -57,7 +59,7 @@ local notation "trace" => Trace (before P) (after_ P)
 def events (a : A) (t : Nat) (s : Runtime P) : List (Event P) :=
   if inside : t<(rows P).length then
     let k : I := ⟨t,inside⟩
-    (NativeOrdinaryReceiptTransit.calls P (r k) (ok k) (j a k) (s.caches.read k) s.shared).map (Event.mk a k)
+    (NativeOrdinaryReceiptTransit.calls P (r k) (ok k) (j a k) (s.caches.read k) s.shared).map (PacketEvent.mk a k)
   else []
 
 theorem tick (a : A) (t : Nat) (s : Runtime P) :
@@ -70,7 +72,7 @@ theorem tick (a : A) (t : Nat) (s : Runtime P) :
     change trace _ _ (bank_ (((NativeOrdinaryOutputAgenda.plans P).read k).tick (j a k) (s.caches.read k) s.shared).2)
     rw [found]
     exact mapped (NativeOrdinaryReceiptTransit.chain P (r k) (ok k) (j a k) (s.caches.read k) s.shared)
-      (Event.mk a k) (fun _ => rfl) (fun _ => rfl)
+      (PacketEvent.mk a k) (fun _ => rfl) (fun _ => rfl)
   · simp only [events,NativeOrdinaryOutputAgenda.visit,dite_eq_right inside]
     exact .nil _
 
@@ -92,7 +94,7 @@ theorem received {start stop : Bank P} {es : List (Event P)} (tr : trace start e
       Waiting P letter (before P e) ∧ ∀c∈ls,owner P c≠atom P letter.head := by
   apply NativeOrdinaryMailboxTrace.first tr (Waiting P letter) (fun c => owner P c=atom P letter.head) _ pending
   intro e held other
-  exact NativeOrdinaryPendingDeposits.next P letter (r e.packet) (ok e.packet) _ e.call.index e.call.memo e.call.before
+  exact NativeOrdinaryPendingDeposits.next P letter (r e.packet) (ok e.packet) (j e.ticket e.packet) e.call.index e.call.memo e.call.before
     (.inl ⟨held,other⟩)
 
 theorem transfer {start stop : Bank P} {es : List (Event P)} (tr : trace start es stop) (letter : Deposit P)
@@ -115,7 +117,7 @@ theorem acceptedBy {start stop : Bank P} {es : List (Event P)} (tr : trace start
   · intro e held other
     exact NativeOrdinaryPendingDeposits.next P letter (r e.packet) (ok e.packet) _ e.call.index e.call.memo e.call.before
       (.inl ⟨held,other⟩)
-  · exact NativeOrdinaryPendingDeposits.next P letter (r emitter.packet) (ok emitter.packet) _
+  · exact NativeOrdinaryPendingDeposits.next P letter (r emitter.packet) (ok emitter.packet) (j emitter.ticket emitter.packet)
       emitter.call.index emitter.call.memo emitter.call.before (.inr sent)
 
 end UndirectedSSSP.NativeOrdinaryMailAgenda
