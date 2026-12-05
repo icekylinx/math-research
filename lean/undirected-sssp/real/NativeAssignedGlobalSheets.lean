@@ -33,7 +33,7 @@ theorem located (i : Fin r) (j : Fin (xs i).length) :
       some ((stops seed (xs i)).get j.castSucc,(stops seed (xs i)).get j.succ) := by
   apply NativeRaggedOffsets.read (row:=pairs seed (xs i))
   · rw [List.getElem?_eq_getElem (by simpa [lines] using i.isLt)]
-    simp [lines]
+    simp [lines,Vector.get]
   · rw [List.getElem?_eq_getElem (by simpa [pairs] using j.isLt)]
     simp [pairs]
 
@@ -80,13 +80,25 @@ def full : Vector (A×A) (extra.length+(all).flatten.length) :=
 private def headID (i : Fin extra.length) : Fin (extra.length+(all).flatten.length) := Fin.castAdd _ i
 private def tailID (i : Fin (all).flatten.length) : Fin (extra.length+(all).flatten.length) := Fin.natAdd extra.length i
 
+private theorem saved {B : Type*} {k : Nat} (v : Vector B k) (j : Fin k) :
+    v[j.val]?=some (v.get j) := Vector.getElem?_eq_getElem j.isLt
+
 private theorem headAt (i : Fin extra.length) : (full seed pages extra).get (headID seed pages extra i)=extra.get i := by
-  change (extra++(all).flatten).toArray[i.val]'_ = extra[i.val]
-  simp [List.getElem_append_left i.isLt]
+  let v:=full seed pages extra
+  let j:=headID seed pages extra i
+  have hit : v[j.val]?=some (extra.get i) := by
+    change (extra++(all).flatten).toArray[i.val]?=some (extra.get i)
+    rw [List.getElem?_toArray,List.getElem?_append_left i.isLt,List.getElem?_eq_getElem i.isLt] <;> rfl
+  exact Option.some.inj ((saved v j).symm.trans hit)
 
 private theorem tailAt (i : Fin (all).flatten.length) : (full seed pages extra).get (tailID seed pages extra i)=(pool).get i := by
-  change (extra++(all).flatten).toArray[extra.length+i.val]'_ = (all).flatten.toArray[i.val]
-  simp [List.getElem_append_right]
+  let v:=full seed pages extra
+  let j:=tailID seed pages extra i
+  have hit : v[j.val]?=(pool)[i.val]? := by
+    change (extra++(all).flatten).toArray[extra.length+i.val]?=(all).flatten.toArray[i.val]?
+    simp only [List.getElem?_toArray]
+    rw [List.getElem?_append_right (Nat.le_add_right _ _),Nat.add_sub_cancel_left]
+  exact Option.some.inj ((saved v j).symm.trans (hit.trans (saved pool i)))
 
 def mount : Mounted G pts r :=
   let segments := all
@@ -113,6 +125,7 @@ private theorem at_offer (p : A×A) (a : Quote G pts p.1 p.2) (same : a.amount=(
     (⟨p.1,p.2,a⟩ : NativeRetimeMixedService.Offer G pts)=⟨p.1,p.2,model p.1 p.2⟩ :=
   congrArg (fun w => (⟨p.1,p.2,w⟩ : NativeRetimeMixedService.Offer G pts)) (quote_eq same)
 
+include agrees in
 theorem bought (a b : A) (present : (a,b)∈extra) :
     (⟨a,b,model a b⟩ : NativeRetimeMixedService.Offer G pts)∈(mount seed pages batch extra).direct := by
   obtain ⟨j,within,read⟩ := List.mem_iff_getElem.mp present
@@ -127,6 +140,7 @@ theorem bought (a b : A) (present : (a,b)∈extra) :
       at_offer model (bank.get k) _ (agrees bank k)
     _=_ := congrArg (fun p : A×A => (⟨p.1,p.2,model p.1 p.2⟩ : NativeRetimeMixedService.Offer G pts)) same
 
+include agrees in
 theorem mounted (i : Fin r) :
     ((mount seed pages batch extra).sheets.get i)=sheet seed (xs i) model := by
   let bank := full seed pages extra
@@ -137,7 +151,7 @@ theorem mounted (i : Fin r) :
     (tailAt seed pages extra (local_ j)).trans (at_pair seed pages i j)
   let pieces (j : Fin (xs i).length) : Quote G pts (names.get j.castSucc) (names.get j.succ) :=
     castPair (pos j) (batch bank (k j))
-  have eq : pieces=fun j => model (names.get j.castSucc) (names.get j.succ) := by
+  have eq : pieces=fun j : Fin (xs i).length => model (names.get j.castSucc) (names.get j.succ) := by
     funext j
     apply quote_eq
     change (castPair (pos j) (batch bank (k j))).amount=_
