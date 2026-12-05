@@ -8,7 +8,7 @@ namespace UndirectedSSSP.NativeCappedCutFrames
 open scoped NNReal
 open NativeCappedForest (ClockTree)
 open NativeCappedOrderedSweep (Ready Serves)
-open NativeCappedCutSpans (Span Window Before Monotone)
+open NativeCappedCutSpans (Span Window Before OrderedPath)
 open NativeColdProgram (Program Group Loop fee Saved)
 open NativeColdPhysical (State)
 open NativeColdOrder (Item Acc Service)
@@ -47,7 +47,7 @@ def Frames (path : Path full t) (fs : List (Frame w)) (x : Sample A T full) :=
 variable [DecidableEq A]
 theorem frames (g : Group G pts h (Program G pts h k) t) (name : Site t→Option A)
     (roster : NativeCappedShape.Roster slots leaders g name) (layout : NativeCappedTemporalLayout.GroupData slots g name)
-    (path : Path full t) (mono : Monotone path) (win : Parent tag) (fs : List (Frame g.width)) (order : Ordered win fs)
+    (path : Path full t) (mono : OrderedPath path) (win : Parent tag) (fs : List (Frame g.width)) (order : Ordered win fs)
     (good : Fin (g.count+1)→M→Prop) (serve : (f : Frame g.width)→Service A T full h g.count M)
     (fresh : ∀f∈fs,∀(p : NativeColdPivot.Pivot A h g.count) s,Serves good (During g path f) (serve f) p.index ((serve f).first p) s)
     (warm : ∀f∈fs,∀i v s,good i v→Serves good (During g path f) (serve f) i v s)

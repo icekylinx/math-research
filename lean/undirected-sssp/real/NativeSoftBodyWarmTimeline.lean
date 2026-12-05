@@ -56,8 +56,9 @@ def During (pos : Position full g) (p : Parent k) : Prop :=
 
 theorem origin (g : MarkTree.Tree ℝ) (p : Parent k) : During (NativeCappedPatchedPaths.origin g) p := by
   intro serial xs h
-  change Emits (NativeCutPatches.index g) p.lo p.hi serial xs at h
-  exact ⟨_,_,by simpa only [show lift (NativeCappedPatchedPaths.origin g)=id by rfl,List.map_id] using h⟩
+  refine ⟨p.lo,p.hi,?_⟩
+  rw [show lift (NativeCappedPatchedPaths.origin g)=id by rfl,List.map_id]
+  exact h
 
 private theorem lbranch {l r : MarkTree.Tree ℝ} {f : Frame w} {pos : Position full (.join l w r)}
     (above : During pos (.localCell f)) (fit : f.slice.rightCut.Admits f.slice.lower) :
@@ -100,12 +101,10 @@ theorem observed (pos : Position full (.vertex b)) {p : Parent k} (current : Dur
     (event : ProxyCalendar.Fire) (picked : NativeSchedule.Contains p.lo p.hi event.key) :
     ∃lo hi,NativeSoftBodyObservedPath.Occurs (NativeCutPatches.index full) lo hi
       ⟨event,NativeCappedPatchedPaths.leaf pos p.hi⟩ := by
-  obtain ⟨idx,frame⟩ := pos
-  cases idx with
+  cases idx : pos.widths with
   | leaf =>
-    obtain ⟨lo,hi,plan,events⟩ := current event.serial _ (one b p event picked)
-    refine ⟨lo,hi,plan,?_⟩
-    rw [events]
-    exact List.mem_cons_self
+    have run : Emits pos.widths p.lo p.hi event.serial [⟨event,.leaf b p.hi⟩] := by rw [idx];exact one b p event picked
+    obtain ⟨lo,hi,plan,events⟩ := current event.serial _ run
+    exact ⟨lo,hi,plan,by rw [events];exact List.mem_cons_self⟩
 
 end UndirectedSSSP.NativeSoftBodyWarmTimeline

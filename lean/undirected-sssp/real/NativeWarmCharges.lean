@@ -83,7 +83,7 @@ private theorem stored (table : Vector A n) (x y : Site n) (v : A) :
   · rw [ite_eq_right same]
     exact Vector.getElem_set_ne x.isLt y.isLt (fun h => same (Fin.ext h.symm))
 
-private theorem balance_change (s : Store n) (a : Action n) (P : Nat) :
+theorem balance_change (s : Store n) (a : Action n) (P : Nat) :
     balance (step P s a).state + reserve (s.slots.get a.group) =
       balance s + reserve (choose (s.slots.get a.group) a.op).1 := by
   let F (x : Site n) := reserve ((step P s a).state.slots.get x)

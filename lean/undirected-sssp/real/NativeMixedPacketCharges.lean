@@ -53,7 +53,7 @@ local notation "unit" => (host packet).height
 local notation "selected" => packetRows out eps δ η ν i.val (tick packet)
 local notation "bought" => NativeAdjacentAllowance.bill fare (subtree node) label
 
-private theorem host_pos {t : ClockTree} (p : Packet t) (pos : PositiveWidths t) : 0<(host p).height := by
+theorem host_pos {t : ClockTree} (p : Packet t) (pos : PositiveWidths t) : 0<(host p).height := by
   induction p with
   | first | last => exact pos.1
   | left p ih => exact ih pos.2.1

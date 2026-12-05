@@ -36,7 +36,8 @@ local notation "roads" => NativeMemoryPhysicalRoutes.roads q p D
 
 local notation "addr" => NativeCopiedForest.addressing (L).source
 local notation "own" => fun i => owner (T) ((addr).decode i)
-local notation "agrees" => fun carry book => NativeSoftBodyFrontierTransaction.Valid (addr) (own) (roots).get book carry
+local notation "degree" => fun t => ((R).internal t).length
+local notation "agrees" => fun carry book => NativeSoftBodyFrontierTransaction.Valid (addr) (own) (roots).get (degree) book carry
 
 def openRoot (compare : DecidableLE ℝ) (index : NativeSoftBodyBusiness.Index (R) (owner (T))) (bankEq : index=bank q p D δ ε slot)
     (dir : NativeSoftBodyPositions.Directory (addr) index) (offsets : Vector (Option (Nat×Nat)) (extent))
@@ -94,10 +95,10 @@ def openRoot (compare : DecidableLE ℝ) (index : NativeSoftBodyBusiness.Index (
     rw [pr.code_eq]
     exact (Option.some_get (NativeRetimeMemoryService.prepares q p D δ ε slot j pr.listed)).symm
   have regs := NativeSoftBodyFusedProgram.build table reserve slots.names τ widths made
-  let act := NativeSoftBodyCarryLeaf.fusedRoot (addr) (own) (roots).get slots loc family which orders correct page fresh assigned narrow mono rooted dispatch cuts ordinal ranked rendering
+  let act := NativeSoftBodyCarryLeaf.fusedRoot (addr) (own) (roots).get (degree) slots loc family which orders correct (fun _ _ => rfl) page fresh assigned narrow mono rooted dispatch cuts ordinal ranked rendering
     (NativeRetimeRootCalendar.inverse q p D δ ε slot j pr.listed) table pr.code regs win.1 ⟨win.2,true⟩ start
   let concrete := act.eval carry
-  have step : concrete.1=out ∧ NativeSoftBodyFrontierTransaction.Valid (addr) (own) (roots).get out.1.store.machine.body concrete.2 :=
+  have step : concrete.1=out ∧ NativeSoftBodyFrontierTransaction.Valid (addr) (own) (roots).get (degree) out.1.store.machine.body concrete.2 :=
     act.correct carry storage trivial
   let state := NativeRetimeProjection.state fit concrete.1.1
   have changed : vis=NativeRetimeMemoryService.visitor q p D δ ε slot j pr.listed := by subst index;rfl
@@ -116,7 +117,7 @@ def openRoot (compare : DecidableLE ℝ) (index : NativeSoftBodyBusiness.Index (
     rfl
   let e : E := ⟨j,pr.listed,book,state,result,j.named ▸ enabled,good.1,good.2⟩
   refine ⟨e,concrete.2,rfl,rfl,e.segment.1,?_,e.records.1.sound,e.effects.reads.1⟩
-  change NativeSoftBodyFrontierTransaction.Valid (addr) (own) (roots).get concrete.1.1.store.machine.body concrete.2
+  change NativeSoftBodyFrontierTransaction.Valid (addr) (own) (roots).get (degree) concrete.1.1.store.machine.body concrete.2
   rw [step.1];exact step.2
 
 def run (compare : DecidableLE ℝ) :
@@ -130,7 +131,7 @@ def run (compare : DecidableLE ℝ) :
   let start := NativeSoftBodyFrontierTransaction.start (b:=(geometry q p).bodyCount) (addr) book
   let out := NativeSoftBodyRetainedAgenda.run (spec q p D δ ε slot) (L).seeds (agrees) (roots) compare
     (openRoot q p D δ ε slot compare bodies rfl dir offsets rfl) prepared book index start
-    ⟨NativeArchiveIndex.empty_agrees _,fun _ no => by cases no⟩ (NativeSoftBodyFrontierTransaction.initial (addr) (own) (roots).get book (fun _ => rfl)) (fun _ no => by cases no)
+    ⟨NativeArchiveIndex.empty_agrees _,fun _ no => by cases no⟩ (NativeSoftBodyFrontierTransaction.initial (addr) (own) (roots).get (degree) book (fun _ => rfl)) (fun _ no => by cases no)
     ⟨PhysicalBusiness.initial_sound _ _ _ (L).source rfl,(fun _ no => by cases no),(fun _ no => by cases no),(fun _ no => by cases no)⟩
   exact jobs_exact q p D δ ε slot ▸ out
 

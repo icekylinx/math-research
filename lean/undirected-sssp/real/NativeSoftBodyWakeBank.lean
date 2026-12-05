@@ -59,6 +59,15 @@ def take (body : Option (Fin b)) (p : Page n b) : List (Fin n) × Page n b :=
     let got := NativeSoftBodyPending.take p.bank j
     (got.1,⟨got.2,set p.first j none⟩)
 
+theorem take_capacity (p : Page n b) (ok : Good owner home p) (body : Option (Fin b)) :
+    (take body p).1.length≤n := by
+  cases body with
+  | none => exact Nat.zero_le _
+  | some j =>
+    change (p.bank.pending.get j).length≤n
+    simpa only [List.toFinset_card_of_nodup (ok.bank.unique j),Fintype.card_fin] using
+      Finset.card_le_univ (p.bank.pending.get j).toFinset
+
 theorem taken (p : Page n b) (ok : Good owner home p) (body : Option (Fin b)) :
     Good owner home (take body p).2 ∧
     (∀i j,i∈(take body p).2.bank.pending.get j ↔ body≠some j ∧ i∈p.bank.pending.get j) := by

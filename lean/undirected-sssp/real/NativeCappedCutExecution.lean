@@ -10,7 +10,7 @@ namespace UndirectedSSSP.NativeCappedCutExecution
 open scoped NNReal
 open NativeColdProgram (Program Group Terminal Saved fee fresh)
 open NativeCappedOrderedSweep (Ready)
-open NativeCappedCutSpans (Span Window Monotone)
+open NativeCappedCutSpans (Span Window OrderedPath)
 open NativeCappedShape (Shape)
 open NativeCappedTemporalLayout (Layout)
 open NativeColdPhysical (State)
@@ -77,7 +77,7 @@ theorem observed (business : NativeCappedKernel.Visitor A T full h)
       Span (Window path win.2.lo win.2.hi) s.samples (NativeCappedKernel.terminal business p win path s).1.samples)
     (k : Nat) {t} (p : Program G pts h k t) (name : Site t→Option A)
     (shape : Shape slots leaders k p name) (layout : Layout slots k p name)
-    (win : NativeColdProgram.Window) (path : Path full t) (mono : Monotone path)
+    (win : NativeColdProgram.Window) (path : Path full t) (mono : OrderedPath path)
     (mem : Saved k p) (ok : Valid k p mem) (s : State A T full h) :
     let out := NativeCappedKernel.run slots leaders business k p win path mem s
     Span (Window path win.2.lo win.2.hi) s.samples out.1.samples ∧ ∀cache,out.2=some cache→Valid k p cache := by
@@ -101,7 +101,7 @@ theorem observed (business : NativeCappedKernel.Visitor A T full h)
         rcases v with ⟨j,v⟩
         obtain ⟨rfl,stored⟩ := fits
         have done_ := ih (g.child j) _ (shape.2 j) (layout.2 j) ⟨_,.localCell f⟩
-          (NativeColdTerminal.descend f (g.route j) path) (NativeCappedCutSpans.down f (g.route j) path mono) v stored live
+          (NativeColdTerminal.descend f (g.route j) path) (NativeCappedCutSpans.ordered_down f (g.route j) path mono) v stored live
         refine ⟨done_.1,?_⟩
         intro saved eq
         obtain ⟨value,present,rfl⟩ := Option.map_eq_some_iff.mp eq
@@ -121,7 +121,7 @@ theorem observed (business : NativeCappedKernel.Visitor A T full h)
 
 theorem run (k : Nat) {t} (p : Program G pts h k t) (name : Site t→Option A)
     (shape : Shape slots leaders k p name) (layout : Layout slots k p name)
-    (win : NativeColdProgram.Window) (path : Path full t) (mono : Monotone path)
+    (win : NativeColdProgram.Window) (path : Path full t) (mono : OrderedPath path)
     (mem : Saved k p) (ok : Valid k p mem) (s : State A T full h) :
     let out := NativeCappedProgram.run slots leaders loc rows k p win path mem s
     Span (Window path win.2.lo win.2.hi) s.samples out.1.samples ∧ ∀cache,out.2=some cache→Valid k p cache := by
@@ -136,6 +136,6 @@ theorem begun (k : Nat) (p : Program G pts h k full) (shape : Shape slots leader
     (layout : Layout slots k p loc.handle) (lo : ℝ) (hi : Cut ℝ) (s : State A T full h) :
     Span (Window ⟨id,id⟩ lo hi) s.samples (NativeCappedProgram.begin slots leaders loc rows p lo hi s).1.samples :=
   (run slots leaders loc rows k p loc.handle shape layout ⟨none,.root lo hi⟩ ⟨id,id⟩
-    (fun _ _ fits => fits) (fresh k p lo) (first k p lo) s).1
+    NativeCappedCutSpans.root_path (fresh k p lo) (first k p lo) s).1
 
 end UndirectedSSSP.NativeCappedCutExecution

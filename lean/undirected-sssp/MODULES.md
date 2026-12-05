@@ -523,16 +523,24 @@ The pinned Lean 4.36.0 checkpoint passes the core build (64 jobs), real build (7
 - [NativeMixedFrameBoundaries.charged](real/NativeMixedFrameBoundaries.lean) splits actual failed-probe charges into physical packet and connecting-join bills. [NativeMixedPacketCharges.covered](real/NativeMixedPacketCharges.lean) bounds a packet's bill by the traversal of a containing source subtree divided by its exact unit. [NativePromotedSourceTicks.multiplicity](real/NativePromotedSourceTicks.lean) bounds the promoted ticks of each old owner by two across its body views and lanes.
 - [NativeSoftBodyFusedRegions.inspect](real/NativeSoftBodyFusedRegions.lean) recovers projected positions from the active numbered frames. [NativeSoftBodyWarmTimeline.observed](real/NativeSoftBodyWarmTimeline.lean) places a selected event in an original typed chronological plan. [NativeSoftBodySurvivorReplay.productive](real/NativeSoftBodySurvivorReplay.lean) charges a qualifying single-ticket survivor replay to an actual heap extraction.
 
+## Assigned placement, mounted budgets, and chronological service
+
+- [NativeAssignedRegularBank.builder_work](real/NativeAssignedRegularBank.lean) sums the visits, count reads, and emitted nodes of the numerical first-placement builder over its root pages. [NativeAssignedRegularExecution.installed](real/NativeAssignedRegularExecution.lean) identifies the numerical family with the specified family. Its `operation` and `hook` theorems transfer permissions to the installed addresses.
+- [NativeAssignedCalibratedJobs.program](real/NativeAssignedCalibratedJobs.lean) installs assigned placement and promoted targets. [NativeAssignedMixedProgram.charged](real/NativeAssignedMixedProgram.lean) bounds each compiled job's recursive credit using its installed physical seams and packet purchases.
+- [NativeMountedCopySeats](real/NativeMountedCopySeats.lean) realizes the numbered ordinary and reset moves at mounted addresses. [NativeMountedExteriorBudget.actual](real/NativeMountedExteriorBudget.lean) sums weighted exterior purchases using the installed units.
+- [NativeOrdinaryCallbackRuntime.resumed](real/NativeOrdinaryCallbackRuntime.lean) identifies the saved local continuation after receipt delivery. [NativeOrdinaryDistributedAgenda.run](real/NativeOrdinaryDistributedAgenda.lean) executes the distributed ordinary ticket agenda.
+- [NativeRetainedQuotedAgenda.priority_bound](real/NativeRetainedQuotedAgenda.lean) charges bounded replay and retirements for the actual retained run. Its `row_bound` charges writes to the registered row inventory. [NativeSoftBodyWarmChronology.recorded](real/NativeSoftBodyWarmChronology.lean) identifies the normalized readings of an executed root.
+
 ## Theorem 1.1
 
 The capped, scoped, normalized, quoted and retained mixed `solve_checked` results prove original-input output-checker correctness on their actual executions. The required `O(m + n log^(4) n)` general time bound remains open. The remaining manuscript obligations are:
 
 | Section | Remaining connection |
 | --- | --- |
-| §6.2 | Connect the ordinary packet service to its full exterior continuation stream and bound its recursive probes. |
-| §7.1 | Share the numerical builder's input tables across the forest and install the assigned-LCA first adjustment in the production memory placement. |
-| §7.6 | Connect the ordinary and reset dispatch to the final hierarchy and bound their aggregate preprocessing charges. |
-| §§9.2–9.4 | Transport promoted clocks through the final stages, sum the weighted packet and connecting-join bills, and compose the sparse donor/master updates, warm chronology, and runtime revisit ledger. |
+| §6.2 | Compose the ordinary ticket agenda, exterior continuation work, and recursive probe bounds for the full physical run. |
+| §7.1 | Connect the installed numerical first adjustment to the retained mixed end-to-end run and bound the complete preparation pass. |
+| §7.6 | Complete the aggregate preprocessing and dispatch charges for the final ordinary and large-mode hierarchy. |
+| §§9.2–9.4 | Sum the assigned/promoted packet and connecting-join bills across roots and close the large-cohort revisit charge for the retained run. |
 | §10 | Compose the same implementation's preparation, ordinary/large execution, probe, priority, archive and recovery bounds into the four-iterated-logarithmic total. |
 
 The all-depth failed-probe inequality already uses actual generated physical income; its remaining global term is the sum of actual weighted adjacent bills. Positive source-host coverage and per-host promoted tick counts are proved, but their combination across every final physical stage remains open. The four Prim passes, body completion, radial SCCs and inter-root archive maintenance already have measured bounds.

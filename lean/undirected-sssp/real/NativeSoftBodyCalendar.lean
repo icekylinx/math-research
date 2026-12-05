@@ -79,7 +79,7 @@ theorem cuts (j : J) (listed : j∈(L).jobs) (before : Book H H) :
       exact NativeCappedCutExecution.terminal slots j.original.location (NativeSoftBodyRecords.selected q p D δ ε slot j (path.embed (.vertex b)))
         (.leaf b) w path s)
     compiled.code.depth compiled.code.program j.original.location.handle shape layout ⟨none,.root (job.opening before) (job.cap before)⟩
-    ⟨id,id⟩ (fun _ _ good => good) _ (NativeCappedCutExecution.first compiled.code.depth compiled.code.program (job.opening before)) state
+    ⟨id,id⟩ NativeCappedCutSpans.root_path _ (NativeCappedCutExecution.first compiled.code.depth compiled.code.program (job.opening before)) state
   exact done_.1
 
 end UndirectedSSSP.NativeSoftBodyCalendar

@@ -9,7 +9,7 @@ open NativeColdPivot (Directory Pivot)
 open NativeColdIntervals (Range)
 open NativeColdOrder (Item Acc Service hot)
 open NativeCappedFenceSweep (Inside Following area)
-open NativeCappedCutSpans (Span Before)
+open NativeCappedCutSpans (Span Separated)
 open NativePhysicalCalendar (Sample)
 open NativeColdPhysical (State)
 open NativeCappedSweep (Step)
@@ -37,7 +37,7 @@ theorem same (lo hi : Nat) (a b : Acc A T t h m M) (xs : List (Item M h m)) (rs 
 theorem skip (lo hi : Nat) (a : Acc A T t h m M) : Result d good P lo hi a a :=
   same d good P lo hi a a [] rfl ⟨.nil,by simp⟩ rfl
 
-variable (earlier : ∀i j,Following (d.bounds.get i) (d.bounds.get j) → ∀x y,P i x→P j y→Before x y)
+variable (earlier : ∀i j,Following (d.bounds.get i) (d.bounds.get j) → ∀x y,P i x→P j y→Separated x y)
 
 include earlier
 theorem join {lo mid hi : Nat} (lower : lo≤mid) (upper : mid≤hi) {a b c : Acc A T t h m M}

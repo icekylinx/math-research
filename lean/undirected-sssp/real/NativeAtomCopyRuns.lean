@@ -95,7 +95,8 @@ inductive Sent : LocalCopies.Copy (part).size → LocalCopies.Copy (part).size �
   | nil (x) : Sent x x []
   | turn {x a rs} : Sent x a.tail rs → a∈raw → a.id=none → Sent x a.head rs
   | write {x a rs} (r : Fin (rows).length) : Sent x a.tail rs →
-      mk a r∈(directory).get (old a.tail) → Sent x a.head (rs++[r])
+      a∈raw → a.id=some (rowid r) → a.tail.site=entry ((rows).get r).fromPort →
+      a.head.site=entry ((rows).get r).toPort → mk a r∈(directory).get (old a.tail) → Sent x a.head (rs++[r])
 
 def left (r : Fin (rows).length) := entry ((rows).get r).fromPort
 def right (r : Fin (rows).length) := entry ((rows).get r).toPort
@@ -161,7 +162,7 @@ theorem route {x y ids} (path : NativeLargeShellBank.Route raw x y ids) :
               rcases orient with ⟨start_,stop_⟩|⟨back_,back⟩
               · exact stop_.symm.trans atR
               · exact back_.symm.trans (atL.trans (left_.symm.trans (back.symm.trans atR)))
-            exact ⟨dirs,.write r sent (NativeAtomCopyDispatch.listed e j a saved r tag left_ dirs)⟩
+            exact ⟨dirs,.write r sent saved tag left_ dirs (NativeAtomCopyDispatch.listed e j a saved r tag left_ dirs)⟩
           next => contradiction
 
 local notation "rank" => (NativeAtomOrdinaryWord.scale q).rank

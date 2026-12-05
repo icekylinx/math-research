@@ -91,7 +91,7 @@ theorem cuts (before : ClosedPhysicalRoot.Book H H) :
     | quiet => exact NativeCappedCutSpans.idle _ _
     | leaf b => exact NativeCappedCutExecution.terminal (slots) (loc) ((family) (path.embed (.vertex b))) (.leaf b) win path s)
     (code).depth (code).program (loc).handle shape (ranges q p D δ ε slot j listed).1 ⟨none,.root (task_.opening before) (task_.cap before)⟩
-    ⟨id,id⟩ (fun _ _ good => good) _ (NativeCappedCutExecution.first (code).depth (code).program (task_.opening before)) start
+    ⟨id,id⟩ NativeCappedCutSpans.root_path _ (NativeCappedCutExecution.first (code).depth (code).program (task_.opening before)) start
   exact fired.1
 
 end UndirectedSSSP.NativeRetimeRootCalendar

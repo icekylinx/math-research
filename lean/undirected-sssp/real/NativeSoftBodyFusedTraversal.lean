@@ -18,6 +18,7 @@ open NativeColdProgram (Program Terminal Window Saved Loop Local fresh fee retai
 open NativeColdPhysical (State)
 open NativeColdOffers (Handles)
 open NativeCappedAuxSweep (Context Action Log log issued)
+open NativeSoftBodyObservedPath (Packed)
 open NativeClockMachine (Frame)
 open NativeColdOrder (Service)
 open NativeClockGaps (Anchors)
@@ -67,31 +68,36 @@ variable (slots : Handles A h) (leaders : Array (Index h)) (business : NativeCap
 variable (root : View A none full) (room : Nat) (table : Array (Option (Packet G pts)))
 
 abbrev Leaf (ctx : Context (Log A T full) U) := ∀{b : Bool} {tag : Option ℝ} {v : View A tag (.vertex b)}
-    (win : Window) {id parent} (c : Cursor root v id parent room) (_fit : TerminalAt (.leaf b) v id) (_space : id<room) (s : State A T full h),
+    (win : Window) {id parent} (c : Cursor root v id parent room) (_fit : TerminalAt (.leaf b) v id) (_space : id<room) (_occurs : Packed c.pos win.2) (s : State A T full h),
     Action ctx (log s) issued (NativeCappedKernel.terminal business (.leaf b) win c.pos.native s)
 
 variable (leaf : Leaf (h:=h) business root room ctx)
 
 def finish (t : Terminal sub) (win : Window) (c : Cursor root v id parent room) (space : id<room)
-    (fit : TerminalAt t v id) (s : State A T full h) :
+    (fit : TerminalAt t v id) (within : Packed c.pos win.2) (s : State A T full h) :
     Action ctx (log s) issued (NativeCappedKernel.terminal business t win c.pos.native s) := by
   cases t with
   | quiet => exact NativeCappedAuxSweep.pure issued (s,none)
-  | leaf => exact leaf win c fit space s
+  | leaf => exact leaf win c fit space within s
 
 /-- The real clock visit is available before its first selected child.
 The input state follows the same auxiliary-state order as later callbacks. -/
-abbrev Open (ctx : Context (Log A T full) U) := ∀{w : ℝ} {tag : Option ℝ}, Nat → NativeClockMachine.Parent tag →
-    Option NativeClockMachine.Memo → NativeClockMachine.Visit w → (s : State A T full h) →
+def Generated (span : ℝ) (p : NativeClockMachine.Parent tag) (prior : Option NativeClockMachine.Memo)
+    (visit : NativeClockMachine.Visit w) : Prop :=
+  ∃(pos : 0<w) (quote_ : Unit→Option ℝ),
+    visit=NativeClockMachine.enter w pos span p prior quote_
+
+abbrev Open (ctx : Context (Log A T full) U) := ∀{w : ℝ} {tag : Option ℝ}, Nat → Nat → (span : ℝ) → (p : NativeClockMachine.Parent tag) →
+    (prior : Option NativeClockMachine.Memo) → (v : NativeClockMachine.Visit w) → Generated span p prior v → (s : State A T full h) →
     Action ctx (log s) (fun _ : Unit => log s) ()
 
 def runWith (begin_ : Open (h:=h) ctx) : (k : Nat) → {t : Tree} → (p : Program G pts h k t) → (win : Window) →
     {tag : Option ℝ} → {v : View A tag t} → {id parent : Nat} → (c : Cursor root v id parent room) →
-    Matches table room k p v id parent → (cache : Saved k p) → (s : State A T full h) →
+    Matches table room k p v id parent → Packed c.pos win.2 → (cache : Saved k p) → (s : State A T full h) →
     Action ctx (log s) issued (NativeCappedKernel.run slots leaders business k p win c.pos.native cache s)
-  | 0,_,p,win,_,_,_,_,c,ok,_,s => finish business root room leaf p win c ok.1 ok.2 s
-  | _+1,_,.inl p,win,_,_,_,_,c,ok,_,s => finish business root room leaf p win c ok.1 ok.2 s
-  | k+1,_,.inr g,win,_,_,id,_,c,ok,old,s => by
+  | 0,_,p,win,_,_,_,_,c,ok,within,_,s => finish business root room leaf p win c ok.1 ok.2 within s
+  | _+1,_,.inl p,win,_,_,_,_,c,ok,within,_,s => finish business root room leaf p win c ok.1 ok.2 within s
+  | k+1,_,.inr g,win,_,_,id,parent,c,ok,within,old,s => by
     let latest := NativeCappedProgram.refresh g.range old.cursor old.first win.2.lo s
     let span := NativeClockMachine.enter g.width g.positive g.reserve win.2 old.cursor (fun _ => some latest.1)
     let serve : (f : Frame g.width) → Service A T full h g.count ((i : Fin (g.count+1)) × Saved k (g.child i)) := fun f =>
@@ -99,14 +105,17 @@ def runWith (begin_ : Open (h:=h) ctx) : (k : Nat) → {t : Tree} → (p : Progr
         let output := NativeCappedKernel.run slots leaders business k (g.child val.1) ⟨_,.localCell f⟩
           (NativeColdTerminal.descend f (g.route val.1) c.pos.native) val.2 live
         (output.1,output.2.map (fun a => ⟨val.1,a⟩))⟩
-    let go (f : Frame g.width) (i) (val : (i : Fin (g.count+1)) × Saved k (g.child i)) (live) :
+    let go (f : Frame g.width) (mem : f∈span.frames) (i) (val : (i : Fin (g.count+1)) × Saved k (g.child i)) (live) :
         Action ctx (log live) issued ((serve f).visit i val live) := by
       let next := childId table id val.1.val
       let head := Classical.choose (ok.2 val.1)
       have checked := Classical.choose_spec (ok.2 val.1)
       have same : next=head.id := checked.1
       let cursor := child c f (g.route val.1) next checked.2.2.1 ok.1 (same.symm ▸ checked.2.1)
-      let action := runWith begin_ k (g.child val.1) ⟨_,.localCell f⟩ cursor (same.symm ▸ checked.2.2.2) val.2 live
+      have inFrame := (NativeClockMachine.ordered g.width g.positive g.reserve win.2 old.cursor (fun _ => some latest.1)).inside f mem
+      have visited : Packed cursor.pos (.localCell f) :=
+        NativeSoftBodyObservedPath.packed_down f (g.route val.1) c.pos within inFrame.1 inFrame.2.1 inFrame.2.2
+      let action := runWith begin_ k (g.child val.1) ⟨_,.localCell f⟩ cursor (same.symm ▸ checked.2.2.2) visited val.2 live
       let back (out : State A T full h × Option (Saved k (g.child val.1))) :
           State A T full h × Option ((i : Fin (g.count+1)) × Saved k (g.child i)) :=
         (out.1,out.2.map (fun a => ⟨val.1,a⟩))
@@ -115,18 +124,18 @@ def runWith (begin_ : Open (h:=h) ctx) : (k : Nat) → {t : Tree} → (p : Progr
       rw [←ref]
       exact NativeCappedAuxSweep.map action issued back (fun _ => rfl)
     let start := fee s (1+latest.2+span.tested+span.setup+span.probes)
-    let end_ := NativeCappedAuxProgram.frames slots leaders g.gaps g.directory serve go span.frames ⟨start,old.opened,old.items⟩
+    let end_ := NativeSoftBodyAuxProgram.frames slots leaders g.gaps g.directory serve span.frames go ⟨start,old.opened,old.items⟩
     let close (out : Loop A T full h g.count ((i : Fin (g.count+1)) × Saved k (g.child i))) :
         State A T full h × Option (Local h g.count _) :=
       (out.physical,if retain span.saved then some ⟨latest.1,span.saved,out.opened,out.items⟩ else none)
-    exact NativeCappedAuxSweep.bind (begin_ id win.2 old.cursor span s) (fun _ =>
+    exact NativeCappedAuxSweep.bind (begin_ id parent g.reserve win.2 old.cursor span ⟨g.positive,_,rfl⟩ s) (fun _ =>
       NativeCappedAuxSweep.map end_ issued close (fun _ => rfl))
 
 def run (k : Nat) {t : Tree} (p : Program G pts h k t) (win : Window)
     {tag : Option ℝ} {v : View A tag t} {id parent : Nat} (c : Cursor root v id parent room)
-    (ok : Matches table room k p v id parent) (cache : Saved k p) (s : State A T full h) :
+    (ok : Matches table room k p v id parent) (within : Packed c.pos win.2) (cache : Saved k p) (s : State A T full h) :
     Action ctx (log s) issued (NativeCappedKernel.run slots leaders business k p win c.pos.native cache s) :=
-  runWith slots leaders business root room table leaf (fun _ _ _ _ s => NativeCappedAuxSweep.pure (fun _ : Unit => log s) ())
-    k p win c ok cache s
+  runWith slots leaders business root room table leaf (fun _ _ _ _ _ _ _ s => NativeCappedAuxSweep.pure (fun _ : Unit => log s) ())
+    k p win c ok within cache s
 
 end UndirectedSSSP.NativeSoftBodyFusedTraversal

@@ -129,19 +129,52 @@ local notation "locator" => NativeOrdinaryAddresses.address
   (NativeClippedDiscovery.tree E e.out.value conn src j 4 (by decide) cp)
   (NativeClippedDiscovery.complete E e.out.value conn src j 4 (by decide) cp)
 
+local notation "atPort" => (fun (i : Fin e.out.piece.block.size) (a : LocalCopies.Copy (part).size) =>
+  address r z (name i) (digit a))
+
+omit actual in
 private theorem transport (fee : ℝ) (i k : Fin e.out.piece.block.size)
     (a b : LocalCopies.Copy (part).size) (L : a.site=entry i) (R : b.site=entry k)
     (paid : OrderedCuts.permits fee (locator (NativeSubatomBusinessRows.handle E conn src j a))
       (locator (NativeSubatomBusinessRows.handle E conn src j b))) :
-    OrderedCuts.permits fee (where_ i a) (where_ k b) := by
+    OrderedCuts.permits fee (atPort i a) (atPort k b) := by
   let test := fun block : NativeOrdinaryGraftedService.Block q => OrderedCuts.permits fee
     (block.enter (name i) (digit a)) (block.enter (name k) (digit b))
   have one := NativeOrdinaryGraftedService.slot_read e cp i a L
   have two := NativeOrdinaryGraftedService.slot_read e cp k b R
   have check : test (ordinary e cp) := (congrArg₂ (OrderedCuts.permits fee) one two).mpr paid
   have accepted : test (field (item r.shell z)) := (congrArg test (chosen r z e hit cp active)).mpr check
-  exact NativeOrdinaryGraftedMetric.paid t eps actual (NativeZeroGraft.internal (fun zone => (field zone).tree)
-    r.shell none z _ _ accepted)
+  exact NativeZeroGraft.internal (fun zone => (field zone).tree) r.shell none z _ _ accepted
+
+omit actual in
+theorem mountedTurn (i : Fin (wires).length) (k : Fin e.out.piece.block.size)
+    (code : ((wires).get i).id=none)
+    (L : ((wires).get i).tail.site=entry k) (R : ((wires).get i).head.site=entry k) :
+    let a := (wires).get i
+    OrderedCuts.permits 0 (atPort k a.tail) (atPort k a.head) := by
+  have receipt := NativeClippedRowPayments.wire E e.out.value conn src j 4 (by decide) cp (NativeAtomOrdinaryOffers.spans e cp) i
+  rw [NativeSubatomBusinessRows.read] at receipt
+  apply transport r z e hit cp active _ _ _ _ _ L R
+  simpa only [NativeSubatomBusinessRows.view,NativeWideBlocks.price,code,Option.elim_none,NNReal.coe_zero] using receipt
+
+omit actual in
+theorem mountedShort (i : Fin (wires).length) (k : Fin (ops).length)
+    (number : ((wires).get i).id=some (NativeAtomOrdinaryWord.rowId cache k))
+    (left : ((wires).get i).tail.site=entry ((ops).get k).fromPort)
+    (right : ((wires).get i).head.site=entry ((ops).get k).toPort) :
+    let a := (wires).get i
+    let op := (ops).get k
+    OrderedCuts.permits (price op.demand) (atPort op.fromPort a.tail) (atPort op.toPort a.head) := by
+  exact transport r z e hit cp active _ _ _ _ _ left right
+    (NativeAtomCopyDispatch.paid e j 4 (by decide) cp i k number)
+
+omit actual in
+theorem mountedReset {op} (saved : op∈e.out.piece.atom.rows) (long : op∉ops)
+    (a : LocalCopies.Copy (part).size) (left : a.site=entry op.fromPort) :
+    OrderedCuts.permits (price op.demand) (atPort op.fromPort a)
+      (atPort op.toPort (LocalCopies.native (entry op.toPort) .inward)) := by
+  exact transport r z e hit cp active _ _ _ a (LocalCopies.native (entry op.toPort) .inward) left rfl
+    (NativeAtomOrdinaryWord.long e 4 (by decide) cp saved long _)
 
 theorem short (i : Fin (wires).length) (k : Fin (ops).length)
     (number : ((wires).get i).id=some (NativeAtomOrdinaryWord.rowId cache k))
@@ -150,14 +183,12 @@ theorem short (i : Fin (wires).length) (k : Fin (ops).length)
     let a := (wires).get i
     let op := (ops).get k
     OrderedCuts.permits (price op.demand) (where_ op.fromPort a.tail) (where_ op.toPort a.head) := by
-  exact transport r z e hit cp active eps actual t _ _ _ _ _ left right
-    (NativeAtomCopyDispatch.paid e j 4 (by decide) cp i k number)
+  exact NativeOrdinaryGraftedMetric.paid t eps actual (mountedShort r z e hit cp active i k number left right)
 
 theorem reset {op} (saved : op∈e.out.piece.atom.rows) (long : op∉ops)
     (a : LocalCopies.Copy (part).size) (left : a.site=entry op.fromPort) :
     OrderedCuts.permits (price op.demand) (where_ op.fromPort a)
       (where_ op.toPort (LocalCopies.native (entry op.toPort) .inward)) := by
-  exact transport r z e hit cp active eps actual t _ _ _ a (LocalCopies.native (entry op.toPort) .inward) left rfl
-    (NativeAtomOrdinaryWord.long e 4 (by decide) cp saved long _)
+  exact NativeOrdinaryGraftedMetric.paid t eps actual (mountedReset r z e hit cp active saved long a left)
 
 end UndirectedSSSP.NativeOrdinaryGraftedDispatch

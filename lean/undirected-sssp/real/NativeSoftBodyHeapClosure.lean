@@ -283,4 +283,102 @@ theorem Page.empty (p : Page) (order : TicketOrder T) (eq : p.count=order.entrie
   subst k
   exact NativeSoftBodyHeapClosure.blank order
 
+/-- Only the canonical physical slot of a decoded ticket contributes.
+Unused addresses of the backing store can decode to a fallback handle. -/
+def retired (done_ : T→Option ℝ≥0) : Finset (Fin n) :=
+  Finset.univ.filter fun i => addr.slot (addr.decode i)=i ∧ (done_ (addr.decode i)).isSome
+
+def stock (weight : T→Nat) (done_ : T→Option ℝ≥0) := ∑i ∈ retired addr done_,weight (addr.decode i)
+
+theorem stock_mark (weight : T→Nat) (done_ : T→Option ℝ≥0) (t : T) (v : ℝ≥0) (fresh : done_ t=none) :
+    stock addr weight (RawRetirement.mark done_ t v)=stock addr weight done_+weight t := by
+  have absent : addr.slot t∉retired addr done_ := by simp [retired,addr.decode_slot,fresh]
+  have changed : retired addr (RawRetirement.mark done_ t v)=insert (addr.slot t) (retired addr done_) := by
+    ext i
+    simp only [retired,Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_insert]
+    by_cases same : i=addr.slot t
+    · subst i; simp [RawRetirement.mark,addr.decode_slot]
+    · by_cases canonical : addr.slot (addr.decode i)=i
+      · have neq : addr.decode i≠t := fun eq => same (canonical.symm.trans (congrArg addr.slot eq))
+        simp [RawRetirement.mark,canonical,neq,same]
+      · simp [canonical,same]
+  simp only [stock,changed,Finset.sum_insert absent,addr.decode_slot]
+  omega
+
+omit [DecidableEq T] in
+theorem stock_le (done_ : T→Option ℝ≥0) : stock addr (fun _ => 1) done_≤n := by
+  simpa [stock] using Finset.card_le_univ (retired addr done_)
+
+def rowVolume (weight : T→Nat) := ∑i ∈ (Finset.univ.filter fun i => addr.slot (addr.decode i)=i),weight (addr.decode i)
+
+omit [DecidableEq T] in
+theorem stock_capacity (weight : T→Nat) (done_ : T→Option ℝ≥0) : stock addr weight done_≤rowVolume addr weight := by
+  apply Finset.sum_le_sum_of_subset_of_nonneg
+  · intro i hi
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,(Finset.mem_filter.mp hi).2.1⟩
+  · intros; omega
+
+private theorem relax_stock (z : ℝ≥0) (xs : List (T×ℝ≥0)) (s : State order n)
+    (good : Good addr order admit s) :
+    let out := relax addr order admit z xs s
+    Good addr order admit out ∧ (out.store.view addr).done=(s.store.view addr).done ∧ out.pops=s.pops ∧
+      out.writes=s.writes+xs.length := by
+  induction xs generalizing s with
+  | nil => exact ⟨good,rfl,rfl,rfl⟩
+  | cons tw xs ih =>
+    obtain ⟨t,w⟩ := tw
+    let now := write addr order admit s t (z+w)
+    obtain ⟨ok,unchanged,count,rows⟩ := ih now (write_good addr order admit s good t _).1
+    refine ⟨ok,unchanged,count,?_⟩
+    change (relax addr order admit z xs now).writes=s.writes+1+xs.length at rows
+    change (relax addr order admit z xs now).writes=s.writes+(xs.length+1)
+    omega
+
+theorem run_stock (rows : T→List (T×ℝ≥0)) (fuel : Nat) (s : State order n) (good : Good addr order admit s) :
+    let out := run addr order admit rows fuel s
+    let volume := fun weight st => stock addr weight (Storage.view addr st).done
+    out.pops+volume (fun _ => 1) s.store=s.pops+volume (fun _ => 1) out.store ∧
+      out.writes+volume (fun t => (rows t).length) s.store=s.writes+volume (fun t => (rows t).length) out.store := by
+  induction fuel generalizing s with
+  | zero => exact ⟨rfl,rfl⟩
+  | succ fuel ih =>
+    cases chosen : winner order s.meter.heap with
+    | none => exact ⟨by simp [run,chosen],by simp [run,chosen]⟩
+    | some pair =>
+      obtain ⟨t,z⟩ := pair
+      have found := (NativeSoftBodyReadyHeap.winner_exact order good).symm.trans chosen
+      have law := RawRetirement.minimum_spec (price addr admit s.store) order.entries.toList
+      rw [found] at law
+      have fresh := (RawRetirement.eligible_some.mp law.2.1).1
+      let marked := pop addr order admit s t z
+      let next := relax addr order admit z (rows t) marked
+      obtain ⟨valid,unchanged,pp,ww⟩ := relax_stock addr order admit z (rows t) marked (pop_good addr order admit s good t z).1
+      have done_ : (next.store.view addr).done=RawRetirement.mark (s.store.view addr).done t z :=
+        unchanged.trans (congrArg RawRetirement.Bank.done (Storage.mark_view addr s.store t z))
+      have fixed := stock_mark addr (fun _ => 1) _ t z fresh
+      have edges := stock_mark addr (fun a => (rows a).length) _ t z fresh
+      obtain ⟨pops,writes⟩ := ih next valid
+      simp only [run,chosen]
+      change next.pops=s.pops+1 at pp
+      change next.writes=s.writes+(rows t).length at ww
+      dsimp only at pops writes
+      rw [done_,fixed,pp] at pops
+      rw [done_,edges,ww] at writes
+      constructor
+      · change (run addr order admit rows fuel next).pops+stock addr (fun _ => 1) (s.store.view addr).done=
+          s.pops+stock addr (fun _ => 1) ((run addr order admit rows fuel next).store.view addr).done
+        omega
+      · change (run addr order admit rows fuel next).writes+stock addr (fun t => (rows t).length) (s.store.view addr).done=
+          s.writes+stock addr (fun t => (rows t).length) ((run addr order admit rows fuel next).store.view addr).done
+        omega
+
+theorem close_stock (q : Heap order) (empty : Empty order q) (rows : T→List (T×ℝ≥0)) (store : Storage n ℝ≥0)
+    (xs : List T) (found : NativeSoftBodyFrontier.ReadyFrontier addr order admit store xs) :
+    let out := close addr order admit q rows store xs
+    out.pops+stock addr (fun _ => 1) (store.view addr).done=stock addr (fun _ => 1) (out.store.view addr).done ∧
+      out.writes+stock addr (fun t => (rows t).length) (store.view addr).done=
+        stock addr (fun t => (rows t).length) (out.store.view addr).done := by
+  simpa only [close,start,Nat.zero_add] using run_stock addr order admit rows order.entries.size
+    (start addr order admit q store xs) (started_ready addr order admit q empty store xs found).1
+
 end UndirectedSSSP.NativeSoftBodyHeapClosure

@@ -55,14 +55,14 @@ def build : {t : ClockTree}→Layout t→(Nat→Nat)→Nat→Built
 def count {t : ClockTree} (xs : List (Position t)) (tick : Nat) : Nat :=
   (xs.filter (fun p => decide (p.tick=tick))).length
 
-private theorem first_count {l r : ClockTree} {w : ℝ} (xs : List (Position (.join l w r))) :
+theorem first_count {l r : ClockTree} {w : ℝ} (xs : List (Position (.join l w r))) :
     count xs 0=(xs.filterMap fronts).length := by
   induction xs with
   | nil => rfl
   | cons p xs ih =>
     cases p <;> simp_all [count,Position.tick,fronts,List.filterMap_cons,List.filter_cons,span]
 
-private theorem last_count {l r : ClockTree} {w : ℝ} (xs : List (Position (.join l w r))) :
+theorem last_count {l r : ClockTree} {w : ℝ} (xs : List (Position (.join l w r))) :
     count xs (span (.join l w r))=(xs.filterMap backs).length := by
   induction xs with
   | nil => rfl
@@ -79,7 +79,7 @@ private theorem last_count {l r : ClockTree} {w : ℝ} (xs : List (Position (.jo
       have ne : p.tick+span l+2≠span (.join l w r) := by simp only [span];omega
       simp_all [count,Position.tick,backs,List.filterMap_cons,List.filter_cons,span]
 
-private theorem left_count {l r : ClockTree} {w : ℝ} (xs : List (Position (.join l w r)))
+theorem left_count {l r : ClockTree} {w : ℝ} (xs : List (Position (.join l w r)))
     (tick : Nat) (bound : tick≤span l) : count xs (tick+1)=count (xs.filterMap lefts) tick := by
   induction xs with
   | nil => rfl
@@ -94,7 +94,7 @@ private theorem left_count {l r : ClockTree} {w : ℝ} (xs : List (Position (.jo
       have ne : p.tick+span l+2≠tick+1 := by omega
       simp_all [count,Position.tick,lefts,List.filterMap_cons,List.filter_cons,span]
 
-private theorem right_count {l r : ClockTree} {w : ℝ} (xs : List (Position (.join l w r)))
+theorem right_count {l r : ClockTree} {w : ℝ} (xs : List (Position (.join l w r)))
     (tick : Nat) (bound : tick≤span r) : count xs (tick+span l+2)=count (xs.filterMap rights) tick := by
   induction xs with
   | nil => rfl
@@ -170,7 +170,7 @@ def compile (t : ClockTree) (rows : List (Input t)) : Built :=
   let saved := NativeSoftBodyPortOrdinals.build rows
   build (prepare t) (readCounts saved.counts) 0
 
-private theorem count_agrees (t : ClockTree) (rows : List (Input t)) (xs : List (Position t))
+theorem count_agrees (t : ClockTree) (rows : List (Input t)) (xs : List (Position t))
     (same : rows.map (fun r => r.2.val)=xs.map Position.tick) (tick : Fin (span t+1)) :
     NativeSoftBodyPortOrdinals.localCount rows tick=count xs tick.val := by
   have projected := congrArg (fun ns : List Nat => (ns.filter (fun k => decide (k=tick.val))).length) same

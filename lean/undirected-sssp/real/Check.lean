@@ -1,3 +1,17 @@
+import NativeAssignedMixedProgram
+import NativeAssignedRegularBank
+import NativeAssignedRegularExecution
+import NativeMountedCopySeats
+import NativeMountedExteriorBudget
+import NativeMountedInteriorCharges
+import NativeOrdinaryCallbackRuntime
+import NativeOrdinaryDistributedAgenda
+import NativeOrdinaryPacketLedger
+import NativeSoftBodyActualTimeline
+import NativeSoftBodyRegisteredCalls
+import NativeSoftBodyStampedProgram
+import NativeSoftBodyWarmChronology
+import NativeSoftBodyWarmPoll
 import NativeAssignedRegularBuild
 import NativeAssignedRegularForest
 import NativeAssignedRegularHooks
@@ -8243,3 +8257,57 @@ import Discovery
 
 #check UndirectedSSSP.NativeSoftBodyWarmTimeline.observed
 #print axioms UndirectedSSSP.NativeSoftBodyWarmTimeline.observed
+
+#check UndirectedSSSP.NativeAssignedRegularBank.builder_work
+#print axioms UndirectedSSSP.NativeAssignedRegularBank.builder_work
+
+#check UndirectedSSSP.NativeAssignedRegularExecution.installed
+#print axioms UndirectedSSSP.NativeAssignedRegularExecution.installed
+
+#check UndirectedSSSP.NativeAssignedRegularExecution.hook
+#print axioms UndirectedSSSP.NativeAssignedRegularExecution.hook
+
+#check UndirectedSSSP.NativeAssignedMixedProgram.charged
+#print axioms UndirectedSSSP.NativeAssignedMixedProgram.charged
+
+#check UndirectedSSSP.NativeMountedExteriorBudget.actual
+#print axioms UndirectedSSSP.NativeMountedExteriorBudget.actual
+
+#check UndirectedSSSP.NativeMountedInteriorCharges.purchases
+#print axioms UndirectedSSSP.NativeMountedInteriorCharges.purchases
+
+#check UndirectedSSSP.NativeMountedCopySeats.short
+#print axioms UndirectedSSSP.NativeMountedCopySeats.short
+
+#check UndirectedSSSP.NativeOrdinaryCallbackRuntime.resumed
+#print axioms UndirectedSSSP.NativeOrdinaryCallbackRuntime.resumed
+
+#check UndirectedSSSP.NativeOrdinaryDistributedAgenda.run
+#print axioms UndirectedSSSP.NativeOrdinaryDistributedAgenda.run
+
+#check UndirectedSSSP.NativeOrdinaryPacketLedger.paid
+#print axioms UndirectedSSSP.NativeOrdinaryPacketLedger.paid
+
+#check UndirectedSSSP.NativeRetainedQuotedAgenda.priority_bound
+#print axioms UndirectedSSSP.NativeRetainedQuotedAgenda.priority_bound
+
+#check UndirectedSSSP.NativeRetainedQuotedAgenda.row_bound
+#print axioms UndirectedSSSP.NativeRetainedQuotedAgenda.row_bound
+
+#check UndirectedSSSP.NativeRetainedQuotedAgenda.warm_headers
+#print axioms UndirectedSSSP.NativeRetainedQuotedAgenda.warm_headers
+
+#check UndirectedSSSP.NativeSoftBodyActualTimeline.begin
+#print axioms UndirectedSSSP.NativeSoftBodyActualTimeline.begin
+
+#check UndirectedSSSP.NativeSoftBodyStampedProgram.exact
+#print axioms UndirectedSSSP.NativeSoftBodyStampedProgram.exact
+
+#check UndirectedSSSP.NativeSoftBodyRegisteredCalls.Mixed.actual
+#print axioms UndirectedSSSP.NativeSoftBodyRegisteredCalls.Mixed.actual
+
+#check UndirectedSSSP.NativeSoftBodyWarmChronology.recorded
+#print axioms UndirectedSSSP.NativeSoftBodyWarmChronology.recorded
+
+#check UndirectedSSSP.NativeSoftBodyWarmPoll.physical
+#print axioms UndirectedSSSP.NativeSoftBodyWarmPoll.physical

@@ -62,7 +62,7 @@ theorem from_span (lo : ℝ) (hi : Cut ℝ) (xs : List (NativePhysicalCalendar.S
   obtain ⟨ds,eq,each,order⟩ := span.pieces
   rw [List.append_nil] at eq
   subst xs
-  refine ⟨?_,order⟩
+  refine ⟨?_,order.imp (fun apart => apart.cuts)⟩
   intro x member site
   obtain ⟨read,within,same⟩ := each x member
   rw [same]

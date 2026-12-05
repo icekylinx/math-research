@@ -1,10 +1,9 @@
 import NativeSoftBodyWakeBank
 import NativeSoftBodyFastRows
 
-/-! A one-ticket survivor cohort can test its exact indexed deadline at the
-hook before reentering the ready heap. A rejected cohort stays resident
-across the callback. Each one-ticket cohort that actually reenters pays
-its replay from an actual pop in this invocation. -/
+/-! A root-indexed survivor cohort probes a bounded prefix at its actual
+deadline. A short cohort stays resident until a true winner is eligible.
+Long cohorts that exhaust their allowance return to the changed frontier. -/
 noncomputable section
 namespace UndirectedSSSP.NativeSoftBodySurvivorReplay
 open scoped NNReal
@@ -29,37 +28,68 @@ theorem listed_iff (order : TicketOrder T) (t : T) : listed order t=true ↔ t�
     have listed := (order.positions_exact t i).mpr (by simpa using slot)
     rintro nil; simp [nil] at listed
 
-def guard (xs : List (Fin n)) (ready : Fin n→Bool) : Bool :=
-  match xs with
-  | [] => false
-  | [x] => ready x
-  | _::_::_ => true
+structure Probe where
+  use : Bool
+  tests : Nat
 
-def wake (p : Page n b) (root : Nat) (body : Option (Fin b)) (ready : Fin n→Bool) : Option (Fin b) :=
-  (select p root body).filter fun j => guard (p.bank.pending.get j) ready
+/-- Poll at most the hook's static depth allowance. A longer unresolved
+generation falls back to its retained list when the prefix runs out. -/
+def probe (ready : X→Bool) : Nat → List X → Probe
+  | _,[] => ⟨false,0⟩
+  | 0,_::_ => ⟨true,0⟩
+  | k+1,x::xs =>
+    if ready x then ⟨true,1⟩ else
+      let rest := probe ready k xs
+      ⟨rest.use,rest.tests+1⟩
 
-theorem present (p : Page n b) (root : Nat) (body : Option (Fin b)) (ready : Fin n→Bool) (j : Fin b)
-    (atRoot : select p root body=some j) {i : Fin n} (mem : i∈p.bank.pending.get j) (due : ready i=true) :
-    wake p root body ready=some j := by
-  simp only [wake,atRoot,Option.filter_some]
-  cases xs : p.bank.pending.get j with
-  | nil => simp [xs] at mem
-  | cons x tail =>
-    cases tail with
-    | nil =>
-      obtain rfl : i=x := by simpa only [xs,List.mem_singleton] using mem
-      simp [guard,due]
-    | cons => rfl
+theorem probed (ready : X→Bool) (budget : Nat) (xs : List X) :
+    (probe ready budget xs).tests≤budget ∧
+    ((probe ready budget xs).use=true ↔ budget<xs.length ∨ ∃x∈xs,ready x=true) := by
+  induction budget generalizing xs with
+  | zero => cases xs <;> simp [probe]
+  | succ k ih =>
+    cases xs with
+    | nil => simp [probe]
+    | cons x xs =>
+      by_cases due : ready x
+      · simp [probe,due]
+      · have old := ih xs
+        simp only [probe,ite_eq_right due,List.length_cons,Nat.add_lt_add_iff_right,List.mem_cons]
+        exact ⟨Nat.succ_le_succ old.1,by rw [old.2];grind⟩
 
-theorem single (p : Page n b) (root : Nat) (body : Option (Fin b)) (ready : Fin n→Bool) {i : Fin n}
-    (out : (take (wake p root body ready) p).1=[i]) : ready i=true := by
-  cases choice : select p root body with
-  | none => simp [take,wake,choice] at out
+structure Decision (b : Nat) where
+  active : Option (Fin b)
+  tests : Nat
+
+def check (p : Page n b) (root : Nat) (body : Option (Fin b)) (ready : Fin n→Bool) (budget : Nat) : Decision b :=
+  match select p root body with
+  | none => ⟨none,0⟩
   | some j =>
-    by_cases ok : guard (p.bank.pending.get j) ready
-    · have one : p.bank.pending.get j=[i] := by simpa [take,wake,choice,Option.filter_some,ok,NativeSoftBodyPending.take] using out
-      simpa [one,guard] using ok
-    · simp [take,wake,choice,Option.filter_some,ok] at out
+    let result := probe ready budget (p.bank.pending.get j)
+    ⟨if result.use then some j else none,result.tests⟩
+
+theorem work (p : Page n b) (root : Nat) (body : Option (Fin b)) (ready : Fin n→Bool) (budget : Nat) :
+    (check p root body ready budget).tests≤budget := by
+  cases choice : select p root body with
+  | none => simp [check,choice]
+  | some j => simpa only [check,choice] using (probed ready budget (p.bank.pending.get j)).1
+
+theorem present (p : Page n b) (root : Nat) (body : Option (Fin b)) (ready : Fin n→Bool) (budget : Nat) (j : Fin b)
+    (atRoot : select p root body=some j) {i : Fin n} (mem : i∈p.bank.pending.get j) (due : ready i=true) :
+    (check p root body ready budget).active=some j := by
+  have yes := (probed ready budget (p.bank.pending.get j)).2.mpr (.inr ⟨i,mem,due⟩)
+  simp [check,atRoot,yes]
+
+theorem released (p : Page n b) (root : Nat) (body : Option (Fin b)) (ready : Fin n→Bool) (budget : Nat) :
+    let xs := (take (check p root body ready budget).active p).1
+    xs=[] ∨ budget<xs.length ∨ ∃i∈xs,ready i=true := by
+  cases choice : select p root body with
+  | none => simp [take,check,choice]
+  | some j =>
+    by_cases used : (probe ready budget (p.bank.pending.get j)).use
+    · exact Or.inr (by simpa only [check,choice,ite_eq_left used,take,NativeSoftBodyPending.take] using
+        (probed ready budget (p.bank.pending.get j)).2.mp used)
+    · simp [take,check,choice,used]
 
 variable [DecidableEq T] (addr : Addressing T n) (order : TicketOrder T)
 variable (admit : T→ℝ≥0→Prop) [∀t z,Decidable (admit t z)]
