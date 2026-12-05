@@ -76,7 +76,8 @@ theorem aligned (i : Fin f.roots.size) (a : H) (on : live a=true) (home : (atOld
   obtain ⟨v,saved,tag⟩ := NativeAssignedMountedOrigins.found fees f eps a on
   have src := NativeMountedCopyCalendar.aligned fees f eps (rt i) (f.member i) (back i (slot i a)) v.1 v.2
     ((named fees f eps i a home).trans saved)
-  have site : (role q v.1).site=a.site := congrArg (fun z : NativeRoles.Address N => z.site) tag
+  have sourceSite := congrArg (fun z : NativeRoles.Address q.addresses.size => z.site) tag
+  have site : (role q v.1).site=a.site := sourceSite
   have phase : NativePlanningMetric.sigma q (role q v.1)=NativePlanningMetric.sigma q a.role := by
     rw [←NativeMemoryCertificateOrigins.base_phase (q:=q) (role q v.1),tag,NativeMemoryCertificateOrigins.base_phase]
   have loc := NativeCappedMemory.projection q D a
