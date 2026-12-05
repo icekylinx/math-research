@@ -32,14 +32,18 @@ theorem old_point {t : ClockTree} (f : Frame t) (p : Position t) (x : Site t)
       | first z | last z | right z => cases eq
       | left z =>
         have localEq : site fr (.left z)=site fr (.left (fixed x)) := eq
-        rw [leftSite,leftSite,Site.right.injEq,Site.left.injEq,Site.left.injEq] at localEq
+        rw [leftSite,leftSite] at localEq
+        dsimp only [fr,Frame.tree] at localEq
+        rw [Site.right.injEq,Site.left.injEq,Site.left.injEq] at localEq
         exact congrArg Site.left (il _ x localEq)
     | right x =>
       cases p with
       | first z | last z | left z => cases eq
       | right z =>
         have localEq : site fr (.right z)=site fr (.right (fixed x)) := eq
-        rw [rightSite,rightSite,Site.right.injEq,Site.left.injEq,Site.right.injEq] at localEq
+        rw [rightSite,rightSite] at localEq
+        dsimp only [fr,Frame.tree] at localEq
+        rw [Site.right.injEq,Site.left.injEq,Site.right.injEq] at localEq
         exact congrArg Site.right (ir _ x localEq)
 
 theorem common {T : Nat→ClockTree} (ν : ℝ) (frames : ∀i,Frame (NativeLaneAnchors.tree ν (T i)))
