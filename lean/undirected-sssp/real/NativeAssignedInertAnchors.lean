@@ -123,25 +123,27 @@ def cells : Vector (Array (Option (Handle q D))) D.count :=
   let sourceSlots:=NativeFiberNameIndex.cells (NativeExtremeAnchors.trees' frame) D.count Prod.snd entries
   sourceSlots.map (fun row=>row.map (Option.map Prod.fst))
 
-private theorem finds (i : Fin D.count) (x : Site ((Y).trees i.val)) (a : Handle q D)
-    (member : a∈names) (either : (i.val,rank x)=original (old a) ∨ (i.val,rank x)=original (atNative a)) :
-    (((cells q p D δ seed inside dp large η ν).get i)[rank x]?).join=some a := by
+private theorem readCell (i : Fin D.count) (x : Site ((Y).trees i.val)) :
+    (((cells q p D δ seed inside dp large η ν).get i)[rank x]?).join=
+      (NativeFiberNameIndex.inverse (NativeExtremeAnchors.trees' frame) D.count Prod.snd entries i x).map Prod.fst := by
   let raw:=NativeFiberNameIndex.cells (NativeExtremeAnchors.trees' frame) D.count Prod.snd entries
-  have found:=NativeFiberNameIndex.finds (trees:=NativeExtremeAnchors.trees' frame) Prod.snd entries
-    (fun a ha b hb same=>unique_entry q p D δ seed inside dp large η ν a b ha hb same)
-    i x (a,(i.val,rank x)) ((NativeAssignedAnchorBook.listed q p D δ seed inside dp large η ν _ _).mpr ⟨member,either⟩) rfl
-  change ((raw.get i)[rank x]?).join=some (a,(i.val,rank x)) at found
   have mapped : (cells q p D δ seed inside dp large η ν).get i=(raw.get i).map (Option.map Prod.fst) := by
     change (raw.map (fun row=>row.map (Option.map Prod.fst)))[i.val]=(raw.get i).map (Option.map Prod.fst)
     simp only [Vector.getElem_map] <;> rfl
   rw [mapped,Array.getElem?_map]
-  cases eq : (raw.get i)[rank x]? with
-  | none => simp [eq] at found
-  | some slot =>
-    rw [eq] at found
-    change slot=some (a,(i.val,rank x)) at found
-    cases found
-    rfl
+  change (((raw.get i)[rank x]?).map (Option.map Prod.fst)).join=(((raw.get i)[rank x]?).join).map Prod.fst
+  cases h : (raw.get i)[rank x]? with
+  | none => rfl
+  | some slot => cases slot <;> rfl
+
+private theorem finds (i : Fin D.count) (x : Site ((Y).trees i.val)) (a : Handle q D)
+    (member : a∈names) (either : (i.val,rank x)=original (old a) ∨ (i.val,rank x)=original (atNative a)) :
+    (((cells q p D δ seed inside dp large η ν).get i)[rank x]?).join=some a := by
+  have found:=NativeFiberNameIndex.finds (trees:=NativeExtremeAnchors.trees' frame) Prod.snd entries
+    (fun a ha b hb same=>unique_entry q p D δ seed inside dp large η ν a b ha hb same)
+    i x (a,(i.val,rank x)) ((NativeAssignedAnchorBook.listed q p D δ seed inside dp large η ν _ _).mpr ⟨member,either⟩) rfl
+  rw [readCell,found]
+  rfl
 
 def expanded (i : Fin D.count) (x : Site ((Y).trees i.val)) := (tag i x).orElse
   (fun _=>(((cells q p D δ seed inside dp large η ν).get i)[rank x]?).join)
@@ -165,6 +167,23 @@ theorem all_original (a : Handle q D) (member : a∈names) :
   let i : Fin D.count := ⟨(start a).tree,NativeAssignedPromotedJobs.root_valid q p D δ seed inside dp large a
     (registered q p D a member)⟩
   exact ⟨i,(old a).site,rfl,original_at q p D δ seed inside dp large η ν np i (old a).site a member rfl⟩
+
+theorem emitted (i : Fin D.count) (x : Site ((Y).trees i.val)) (a : Handle q D) (read : both i x=some a) :
+    a∈names := by
+  cases actual : tag i x with
+  | some b =>
+    simp only [expanded,actual,Option.orElse_some,Option.some.injEq] at read
+    subst b
+    obtain ⟨_,live,known,_⟩:=(NativeFiberJobs.handle_iff Y T i x a).mp actual
+    obtain ⟨real,ticket⟩:=Bool.and_eq_true_iff.mp known
+    exact List.mem_filter.mpr ⟨(NativeMemoryJobs.roster_exact q p D a).mpr
+      ⟨(NativeRoles.ticket_iff ..).mpr (List.contains_iff_mem.mp ticket),live⟩,real⟩
+  | none =>
+    simp only [expanded,actual,Option.orElse_none,readCell] at read
+    obtain ⟨v,hit,eq⟩:=Option.map_eq_some_iff.mp read
+    have inPool:=(NativeFiberNameIndex.sound Prod.snd entries i x v hit).1
+    have member:=((NativeAssignedAnchorBook.listed q p D δ seed inside dp large η ν v.1 v.2).mp inPool).1
+    exact eq ▸ member
 
 theorem native_at (i : Fin D.count) (x : Site ((Y).trees i.val)) (a : Handle q D) (member : a∈names)
     (atOld : original (atNative a)=(i.val,rank x)) : both i x=some a := by
