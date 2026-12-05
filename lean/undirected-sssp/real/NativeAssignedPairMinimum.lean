@@ -45,18 +45,18 @@ private theorem sound (xs : List (Event A d)) : Sound price xs (scan price xs).v
     | inr i =>
       cases saved : (scan price xs).value with
       | none =>
-        have empty : ∀b,Sum.inl b∉xs := saved ▸ ih
+        have empty : ∀b,Sum.inl b∉xs := by simpa only [saved,Sound] using ih
         change Sound price (.inr i::xs) (scan price xs).value
         simpa [saved,Sound] using empty
       | some a =>
-        have old : Sum.inl a∈xs ∧ ∀b,Sum.inl b∈xs → price a≤price b := saved ▸ ih
+        have old : Sum.inl a∈xs ∧ ∀b,Sum.inl b∈xs → price a≤price b := by simpa only [saved,Sound] using ih
         change Sound price (.inr i::xs) (scan price xs).value
         simpa [saved,Sound] using old
     | inl b =>
-      change Sound price (.inl b::xs) (step price (.inl b) (scan price xs)).value
+      change Sound price (.inl b::xs) (step price (.inl b : Event A d) (scan price xs)).value
       cases saved : (scan price xs).value with
       | none =>
-        have absent : ∀a,Sum.inl a∉xs := saved ▸ ih
+        have absent : ∀a,Sum.inl a∉xs := by simpa only [saved,Sound] using ih
         simp only [step,saved,Sound]
         refine ⟨List.mem_cons_self,?_⟩
         intro c seen
@@ -64,7 +64,7 @@ private theorem sound (xs : List (Event A d)) : Sound price xs (scan price xs).v
         · exact (congrArg price (Sum.inl.inj same)).symm.le
         · exact (absent _ later).elim
       | some a =>
-        have old : Sum.inl a∈xs ∧ ∀c,Sum.inl c∈xs → price a≤price c := saved ▸ ih
+        have old : Sum.inl a∈xs ∧ ∀c,Sum.inl c∈xs → price a≤price c := by simpa only [saved,Sound] using ih
         by_cases less : price b≤price a
         · simp only [step,saved,if_pos less,Sound]
           refine ⟨List.mem_cons_self,?_⟩
@@ -144,10 +144,10 @@ theorem purchase (i : Fin d) (b : A) (available : b∈stock) (same : key b=asks.
       (List.mem_map_of_mem (f:=Sum.inl) hc))).mpr (k.trans home)
   cases found : (scan price g.members).value with
   | none =>
-    have empty : ∀v,Sum.inl v∉g.members := found ▸ sound price g.members
+    have empty : ∀v,Sum.inl v∉g.members := by simpa only [found,Sound] using sound price g.members
     exact (empty b (carries b available same)).elim
   | some a =>
-    have least : Sum.inl a∈g.members ∧ ∀c,Sum.inl c∈g.members → price a≤price c := found ▸ sound price g.members
+    have least : Sum.inl a∈g.members ∧ ∀c,Sum.inl c∈g.members → price a≤price c := by simpa only [found,Sound] using sound price g.members
     have supplied := NativePairGroups.origin addr input g hg (.inl a) least.1
     have member : a∈stock := by simpa [events] using supplied
     have k : key a=asks.get i := (NativePairGroups.homogeneous addr input g hg (.inl a) least.1).trans home.symm
@@ -165,7 +165,7 @@ theorem absent (i : Fin d) (missing : ∀a∈stock,key a≠asks.get i) :
   have no (a : A) (hit : (i,a)∈rows key price asks stock) : False := by
     obtain ⟨g,on,wrote⟩ := List.mem_flatMap.mp hit
     obtain ⟨inside,found⟩ := (emitted price g i a).mp wrote
-    have least : Sum.inl a∈g.members ∧ ∀c,Sum.inl c∈g.members → price a≤price c := found ▸ sound price g.members
+    have least : Sum.inl a∈g.members ∧ ∀c,Sum.inl c∈g.members → price a≤price c := by simpa only [found,Sound] using sound price g.members
     have fromStock := NativePairGroups.origin addr input g on (.inl a) least.1
     have seen : a∈stock := by simpa [events] using fromStock
     exact missing _ seen ((NativePairGroups.homogeneous addr input g on (.inl a) least.1).trans

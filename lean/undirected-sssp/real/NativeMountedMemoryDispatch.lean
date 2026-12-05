@@ -53,7 +53,7 @@ variable (start : Fin (NativeMemoryJobs.capacity q (NativeMountedCopyMemory.fore
 local notation "prior" => NativeMemoryRegistration.prior q par D ε start
 local notation "addr" => location (D).count (D).names (D).fallback
 
-def original {ord : Nat} {op : NativeRoles.Operation E} (r : Routed fees f eps (.original ord op)) : Registered E K :=
+noncomputable def original {ord : Nat} {op : NativeRoles.Operation E} (r : Routed fees f eps (.original ord op)) : Registered E K :=
   ⟨ord,op,r.left,r.right,r.left⟩
 
 theorem registered {ord : Nat} {op : NativeRoles.Operation E} (generated : (op,ord)∈(ops).zipIdx)

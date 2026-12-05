@@ -1,4 +1,5 @@
-import NativeSoftBodyHeaderPrefix
+import NativeSoftBodyHeaderPresence
+import NativeSoftBodyPacketReturns
 
 /-! A retained physical memo that needs a packet header either inherited
 that need from the incoming hot items, or contains an actual first save
@@ -52,7 +53,7 @@ theorem one (f : Frame w) (s : Loop A T full h m M) (born : ∀p,¬want ((servic
     (after_ : Stock want (NativeCappedProbeLedger.advance slots leaders gaps dir services ⟨s,{}⟩ f).current.items) :
     Stock want s.items ∨ ∃e,e∈NativeCappedCallTrace.frame (NativeColdForce.step slots leaders gaps dir f) dir
       (services f) s.items s.opened s.physical ∧ Gain (services f) want e := by
-  let rule := NativeColdForce.step slots leaders gaps dir f
+  let rule := NativeColdForce.step (T:=T) (g:=full) slots leaders gaps dir f
   obtain ⟨i,v,held,needed⟩ := after_
   change v∈(NativeCappedSweep.frame rule dir (services f) s.items s.opened s.physical).2.filterMap (read i) at held
   rw [NativeSoftBodyPacketReturns.outgoing] at held
@@ -99,7 +100,7 @@ theorem virgin (target k : Nat) {t} (p : Program G pts h k t) (id : Nat) (price 
   | succ k =>
     cases p with
     | inl => exact fun h => h
-    | inr g => simp [Needs,Stock,fresh,read]
+    | inr g => simp [Needs,Stock,fresh,NativeSoftBodyPacketReturns.read]
 
 theorem returnedMemo (j k : Nat) {t} (p : Program G pts h k t) (id : Nat) (win : Window)
     (path : Path full t) (cache : Saved k p) (s : State A T full h) (out : Saved k p)
@@ -155,7 +156,7 @@ variable (root : View A none full) (leaf : Select business root room ctx)
 /-- A returned hot memo is backed by the page produced by its own real
 run. The initial condition is automatically vacuous on a fresh packet. -/
 theorem stored (j : Fin room) (k : Nat) {t} (p : Program G pts h k t) (win : Window) {view : View A tag t}
-    (c : Cursor root view id parent room) (ok : Matches table room k p view id parent)
+    {id parent : Nat} (c : Cursor root view id parent room) (ok : Matches table room k p view id parent)
     (inside : NativeSoftBodyObservedPath.Packed c.pos win.2) (cache : Saved k p) (s : State A T full h)
     (live : Resident U room) (ready : (NativeSoftBodyWarmProgram.context ctx room).ready (log s) live)
     (allow : ctx.allowed (NativeCappedAuxSweep.issued (NativeCappedKernel.run slots leaders business k p win c.pos.native cache s)))

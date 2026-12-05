@@ -21,7 +21,7 @@ open NativeReserveMetricBounds (names)
 open MarkTree (Site)
 open OrderedCuts (rank)
 open OriginalOutput (Graph)
-variable {H V J : Type*} {G : Graph V ℝ≥0 J} {pts : Anchors H V}
+variable {H : Type} {V J : Type*} {G : Graph V ℝ≥0 J} {pts : Anchors H V}
 
 def marked {t : ClockTree} (label : Site t→Option H) (x : Site t) : Option (Site t) :=
   (label x).map (fun _ => x)
@@ -41,7 +41,10 @@ private def move (t : ClockTree) (from_ : Site t→A) (to_ : Site t→B)
 private theorem entry (t : ClockTree) (label : Site t→A) (i : Fin (listed t label).length) :
     (listed t label).get i=label (point t label i) := by
   have seen := NativeColdLeaves.reads t label (point t label i)
-  simpa only [point,NativeColdLeaves.numbered] using seen
+  have num : rank (point t label i)=i.val := NativeColdLeaves.numbered t ⟨i.val,by simpa only [NativeColdLeaves.size] using i.isLt⟩
+  let j : Fin (listed t label).length := ⟨rank (point t label i),by rw [NativeColdLeaves.size];exact OrderedCuts.rank_lt _⟩
+  have same : j=i := Fin.ext num
+  exact (congrArg (listed t label).get same.symm).trans seen
 
 variable (t : ClockTree) (page : Site t→Option H) (seed : H) (road : ∀a b,Quote G pts a b)
 local notation "raw" => listed t page
@@ -55,8 +58,9 @@ def distance (x y : Site t) : ℝ≥0 :=
   ⟨|date t page seed road x-date t page seed road y|,abs_nonneg _⟩
 
 theorem triangle (x y z : Site t) :
-    distance t page seed road x z≤distance t page seed road x y+distance t page seed road y z :=
-  abs_sub_le _ _ _
+    distance t page seed road x z≤distance t page seed road x y+distance t page seed road y z := by
+  change |date t page seed road x-date t page seed road z|≤ |date t page seed road x-date t page seed road y|+|date t page seed road y-date t page seed road z|
+  exact abs_sub_le _ _ _
 
 private theorem identify {x : Site t} (i : Fin (stamped).length) (read : (stamped).get i=some x) :
     ∃a,page x=some a ∧ i.val=rank x := by
@@ -64,7 +68,7 @@ private theorem identify {x : Site t} (i : Fin (stamped).length) (read : (stampe
   obtain ⟨a,at_,same⟩ := Option.map_eq_some_iff.mp found
   change point t marks i=x at same
   subst x
-  exact ⟨a,at_,(NativeColdLeaves.numbered ..).symm⟩
+  exact ⟨a,at_,(NativeColdLeaves.numbered t ⟨i.val,by simpa only [NativeColdLeaves.size] using i.isLt⟩).symm⟩
 
 private theorem bare_gap (i j : Fin (stamped).length) (empty : NativeMixedGapRead.Gap stamped i j) :
     NativeMixedGapRead.Gap raw (move t marks page i) (move t marks page j) := by
@@ -94,14 +98,16 @@ theorem consecutive (zero : ∀a,(road a a).amount=0) (e : ℝ×Site t×Site t)
   have last : (raw).get (move t marks page j)=some b := by rw [nj];exact (NativeColdLeaves.reads ..).trans atB
   have bought := NativeMixedGapRead.amount seed raw road _ _ first last (bare_gap t page i j empty) (zero a)
   rw [ni,nj] at bought
+  rw [show resolve page seed e.2.1=a from by simp [resolve,atA],
+    show resolve page seed e.2.2=b from by simp [resolve,atB]]
   apply NNReal.coe_injective
-  simpa only [distance,date,NNReal.coe_mk,resolve,atA,atB,Option.getD_some] using bought
+  exact bought
 
-private theorem relabeled {A B : Type*} (f : A→B) (fee : B→B→ℝ≥0) (label : Site t→Option A) :
+private theorem relabeled {A B : Type} (f : A→B) (fee : B→B→ℝ≥0) (label : Site t→Option A) :
     cost (fun x y => fee (f x) (f y)) t label=cost fee t (fun x => (label x).map f) := by
   simp only [cost,←NativeAssignedAnchorShortcuts.map_edges,List.map_map,Function.comp_def]
 
-private theorem priced {A : Type*} (label : Site t→Option A) (f g : A→A→ℝ≥0)
+private theorem priced {A : Type} (label : Site t→Option A) (f g : A→A→ℝ≥0)
     (same : ∀e∈edges t label,f e.2.1 e.2.2=g e.2.1 e.2.2) : cost f t label=cost g t label := by
   unfold cost
   apply congrArg List.sum
@@ -131,7 +137,8 @@ theorem callback (x y : Site t) (a b : H) (one : page x=some a) (two : page y=so
   have index (u : Site t) (h : H) (same : slot h=rank u) : pos S slot h=(ix t page u).succ := by
     apply Fin.ext
     change min (slot h+1) (raw).length=rank u+1
-    rw [same,min_eq_left (Nat.succ_le_of_lt (ix t page u).isLt)]
+    rw [same]
+    exact min_eq_left (Nat.succ_le_of_lt (ix t page u).isLt)
   have mark (u : Site t) (a : H) (on : page u=some a) (same : slot a=rank u) :
       (S).labels.get (pos S slot a)=a := by
     rw [index u a same]
@@ -167,8 +174,9 @@ theorem weighted (shape : BarrierOrder.HeightOrdered t) (widths : CompleteNative
       rw [←ex,←ey]
       have one := covers _ _ left
       have two := covers _ _ right
-      simpa only [resolve,one,two,Option.getD_some] using
-        callback t page seed road base slot x y a b one two (registered _ _ left) (registered _ _ right)
+      rw [show resolve page seed x=a from by simp [resolve,one],
+        show resolve page seed y=b from by simp [resolve,two]]
+      exact callback t page seed road base slot x y a b one two (registered _ _ left) (registered _ _ right)
     _≤cost (distance t page seed road) t marks :=
       NativeAssignedAnchorShortcuts.completed _ (triangle t page seed road) t shape widths (marked active) marks extend
     _=_ := completed t page seed road zero

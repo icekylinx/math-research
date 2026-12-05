@@ -46,7 +46,7 @@ local notation "price" => pts.time dist
 
 /- The potential may come from a larger graph. Only transport along each
 actual leg is required to price the child from its refreshed entry. -/
-variable (transport : ∀{a b} (leg : Leg G pts a b),price b≤price a+leg.cost)
+variable (transport : ∀{a b} (leg : Leg G pts a b),pts.time dist b≤pts.time dist a+leg.cost)
 
 include roster layout transport in
 theorem entered_by_transport (roads : ∀a b,Own name a → Own name b → ∃road : Leg G pts a b,road.cost≤g.reserve)

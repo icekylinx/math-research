@@ -106,7 +106,8 @@ theorem batch (b : Bin n ℝ) (good : Local b) (old : Traced F b.donor)
     | none => simp [read] at key
     | some u =>
       have same : u=z := by
-        by_cases on : test u=true <;> simp [read,on] at key <;> exact key
+        simp [read] at key
+        exact key.1
       exact same ▸ old x u read
   have held := (HeapDonorOccurrence.start_holds good.valid good.cert down b.count good.count.le b.marks good.free).1
   have active := (HeapDonorOccurrence.updates_spec held xs).1
@@ -123,8 +124,9 @@ theorem batch (b : Bin n ℝ) (good : Local b) (old : Traced F b.donor)
 private theorem sameWorld (owners : Array Nat) (headers : NativeSoftBodyWarmProgram.Page room)
     (rows : Vector NativeSoftBodyFusedIntake.GroupRow m) (s : State n m) (i : Fin m) :
     (NativeSoftBodyFusedIntake.install owners headers rows s i).state.world=s.world := by
-  unfold NativeSoftBodyFusedIntake.install
-  split <;> first | rfl | (split <;> rfl)
+  cases hdr : NativeSoftBodyFusedIntake.read owners headers (rows.get i) <;>
+    cases val : NativeWarmInstall.minimum (s.world.donors.bins.get i) <;>
+      simp only [NativeSoftBodyFusedIntake.install,hdr,val] <;> first | rfl | split <;> rfl
 
 theorem matched (owners : Array Nat) (headers : NativeSoftBodyWarmProgram.Page room)
     (rows : Vector NativeSoftBodyFusedIntake.GroupRow m) (s : State n m) (good : Good s)

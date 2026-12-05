@@ -46,7 +46,8 @@ The reference price trie exposes failed internal expansions explicitly. Independ
 | --- | --- |
 | 6.2 | Instantiate tight-edge progress and exact ordinary outputs from the real run; aggregate waiting, all-depth probes, writers, openings, and deposits. |
 | 7.1 | Complete first-adjustment and preparation costs for the same retained end-to-end execution. |
-| 7.6 | Account for all ordinary/large hierarchy preparation and physical dispatch. |
+| 7.6 | Install and bound the actual large-mode three-iterated-logarithmic local service, including hierarchy preparation and physical dispatch. |
+| 8 | Complete source-to-output propagation on the same assigned/promoted mounted layout used by the new executor. |
 | 9.2-9.4 | Bound actual weighted boundary inventory and repeated fallback occurrences; establish complete donor/master coverage and weighted pop/revisit charges. |
 | 10 | Compose correctness and every cost term of one implemented algorithm into the original-input running-time theorem. |
 
@@ -62,3 +63,11 @@ The new indexed exterior debit theorem uses every actual completed-page adjacenc
                               + epsilon * (excess + missing).
 
 This is not yet a linear bound on the whole inventory. The native exterior stock has a proved linear candidate bound, but the occurrence/capacity argument, missing atom purchases, complete numeric preparation costs, and the pre-first-adjustment original anchor remain outstanding. These new sources and the changed production inventory require CI validation.
+
+## Recovery checkpoint and proof status
+
+This checkpoint replays twelve compiler repairs against the pinned source tree. It fixes dependent vector reads, explicit recursive cold ranges, section variables, donor provenance and memo-header typing. In CappedMetricLaunch the transport premise now spells out `pts.time dist` rather than using a section-local notation: the previous spelling silently introduced `sorryAx` even though compilation reported success. The repaired launch endpoints passed a local transitive axiom check before the executor disconnected. The public-constant whitelist remains unchanged.
+
+The executor subsequently became unavailable with HTTP 502 and the code runtime was replaced. Previously pushed commits remain available. Uncommitted files in the old workspace are currently inaccessible, and temporary in-memory checkpoints were cleared. A prior local build or audit record does not establish that its entire source closure has been preserved in this branch. Recoverable text is being saved in explicit checkpoint branches and revalidated; reconstructed candidates are not treated as the earlier verified version.
+
+The assigned/promoted output induction is a separate obligation from the earlier retained-layout solve_checked result. The complete Theorem 1.1, including all preparation and execution costs, remains open. The current revision requires its own full build, Check.lean and transitive axiom audit.

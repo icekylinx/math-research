@@ -50,13 +50,15 @@ local notation "valid" => NativeAssignedRegularScan.valid whereAt allowance item
 local notation "port" => chosen whereAt allowance scan valid
 variable (shape : ∀i : Fin count,BarrierOrder.HeightOrdered (trees i.val))
 
+include shape in
 theorem retained (k : Fin d) (w : Word) (hit : (scan).words.get k=some w) : promote (port k)=port k := by
   obtain ⟨r,listed,same,which,atWord⟩ := NativeAssignedRegularRows.issuer whereAt allowance direction entries shape rows k w hit
   let pair := NativeAssignedRegularRows.localRow whereAt allowance direction entries r same
   have owner : (whereAt k).tree=pair.root := by
     rcases which with left|right
     · rw [left];exact congrArg Location.tree pair.tail_at
-    · rw [right];exact congrArg Location.tree pair.head_at
+    · have hh := congrArg (fun z : Location trees => z.tree) pair.head_at
+      exact (congrArg (fun j => (whereAt j).tree) right).trans hh
   let known := fun j : Nat => ∃c : Container (trees j),w=name 0 0 c ∧ promote c=c
   have actual : known pair.root := by
     let u := NativeAssignedFlatLCA.joint (shape ⟨pair.root,r.root_bound⟩) pair.first pair.last
@@ -68,6 +70,7 @@ theorem retained (k : Fin d) (w : Word) (hit : (scan).words.get k=some w) : prom
   rw [key]
   exact normalized
 
+include shape in
 theorem selected (k : Fin d) : (port k).height=0 ∨ promote (port k)=port k := by
   cases saved : (scan).words.get k with
   | none =>
@@ -86,6 +89,7 @@ def Supported (p : Position t) : Prop := p.container.height=0 ∨
 variable (positive : ∀i,0≤allowance i)
 local notation "moved" => motion whereAt allowance direction scan valid positive
 
+include shape in
 theorem actual (k : Fin d) : Supported (moved k).position := by
   let c := port k
   let x := (whereAt k).site
@@ -110,6 +114,7 @@ private theorem transport {j i : Nat} (atRoot : j=i) (p : Position (trees j)) (a
   cases atRoot
   exact actual
 
+include shape in
 theorem staged {i : Nat} (r : NativeAssignedRegularWords.Entry whereAt i) :
     Supported (NativeAssignedRegularWords.position whereAt allowance direction scan valid positive r) :=
   transport r.root_eq _ (actual whereAt allowance direction entries rows shape positive r.key)

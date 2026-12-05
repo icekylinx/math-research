@@ -61,7 +61,7 @@ theorem local_bound (eps : 0<ε) (a : Member rows) :
         rcases Nat.mod_two_eq_zero_or_one e.height with eq|eq <;> simp [ratio,original,active,eq,m,w]
       rw [parity]
       change (ε:ℝ)*(rate (q:=q) (limit:=limit) ε a*_ )≤448*(m/w)+128*d
-      rw [rate,original,if_pos active]
+      simp only [rate,original,if_pos active]
       calc
         (ε:ℝ)*(64/((ε:ℝ)*w)*(∑j : Fin (arity q limit a),fee q limit a j)) =
           (64/w)*(∑j : Fin (arity q limit a),fee q limit a j) := by field_simp [small.ne',positive.ne'] <;> ring
@@ -70,6 +70,7 @@ theorem local_bound (eps : 0<ε) (a : Member rows) :
     · simp only [supply,rate,original,if_neg active,zero_mul,mul_zero,ratio,active,false_and,ite_false,add_zero,zero_add]
       positivity
 
+include bank in
 theorem total (eps : 0<ε) :
     (ε:ℝ)*((catalog).entries.attach.map (supply (q:=q) (limit:=limit) ε)).sum≤3840*(count:ℝ) := by
   let all := (catalog).entries.attach
@@ -92,6 +93,7 @@ theorem total (eps : 0<ε) :
   change (ε:ℝ)*(all.map _).sum≤_
   linarith only [used,degrees,ranges 0,ranges 1]
 
+include bank in
 theorem input (eps : 0<ε) :
     (ε:ℝ)*((catalog).entries.attach.map (supply (q:=q) (limit:=limit) ε)).sum≤249600*(q.addresses.size:ℝ) := by
   have bound : NativeMemoryGraft.sourceCount q≤65*q.addresses.size := by
@@ -119,7 +121,7 @@ theorem at_native (C : Nat) (cp : 0<C) (eps : 0<ε) (a : Member rows)
   have small : 0<(ε:ℝ) := by exact_mod_cast eps
   have wpos : 0<w := by nlinarith only [fit,mul_pos small pos]
   refine ⟨wpos,?_⟩
-  rw [rate,raw,if_pos live]
+  simp only [rate,raw,if_pos live]
   apply (div_le_div_iff₀ wpos (mul_pos small pos)).mpr
   nlinarith only [fit]
 

@@ -29,11 +29,12 @@ jobs:
               import NativeAssignedFlatEuler
               import NativeAssignedFlatReceipts
           - name: donor-transfers
-            targets: "+NativeSoftBodyMatchedTransaction:olean +NativeSoftBodyAttainedPrices:olean +NativeSoftBodyMemoHeaders:olean"
+            targets: "+NativeSoftBodyMatchedTransaction:olean +NativeSoftBodyAttainedPrices:olean +NativeSoftBodyMemoHeaders:olean +NativeSoftBodyHeaderPrefix:olean"
             imports: |
               import NativeSoftBodyMatchedTransaction
               import NativeSoftBodyAttainedPrices
               import NativeSoftBodyMemoHeaders
+              import NativeSoftBodyHeaderPrefix
           - name: placement-bills
             targets: "+NativeAssignedIndexedExteriorDebits:olean"
             imports: "import NativeAssignedIndexedExteriorDebits"

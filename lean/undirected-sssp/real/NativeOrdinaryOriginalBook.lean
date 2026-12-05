@@ -17,7 +17,9 @@ structure Book where
 
 def initial : Book P where
   labels := Vector.ofFn len
-  reached x := (Vector.getElem_ofFn x.isLt).symm ▸ NativeOrdinaryZeroIngress.path P x
+  reached x := by
+    rw [show (Vector.ofFn len).get x=len x from Vector.getElem_ofFn (f:=len) x.isLt]
+    exact NativeOrdinaryZeroIngress.path P x
   upper x := (Vector.getElem_ofFn x.isLt).le
 
 private theorem access (v : Vector ℝ≥0 n) (x y : Fin n) (w : ℝ≥0) :

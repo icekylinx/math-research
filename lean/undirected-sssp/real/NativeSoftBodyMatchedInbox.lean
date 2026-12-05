@@ -29,8 +29,8 @@ def close (s : State n m) (i : Fin m) (region : Interval) (p : Pending n m) (inb
     Result n m b :=
   let done_ := NativeSoftBodyLiveTransfer.finish s.world i region p.donor
   let installed := NativeSoftBodyFusedIntake.install owners headers rows ⟨done_.world,p.detached.state⟩ i
-  let prior : Bill := {work:=done_.work+p.detached.work+1,probes:=1,offers:=p.donor.raw,
-    released:=done_.released,restored:=done_.restore}
+  let prior : Bill :=
+    {work:=done_.work+p.detached.work+1,probes:=1,offers:=p.donor.raw,released:=done_.released,restored:=done_.restore}
   let last : NativeSoftBodyMatchedDonor.Result n m :=
     ⟨installed.state,prior.add {work:=installed.work,openings:=1,installs:=installed.installs}⟩
   ⟨last,done_.hooks,NativeSoftBodyDonorJournal.deliver addr owner done_.hooks inbox⟩

@@ -159,7 +159,8 @@ theorem historyRows (lo upper : ℝ) (rows : List (NativeClockMachine.Frame (q:�
       Marked (rows.foldl tick st).state := by
     induction rows generalizing st with
     | nil => exact old
-    | cons row rest ih => exact ih _ (NativeOrdinaryService.step_valid es conn s j C pos q qp light st _ _ ok)
+    | cons row rest ih =>
+      exact ih _ (NativeOrdinaryService.step_valid es conn s j C pos q qp light st row.1 row.2 ok)
         (step es conn s j C pos q qp light st row.1 row.2 ok old)
   exact loop _ ⟨⟨List.nodup_nil,fun _ h => by cases h⟩,rfl,rfl⟩ (fun _ h => by cases h)
 

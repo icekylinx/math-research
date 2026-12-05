@@ -70,13 +70,15 @@ theorem within_ (fuel : Nat) (r : Range h) (s : Acc S M h k) (enough : length r�
       let left := if b : r.first.val<sub.first.val then scan d fuel (NativeColdIntervals.left r sub b) start else start
       have kept : Known d good left := by
         dsimp only [left];split
-        · rename_i b;exact ih _ _ (by have := smaller.1 b;omega) now
+        · rename_i b
+          exact ih (NativeColdIntervals.left r sub b) start (Nat.le_of_lt_succ ((smaller.1 b).trans_le enough)) now
         · exact now
       let mid := hot d p.index (d.start p) left
       have middle : Known d good mid := warm d good visit _ _ left kept
       simp only [scan,show (d.probe r s.opened s.state).2.2=some p from yes]
       split
-      · rename_i b;exact ih _ mid (by have := smaller.2 b;omega) middle
+      · rename_i b
+        exact ih (NativeColdIntervals.right r sub b) mid (Nat.le_of_lt_succ ((smaller.2 b).trans_le enough)) middle
       · exact middle
 
 include valid probe visit in
