@@ -37,7 +37,10 @@ theorem shared {view : A→V×ℝ} (exact_ : ∀a,view a=(pts.site a,pts.offset 
     (old : ∀a b,Quote G pts a b) (a b : A) (same : pts.site a=pts.site b) :
     ((read view exact_ old a b).amount:ℝ)=|pts.offset b-pts.offset a| := by
   have hit : (view a).1=(view b).1 := by rw [exact_ a,exact_ b];exact same
-  simp only [read,dite_eq_left hit,exact_ a,exact_ b,same]
+  unfold read
+  rw [dite_eq_left hit]
+  change |(view b).2-(view a).2|=|pts.offset b-pts.offset a|
+  rw [exact_ a,exact_ b]
 
 theorem displacement (w : Quote G pts a b) : |pts.offset b-pts.offset a|≤(w.amount:ℝ) :=
   (w.leg.shift.trans (le_add_of_nonneg_left (NNReal.coe_nonneg _))).trans_eq w.priced

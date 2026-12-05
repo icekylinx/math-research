@@ -63,7 +63,7 @@ def openRoot (compare : DecidableLE ℝ) (dir : NativeSoftBodyPositions.Director
   intro pr book idx saved valid storage forward enabled good
   let j := pr.job
   let awake := NativeSoftBodyHomeArchive.wake (own) j.root saved
-  have opened := NativeSoftBodyHomeArchive.woke (addr) (own) (roots).get (degree) (R).tickets j.root saved book storage forward
+  obtain ⟨opened,through⟩ := NativeSoftBodyHomeArchive.wokeAt (addr) (own) (roots).get (degree) (R).tickets j.root saved book storage forward
   let quotes := routing j pr.listed
   let fit := NativePreparedQuotedService.payment q p D cfg quotes j pr.listed
   let loc := NativePreparedQuotedService.location q p D cfg quotes j pr.listed
@@ -123,8 +123,8 @@ def openRoot (compare : DecidableLE ℝ) (dir : NativeSoftBodyPositions.Director
   have checked := NativeSoftBodyHomeRoot.actual (addr) (own) (roots).get (degree) slots loc family which orders ordered
     (fun _ _ => rfl) page fresh assigned narrow mono rooted writer pr.machine.source ordinal rank view inverse compare plans (R).tickets
     subset j.root exactRoot tab built pr.machine.table program pr.machine.consistent win.1 ⟨win.2,true⟩ initial awake.replay.retained.raw
-    opened.raw (show NativeSoftBodyHomeCoverage.Past (addr) (own) (roots).get (R).tickets loc.ports.root awake.replay.retained.raw from
-      exactRoot ▸ opened.past) opened.parked
+    opened.raw (show NativeSoftBodyHomeCoverage.Past (addr) (own) (roots).get (R).tickets (loc.ports.root+1) awake.replay.retained.raw from
+      by simpa only [through,exactRoot] using opened.past) opened.parked
   let reference := NativeCappedKernel.begin slots program.leaders vis program.program win.1 ⟨win.2,true⟩ initial
   have step : out.1=reference := checked.1
   let words := NativeCappedFrameOwners.build view (NativeCutPatches.index tree)
@@ -154,8 +154,8 @@ def openRoot (compare : DecidableLE ℝ) (dir : NativeSoftBodyPositions.Director
   have measured := NativeSoftBodyHomeRoot.counted (addr) (own) (roots).get (degree) slots loc family which orders ordered
     (fun _ _ => rfl) page fresh assigned narrow mono rooted writer pr.machine.source ordinal rank view inverse compare plans (R).tickets
     subset j.root exactRoot tab built pr.machine.table program pr.machine.consistent win.1 ⟨win.2,true⟩ initial awake.replay.retained.raw
-    opened.raw (show NativeSoftBodyHomeCoverage.Past (addr) (own) (roots).get (R).tickets loc.ports.root awake.replay.retained.raw from
-      exactRoot ▸ opened.past) opened.parked
+    opened.raw (show NativeSoftBodyHomeCoverage.Past (addr) (own) (roots).get (R).tickets (loc.ports.root+1) awake.replay.retained.raw from
+      by simpa only [through,exactRoot] using opened.past) opened.parked
   have nativeCount : out.2.2=NativePreparedQuotedProbeJournal.count q p D cfg routing e := by
     calc
       out.2.2 = _ := measured
@@ -252,6 +252,10 @@ theorem observed (compare : DecidableLE ℝ) :
       out.carry.templateCells=out.carry.launched*((geometry q p).bodyCount*(extent)) := by
   let out := run q p D cfg routing compare
   exact ⟨out.valid.parked.1,out.valid.parked.2,out.valid.cells⟩
+
+theorem no_row_scan (compare : DecidableLE ℝ) :
+    (run q p D cfg routing compare).carry.rowReads=0 :=
+  (run q p D cfg routing compare).valid.noRowScan
 
 theorem failed_journal (compare : DecidableLE ℝ) :
     let out := run q p D cfg routing compare

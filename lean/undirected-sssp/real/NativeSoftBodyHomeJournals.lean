@@ -77,20 +77,20 @@ def surviving (root : Nat) (s : Carry n b) (xs : List T) :=
 def share (root : Nat) (s : Carry n b) (xs : List T) :=
   post addr owner s (surviving addr home root s xs)
 
-theorem posted (q : NativeSoftBodyReadyHeap.Heap order) (empty : NativeSoftBodyHeapClosure.Empty order q)
+theorem postedAt (limit : Nat) (q : NativeSoftBodyReadyHeap.Heap order) (empty : NativeSoftBodyHeapClosure.Empty order q)
     (s : Carry n b) (valid : Valid addr owner home degree book s) (registered : List T)
-    (prior : Past addr owner home registered ports.root s) (found : Enough addr order body cuts a key book ports s)
+    (prior : Past addr owner home registered limit s) (found : Enough addr order body cuts a key book ports s)
     (txGood : let tx := NativeSoftBodyFrontierTransaction.transactFor addr owner home dispatch order q body none cuts a key book s
       Valid addr owner home degree tx.book tx.carry) :
     let tx := NativeSoftBodyFrontierTransaction.transactFor addr owner home dispatch order q body none cuts a key book s
     let xs := tx.touched++tx.receipts
-    let next := share addr owner home ports.root tx.carry xs
-    Valid addr owner home degree tx.book next ∧ Past addr owner home registered ports.root next ∧
+    let next := share addr owner home limit tx.carry xs
+    Valid addr owner home degree tx.book next ∧ Past addr owner home registered limit next ∧
       next.arrivals≤tx.carry.arrivals+xs.length := by
   let tx := NativeSoftBodyFrontierTransaction.transactFor addr owner home dispatch order q body none cuts a key book s
   let xs := tx.touched++tx.receipts
-  let accepted := surviving addr home ports.root tx.carry xs
-  let next := share addr owner home ports.root tx.carry xs
+  let accepted := surviving addr home limit tx.carry xs
+  let next := share addr owner home limit tx.carry xs
   have keep := quiet addr owner home degree order body cuts a key book dispatch q empty s valid found
   have queued := NativeSoftBodyNotifications.collected addr owner accepted tx.carry.inbox txGood.base.2.1
   refine ⟨NativeSoftBodyQuietClosure.posted addr owner home degree tx.book tx.carry txGood accepted,?_,?_⟩
@@ -107,5 +107,17 @@ theorem posted (q : NativeSoftBodyReadyHeap.Heap order) (empty : NativeSoftBodyH
       change (tx.carry.storage.view addr).raw t=some v at raw
       exact .inl (h.2.2 j (prior t listed j owns older (h.2.1.symm.trans alive) v (h.1.symm.trans raw)))
   · exact Nat.add_le_add_left (List.length_filter_le ..) _
+
+theorem posted (q : NativeSoftBodyReadyHeap.Heap order) (empty : NativeSoftBodyHeapClosure.Empty order q)
+    (s : Carry n b) (valid : Valid addr owner home degree book s) (registered : List T)
+    (prior : Past addr owner home registered ports.root s) (found : Enough addr order body cuts a key book ports s)
+    (txGood : let tx := NativeSoftBodyFrontierTransaction.transactFor addr owner home dispatch order q body none cuts a key book s
+      Valid addr owner home degree tx.book tx.carry) :
+    let tx := NativeSoftBodyFrontierTransaction.transactFor addr owner home dispatch order q body none cuts a key book s
+    let xs := tx.touched++tx.receipts
+    let next := share addr owner home ports.root tx.carry xs
+    Valid addr owner home degree tx.book next ∧ Past addr owner home registered ports.root next ∧
+      next.arrivals≤tx.carry.arrivals+xs.length :=
+  postedAt addr owner home degree order body cuts a key book dispatch ports.root q empty s valid registered prior found txGood
 
 end UndirectedSSSP.NativeSoftBodyHomeJournals

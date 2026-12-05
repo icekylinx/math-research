@@ -1,5 +1,5 @@
 import NativeAssignedGraftActiveCharge
-import NativeAssignedMountedTerminalShort
+import NativeAssignedMountedShortOperational
 
 /-! Exhaustive classification of a backwards-selected active copy on
 one interior edge. The actual remembered bands decide whether a sender
@@ -69,7 +69,7 @@ theorem classify (r : currentRow q D) (stored : r∈kept) (a : Handle q D)
   · have short := le_of_not_gt long
     simp only [decide_eq_false long] at source launchBand
     by_cases unbroken : next.index<past.index → next.index+1≥past.index ∧ past.segment=next.segment
-    · have free := NativeAssignedMountedTerminalShort.actual q P D delta 0 (inside) delta.coe_nonneg (guard) epsilon (by norm_num [delta,epsilon]) r a stored
+    · have free := NativeAssignedMountedShortOperational.terminal q P D 0 (inside) (guard) r a stored
         fromReceipt terminal slots j oa ox oy listed launcher here past next own endBand launchBand short unbroken
       have same : bottom r.tail.site=bottom r.head.site ∨ bottom r.tail.site≤x := by
           rcases MemoryBands.advance_shape past next false with native|⟨old,_,_⟩

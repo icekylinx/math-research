@@ -77,9 +77,12 @@ theorem kept_rate (r : NativeBranchPieceCalendars.Packet P) (saved : r∈rows P)
   let child := (direct c.memo.1).call j c.memo.2 c.before.1.mail
   change ((if child.1.resident.cache.isSome then some (⟨c.memo.1,child.1⟩ : Memo P r saved) else none).map
     (fun m => price m.1)).getD 0=_
-  dsimp only [child,direct]
-  rw [NativeOrdinaryOnlineService.direct_at]
-  split <;> rfl
+  calc
+    _ = (if child.1.resident.cache.isSome then price c.memo.1 else 0) := by split <;> rfl
+    _ = _ := by
+      apply congrArg (fun b : Bool => if b then price c.memo.1 else 0)
+      dsimp only [child,direct]
+      rw [NativeOrdinaryOnlineService.direct_at]
 
 private theorem same (k : Fin (rows P).length) (i : ChildIndex P k) (past rest : List (A×Nat)) (a : A) (whole : past++(a,k.val)::rest=agenda)
     (denied : ¬Returned P k i) :

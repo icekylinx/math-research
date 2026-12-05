@@ -82,14 +82,12 @@ local notation "expanded" => NativeAssignedInertAnchors.expanded q p D δ seed i
 
 def pages : Vector (Pass (Handle q D)) D.count :=
   let actual := NativeRetimeItineraryIndex.roots Y T
-  let inert := NativeFiberNameIndex.cells (NativeExtremeAnchors.trees' frame) D.count
-    (fun a => original (prior a)) names
+  let inert := NativeAssignedInertAnchors.cells q p D δ seed inside dp large η ν
   Vector.ofFn fun i : Fin D.count => overlay (inert.get i) 0 (actual.get i)
 
 theorem actual (i : Fin D.count) : ((pages q p D δ seed inside dp large η ν np).get i).rows=
     listed ((Y).trees i.val) (expanded i) := by
-  let inert := NativeFiberNameIndex.cells (NativeExtremeAnchors.trees' frame) D.count
-    (fun a => original (prior a)) names
+  let inert := NativeAssignedInertAnchors.cells q p D δ seed inside dp large η ν
   have chosen : (pages q p D δ seed inside dp large η ν np).get i=overlay (inert.get i) 0 ((NativeRetimeItineraryIndex.roots Y T).get i) := Vector.getElem_ofFn _
   rw [chosen]
   rw [NativeRetimeItineraryIndex.atRoot,row]
@@ -98,8 +96,7 @@ theorem actual (i : Fin D.count) : ((pages q p D δ seed inside dp large η ν n
 theorem cost (i : Fin D.count) :
     let pass := (pages q p D δ seed inside dp large η ν np).get i
     pass.visited+pass.reads+pass.rows.length≤3*rank.lpack ((Y).trees i.val) := by
-  let inert := NativeFiberNameIndex.cells (NativeExtremeAnchors.trees' frame) D.count
-    (fun a => original (prior a)) names
+  let inert := NativeAssignedInertAnchors.cells q p D δ seed inside dp large η ν
   let raw := (NativeRetimeItineraryIndex.roots Y T).get i
   have used := measured (inert.get i) raw 0
   have count : raw.length=rank.lpack ((Y).trees i.val) := by rw [show raw=_ from NativeRetimeItineraryIndex.atRoot Y T i,NativeColdLeaves.size]

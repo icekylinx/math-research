@@ -1,3 +1,4 @@
+import NativeSoftBodyChildStack
 import NativeSoftBodyHomePool
 
 /-! Dispatch the original callback exactly once. Projected body sites feed
@@ -74,30 +75,31 @@ include empty widths ordered narrow mono subset rooted date compiled priced in
 def plain (body : Option (Fin b)) (scoped : Scope addr owner order body) :
     Action (ctx) (log s) log (callback) := by
   let go (old : S) :=
-    let out := NativeSoftBodyHomeService.run addr owner home order body q cutAt a z (before_) dispatch tab old.pool.current
+    let out := NativeSoftBodyCurrentInbox.run addr owner home order body q cutAt a z (before_) dispatch old.pool.current
     (⟨out.tx.book,out.tx.offers,NativeSoftBodyHomePool.raw old out.retained out.rowReads out.journalReads⟩ : Receipt (S) A T)
   apply act addr owner home degree registered slots loc plans x a z cuts cutAt priced s go
   intro old good
-  have served := NativeSoftBodyHomeService.checked addr owner home degree order body q cutAt a z (before_) dispatch empty widths
-    ordered narrow mono registered old.pool.current good.banks.observed good.past scoped subset rooted cur date
-  rw [←compiled] at served
+  have served := NativeSoftBodyCurrentInbox.checked addr owner home degree order body q cutAt a z (before_) dispatch empty widths
+    ordered narrow mono registered old.pool.current good.banks.observed good.past scoped subset rooted
   exact ⟨served.1,NativeSoftBodyHomePool.raw_valid addr owner home degree registered loc.ports.root old _ _ _ (before_) _ good
-    served.2.1 served.2.2.1 ⟨served.2.2.2.1.trans good.parked.1,served.2.2.2.2.1.trans good.parked.2⟩⟩
+    served.2.1 served.2.2.1 ⟨served.2.2.2.1.trans good.parked.1,served.2.2.2.2.1.trans good.parked.2⟩ served.2.2.2.2.2.1⟩
 
 variable (compare : DecidableLE ℝ) (src : NativeSoftBodyEulerQueries.Index) (owners : Array Nat)
 variable (headers : NativeSoftBodyWarmProgram.Page room) {physical : NativeColdGeometry.View A none g}
 
 include empty widths ordered narrow mono subset rooted date compiled priced in
 def native (j : Fin b) (at_ : At (plans.get j).view (plans.get j).spine physical)
-    (scoped : Scope addr owner order (some j)) :
+    (edges : List NativeSoftBodyLightDirectory.Edge) (scoped : Scope addr owner order (some j)) :
     Action (ctx) (log s) log (callback) := by
   let t := plans.get j
   let go (old : S) :=
     let r := NativeSoftBodyGrowingPool.active old.pool j
     let step := NativeSoftBodyCursorInstall.observe t.view t.spine at_ r.cursor
-    let stage := NativeSoftBodyChildExpiry.visit owner owners headers t.directory step r.state
+    let itinerary := NativeSoftBodyChildItinerary.onFrame edges t.bands owners at_
+    let stamped := NativeSoftBodyChildStack.observe owner owners headers t.directory r.cursor compare itinerary at_.address.exit r.state
+    let stage := NativeSoftBodyChildExpiry.visit owner owners headers t.directory step stamped
     let out := NativeSoftBodyHomeNative.run addr owner home compare src owners headers t.directory step.cursor loc.ports dispatch
-      at_ stage order q j cutAt a z (before_) tab
+      at_ stage order q j cutAt a z (before_)
     let served := out.2.2.2.2
     let after_ : Resident n (width plans j) b :=
       ⟨out.1,step.cursor,out.2.1::r.deferred,r.rawReads+out.2.2.1,r.polls+out.2.2.2.1,r.seeks+step.probes,
@@ -107,17 +109,20 @@ def native (j : Fin b) (at_ : At (plans.get j).view (plans.get j).spine physical
   intro old good
   let r := NativeSoftBodyGrowingPool.active old.pool j
   let step := NativeSoftBodyCursorInstall.observe t.view t.spine at_ r.cursor
-  let stage := NativeSoftBodyChildExpiry.visit owner owners headers t.directory step r.state
+  let itinerary := NativeSoftBodyChildItinerary.onFrame edges t.bands owners at_
+  let stamped := NativeSoftBodyChildStack.observe owner owners headers t.directory r.cursor compare itinerary at_.address.exit r.state
+  let stage := NativeSoftBodyChildExpiry.visit owner owners headers t.directory step stamped
   let live := NativeSoftBodyHomeNative.lifetime addr owner home degree (before_) registered loc.ports.root
-  have stocked := NativeSoftBodyChildExpiry.visited owner owners headers t.directory addr home degree (before_) live step r.state
-    ⟨good.banks.locals j,good.banks.held j,good.banks.observed⟩ ⟨good.banks.observed,good.past,good.parked⟩
+  have prior := NativeSoftBodyChildStack.observed owner owners headers t.directory r.cursor compare addr home degree (before_) live
+    itinerary at_.address.exit r.state ⟨good.banks.locals j,good.banks.held j,good.banks.observed⟩
+    ⟨good.banks.observed,good.past,good.parked⟩
+  have stocked := NativeSoftBodyChildExpiry.visited owner owners headers t.directory addr home degree (before_) live step stamped prior.1 prior.2
   have local_ := stocked.1
   have later := stocked.2.2.1
   have quiet := stocked.2.2.2
   have served := NativeSoftBodyHomeNative.checked addr owner home degree compare src owners headers t.directory step.cursor loc.ports
-    dispatch at_ stage order q empty j scoped cutAt a z (before_) local_ registered later quiet widths ordered subset narrow mono rooted cur date
-  rw [←compiled] at served
+    dispatch at_ stage order q empty j scoped cutAt a z (before_) local_ registered later quiet widths ordered subset narrow mono rooted
   exact ⟨served.1,NativeSoftBodyHomePool.installed addr owner home degree registered loc.ports.root j old _ _ _ (before_) _ good
-    served.2.1 served.2.2.1⟩
+    served.2.1 served.2.2.1 served.2.2.2.1 served.2.2.2.2.1⟩
 
 end UndirectedSSSP.NativeSoftBodyHomeDriver

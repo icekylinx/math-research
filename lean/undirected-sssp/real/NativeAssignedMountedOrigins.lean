@@ -67,12 +67,14 @@ theorem decoded (a : H) (on : live a=true) :
 theorem fits (a : H) (on : live a=true) :
     NativeCertificateRouter.Fits (source:=NativeGraftCombinedNames.points q) (points:=pt) a (key a) := by
   obtain ⟨v,stored,tag⟩ := found fees f eps a on
-  have site : (role q v.1).site=a.site := congrArg (fun z : NativeRoles.Address N => z.site) tag
+  have sourceSite := congrArg (fun z : NativeRoles.Address q.addresses.size => z.site) tag
+  have site : (role q v.1).site=a.site := sourceSite
   have phase : NativePlanningMetric.sigma q (role q v.1)=NativePlanningMetric.sigma q a.role := by
     rw [←NativeMemoryCertificateOrigins.base_phase (q:=q) (role q v.1),tag,NativeMemoryCertificateOrigins.base_phase]
   let native := NativePlanningLegs.at_target q v.1
   let physical := NativeCappedMemory.projection q D a
   have same : src a=NativeShadowGroups.embed q v.1 := by simp [origin,stored]
+  change NativeCertificateRouter.Fits (source:=NativeGraftCombinedNames.points q) (points:=pt) a (old q (src a))
   rw [same]
   have moved := NativeGraftCombinedPockets.origin (NativeShadowGroups.embed q v.1)
   refine ⟨moved.1.trans ?_,moved.2.trans ?_⟩

@@ -96,7 +96,7 @@ theorem agrees (i : Fin k) :
       exact Prod.ext (congrArg Copy.index vx) (congrArg Copy.index vy)
     · apply le_min (NativeRetimeMixedService.cheaper ..)
       have purchased := NativeRetimeMixedService.purchased base stock win held
-      simpa only [l,r] using purchased
+      exact (congrArg₂ (fun a b => (adjacent base (buckets stock) a b).amount) l.symm r.symm).le.trans purchased
   · have missing (bid : O) (held : bid∈stock) : key bid≠(asks pairs).get i := fun equal => seen ⟨bid,held,equal⟩
     have hit : tab.get i=none := NativeAssignedPairMinimum.absent (key (pts:=pts)) price (asks pairs) stock i missing
     rw [choose.eq_def,dite_eq_right same,hit]

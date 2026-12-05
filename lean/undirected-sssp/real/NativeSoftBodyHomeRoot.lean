@@ -72,7 +72,7 @@ def driver (registered : Prepared (h:=h) plans loc) (owners : Array Nat) :
       have scoped : Scope addr owner (order x) (some j) := by simpa only [chosen] using assigned x
       exact NativeSoftBodyHomeDriver.native addr owner home degree roster slots loc plans (w x) (order x) (pages x)
         (empty x) (widths x) (ordered x) (narrow x) mono (subset x) rooted cur date tab compiled x a z cuts cutAt priced s
-        compare src.index owners headers j at_ scoped
+        compare src.index owners headers j at_ (registered.routes.get (slots.position a)) scoped
 
 variable (packets : Array (Option (NativeColdBuild.Packet G pts))) (program : NativeColdBuild.Prepared G pts h full)
 variable (verified : NativeSoftBodyFusedProgram.Matches packets (NativeClockBlueprint.size full) program.depth program.program view 0 0)
@@ -100,7 +100,7 @@ def run (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (carry : Car
 include ordered widths empty assigned narrow mono rooted subset date compiled in
 theorem actual (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (carry : Carry n b)
     (ok : Valid addr owner home degree s.store.machine.body carry)
-    (past : NativeSoftBodyHomeCoverage.Past addr owner home roster loc.ports.root carry)
+    (past : NativeSoftBodyHomeCoverage.Past addr owner home roster (loc.ports.root+1) carry)
     (quiet : NativeSoftBodyParkedGuard.Parked carry) :
     let out := run addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono rooted w
       src ordinal ranked view inverse compare plans roster subset cur date tab compiled packets program verified lo hi s carry
@@ -118,12 +118,12 @@ theorem actual (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (carr
   exact op.correct (⟨initial,warm⟩,0)
     (show NativeSoftBodyHomePool.Good addr owner home degree roster loc.ports.root s.store.machine.body initial ∧
        NativeSoftBodyWarmProgram.Good warm ∧ NativeSoftBodyWarmProgram.Logged warm from
-       ⟨⟨seed,past,quiet⟩,⟨le_rfl,le_rfl⟩,⟨[],.init⟩⟩) trivial
+       ⟨⟨seed,past,quiet,rfl⟩,⟨le_rfl,le_rfl⟩,⟨[],.init⟩⟩) trivial
 
 include ordered widths empty assigned narrow mono rooted subset date compiled in
 theorem counted (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (carry : Carry n b)
     (ok : Valid addr owner home degree s.store.machine.body carry)
-    (past : NativeSoftBodyHomeCoverage.Past addr owner home roster loc.ports.root carry)
+    (past : NativeSoftBodyHomeCoverage.Past addr owner home roster (loc.ports.root+1) carry)
     (quiet : NativeSoftBodyParkedGuard.Parked carry) :
     let out := run addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono rooted w
       src ordinal ranked view inverse compare plans roster subset cur date tab compiled packets program verified lo hi s carry
@@ -136,7 +136,7 @@ theorem counted (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (car
   have seed := NativeSoftBodyGrowingBodies.started addr owner home degree loc plans page s.store.machine.body carry ok
   have ready : NativeSoftBodyHomePool.Good addr owner home degree roster loc.ports.root s.store.machine.body initial ∧
       NativeSoftBodyWarmProgram.Good warm ∧ NativeSoftBodyWarmProgram.Logged warm :=
-    ⟨⟨seed,past,quiet⟩,⟨le_rfl,le_rfl⟩,⟨[],.init⟩⟩
+    ⟨⟨seed,past,quiet,rfl⟩,⟨le_rfl,le_rfl⟩,⟨[],.init⟩⟩
   unfold run action
   exact (NativeSoftBodyMeasuredRun.counted (ctx:=ctx) slots program.leaders loc family view (NativeClockBlueprint.size full)
     packets _ program.depth program.program _ _ verified _ _ s ⟨initial,warm⟩ 0 ready trivial).trans (Nat.zero_add _)

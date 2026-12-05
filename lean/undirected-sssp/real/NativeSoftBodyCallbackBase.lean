@@ -58,17 +58,17 @@ theorem guarded (leaves : SafeLeaves business root room P leaf) (k : Nat) {t} (p
     | inl t => exact done_ business root room leaf P leaves t win c ok.1 ok.2 within s
     | inr g =>
       unfold NativeSoftBodyWarmProgram.run
-      rw [NativeSoftBodyFusedTraversal.runWith.eq_3]
+      unfold NativeSoftBodyFusedTraversal.runWith
+      rw [NativeSoftBodyFusedTraversal.meteredWith.eq_3]
       apply NativeSoftBodyCallbackInvariant.sequence
       · intro live ready allowed held
         exact held
       · apply NativeSoftBodyCallbackInvariant.mapped
-        apply NativeSoftBodyCallbackFrames.frames
+        apply NativeSoftBodyCallbackFrames.silent
         intro f hf e selected
         unfold NativeSoftBodyCallbackInvariant.Safe
         dsimp only
-        apply NativeSoftBodyCallbackInvariant.transferred
-        · rw [NativeCappedPatchedPaths.down_exact]
+        apply NativeSoftBodyCallbackFrames.redirected
         apply NativeSoftBodyCallbackInvariant.mapped
         apply ih
 

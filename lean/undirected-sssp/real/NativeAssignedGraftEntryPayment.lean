@@ -1,6 +1,5 @@
 import NativeAssignedGraftEmitter
-import NativeAssignedMountedExteriorMotion
-import NativeAssignedMountedPassivePayments
+import NativeAssignedMountedEntryOperational
 import NativeGraftEntryPayment
 
 /-! A genuine exterior writer pays the first passive receipt of the
@@ -81,7 +80,7 @@ theorem pay {pick : Address N→Fin K} (chosen : Chosen q limit pick) (mode : Mo
     (raw : NativeAssignedGraftEmitter.Reads q limit op a x.record t (label q op.tail.site))
     (bound : NativeGraftExteriorGrants.Allowed q mode op (label q op.tail.site) x.record.1.key)
     (marked : mode=.hard→((T).get op.tail.site).hard=true) : Received q limit routing compare pick op.head.site := by
-  let entry := actual q limit pick ⟨op.head.site,.entry⟩
+  let entry : Handle q D := actual q limit pick ⟨op.head.site,.entry⟩
   have role : op.head=⟨op.head.site,.entry⟩ := by cases v : op.head with | mk y b => rw [v] at head;cases head;rfl
   have liveA := ((NativeMemoryJobs.roster_exact q P D a).mp here).2
   obtain ⟨r,stored,kind,tail,dest,callback,after⟩ := NativeAssignedGraftEmitter.installed q limit chosen id op selected reach outside
@@ -94,12 +93,8 @@ theorem pay {pick : Address N→Fin K} (chosen : Chosen q limit pick) (mode : Mo
   have oldTail : old a.slot=old r.tail.slot := by rw [tail,oldLaunch,oldDonor]
   have alias_ : base a.role=base r.tail.role := by
     rw [tail,donor,launch];cases op.tail with | mk v b => cases b <;> rfl
-  have late : NativeMemoryTargets.direction r.head.role.role=some false := by rw [endAt];rfl
   let amt := Moved mode ((T).get op.tail.site).radius
   let fee := max (NativeDelays.operation delta (P).guard T op).work amt
-  have travel := NativeAssignedMountedExteriorMotion.actual q P D delta 0 (inside) delta.coe_nonneg (guard) epsilon
-    r stored a alias_ oldTail late amt (height q limit mode op.tail a launch fromMode)
-  rw [kind,endAt] at travel
   have positiveFee : 0≤fee := (NativeDelays.row_work_nonneg delta.coe_nonneg (P).guard op.tail.role op.head.role
     ((T).get op.tail.site) ((T).get op.head.site) ((E).get op.id).weight (NativeDelays.cached_beta_nonneg G _)).trans (le_max_left _ _)
   have tight : label q op.tail.site + ((E).get op.id).weight=label q op.head.site := selected.2
@@ -121,8 +116,9 @@ theorem pay {pick : Address N→Fin K} (chosen : Chosen q limit pick) (mode : Mo
     have sites : op.tail.site=op.head.site := (congrArg Address.site launch).symm.trans (congrArg Copy.site eq)
     have apart := NativeGraftExteriorGrants.disjoint q outside j (sites ▸ target)
     exact apart target
-  have paid : NativePreparedQuotedFirstReceipt.Paid q P D (cfg) routing compare x entry := ⟨NativeAssignedMountedPassivePayments.separate q P D delta 0 (inside) delta.coe_nonneg (guard) epsilon
-    a entry here ticket diff,fee,positiveFee,travel,room⟩
+  have paid := NativeAssignedMountedEntryOperational.paid q P D 0 (inside) (guard) routing compare
+    op r stored kind a entry x endAt alias_ oldTail rfl here ticket diff amt
+    (height q limit mode op.tail a launch fromMode) positiveFee room
   have write := callback.written stored (order:=.receipt) (by cases kind;exact effect)
   change DirectReceipts.Written (compiled L) x.record r.head .receipt (label q op.tail.site+((E).get r.op.id).weight) at write
   rw [kind,tight,endAt] at write

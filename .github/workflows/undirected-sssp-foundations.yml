@@ -31,7 +31,7 @@ jobs:
               import NativeSoftBodyChildCoherence
               import NativeSoftBodyChildFinish
           - name: prepared-cost
-            targets: "+NativePreparedQuotedMixedProbes:olean +NativePreparedQuotedProbeJournal:olean +NativeAssignedMountedPopulation:olean +NativeAssignedMountedOfferWork:olean +NativeAssignedMountedAnchorWork:olean +NativeAssignedMountedBridgeSources:olean +NativeAssignedMountedResources:olean +NativeAssignedMountedOperational:olean"
+            targets: "+NativePreparedQuotedMixedProbes:olean +NativePreparedQuotedProbeJournal:olean +NativeAssignedMountedPopulation:olean +NativeAssignedMountedOfferWork:olean +NativeAssignedMountedAnchorWork:olean +NativeAssignedMountedBridgeSources:olean +NativeAssignedMountedResources:olean +NativeAssignedMountedOperational:olean +NativeAssignedMountedOrdinarySeams:olean +NativeAssignedMountedBinTable:olean"
             imports: |
               import NativePreparedQuotedMixedProbes
               import NativePreparedQuotedProbeJournal
@@ -41,12 +41,16 @@ jobs:
               import NativeAssignedMountedBridgeSources
               import NativeAssignedMountedResources
               import NativeAssignedMountedOperational
+              import NativeAssignedMountedOrdinarySeams
+              import NativeAssignedMountedBinTable
           - name: home-service
-            targets: "+NativeSoftBodyHomeAgenda:olean +NativeSoftBodyReplayRootCoverage:olean +NativeSoftBodyChronologicalGate:olean"
+            targets: "+NativeSoftBodyHomeAgenda:olean +NativeSoftBodyReplayRootCoverage:olean +NativeSoftBodyChronologicalGate:olean +NativeSoftBodyChildItinerary:olean +NativeSoftBodyHomeExposure:olean"
             imports: |
               import NativeSoftBodyHomeAgenda
               import NativeSoftBodyReplayRootCoverage
               import NativeSoftBodyChronologicalGate
+              import NativeSoftBodyChildItinerary
+              import NativeSoftBodyHomeExposure
           - name: large-service
             targets: "+NativeLargeMountedPrograms:olean +NativeLargeShellDispatch:olean"
             imports: |
@@ -100,11 +104,13 @@ jobs:
               import NativePreparedQuotedBankSize
               import NativePreparedQuotedRunCounts
           - name: mounted-geometry
-            targets: "+NativeAssignedMountedActiveShort:olean +NativeAssignedMountedTerminalShort:olean +NativeAssignedMountedProxyCharge:olean"
+            targets: "+NativeAssignedMountedActiveShort:olean +NativeAssignedMountedTerminalShort:olean +NativeAssignedMountedProxyCharge:olean +NativeAssignedMountedShortOperational:olean +NativeAssignedMountedEntryOperational:olean"
             imports: |
               import NativeAssignedMountedActiveShort
               import NativeAssignedMountedTerminalShort
               import NativeAssignedMountedProxyCharge
+              import NativeAssignedMountedShortOperational
+              import NativeAssignedMountedEntryOperational
           - name: mounted-propagation
             targets: "+NativeAssignedMountedLowClocks:olean +NativeAssignedMountedPassivePayments:olean +NativeAssignedMountedGateReceipts:olean +NativeAssignedGraftEntryPayment:olean +NativeAssignedGraftActiveServices:olean +NativeAssignedGraftFirstHop:olean +NativeAssignedGraftHighHop:olean +NativeAssignedReplaySolve:olean +NativeAssignedAlgorithm:olean +NativeAssignedAlgorithmCounts:olean +NativeAssignedAlgorithmWork:olean +NativeAssignedAlgorithmBookWork:olean"
             imports: |
@@ -146,6 +152,10 @@ jobs:
               import NativeAssignedAnchorBook
               import NativeAssignedAnchorRows
               import NativeAssignedAnchorTableWork
+          - name: ordinary-output
+            targets: "+NativeOrdinaryOriginalOutputChecked:olean"
+            imports: |
+              import NativeOrdinaryOriginalOutputChecked
           - name: ordinary-correctness
             targets: "+NativeOrdinaryTimelyRuns:olean +NativeOrdinaryArchiveCopies:olean +NativeOrdinaryLaunchSeeds:olean +NativeOrdinaryScopedCalls:olean +NativeOrdinaryOutputWork:olean +NativeOrdinaryArchivedReceipts:olean +NativeOrdinaryLightWords:olean +NativeOrdinaryDueCell:olean +NativeOrdinaryFreshCell:olean +NativeOrdinaryMailAgenda:olean +NativeOrdinaryDeadlineProbe:olean +NativeOrdinaryStaleRanges:olean +NativeOrdinaryPacketSeparation:olean +NativeOrdinaryDueAdmissions:olean +NativeOrdinaryDuePublication:olean"
             imports: |
@@ -266,8 +276,11 @@ jobs:
           import pathlib
           import re
           import sys
-          if re.search(r"declaration uses .sorry.|sorryAx", pathlib.Path(sys.argv[1]).read_text(), re.IGNORECASE):
+          text = pathlib.Path(sys.argv[1]).read_text()
+          if re.search(r"declaration uses .sorry.|sorryAx", text, re.IGNORECASE):
               raise SystemExit("Unfinished proof reported by the selected build")
+          if re.search(r"\bPANIC\b", text):
+              raise SystemExit("Compiler panic reported by the selected build")
           PY
           git diff --exit-code -- lake-manifest.json lean-toolchain lakefile.toml
 

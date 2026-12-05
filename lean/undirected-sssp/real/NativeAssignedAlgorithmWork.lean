@@ -61,6 +61,10 @@ theorem probes :
   have size : (N:ℝ)≤(n:ℝ) := by exact_mod_cast (q).addresses.size_le
   exact physical.trans (add_le_add_right (mul_le_mul_of_nonneg_left size (by norm_num)) _)
 
+theorem row_scans :
+    (NativeAssignedAlgorithm.run es s limit compare).carry.rowReads=0 :=
+  NativeSoftBodyHomeAgenda.no_row_scan (q) (P) (D) (cfg) (route) compare
+
 theorem retained :
     let out := NativeAssignedAlgorithm.run es s limit compare
     out.carry.replay.retained.raw.revisits=0 ∧ out.carry.replay.retained.raw.futureRevisits=0 ∧

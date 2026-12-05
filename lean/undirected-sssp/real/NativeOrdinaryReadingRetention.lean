@@ -10,14 +10,14 @@ open NativeOrdinaryWorldSweep (Driver Acc hot)
 open NativeOrdinaryWorldCalls (Call)
 open NativeColdIntervals (Range)
 open NativeColdOrder (Item)
-variable {A S M : Type} {h k : Nat} (d : Driver A S M h k) (value : S→ℝ≥0)
+variable {A S M R : Type} [Preorder R] {h k : Nat} (d : Driver A S M h k) (value : S→R)
 variable (probed : ∀r tags s,value (d.probe r tags s).1≤value s)
 variable (served : ∀i m s,value (d.visit i m s).1≤value s)
 local notation "scan" => NativeOrdinaryWorldSweep.scan d
 local notation "sweep" => NativeOrdinaryWorldSweep.sweep d
 local notation "calls" => NativeOrdinaryWorldCalls.scan d
 local notation "allCalls" => NativeOrdinaryWorldCalls.sweep d
-private abbrev observed (c : Call S M k) : ℝ≥0 := value (d.visit c.index c.memo c.before).1
+private abbrev observed (c : Call S M k) : R := value (d.visit c.index c.memo c.before).1
 
 include probed served in
 private theorem scans (fuel : Nat) (r : Range h) (s : Acc S M h k) : value (scan fuel r s).state≤value s.state :=

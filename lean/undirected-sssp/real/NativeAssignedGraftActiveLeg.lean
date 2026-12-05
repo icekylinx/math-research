@@ -1,4 +1,5 @@
 import NativeAssignedGraftActiveCharge
+import NativeAssignedMountedShortOperational
 
 /-! The real backward band transition determines whether an active
 observer shares the target container or pays its concrete movement price. -/
@@ -68,8 +69,7 @@ theorem classify (r : currentRow q D) (stored : r∈kept) (a : Handle q D)
   · have short := le_of_not_gt long
     simp only [decide_eq_false long] at source launchBand
     by_cases unbroken : next.index<past.index → next.index+1≥past.index ∧ past.segment=next.segment
-    · have branch := NativeAssignedMountedActiveShort.actual q P D delta 0 (inside) delta.coe_nonneg (guard) epsilon
-        (by norm_num [delta,epsilon]) r a stored
+    · have branch := NativeAssignedMountedShortOperational.active q P D 0 (inside) (guard) r a stored
         fromReceipt toSentinel slots j oa ox oy listed launcher here past next own endBand launchBand short unbroken
       rcases branch with share|free
       · exact .inl share

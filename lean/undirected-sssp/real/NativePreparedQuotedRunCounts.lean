@@ -26,7 +26,7 @@ local notation "handles" => NativePreparedQuotedPopulation.handles q p D cfg rou
 
 theorem jobs : (L).jobs.length≤D.count := by
   change ((List.finRange D.count).filterMap _).length≤D.count
-  exact (List.length_filterMap_le ..).trans_eq (List.length_finRange D.count)
+  exact (List.length_filterMap_le ..).trans_eq List.length_finRange
 
 theorem ticks {js : List (J)} {first last : Book H H} {opened : List (E)}
     (tr : NativeCappedRootAgenda.Trace (spec_) (L).seeds js first opened last) :
@@ -40,8 +40,8 @@ theorem ticks {js : List (J)} {first last : Book H H} {opened : List (E)}
     have size : (handles e).length=e.samples.length := List.length_map ..
     change _=e.after.next+_ at ih
     simp only [List.flatMap_cons,List.length_append]
-    change _=_+((handles e).length+_)
-    omega
+    change _=e.before.next+((handles e).length+_)
+    rw [ih,head,size,Nat.add_assoc]
 
 variable (compare : DecidableLE ℝ)
 

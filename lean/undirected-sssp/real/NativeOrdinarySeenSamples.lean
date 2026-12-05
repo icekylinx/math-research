@@ -177,9 +177,9 @@ private theorem tick (k : Fin (NativeBranchPieceCalendars.rows P).length) (past 
       (NativeOrdinaryDistributedSweep.Memo P (entry P k) (registered P k)) (NativeBranchPieceAccess.height P (entry P k).1) (entry P k).2.tail.length :=
     ⟨st.shared,cache.opened,[],0,0,0,0⟩
   let stop := NativeOrdinaryWorldSweep.sweep (NativeOrdinaryOutputSweep.driver P (entry P k) (registered P k) j) cache.items start
-  intro child m retained
-  change NativeColdOrder.Item.hot child m∈stop.reverse.reverse at retained
-  obtain ⟨c,actual,back⟩ := source (NativeOrdinaryOutputSweep.driver P (entry P k) (registered P k) j) cache.items start rfl child m (List.mem_reverse.mp retained)
+  intro idx m retained
+  change NativeColdOrder.Item.hot idx m∈stop.reverse.reverse at retained
+  obtain ⟨c,actual,back⟩ := source (NativeOrdinaryOutputSweep.driver P (entry P k) (registered P k) j) cache.items start rfl idx m (List.mem_reverse.mp retained)
   have covered := callback P k past rest a whole old c actual
   let called := ((NativeOrdinaryCallbackRuntime.install P (entry P k) (registered P k) c.memo.1).call j c.memo.2 c.before.1.mail).1
   let direct := NativeOrdinaryOnlineService.direct (NativeOrdinaryCallbackRuntime.install P (entry P k) (registered P k))

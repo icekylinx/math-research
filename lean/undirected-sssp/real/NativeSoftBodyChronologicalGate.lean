@@ -24,7 +24,8 @@ theorem pair (p : Plan σ g lo hi) (idx : Index g) (serial : Nat) (state : σ) (
   have all := NativeSoftBodyMatchedChronology.ordered p idx serial state
   rw [seen] at all
   have suffix := (List.pairwise_append.mp all).2.1
-  exact (List.pairwise_cons.mp suffix).1 next (List.mem_append_right _ List.mem_cons_self)
+  intro child e f hit
+  exact (List.pairwise_cons.mp suffix).1 next (List.mem_append_right _ List.mem_cons_self) e f hit
 
 theorem crossed (p : Plan σ g lo hi) (idx : Index g) (serial : Nat) (state : σ) (old next : Visit g)
     (before between after_ : List (Visit g)) (seen : (run p idx serial state).2=before++old::(between++next::after_))
@@ -46,6 +47,7 @@ theorem priced (old next : Visit g) (order : Advances old.path next.path) (edge 
     (passed : face.earlier.Admits price) (home : loc.ports.ticketRoot t≤loc.ports.root) :
     ∃z,(now.view addr).raw t=some z ∧
       ClosedPhysicalRoot.gate loc.ports (cutsFor loc next.path.cuts) next.event t z=true := by
+  classical
   obtain ⟨z,known,lower⟩ := NativeSoftBodyExpiryKeys.carried loc.ports addr mono writes source t rfl
   obtain cut := ((order edge face saved).resolve_left gone) x
   refine ⟨z,known,?_⟩

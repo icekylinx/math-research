@@ -42,8 +42,8 @@ theorem descend (f : Frame w) (route : Route w t u) (pos : Position g t) (old : 
     Preserves (down f route pos) := by
   induction route with
   | here => exact old
-  | left r ih => exact left (down f r pos) f ih
-  | right r ih => exact right (down f r pos) f ih
+  | left r ih => exact left (down f r pos) f (ih pos old)
+  | right r ih => exact right (down f r pos) f (ih pos old)
 
 def Window (pos : Position g t) (lo : ℝ) (hi : Cut ℝ) (sample : Path g) :=
   ∃ inner : Path t,sample=pos.frame.wrap inner ∧ Bounded inner hi ∧
@@ -52,7 +52,10 @@ def Window (pos : Position g t) (lo : ℝ) (hi : Cut ℝ) (sample : Path g) :=
 theorem terminal {b : Bool} (pos : Position g (.vertex b)) (lo : ℝ) (hi : Cut ℝ)
     (span : (lowerCut lo).Included hi) :
     Window pos lo hi (NativeCappedPatchedPaths.leaf pos hi) :=
-  ⟨.leaf b hi,rfl,by intro t e;cases e,fun _ => span⟩
+  by
+    refine ⟨.leaf b hi,rfl,?_,fun _ => span⟩
+    intro child e
+    cases e
 
 theorem widen (pos : Position g t) (x : Path g) (within : Window pos a cap x)
     (early : lo≤a) (later : cap.Included hi) : Window pos lo hi x := by
@@ -102,7 +105,7 @@ theorem parent (f : Frame w) (route : Route w t u) (pos : Position g t) (x : Pat
     Window pos f.slice.lower f.slice.rightCut x := by
   induction route with
   | here => exact old
-  | left route ih => exact ih (fromLeft (down f route pos) f x old)
-  | right route ih => exact ih (fromRight (down f route pos) f x span old)
+  | left route ih => exact ih pos (fromLeft (down f route pos) f x old)
+  | right route ih => exact ih pos (fromRight (down f route pos) f x span old)
 
 end UndirectedSSSP.NativeSoftBodyMatchedFrames

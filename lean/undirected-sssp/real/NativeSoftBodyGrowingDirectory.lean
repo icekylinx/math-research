@@ -1,5 +1,6 @@
 import NativeSoftBodyGrowingPool
 import NativeSoftBodyGrowingBoot
+import NativeSoftBodyChildItinerary
 
 /-! All soft bodies of a physical root use one scan of its existing handle
 names. A named slot holds the one projected wire of its actual body. The
@@ -23,9 +24,13 @@ structure Template (n : Nat) (g : MarkTree.Tree ℝ) where
 
 structure Plan (n : Nat) (g : MarkTree.Tree ℝ) extends Template n g where
   directory : NativeSoftBodyFusedRoster.Directory n spine.width
+  light : Array (List NativeSoftBodyLightDirectory.Edge)
+  bands : Array (Option NativeSoftBodyBranchSlots.Band)
 
 def compile (t : Template n g) : Plan n g :=
-  ⟨t,NativeSoftBodyFusedRoster.prepare t.view t.spine t.tickets t.base⟩
+  ⟨t,NativeSoftBodyFusedRoster.prepare t.view t.spine t.tickets t.base,
+    NativeSoftBodyLightAddresses.prepare (NativeCutPatches.index t.view.tree) 0,
+    NativeSoftBodyBranchSlots.prepare t.view (NativeCutPatches.index g)⟩
 
 variable {A T : Type} {g : MarkTree.Tree ℝ} (plans : Vector (Plan n g) b) (loc : Addressing A T g)
 variable (body : Site g→Option (Fin b)) (slots : Handles A h)
@@ -111,10 +116,24 @@ theorem counted (xs : List (Option (Record plans loc))) (bank : Vector (List Nat
 structure Prepared where
   page : Vector (Option (Record plans loc)) (2^h)
   rosters : Vector (List Nat) b
+  routes : Vector (List NativeSoftBodyLightDirectory.Edge) (2^h)
+
+def routeFor : Option (Record plans loc)→List NativeSoftBodyLightDirectory.Edge
+  | none => []
+  | some r => (plans.get r.owner).light[NativePassiveDeltas.ordinal r.entry.localSite]?.getD []
 
 def prepare : Prepared (h:=h) plans loc :=
   let page := names plans loc body slots
-  ⟨page,page.toList.foldl (bucket plans loc) (Vector.replicate b [])⟩
+  ⟨page,page.toList.foldl (bucket plans loc) (Vector.replicate b []),page.map (routeFor plans loc)⟩
+
+theorem route_read (a : A) (r : Record plans loc)
+    (stored : (names plans loc body slots).get (slots.position a)=some r) :
+    (prepare plans loc body slots).routes.get (slots.position a)=
+      (plans.get r.owner).light[NativePassiveDeltas.ordinal r.entry.localSite]?.getD [] := by
+  change ((names plans loc body slots).map (routeFor plans loc)).get (slots.position a)=_
+  rw [show ((names plans loc body slots).map (routeFor plans loc)).get (slots.position a)=
+      routeFor plans loc ((names plans loc body slots).get (slots.position a)) from Vector.getElem_map ..,stored]
+  rfl
 
 theorem roster (j : Fin b) :
     ((prepare plans loc body slots).rosters.get j).reverse=

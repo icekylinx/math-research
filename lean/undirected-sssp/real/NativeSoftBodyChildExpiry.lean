@@ -19,10 +19,46 @@ open IndexedPassiveRetirement (Addressing)
 open ClosedPhysicalRoot (Book)
 variable (owner : Fin n→Option (Fin b))
 
+def stopTicket (s : Shared n m b) (id : Nat) (x : Fin n) : Shared n m b :=
+  let r := s.owners.routes.get x
+  if r.ready || r.owner != id then s else
+    let route := {r with ready:=true,history:=NativeOwnerLedger.Stop.ready id::r.history}
+    let bank := {s.owners with routes:=NativeDonorBank.set s.owners.routes x route,
+      position:=NativeDonorBank.set s.owners.position x none}
+    {s with owners:=bank,carry:=note owner s.carry x}
+
+def sweep (s : Shared n m b) (id : Nat) (xs : List (NativeSoftBodyChildInbox.Item n)) :=
+  xs.foldl (fun w item=>stopTicket owner w id item.ticket) s
+
+theorem stable (s : Shared n m b) (id : Nat) (x : Fin n)
+    (stale : (s.owners.routes.get x).ready=true ∨ (s.owners.routes.get x).owner≠id) : stopTicket owner s id x=s := by
+  rcases stale with ready | away
+  · simp [stopTicket,ready]
+  · simp [stopTicket,away]
+
+theorem terminal (s : Shared n m b) (id : Nat) (x : Fin n) (live : (s.owners.routes.get x).ready=false)
+    (owned : (s.owners.routes.get x).owner=id) :
+    let out := stopTicket owner s id x
+    (out.owners.routes.get x).ready=true ∧ out.owners.position.get x=none ∧ out.carry=note owner s.carry x ∧
+      stopTicket owner out id x=out := by
+  have ready : ((stopTicket owner s id x).owners.routes.get x).ready=true := by
+    simp [stopTicket,live,owned,read_set]
+  exact ⟨ready,by simp [stopTicket,live,owned,read_set],by simp [stopTicket,live,owned],stable owner _ id x (.inl ready)⟩
+
+theorem kept (s : Shared n m b) (id : Nat) (xs : List (NativeSoftBodyChildInbox.Item n)) :
+    (sweep owner s id xs).children=s.children := by
+  induction xs generalizing s with
+  | nil => rfl
+  | cons x xs ih =>
+    apply (ih (stopTicket owner s id x.ticket)).trans
+    unfold stopTicket
+    dsimp only
+    split <;> rfl
+
 def flush (s : Shared n m b) (id : Nat) : Shared n m b :=
   let out := NativeSoftBodyChildInbox.take s.children id
-  let sent := out.1.foldl (fun c x => note owner c x.ticket) s.carry
-  {s with children:=out.2,carry:=sent,checks:=s.checks+out.1.length}
+  let sent := sweep owner s id out.1
+  {sent with children:=out.2,checks:=s.checks+out.1.length}
 
 def stage (s : State n m b) (i : Fin m) : State n m b :=
   match s.bank.active.get i with
@@ -31,12 +67,18 @@ def stage (s : State n m b) (i : Fin m) : State n m b :=
 
 theorem flushed (P : Carry n b→Prop) (add : ∀s,P s→∀x,P (note owner s x)) (s : Shared n m b) (id : Nat) (ok : P s.carry) :
     P (flush owner s id).carry := by
-  have fold (xs : List (NativeSoftBodyChildInbox.Item n)) (c : Carry n b) (init : P c) :
-      P (xs.foldl (fun c x => note owner c x.ticket) c) := by
-    induction xs generalizing c with
+  have one (w : Shared n m b) (x : Fin n) (h : P w.carry) : P (stopTicket owner w id x).carry := by
+    unfold stopTicket
+    dsimp only
+    split
+    · exact h
+    · exact add _ h _
+  have fold (xs : List (NativeSoftBodyChildInbox.Item n)) (w : Shared n m b) (init : P w.carry) :
+      P (sweep owner w id xs).carry := by
+    induction xs generalizing w with
     | nil => exact init
-    | cons x xs ih => exact ih _ (add c init x.ticket)
-  exact fold _ _ ok
+    | cons x xs ih => exact ih _ (one w x.ticket init)
+  exact fold _ s ok
 
 theorem empty_after (s : Shared n m b) (id : Nat) (xs : List (NativeSoftBodyChildInbox.Item n)) (found : s.children.queues[id]?=some xs) :
     let out := flush owner s id

@@ -37,7 +37,7 @@ theorem read {xs : List S} (valid : ∀e∈xs,feasible e.before.direct) (e : S) 
       apply List.mem_append_left
       unfold emitOne
       split
-      next missing => exact False.elim (Option.noConfusion (missing.symm.trans direct))
+      next missing => rw [missing] at direct;cases direct
       next q found =>
         have samePrice : q=p := Option.some.inj (found.symm.trans direct)
         subst q

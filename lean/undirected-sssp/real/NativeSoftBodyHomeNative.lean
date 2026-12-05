@@ -1,4 +1,4 @@
-import NativeSoftBodyHomeService
+import NativeSoftBodyCurrentInbox
 import NativeSoftBodyGrowingSupply
 import NativeSoftBodyChildExpiry
 import NativeSoftBodyParkedGuard
@@ -31,7 +31,7 @@ variable (headers : NativeSoftBodyWarmProgram.Page room) (dir : Directory n p.wi
 variable (ports : Ports A T) {rows : GraphRows G pt} (dispatch : IndexedNativeCalendar.Dispatch ports rows ra rr)
 
 def lifetime (book : Book A T) (registered : List T) (root : Nat) : NativeSoftBodyChildExpiry.Context body where
-  accept := fun c => Valid addr body home degree book c ∧ Past addr body home registered root c ∧ NativeSoftBodyParkedGuard.Parked c
+  accept := fun c => Valid addr body home degree book c ∧ Past addr body home registered (root+1) c ∧ NativeSoftBodyParkedGuard.Parked c
   note_ := by
     intro st ok x
     have installed := NativeSoftBodyPending.offered body st.inbox ok.1.base.2.1 x
@@ -40,13 +40,12 @@ def lifetime (book : Book A T) (registered : List T) (root : Nat) : NativeSoftBo
     exact (installed.2 _ j).mpr (.inr (ok.2.1 t listed j belongs older alive z value))
 
 def run (at_ : At v p physical) (s : State n p.width b) (order : TicketOrder T) (q : NativeSoftBodyReadyHeap.Heap order)
-    (which : Fin b) (cuts : A→Cut ℝ) (a : A) (key : ℝ) (book : Book A T)
-    (tab : Vector (List (NativeSoftBodyHomeCalendar.Event n)) b) :=
+    (which : Fin b) (cuts : A→Cut ℝ) (a : A) (key : ℝ) (book : Book A T) :=
   let c := s.bank.shared.carry
   let feed := NativeSoftBodyGrowingHook.feed addr body compare src owners headers dir cursor ports at_ c.storage s (c.inbox.pending.get which)
   let poll := NativeSoftBodyGrowingPoll.drain v p physical body compare src owners dir at_ feed.state.bank
   let after_ := NativeSoftBodyChildExpiry.closeList body owners headers dir cursor {feed.state with bank:=poll.bank} poll.closeNow
-  let served := NativeSoftBodyHomeService.run addr body home order (some which) q cuts a key book dispatch tab after_.bank.shared.carry
+  let served := NativeSoftBodyCurrentInbox.run addr body home order (some which) q cuts a key book dispatch after_.bank.shared.carry
   let bank := after_.bank
   let result := {after_ with bank:={bank with shared:={bank.shared with carry:=served.retained}}}
   (result,feed.unplaced,feed.rawReads,poll.probes,served)
@@ -55,20 +54,18 @@ theorem checked (at_ : At v p physical) (s : State n p.width b) (order : TicketO
     (q : NativeSoftBodyReadyHeap.Heap order) (empty : NativeSoftBodyHeapClosure.Empty order q)
     (which : Fin b) (scoped : Scope addr body order (some which)) (cuts : A→Cut ℝ) (a : A) (key : ℝ)
     (book : Book A T) (good : Good addr body home degree book s.bank) (registered : List T)
-    (past : Past addr body home registered ports.root s.bank.shared.carry)
+    (past : Past addr body home registered (ports.root+1) s.bank.shared.carry)
     (parked : NativeSoftBodyParkedGuard.Parked s.bank.shared.carry)
     (widths : ∀t,degree t=(rows.internal t).length) (ordered : order.entries.toList=rows.tickets)
     (subset : ∀t∈order.entries.toList,t∈registered) (narrow : ∀t,(order.positions t).length≤1)
-    (mono : ∀t,Monotone (ports.adjust t)) (rooted : ∀t,home (addr.slot t)≤ports.ticketRoot t)
-    (cur : Fin r) (date : cur.val=ports.root) :
-    let tab := NativeSoftBodyHomeDirectory.rows body home cur (NativeSoftBodyHomeDirectory.table addr home r registered)
-    let out := run addr body home compare src owners headers dir cursor ports dispatch at_ s order q which cuts a key book tab
+    (mono : ∀t,Monotone (ports.adjust t)) (rooted : ∀t,home (addr.slot t)≤ports.ticketRoot t) :
+    let out := run addr body home compare src owners headers dir cursor ports dispatch at_ s order q which cuts a key book
     let service := out.2.2.2.2
     (service.tx.book,service.tx.offers)=ClosedPhysicalRoot.work ports rows cuts a key book ∧
       Good addr body home degree service.tx.book out.1.bank ∧
-      Past addr body home registered ports.root out.1.bank.shared.carry ∧
+      Past addr body home registered (ports.root+1) out.1.bank.shared.carry ∧
       NativeSoftBodyParkedGuard.Parked out.1.bank.shared.carry ∧
-      service.rowReads=(tab.get which).length ∧ service.journalReads=service.tx.touched.length+service.tx.receipts.length := by
+      service.rowReads=0 ∧ service.journalReads=service.tx.touched.length+service.tx.receipts.length := by
   let c := s.bank.shared.carry
   let xs := c.inbox.pending.get which
   let feed := NativeSoftBodyGrowingHook.feed addr body compare src owners headers dir cursor ports at_ c.storage s xs
@@ -89,8 +86,8 @@ theorem checked (at_ : At v p physical) (s : State n p.width b) (order : TicketO
     NativeSoftBodyGrowingSupply.polled body P keep compare src owners dir at_ _ _ h₁
   obtain ⟨final,h₃⟩ := NativeSoftBodyChildExpiry.closed body owners headers dir cursor addr home degree book extra
     stage poll.closeNow polls h₂
-  have serve := NativeSoftBodyHomeService.checked addr body home degree order (some which) q cuts a key book dispatch
-    empty widths ordered narrow mono registered close.bank.shared.carry final.carry h₃.2.1 scoped subset rooted cur date
+  have serve := NativeSoftBodyCurrentInbox.checked addr body home degree order (some which) q cuts a key book dispatch
+    empty widths ordered narrow mono registered close.bank.shared.carry final.carry h₃.2.1 scoped subset rooted
   exact ⟨serve.1,⟨final.locals,final.held,serve.2.1⟩,serve.2.2.1,⟨serve.2.2.2.1.trans h₃.2.2.1,serve.2.2.2.2.1.trans h₃.2.2.2⟩,serve.2.2.2.2.2⟩
 
 end UndirectedSSSP.NativeSoftBodyHomeNative

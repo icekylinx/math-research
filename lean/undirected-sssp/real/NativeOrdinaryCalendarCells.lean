@@ -37,7 +37,13 @@ theorem cell (k : Fin (NativeBranchPieceCalendars.rows P).length) (past rest : L
   have sameSlot : slot=k.val := congrArg Prod.snd eq
   subst slot
   have decode := NativeOrdinaryDistributedAgenda.ordinal P a k paid
-  have order := (NativeOrdinaryAgendaTickets.decodes P packet a j).mp decode
+  have base : (offsets P).get k=NativeOrdinaryAgendaTickets.base P packet := by
+    exact Vector.getElem_map _ k.isLt
+  have decoded : NativeOrdinaryAgendaTickets.decode P packet a=some j := by
+    change NativeOrdinaryAgendaTickets.decode P packet a=some (a.val-(offsets P).get k)
+    rw [base]
+    exact decode
+  have order := (NativeOrdinaryAgendaTickets.decodes P packet a j).mp decoded
   let end_ := horizon P packet
   let id := NativeBranchHandles.rawHandle (NativeBranchHandles.index geom) (comp end_) (win end_).lowRank j
   have pos : a.val=id := order.1.trans (by simp [id,NativeOrdinaryAgendaTickets.base,NativeBranchHandles.rawHandle,end_])

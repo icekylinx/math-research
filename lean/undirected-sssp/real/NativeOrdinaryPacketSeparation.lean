@@ -35,7 +35,7 @@ theorem unique : (rows P).Nodup := by
     obtain ⟨y,_,eb⟩ := List.mem_map.mp hb
     exact different (congrArg Prod.fst (ea.trans eb.symm))
 
-private theorem determined (i k : I) (eq : NativeBranchPieceCalendars.key P (entry P i)=NativeBranchPieceCalendars.key P (entry P k)) : i=k := by
+theorem determined (i k : I) (eq : NativeBranchPieceCalendars.key P (entry P i)=NativeBranchPieceCalendars.key P (entry P k)) : i=k := by
   have part : (entry P i).1=(entry P k).1 := congrArg Prod.fst eq
   have order := (NativeBranchPieceCalendars.ordering P (registered P i)).trans
     ((congrArg (NativeBranchGapBills.roster P) eq).trans (NativeBranchPieceCalendars.ordering P (registered P k)).symm)

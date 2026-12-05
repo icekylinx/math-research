@@ -93,7 +93,7 @@ jobs:
           set -euo pipefail
           lake env lean Audit.lean 2>&1 | tee "${RUNNER_TEMP}/undirected-sssp-${{ matrix.name }}/audit.log"
 
-      - name: Reject proof holes and changed dependency manifests
+      - name: Reject proof holes, compiler panics, and changed dependency manifests
         run: |
           set -euo pipefail
           python3 - "${RUNNER_TEMP}/undirected-sssp-${{ matrix.name }}" <<'PY'
@@ -107,6 +107,8 @@ jobs:
               text = path.read_text()
               if re.search(r"declaration uses .sorry.|sorryAx", text, re.IGNORECASE):
                   raise SystemExit(f"Unfinished proof reported in {name}")
+              if re.search(r"\bPANIC\b", text):
+                  raise SystemExit(f"Compiler panic reported in {name}")
           PY
           git diff --exit-code -- lake-manifest.json lean-toolchain lakefile.toml
 

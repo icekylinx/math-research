@@ -45,7 +45,7 @@ local notation "band" => NativeOrdinaryPieceGeometry.bands P r ok
 local notation "dir" => (plan).child
 local notation "slot" => (plan).slots
 
-theorem resident (c : C) (x : NativeSplitBlocks.Index H) (in_ : Includes (dir.bounds.get c) x) :
+theorem resident (c : C) (x : NativeSplitBlocks.Index H) (in_ : Includes ((dir).bounds.get c) x) :
     ∃v,(slot).names.get x=some v ∧ atom P v=atom P (child_ c) ∧ NativeColdPivot.child dir x=some c := by
   obtain ⟨left,right,whole⟩ := NativeOrdinaryPieceLayout.contiguous P r ok
   let ps := r.2.sites
@@ -93,8 +93,8 @@ theorem resident (c : C) (x : NativeSplitBlocks.Index H) (in_ : Includes (dir.bo
 
 theorem resolve (i l : C) (ord : i.val≤l.val) (bits : Vector Bool (r.2.tail.length+1))
     (cold : ∀c : C,i.val≤c.val → c.val≤l.val → bits.get c=false)
-    (x : NativeSplitBlocks.Index H) (v : Fin n) (in_ : Includes (band.span i l ord) x) (named : (slot).names.get x=some v) :
-    ∃c : C,NativeColdPivot.child dir x=some c ∧ bits.get c=false ∧ Within (band.span i l ord) (dir.bounds.get c) := by
+    (x : NativeSplitBlocks.Index H) (v : Fin n) (in_ : Includes ((band).span i l ord) x) (named : (slot).names.get x=some v) :
+    ∃c : C,NativeColdPivot.child dir x=some c ∧ bits.get c=false ∧ Within ((band).span i l ord) ((dir).bounds.get c) := by
   obtain ⟨c,lo,hi,found⟩ := cover band i l ord x in_
   have eq := NativeOrdinaryPieceGeometry.indexed P r ok c
   obtain ⟨u,at_,_,cached⟩ := resident P k c x (eq.symm ▸ found)

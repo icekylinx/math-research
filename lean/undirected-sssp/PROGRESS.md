@@ -4,6 +4,8 @@ This branch targets Theorem 1.1 of the undirected SSSP manuscript: deterministic
 
 ## Verification evidence
 
+- At revision eed7c26786beb86a5eb3efbd9bddcd3e1e942ae1, the abstract-forest MountedOperational module compiled, followed by GraftActiveCharge (2.6 s) and GraftEmitter (8.3 s). PreparedQuotedBankSize and AssignedMountedResources also compiled. These are module-level observations from failed larger jobs: the full propagation chain still stopped in three subsequent concrete-instance elaborations. This batch factors the short-move and exterior-payment conclusions at the same abstract physical forest, and fixes the two reported RunCounts proof errors. It does not claim the whole algorithm or its total cost is verified.
+
 - At revision fe6513efa26d8c66f7c4876ee07e64cfd749124f, prepared-propagation completed 4,946 jobs and audited 33,822 public constants and their transitive dependencies, including the actual configured callback uniqueness and total-population proof. The independent light-addresses job completed 4,313 jobs and audited 31,494 public constants, including the native light-prefix address table. These successes do not certify the entire input-facing algorithm; its upstream measured execution and placement closures still required the new repairs below.
 
 - At revision 66373ff4b15aaf77dce0ffc9dad9686ae9b06343, mounted-geometry completed 4,959 build jobs and audited 35,288 public constants and their transitive dependencies. This includes the active, proxy and front-terminal/terminal-short geometry chain. The same revision's full real build and mounted propagation were not verified; its focused propagation exposed a redundant proof step in GraftChoice, and the ordinary, home and placement groups exposed further errors repaired below.
@@ -21,6 +23,18 @@ This branch targets Theorem 1.1 of the undirected SSSP manuscript: deterministic
 - The new ordinary-retirement and warm-header modules registered in this batch are pending compilation and audit. Source inspection or an earlier revision's success is not verification of this revision.
 
 Both workflows run on pushes to this branch. The full workflow retains the registered build, Check.lean, transitive axiom audit, proof-hole rejection, and dependency-pin check. Focused checks compile selected dependency closures and apply the same axiom whitelist; they do not replace the full check. Allowed logical axioms are propext, Quot.sound, and Classical.choice.
+
+## Current execution and closure candidates
+
+The current batch registers 33 additional roots (2,356 total). The ordinary branch now contains a complete source candidate for DueAnswers.shortest and OriginalOutputChecked.checked, using a strict original-distance induction over actual published suffixes, received envelopes, resumed memo records and archived retirements. The independent ordinary-output job compiles and audits this final conclusion. It remains a candidate until that job succeeds; no correctness hypothesis or claimed checker result is accepted as a replacement for its proof.
+
+The actual home execution now uses its date cursor and touched-ticket requeue to select current input. HomeAgenda.no_row_scan and AssignedAlgorithmWork.row_scans refer to the same returned carry and assert zero whole-row scans. Parent-frame stamps, child itineraries, inbox expiry and home exposure remain tied to actual stored occurrences. Requeue work and dense template initialization still need their own complete bounds; zero row scans does not make those operations free.
+
+The placement branch connects actual expanded seams to their original container heights, ordinary clipped-bin endpoints and ordinary-LCA heights. The numeric bin table is indexed by the actual two-tree incidence data. The combined-certificate DFS order and the ordinary printed-tree DFS order are kept distinct. No aggregate weighted-path bound is claimed before the ordering, prefix-work and host/frame occurrence bills are closed.
+
+Both CI workflows now also reject compiler PANIC messages even if a Lean process returns success. Public declarations continue to be checked with the existing transitive axiom whitelist.
+
+Remaining manuscript sections: §6.2, §7.1, §7.6, §8, §§9.2–9.4, §10. None is marked complete solely because a source candidate or an individual module is present.
 
 ## Integrated ordinary-service obligations
 
