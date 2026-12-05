@@ -33,7 +33,7 @@ def liftCarry {start : Log A T full} {see : X→Log A T full} {ref : X}
   eval r :=
     let bank := r.state.bank
     let answer := op.eval bank.shared.carry
-    let after := {bank with shared:={bank.shared with carry:=answer.2}}
+    let after : NativeSoftBodyGrowingAt.Bank n m b := {bank with shared:={bank.shared with carry:=answer.2}}
     (answer.1,{r with state:={r.state with bank:=after}})
   prior := op.prior
   correct r good allowed :=
@@ -146,9 +146,11 @@ def root (table : Array (Option (NativeColdBuild.Packet G pts))) (code : NativeC
     (verified : NativeSoftBodyFusedProgram.Matches table (NativeClockBlueprint.size full) code.depth code.program view 0 0)
     (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) :=
   let words := NativeCappedFrameOwners.build view (NativeCutPatches.index full)
-  let leaf := select v p addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono rooted
-    w src ordinal ranked view inverse words rfl compare groups focus wires
-  NativeSoftBodyWarmProgram.run slots code.leaders (visitor slots loc family) view (NativeClockBlueprint.size full) table leaf
+  let leaf : NativeSoftBodyWarmProgram.Select (visitor slots loc family) view (NativeClockBlueprint.size full)
+      (context addr owner home degree p.width) := fun win pos fit space within s page =>
+    select v p addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono rooted
+      w src ordinal ranked view inverse words rfl compare groups focus wires win pos fit space within s page
+  NativeSoftBodyWarmProgram.run slots code.leaders (visitor slots loc family) view (NativeClockBlueprint.size full) table (@leaf)
     code.depth code.program ⟨none,.root lo hi⟩ (NativeSoftBodyFusedTraversal.origin view _) verified
     (fun _ seen => ⟨_,_,seen⟩) (fresh code.depth code.program lo) s
 

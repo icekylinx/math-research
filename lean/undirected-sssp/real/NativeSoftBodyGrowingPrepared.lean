@@ -73,7 +73,7 @@ structure Prepared where
   force_eq : force=(force_)
   writer : IndexedNativeCalendar.Dispatch job.original.location.ports (R) (extent) (R).batches.length
 
-def prepare (j : J) (listed : j∈(L).jobs) (force : H→ℝ) (given : force=(force_))
+def prepare (j : J) (listed : j∈(L).jobs) (force : H→ℝ) (force_ok : force=(force_))
     (writer : IndexedNativeCalendar.Dispatch j.original.location.ports (R) (extent) (R).batches.length) :
     Prepared q p D cfg routing := by
   let quotes := routing j listed
@@ -90,7 +90,7 @@ def prepare (j : J) (listed : j∈(L).jobs) (force : H→ℝ) (given : force=(fo
   have ready := NativeSoftBodySlotPreparation.machine_code (L).source route spare reserve slots.names t pos size_
   have code : machine.code=NativePreparedQuotedService.compile q p D cfg quotes j listed :=
     Option.some.inj (ready.symm.trans (Option.some_get _).symm)
-  exact ⟨j,listed,machine,code,force,given,writer⟩
+  exact ⟨j,listed,machine,code,force,force_ok,writer⟩
 
 def jobs : List (Prepared q p D cfg routing) :=
   let shared := NativeCopiedForest.prepare (L).source (T) (L).placement (R)
