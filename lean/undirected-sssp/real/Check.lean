@@ -1,3 +1,7 @@
+import NativeAssignedFlatLCA
+import NativeAssignedFlatEulerTags
+import NativeAssignedFlatEuler
+import NativeOrdinaryFenceCosts
 import NativeAssignedWeightedShortcut
 import NativeAssignedInertAnchors
 import NativeAssignedAnchorShortcuts
@@ -8586,3 +8590,21 @@ import Discovery
 #print axioms UndirectedSSSP.NativeAssignedFallbackSource.located
 #check UndirectedSSSP.NativeAssignedIndexedCompletedBills.original
 #print axioms UndirectedSSSP.NativeAssignedIndexedCompletedBills.original
+
+/- Plateau LCA and physical packet initialization. -/
+#check UndirectedSSSP.NativeAssignedFlatLCA.least
+#print axioms UndirectedSSSP.NativeAssignedFlatLCA.least
+#check UndirectedSSSP.NativeAssignedFlatLCA.priced
+#print axioms UndirectedSSSP.NativeAssignedFlatLCA.priced
+#check UndirectedSSSP.NativeAssignedFlatEulerTags.actual
+#print axioms UndirectedSSSP.NativeAssignedFlatEulerTags.actual
+#check UndirectedSSSP.NativeAssignedFlatEuler.query_exact
+#print axioms UndirectedSSSP.NativeAssignedFlatEuler.query_exact
+#check UndirectedSSSP.NativeAssignedFlatEuler.allocated
+#print axioms UndirectedSSSP.NativeAssignedFlatEuler.allocated
+#check UndirectedSSSP.NativeAssignedFlatEuler.comparisons
+#print axioms UndirectedSSSP.NativeAssignedFlatEuler.comparisons
+#check UndirectedSSSP.NativeOrdinaryWorldBanks.machine
+#print axioms UndirectedSSSP.NativeOrdinaryWorldBanks.machine
+#check UndirectedSSSP.NativeOrdinaryFenceCosts.charged
+#print axioms UndirectedSSSP.NativeOrdinaryFenceCosts.charged

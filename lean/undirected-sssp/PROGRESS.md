@@ -15,3 +15,11 @@ The completed-anchor bill still contains an explicit metric total. It does not e
 - Section 7.6: complete preprocessing and dispatch across the ordinary and large hierarchy.
 - Sections 9.2-9.4: prove the weighted physical boundary inventory and fallback congestion bounds, and account for large-cohort priority revisits and weighted pops.
 - Section 10: compose the complete cost of one implemented algorithm into the claimed original-input running-time theorem.
+
+## Packet initialization and flattened LCA
+
+The physical ordinary banks now isolate every packet's actual address interval before processing zero-ingress deposits. The machine state is preserved, and the fence work plus its bank potential increases by at most 20*n. This bound covers the isolation fold; the complete preparation bound still has to include all directory construction.
+
+The flattened-LCA modules identify the least surviving equal-unit plateau node, build its numerical word once per Euler slot, and prove that an original RMQ followed by one payload lookup returns that node. Their allocation and comparison counters describe the actual construction. Connection to the first-adjustment production directory remains a separate integration obligation.
+
+All new endpoints are included in the same full build, representative checks, and transitive axiom audit. This exact revision still requires its own CI result.

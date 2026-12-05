@@ -144,9 +144,9 @@ theorem reached (seen : List (A×Nat)) (piece : NativeBranchPieces.Piece P) (x :
   have old := deposits P (NativeOrdinaryZeroIngress.deposits P) (NativeOrdinaryWorldBanks.initial P) piece
   have all := old.then (prefix_ P seen initial piece)
   have tags : ((NativeOrdinaryWorldBanks.initial P).read piece).store.machine.reached x=0 := by
-    simp only [NativeOrdinaryWorldBanks.initial,NativeOrdinaryWorldBanks.prepared];rfl
+    rw [NativeOrdinaryWorldBanks.machine];simp only [NativeOrdinaryWorldBanks.mounted,NativeOrdinaryWorldBanks.prepared];rfl
   have bound : ((NativeOrdinaryWorldBanks.initial P).read piece).store.machine.key x=(NativeSmallBranchMetrics.length P x:ℝ) := by
-    simp only [NativeOrdinaryWorldBanks.initial,NativeOrdinaryWorldBanks.prepared];rfl
+    rw [NativeOrdinaryWorldBanks.machine];simp only [NativeOrdinaryWorldBanks.mounted,NativeOrdinaryWorldBanks.prepared];rfl
   exact ⟨(congrFun all.reached x).trans tags,(all.keys x).trans_eq bound⟩
 
 end UndirectedSSSP.NativeOrdinaryWorldEffects

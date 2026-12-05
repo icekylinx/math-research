@@ -51,7 +51,7 @@ variable {n m h : Nat} (P : Input n m h)
 abbrev Physical (a : Piece P) := State (Fin n) (Fin n) (.vertex false) (NativeBranchPieceAccess.height P a)
 abbrev Banks := Pages (Physical P)
 
-def initial : Banks P :=
+def mounted : Banks P :=
   let paths := NativeSmallBranchMetrics.table P
   let upper := fun x : Fin n => (paths.get x).length
   let body : PhysicalBusiness.Body (Fin n) := ⟨RawRetirement.emptyBank _ _,some ∘ upper,fun _ => none,[]⟩
@@ -59,6 +59,45 @@ def initial : Banks P :=
   let machine := NativePhysicalCalendar.initial (tree:=.vertex false) book (fun x => (upper x:ℝ)) 0
   let handles := NativeBranchPieceAccess.handles P
   pages (fun a => NativeColdPhysical.mount (handles a) machine)
+
+open NativeBranchPieceCalendars (Packet rows)
+open NativeColdIntervals (Range)
+
+/-- The initial packet range runs from the first atom's first physical
+leaf to the last atom's final leaf. The shared address directory is
+prepared once before the packet fold. -/
+def scope (extents : (a : Piece P) → Fin n → Range (NativeBranchPieceAccess.height P a)) (r : Packet P) :=
+  let sites := NativeBranchPieceChildren.anchors P r
+  let first := (extents r.1 (sites.get 0)).first
+  let last := (extents r.1 (sites.get (Fin.last r.2.tail.length))).last
+  (⟨min first last,max first last,min_le_max⟩ : Range (NativeBranchPieceAccess.height P r.1))
+
+def divide (extents : (a : Piece P) → Fin n → Range (NativeBranchPieceAccess.height P a)) (banks : Banks P) (r : Packet P) :=
+  let old := banks.read r.1
+  banks.write r.1 {old with store:=NativeColdIntervals.isolate old.store (scope P extents r)}
+
+def initial : Banks P :=
+  let extents := NativeBranchPieceAccess.region P
+  (rows P).foldl (divide P extents) (mounted P)
+
+theorem preserved (banks : Banks P) (r : Packet P) (a : Piece P) :
+    ((divide P (NativeBranchPieceAccess.region P) banks r).read a).store.machine=(banks.read a).store.machine := by
+  unfold divide
+  by_cases same : r.1=a
+  · subst a;rw [written]
+    let area := scope P (NativeBranchPieceAccess.region P) r
+    let old := (banks.read r.1).store
+    change (NativeColdIntervals.isolate old area).machine=old.machine
+    cases cut : NativeSplitBlocks.next area.last <;> simp [NativeColdIntervals.isolate,cut,NativeColdOffers.partition]
+  · rw [other _ _ _ _ same]
+
+theorem machine (a : Piece P) : ((initial P).read a).store.machine=((mounted P).read a).store.machine := by
+  have fold (rs : List (Packet P)) (b : Banks P) :
+      ((rs.foldl (divide P (NativeBranchPieceAccess.region P)) b).read a).store.machine=(b.read a).store.machine := by
+    induction rs generalizing b with
+    | nil => rfl
+    | cons r rs ih => exact (ih _).trans (preserved P b r a)
+  exact fold _ _
 
 def offer : NativeOrdinaryMailbox.Deposit P→Banks P→Banks P :=
   let owners := (NativeBareComponents.partition P.edges (NativeBranchPieces.flags P)).2.owner
