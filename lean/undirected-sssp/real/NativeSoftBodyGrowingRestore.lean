@@ -52,8 +52,8 @@ theorem fields (owners : Array Nat) (headers : NativeSoftBodyWarmProgram.Page ro
   · cases low : NativeWarmInstall.minimum (s.bank.base.get i) <;>
       cases hdr : NativeSoftBodyFusedIntake.read owners headers (d.rows.get i) <;>
       by_cases width : 0<(d.rows.get i).width <;>
-      simp only [restored,warm,ite_true,low,hdr,width,ite_false] <;> exact ⟨rfl,rfl,rfl⟩
-  · simp only [restored,warm,ite_false];exact ⟨rfl,rfl,rfl⟩
+      simp only [restored,warm,ite_true,low,hdr,width,ite_false] <;> exact ⟨by first | rfl | trivial,by first | rfl | trivial,by first | rfl | trivial⟩
+  · simp only [restored,warm,ite_false];exact ⟨by first | rfl | trivial,by first | rfl | trivial,by first | rfl | trivial⟩
 
 theorem closed (owners : Array Nat) (headers : NativeSoftBodyWarmProgram.Page room)
     (d : Directory n m) (cursor : WarmCursor.Cursor) (s : State n m b) (i : Fin m) :

@@ -51,7 +51,7 @@ theorem parked (s : Bank n m b) (ok : Locals s) (i : Fin m) (x : Fin n) (v : ℝ
             s.shared.owners.routes i x=true from allowed,read_set,ite_eq_left rfl] using formed
       · simpa only [park,existsKey,Option.isNone_none,ite_true,NativeDonorBank.attach,
           show ¬NativeDonorBank.allowed (⟨s.base,s.shared.owners.position⟩ : NativeDonorBank.Bank n m ℝ)
-            s.shared.owners.routes i x=true from allowed,ite_false] using ok i
+            s.shared.owners.routes i x=true from allowed,Bool.false_eq_true,ite_false] using ok i
   · rw [NativeSoftBodyGrowingInput.park_away s i j x v eq]
     exact ok j
 
