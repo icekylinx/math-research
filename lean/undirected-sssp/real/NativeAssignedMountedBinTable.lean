@@ -82,11 +82,22 @@ private theorem cast_rank {t u : NativeCappedForest.ClockTree} (eq : t=u) (a : S
   cases eq
   rfl
 
-private theorem back_rank (i : Fin f.roots.size) (x : Site ((D).trees i.val)) : rank (back i x)=rank x := by
+theorem back_rank (i : Fin f.roots.size) (x : Site ((D).trees i.val)) : rank (back i x)=rank x := by
   let e := NativeAssignedMountedSeamUnits.root fees f eps i
   let y := e ▸ x
   exact (NativeRetimePayment.ordinal (payment i) (back i x)).symm.trans
     ((congrArg rank (NativeRetimePayment.onto (payment i) y)).trans (cast_rank e x))
+
+theorem placed (i : Fin f.roots.size) (a : H) (on : live a=true) (home : (atOld a).tree=i.val) :
+    ∃j : Fin (NativeMountedCopyFibers.cell fees (tape (rt i)) (bin i a)).ports.size,
+      NativeMountedCopyFibers.place fees (tape (rt i)) (bin i a) j=back i (slot i a) := by
+  obtain ⟨v,read,_⟩ := NativeAssignedMountedOrigins.found fees f eps a on
+  have named := (NativeAssignedMountedCopyEndpoints.named fees f eps i a home).trans read
+  obtain ⟨y,j,found,_⟩ := NativeMountedCopyUniqueness.issued (rt i) fees (tape (rt i)) (back i (slot i a)) v named
+  have eq : bin i a=y := (congrArg (NativeMountedCopyFibers.outer fees (tape (rt i))) found.symm).trans
+    (NativeMountedCopyFibers.original fees (tape (rt i)) y j).1
+  subst y
+  exact ⟨j,found⟩
 
 theorem page (i : Fin f.roots.size) (a : H) (on : live a=true) (home : (atOld a).tree=i.val) :
     (((pages fees f eps).get i)[rank (slot i a)]?)=some (rank (bin i a)) := by
@@ -95,10 +106,8 @@ theorem page (i : Fin f.roots.size) (a : H) (on : live a=true) (home : (atOld a)
   let u := back i (slot i a)
   let fill := NativeFiberRefinement.localTree (fun z => (NativeMountedCopyFibers.cell fees t z).marks)
     (fun z => (NativeMountedCopyFibers.cell fees t z).price)
-  obtain ⟨v,saved,_⟩ := NativeAssignedMountedOrigins.found fees f eps a on
-  have named := (NativeAssignedMountedCopyEndpoints.named fees f eps i a home).trans saved
-  obtain ⟨y,j,found,_⟩ := NativeMountedCopyUniqueness.issued r fees t u v named
-  have actual : bin i a=y := (congrArg (NativeMountedCopyFibers.outer fees t) found.symm).trans (NativeMountedCopyFibers.original fees t y j).1
+  let y := bin i a
+  obtain ⟨j,found⟩ := placed fees f eps i a on home
   have same : NativeAssignedGraftBinIndex.rows (ordinary i) ((D).trees i.val) 0=
       NativeAssignedGraftBinIndex.rows (ordinary i) (prior i) 0 := by
     rw [NativeAssignedMountedSeamUnits.root fees f eps i]
@@ -106,7 +115,7 @@ theorem page (i : Fin f.roots.size) (a : H) (on : live a=true) (home : (atOld a)
   rw [show (pages fees f eps).get i=table (ordinary i) ((D).trees i.val) from Vector.getElem_ofFn _,
     NativeAssignedGraftBinIndex.stored (division fees f eps i),List.getElem?_toArray,same,←back_rank fees f eps i (slot i a)]
   change (NativeAssignedGraftBinIndex.rows (ordinary i) (prior i) 0)[rank u]?=some (rank (bin i a))
-  rw [←found,actual]
+  rw [←found]
   simpa only [Nat.zero_add] using NativeAssignedGraftBinIndex.injected (ordinary i) fill y
     (NativeFiberRefinement.port (NativeMountedCopyFibers.cell fees t y).price
       (NativeFiberRefinement.depth (NativeMountedCopyFibers.cell fees t y).marks.length)
