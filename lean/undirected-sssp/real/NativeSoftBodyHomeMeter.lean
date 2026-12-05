@@ -23,15 +23,18 @@ structure Meter where
   costReads : Nat
   childChecks : Nat
   childWrites : Nat
+  frameReads : Nat
+  frameChanges : Nat
 
-def zero : Meter := ⟨0,0,0,0,0,0,0,0,0,0,0,0,0⟩
+def zero : Meter := ⟨0,0,0,0,0,0,0,0,0,0,0,0,0,0,0⟩
 
 def record (m : Meter) (r : Resident n w b) : Meter :=
   {m with heapWork:=m.heapWork+r.state.bank.work,suffixWork:=m.suffixWork+r.state.coldWork,
     routeChecks:=m.routeChecks+r.state.bank.shared.checks,rawReads:=m.rawReads+r.rawReads,polls:=m.polls+r.polls,
     seeks:=m.seeks+r.seeks,crossings:=m.crossings+r.crossings,installs:=m.installs+r.state.bank.installs,
     costReads:=m.costReads+1,childChecks:=m.childChecks+r.state.bank.shared.children.checks,
-    childWrites:=m.childWrites+r.state.bank.shared.children.written}
+    childWrites:=m.childWrites+r.state.bank.shared.children.written,
+    frameReads:=m.frameReads+r.state.bank.shared.children.stampReads,frameChanges:=m.frameChanges+r.state.bank.shared.children.changed}
 
 def observe (before : Meter) (pool : Pool n (width : Fin b→Nat)) : Meter :=
   let base := {before with bodyReads:=before.bodyReads+pool.lookups,bodyWrites:=before.bodyWrites+pool.writes}

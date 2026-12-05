@@ -1,5 +1,6 @@
 import NativeSoftBodyGrowingPool
 import NativeSoftBodyGrowingBoot
+import NativeSoftBodyChildItinerary
 
 /-! All soft bodies of a physical root use one scan of its existing handle
 names. A named slot holds the one projected wire of its actual body. The
@@ -23,9 +24,13 @@ structure Template (n : Nat) (g : MarkTree.Tree ℝ) where
 
 structure Plan (n : Nat) (g : MarkTree.Tree ℝ) extends Template n g where
   directory : NativeSoftBodyFusedRoster.Directory n spine.width
+  light : Array (List NativeSoftBodyLightDirectory.Edge)
+  bands : Array (Option NativeSoftBodyBranchSlots.Band)
 
 def compile (t : Template n g) : Plan n g :=
-  ⟨t,NativeSoftBodyFusedRoster.prepare t.view t.spine t.tickets t.base⟩
+  ⟨t,NativeSoftBodyFusedRoster.prepare t.view t.spine t.tickets t.base,
+    NativeSoftBodyLightAddresses.prepare (NativeCutPatches.index t.view.tree) 0,
+    NativeSoftBodyBranchSlots.prepare t.view (NativeCutPatches.index g)⟩
 
 variable {A T : Type} {g : MarkTree.Tree ℝ} (plans : Vector (Plan n g) b) (loc : Addressing A T g)
 variable (body : Site g→Option (Fin b)) (slots : Handles A h)

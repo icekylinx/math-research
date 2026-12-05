@@ -23,10 +23,14 @@ structure State (n : Nat) where
   residual : List (Fin n × ℝ)
   checks : Nat
   written : Nat
+  stamps : List (Nat × NativeCutTable.Face)
+  exitDepth : Option Nat
+  stampReads : Nat
+  changed : Nat
 
 def initial (idx : NativeCutPatches.Index g) (ticket : Fin n→Site g) (base : Nat) : State n :=
   let table := NativeSoftBodyLightAddresses.prepare idx base
-  ⟨Vector.ofFn (fun x=>table[NativePassiveDeltas.ordinal (ticket x)]?.getD []),#[[]],[],0,0⟩
+  ⟨Vector.ofFn (fun x=>table[NativePassiveDeltas.ordinal (ticket x)]?.getD []),#[[]],[],0,0,[],none,0,0⟩
 
 def reserve (s : State n) : State n := {s with queues:=s.queues.push []}
 

@@ -1,3 +1,4 @@
+import NativeSoftBodyChildStack
 import NativeSoftBodyHomePool
 
 /-! Dispatch the original callback exactly once. Projected body sites feed
@@ -95,7 +96,9 @@ def native (j : Fin b) (at_ : At (plans.get j).view (plans.get j).spine physical
   let go (old : S) :=
     let r := NativeSoftBodyGrowingPool.active old.pool j
     let step := NativeSoftBodyCursorInstall.observe t.view t.spine at_ r.cursor
-    let stage := NativeSoftBodyChildExpiry.visit owner owners headers t.directory step r.state
+    let itinerary := NativeSoftBodyChildItinerary.current t.light t.bands owners at_
+    let stamped := NativeSoftBodyChildStack.observe owner owners headers t.directory r.cursor compare itinerary at_.address.exit r.state
+    let stage := NativeSoftBodyChildExpiry.visit owner owners headers t.directory step stamped
     let out := NativeSoftBodyHomeNative.run addr owner home compare src owners headers t.directory step.cursor loc.ports dispatch
       at_ stage order q j cutAt a z (before_) tab
     let served := out.2.2.2.2
@@ -107,10 +110,14 @@ def native (j : Fin b) (at_ : At (plans.get j).view (plans.get j).spine physical
   intro old good
   let r := NativeSoftBodyGrowingPool.active old.pool j
   let step := NativeSoftBodyCursorInstall.observe t.view t.spine at_ r.cursor
-  let stage := NativeSoftBodyChildExpiry.visit owner owners headers t.directory step r.state
+  let itinerary := NativeSoftBodyChildItinerary.current t.light t.bands owners at_
+  let stamped := NativeSoftBodyChildStack.observe owner owners headers t.directory r.cursor compare itinerary at_.address.exit r.state
+  let stage := NativeSoftBodyChildExpiry.visit owner owners headers t.directory step stamped
   let live := NativeSoftBodyHomeNative.lifetime addr owner home degree (before_) registered loc.ports.root
-  have stocked := NativeSoftBodyChildExpiry.visited owner owners headers t.directory addr home degree (before_) live step r.state
-    ⟨good.banks.locals j,good.banks.held j,good.banks.observed⟩ ⟨good.banks.observed,good.past,good.parked⟩
+  have prior := NativeSoftBodyChildStack.observed owner owners headers t.directory r.cursor compare addr home degree (before_) live
+    itinerary at_.address.exit r.state ⟨good.banks.locals j,good.banks.held j,good.banks.observed⟩
+    ⟨good.banks.observed,good.past,good.parked⟩
+  have stocked := NativeSoftBodyChildExpiry.visited owner owners headers t.directory addr home degree (before_) live step stamped prior.1 prior.2
   have local_ := stocked.1
   have later := stocked.2.2.1
   have quiet := stocked.2.2.2
