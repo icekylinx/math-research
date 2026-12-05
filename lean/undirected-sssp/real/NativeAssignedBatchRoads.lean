@@ -56,10 +56,14 @@ local notation "base" => NativeAssignedPromotedSourceBills.quote out eps C cp
 local notation "ext" => NativePhysicalOuterOffers.readQuote out eps
 
 def prior (x : H×H) : Handle q D×Handle q D := (copy x.1,copy x.2)
-def lift (x y : H) : Quote G oldPts (copy x) (copy y) → Quote G pts x y
-  | ⟨v,path⟩ => ⟨v,by
-      obtain ⟨l,saved⟩ := path
-      exact ⟨⟨l.horizontal,l.path,l.vertical,l.shift⟩,saved⟩⟩
+private def rehost {A B V J : Type*} {g : Graph V ℝ≥0 J} {one : Anchors A V} {two : Anchors B V}
+    {a b : A} {x y : B} (old : Quote g one a b)
+    (move : ∀l : NativeClockGaps.Leg g one a b,∃r : NativeClockGaps.Leg g two x y,r.cost=l.cost) :
+    Quote g two x y :=
+  ⟨old.amount,by obtain ⟨l,read⟩ := old.realized;obtain ⟨r,same⟩ := move l;exact ⟨r,same.trans read⟩⟩
+
+abbrev lift (x y : H) (old : Quote G oldPts (copy x) (copy y)) : Quote G pts x y :=
+  rehost old (fun l => ⟨⟨l.horizontal,l.path,l.vertical,l.shift⟩,rfl⟩)
 
 theorem lift_price (x y : H) (old : Quote G oldPts (copy x) (copy y)) :
     (lift out eps C cp x y old).amount=old.amount := by
@@ -69,17 +73,18 @@ theorem lift_price (x y : H) (old : Quote G oldPts (copy x) (copy y)) :
 def atPair {x y : Handle q D×Handle q D} (same : x=y)
     (old : Quote G oldPts x.1 x.2) : Quote G oldPts y.1 y.2 := same ▸ old
 
-variable {k : Nat} (pairs : Vector (H×H) k)
-local notation "restored" => pairs.map (prior out eps C cp)
+variable {k : Nat} (pairs : Vector
+  (NativeMemoryJobs.Handle q (NativePreplacementGraft.build C cp out eps) ×
+   NativeMemoryJobs.Handle q (NativePreplacementGraft.build C cp out eps)) k)
 
 def roads : (i : Fin k)→Quote G pts (pairs.get i).1 (pairs.get i).2 :=
-  let atom := NativeAssignedAtomMinimum.read out eps restored
+  let atom := NativeAssignedAtomMinimum.read out eps (pairs.map (prior out eps C cp))
   let outside := ext
   fun i =>
     let p := pairs.get i
     let first := compete (base p.1 p.2) ((outside (copy p.1) (copy p.2)).map (lift out eps C cp p.1 p.2))
     let second := (atom i).map (fun r => lift out eps C cp p.1 p.2
-      (atPair out eps (show (restored).get i=prior out eps C cp p from Vector.getElem_map ..) r))
+      (atPair out eps (show (pairs.map (prior out eps C cp)).get i=prior out eps C cp p from Vector.getElem_map ..) r))
     compete first second
 
 private theorem lifted_amount {a b : Handle q D×Handle q D} (same : a=b) (r : Quote G oldPts a.1 a.2) :
@@ -92,7 +97,7 @@ def exteriorCost (p : H×H) : ℝ≥0 :=
 
 theorem numeric (i : Fin k) :
     (roads out eps C cp pairs i).amount=charge (exteriorCost out eps C cp (pairs.get i))
-      ((NativeAssignedAtomMinimum.read out eps restored i).map (fun r => r.amount)) := by
+      ((NativeAssignedAtomMinimum.read out eps (pairs.map (prior out eps C cp)) i).map (fun r => r.amount)) := by
   unfold roads
   rw [price,price]
   simp only [Option.map_map,Function.comp_def,lift_price,lifted_amount,exteriorCost]
@@ -100,7 +105,7 @@ theorem numeric (i : Fin k) :
 theorem same_price {l : Nat} (other : Vector (H×H) l) (i : Fin k) (j : Fin l)
     (same : pairs.get i=other.get j) :
     (roads out eps C cp pairs i).amount=(roads out eps C cp other j).amount := by
-  rw [numeric,numeric,same]
+  rw [numeric out eps C cp pairs i,numeric out eps C cp other j,same]
   apply congrArg
   apply NativeAssignedAtomMinimum.repeated
   simpa only [Vector.getElem_map,same]
@@ -127,11 +132,11 @@ theorem atom_bid (i : Fin k) (a : NativeRetimeMixedService.Offer
     (src : a.src=NativeMemoryCertificateOrigins.origin out eps (copy (pairs.get i).1))
     (dst : a.dst=NativeMemoryCertificateOrigins.origin out eps (copy (pairs.get i).2)) :
     (roads out eps C cp pairs i).amount≤a.road.amount := by
-  have restored_ : (restored).get i=prior out eps C cp (pairs.get i) := Vector.getElem_map ..
-  have atKey : NativeAssignedAtomMinimum.key a=(NativeAssignedAtomMinimum.queries out eps restored).get i := by
+  have restored_ : (pairs.map (prior out eps C cp)).get i=prior out eps C cp (pairs.get i) := Vector.getElem_map ..
+  have atKey : NativeAssignedAtomMinimum.key a=(NativeAssignedAtomMinimum.queries out eps (pairs.map (prior out eps C cp))).get i := by
     simp only [NativeAssignedAtomMinimum.key,NativeAssignedAtomMinimum.queries,Vector.getElem_map,prior]
     exact Prod.ext src dst
-  obtain ⟨v,hit,less⟩ := NativeAssignedAtomMinimum.bid out eps restored i
+  obtain ⟨v,hit,less⟩ := NativeAssignedAtomMinimum.bid out eps (pairs.map (prior out eps C cp)) i
     (by simpa only [restored_,prior] using onLeft) (by simpa only [restored_,prior] using onRight) a held atKey
   rw [numeric,hit,Option.map_some]
   exact (min_le_right _ _).trans less

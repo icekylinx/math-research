@@ -86,7 +86,7 @@ theorem agrees (i : Fin k) :
     change tab.get i=some win at hit
     have l : win.src=x := Copy.index_injective (congrArg Prod.fst (coords.trans ask))
     have r : win.dst=y := Copy.index_injective (congrArg Prod.snd (coords.trans ask))
-    rw [choose,dite_eq_right same,hit,matched x y (base x y) win l r]
+    rw [choose.eq_def,dite_eq_right same,hit,matched x y (base x y) win l r]
     apply le_antisymm
     · apply floor base stock x y same _ (min_le_left _ _)
       intro v hv vx vy
@@ -99,7 +99,7 @@ theorem agrees (i : Fin k) :
       simpa only [l,r] using purchased
   · have missing (bid : O) (held : bid∈stock) : key bid≠(asks pairs).get i := fun equal => seen ⟨bid,held,equal⟩
     have hit : tab.get i=none := NativeAssignedPairMinimum.absent (key (pts:=pts)) price (asks pairs) stock i missing
-    rw [choose,dite_eq_right same,hit]
+    rw [choose.eq_def,dite_eq_right same,hit]
     apply le_antisymm _ (NativeRetimeMixedService.cheaper ..)
     apply floor base stock x y same _ le_rfl
     intro bid held l r

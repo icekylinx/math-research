@@ -66,9 +66,9 @@ theorem bindAt {see : X→K} {ref : X} {last : Y→K} {out : X→Y}
 theorem map {see : X→K} {ref : X} (op : Action (carrying ctx) k see ref)
     (last : Y→K) (f : X→Y) (eq : ∀v,last (f v)=see v) {d : Nat} (paid : Pays op d) :
     Pays (NativeCappedAuxSweep.map op last f eq) d := by
-  have children (v : X) : Pays ((eq v) ▸ NativeCappedAuxSweep.pure (ctx:=carrying ctx) last (f v)) 0 :=
-    rebase (eq v) _ (pure last (f v))
-  simpa only [Nat.add_zero] using
-    (bind (e:=fun _ => 0) op (fun v => (eq v) ▸ NativeCappedAuxSweep.pure last (f v)) paid children)
+  unfold NativeCappedAuxSweep.map
+  apply bindAt (d:=d) (e:=0) _ _ paid
+  apply rebase (eq ref)
+  exact pure last (f ref)
 
 end UndirectedSSSP.NativeSoftBodyAuxCharges
