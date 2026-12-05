@@ -82,7 +82,7 @@ def plain (body : Option (Fin b)) (scoped : Scope addr owner order body) :
   have served := NativeSoftBodyCurrentInbox.checked addr owner home degree order body q cutAt a z (before_) dispatch empty widths
     ordered narrow mono registered old.pool.current good.banks.observed good.past scoped subset rooted
   exact ⟨served.1,NativeSoftBodyHomePool.raw_valid addr owner home degree registered loc.ports.root old _ _ _ (before_) _ good
-    served.2.1 served.2.2.1 ⟨served.2.2.2.1.trans good.parked.1,served.2.2.2.2.1.trans good.parked.2⟩⟩
+    served.2.1 served.2.2.1 ⟨served.2.2.2.1.trans good.parked.1,served.2.2.2.2.1.trans good.parked.2⟩ served.2.2.2.2.2.1⟩
 
 variable (compare : DecidableLE ℝ) (src : NativeSoftBodyEulerQueries.Index) (owners : Array Nat)
 variable (headers : NativeSoftBodyWarmProgram.Page room) {physical : NativeColdGeometry.View A none g}
@@ -99,7 +99,7 @@ def native (j : Fin b) (at_ : At (plans.get j).view (plans.get j).spine physical
     let stamped := NativeSoftBodyChildStack.observe owner owners headers t.directory r.cursor compare itinerary at_.address.exit r.state
     let stage := NativeSoftBodyChildExpiry.visit owner owners headers t.directory step stamped
     let out := NativeSoftBodyHomeNative.run addr owner home compare src owners headers t.directory step.cursor loc.ports dispatch
-      at_ stage order q j cutAt a z (before_) tab
+      at_ stage order q j cutAt a z (before_)
     let served := out.2.2.2.2
     let after_ : Resident n (width plans j) b :=
       ⟨out.1,step.cursor,out.2.1::r.deferred,r.rawReads+out.2.2.1,r.polls+out.2.2.2.1,r.seeks+step.probes,
@@ -121,9 +121,8 @@ def native (j : Fin b) (at_ : At (plans.get j).view (plans.get j).spine physical
   have later := stocked.2.2.1
   have quiet := stocked.2.2.2
   have served := NativeSoftBodyHomeNative.checked addr owner home degree compare src owners headers t.directory step.cursor loc.ports
-    dispatch at_ stage order q empty j scoped cutAt a z (before_) local_ registered later quiet widths ordered subset narrow mono rooted cur date
-  rw [←compiled] at served
+    dispatch at_ stage order q empty j scoped cutAt a z (before_) local_ registered later quiet widths ordered subset narrow mono rooted
   exact ⟨served.1,NativeSoftBodyHomePool.installed addr owner home degree registered loc.ports.root j old _ _ _ (before_) _ good
-    served.2.1 served.2.2.1⟩
+    served.2.1 served.2.2.1 served.2.2.2.1 served.2.2.2.2.1⟩
 
 end UndirectedSSSP.NativeSoftBodyHomeDriver

@@ -118,7 +118,7 @@ theorem actual (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (carr
   exact op.correct (⟨initial,warm⟩,0)
     (show NativeSoftBodyHomePool.Good addr owner home degree roster loc.ports.root s.store.machine.body initial ∧
        NativeSoftBodyWarmProgram.Good warm ∧ NativeSoftBodyWarmProgram.Logged warm from
-       ⟨⟨seed,past,quiet⟩,⟨le_rfl,le_rfl⟩,⟨[],.init⟩⟩) trivial
+       ⟨⟨seed,past,quiet,rfl⟩,⟨le_rfl,le_rfl⟩,⟨[],.init⟩⟩) trivial
 
 include ordered widths empty assigned narrow mono rooted subset date compiled in
 theorem counted (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (carry : Carry n b)
@@ -136,7 +136,7 @@ theorem counted (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (car
   have seed := NativeSoftBodyGrowingBodies.started addr owner home degree loc plans page s.store.machine.body carry ok
   have ready : NativeSoftBodyHomePool.Good addr owner home degree roster loc.ports.root s.store.machine.body initial ∧
       NativeSoftBodyWarmProgram.Good warm ∧ NativeSoftBodyWarmProgram.Logged warm :=
-    ⟨⟨seed,past,quiet⟩,⟨le_rfl,le_rfl⟩,⟨[],.init⟩⟩
+    ⟨⟨seed,past,quiet,rfl⟩,⟨le_rfl,le_rfl⟩,⟨[],.init⟩⟩
   unfold run action
   exact (NativeSoftBodyMeasuredRun.counted (ctx:=ctx) slots program.leaders loc family view (NativeClockBlueprint.size full)
     packets _ program.depth program.program _ _ verified _ _ s ⟨initial,warm⟩ 0 ready trivial).trans (Nat.zero_add _)

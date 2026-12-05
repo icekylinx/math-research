@@ -253,6 +253,10 @@ theorem observed (compare : DecidableLE ℝ) :
   let out := run q p D cfg routing compare
   exact ⟨out.valid.parked.1,out.valid.parked.2,out.valid.cells⟩
 
+theorem no_row_scan (compare : DecidableLE ℝ) :
+    (run q p D cfg routing compare).carry.rowReads=0 :=
+  (run q p D cfg routing compare).valid.noRowScan
+
 theorem failed_journal (compare : DecidableLE ℝ) :
     let out := run q p D cfg routing compare
     (out.carry.failedByRoot.map Prod.snd).sum=out.carry.failed ∧ out.carry.failedByRoot.length=out.carry.launched := by

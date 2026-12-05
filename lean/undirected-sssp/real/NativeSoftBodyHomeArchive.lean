@@ -77,11 +77,12 @@ structure Ready (book : Book A T) (s : State n b r) : Prop where
   cells : s.templateCells=s.launched*(b*n)
   probes : (s.failedByRoot.map Prod.snd).sum=s.failed
   launched : s.failedByRoot.length=s.launched
+  noRowScan : s.rowReads=0
   charge : s.cursor.delivered+NativeSoftBodyHomeCalendar.mass s.cursor.rest≤2*roster.length
 
 theorem start (r : Nat) (book : Book A T) (c : Carry n b) (good : Valid addr owner home degree book c) (quiet : NativeSoftBodyParkedGuard.Parked c) :
     Ready addr owner home degree roster book (initial addr home r roster c) := by
-  refine ⟨good,NativeSoftBodyReplayRuntime.blank home c,?_,rfl,by decide,?_,quiet,by simp [initial,fromRows],rfl,rfl,?_⟩
+  refine ⟨good,NativeSoftBodyReplayRuntime.blank home c,?_,rfl,by decide,?_,quiet,by simp [initial,fromRows],rfl,rfl,rfl,?_⟩
   · intro t ht j owns less
     change home (addr.slot t)<0 at less
     omega
@@ -138,7 +139,7 @@ theorem wokeAt (cur : Fin r) (s : State n b r) (book : Book A T) (good : Ready a
   have rr : next.1.reads=cur.val+1 := by dsimp only [fuel] at length';omega
   refine ⟨?_,rr⟩
   have supplied : Past addr owner home roster next.1.reads next.2 := by rw [rr];exact past
-  refine ⟨advanced.1,⟨init.2.early,init.2.mass,init.2.charged,init.2.bucketReads,init.2.bound⟩,supplied,?_,rr.le,spent.trans total,?_,good.cells,good.probes,good.launched,advanced.2.1.le.trans good.charge⟩
+  refine ⟨advanced.1,⟨init.2.early,init.2.mass,init.2.charged,init.2.bucketReads,init.2.bound⟩,supplied,?_,rr.le,spent.trans total,?_,good.cells,good.probes,good.launched,good.noRowScan,advanced.2.1.le.trans good.charge⟩
   · change next.1.rest=(NativeSoftBodyHomeCalendar.arrange addr home r roster).drop next.1.reads
     rw [show next.1.rest=s.cursor.rest.drop fuel from advanced.2.2.2,good.rows,List.drop_drop,rr]
     congr 1
@@ -176,7 +177,7 @@ theorem saved (cur : Fin r) (adjust : Fin n→ℝ≥0→ℝ) (s : State n b r) (
     ⟨good.banks.observed,good.past,good.parked⟩
   have accounted := NativeSoftBodyFrontierTransaction.retained addr owner home degree stop.current complete.1.observed page well history
   have priced := NativeSoftBodyReplayRuntime.closed home cur adjust s.replay ready.replay archive
-  refine ⟨accounted,priced,?_,ready.rows,ready.next,ready.shape,?_,?_,?_,?_,ready.charge⟩
+  refine ⟨accounted,priced,?_,ready.rows,ready.next,ready.shape,?_,?_,?_,?_,?_,ready.charge⟩
   · intro t listed j owns earlier alive z raw
     have limit := ready.next
     rw [atDate] at limit
@@ -187,5 +188,7 @@ theorem saved (cur : Fin r) (adjust : Fin n→ℝ≥0→ℝ) (s : State n b r) (
   · change misses+(s.failedByRoot.map Prod.snd).sum=s.failed+misses
     rw [ready.probes,Nat.add_comm]
   · exact congrArg (·+1) ready.launched
+  · change s.rowReads+out.rowReads=0
+    rw [ready.noRowScan,good.noRowScan]
 
 end UndirectedSSSP.NativeSoftBodyHomeArchive

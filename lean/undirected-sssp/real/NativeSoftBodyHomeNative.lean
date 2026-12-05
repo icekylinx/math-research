@@ -40,8 +40,7 @@ def lifetime (book : Book A T) (registered : List T) (root : Nat) : NativeSoftBo
     exact (installed.2 _ j).mpr (.inr (ok.2.1 t listed j belongs older alive z value))
 
 def run (at_ : At v p physical) (s : State n p.width b) (order : TicketOrder T) (q : NativeSoftBodyReadyHeap.Heap order)
-    (which : Fin b) (cuts : A→Cut ℝ) (a : A) (key : ℝ) (book : Book A T)
-    (_tab : Vector (List (NativeSoftBodyHomeCalendar.Event n)) b) :=
+    (which : Fin b) (cuts : A→Cut ℝ) (a : A) (key : ℝ) (book : Book A T) :=
   let c := s.bank.shared.carry
   let feed := NativeSoftBodyGrowingHook.feed addr body compare src owners headers dir cursor ports at_ c.storage s (c.inbox.pending.get which)
   let poll := NativeSoftBodyGrowingPoll.drain v p physical body compare src owners dir at_ feed.state.bank
@@ -59,10 +58,8 @@ theorem checked (at_ : At v p physical) (s : State n p.width b) (order : TicketO
     (parked : NativeSoftBodyParkedGuard.Parked s.bank.shared.carry)
     (widths : ∀t,degree t=(rows.internal t).length) (ordered : order.entries.toList=rows.tickets)
     (subset : ∀t∈order.entries.toList,t∈registered) (narrow : ∀t,(order.positions t).length≤1)
-    (mono : ∀t,Monotone (ports.adjust t)) (rooted : ∀t,home (addr.slot t)≤ports.ticketRoot t)
-    (cur : Fin r) (date : cur.val=ports.root) :
-    let tab := NativeSoftBodyHomeDirectory.rows body home cur (NativeSoftBodyHomeDirectory.table addr home r registered)
-    let out := run addr body home compare src owners headers dir cursor ports dispatch at_ s order q which cuts a key book tab
+    (mono : ∀t,Monotone (ports.adjust t)) (rooted : ∀t,home (addr.slot t)≤ports.ticketRoot t) :
+    let out := run addr body home compare src owners headers dir cursor ports dispatch at_ s order q which cuts a key book
     let service := out.2.2.2.2
     (service.tx.book,service.tx.offers)=ClosedPhysicalRoot.work ports rows cuts a key book ∧
       Good addr body home degree service.tx.book out.1.bank ∧
