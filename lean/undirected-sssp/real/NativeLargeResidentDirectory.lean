@@ -67,10 +67,12 @@ structure State (M B : Type) where
 def begin_ (bank : B) : State (Memory catalog) B :=
   ⟨pages (fun k => blank (catalog k)),bank,0⟩
 
-def runOne (st : State (Memory catalog) B) (ticket : Ticket catalog) : State (Memory catalog) B :=
+def applyFrame (st : State (Memory catalog) B) (ticket : Ticket catalog) : State (Memory catalog) B × List D :=
   let k := ticket.1
   let call := advance (catalog k) ticket.2 (st.slots.read k) st.mail
-  ⟨st.slots.write k call.1,call.2.1,st.outputs+call.2.2.length⟩
+  (⟨st.slots.write k call.1,call.2.1,st.outputs+call.2.2.length⟩,call.2.2)
+
+def runOne (st : State (Memory catalog) B) (ticket : Ticket catalog) := (applyFrame catalog st ticket).1
 
 def tally (mem : Memory catalog) := ∑k,sent (catalog k) (mem.read k)
 
