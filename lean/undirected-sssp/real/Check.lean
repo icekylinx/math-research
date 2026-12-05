@@ -1,3 +1,10 @@
+import NativeAssignedWeightedShortcut
+import NativeAssignedInertAnchors
+import NativeAssignedAnchorShortcuts
+import NativeAssignedIndexedCompletedBills
+import NativeOrdinaryCopyMinimum
+import NativeSoftBodySpatialCeiling
+import NativeSoftBodyDueRetirement
 import NativeAssignedMountedCoverage
 import NativeAssignedMountedMotion
 import NativeAssignedMountedPassivePrice
@@ -8559,3 +8566,23 @@ import Discovery
 
 #check UndirectedSSSP.NativeSoftBodyExpiryGate.pending
 #print axioms UndirectedSSSP.NativeSoftBodyExpiryGate.pending
+
+/- Recovered placement, ordinary-copy, and spatial-cut endpoints. -/
+#check UndirectedSSSP.NativeOrdinaryCopyMinimum.selected
+#print axioms UndirectedSSSP.NativeOrdinaryCopyMinimum.selected
+#check UndirectedSSSP.NativeOrdinaryCopyMinimum.bounded
+#print axioms UndirectedSSSP.NativeOrdinaryCopyMinimum.bounded
+#check UndirectedSSSP.NativeSoftBodySpatialCeiling.cursor
+#print axioms UndirectedSSSP.NativeSoftBodySpatialCeiling.cursor
+#check UndirectedSSSP.NativeSoftBodyDueRetirement.changed
+#print axioms UndirectedSSSP.NativeSoftBodyDueRetirement.changed
+#check UndirectedSSSP.NativeAssignedWeightedShortcut.ordered
+#print axioms UndirectedSSSP.NativeAssignedWeightedShortcut.ordered
+#check UndirectedSSSP.NativeAssignedAnchorShortcuts.completed
+#print axioms UndirectedSSSP.NativeAssignedAnchorShortcuts.completed
+#check UndirectedSSSP.NativeAssignedInertAnchors.all_original
+#print axioms UndirectedSSSP.NativeAssignedInertAnchors.all_original
+#check UndirectedSSSP.NativeAssignedFallbackSource.located
+#print axioms UndirectedSSSP.NativeAssignedFallbackSource.located
+#check UndirectedSSSP.NativeAssignedIndexedCompletedBills.original
+#print axioms UndirectedSSSP.NativeAssignedIndexedCompletedBills.original

@@ -110,6 +110,40 @@ private theorem source (a : H) (found : a∈names ((Y).trees i.val) (label i)) :
   have a2 := NativePreplacementRoster.old_home q D clocks fit (fresh).shapes (fresh).positive a
   exact ⟨certified,(a1.trans a2).symm.trans atRoot⟩
 
+def cached (x y : H) := (NativeMemoryPhysicalRoutes.quotes q P D (copy x) (copy y)).amount
+
+def endpoint (x : H) := old q (origin (copy x))
+
+theorem located :
+    ∃ r,∃ t : Shape q,(state).trees.get r=some t ∧ ∀e∈word out eps C cp δ η i,
+      ((paid e.2.1 e.2.2).amount:ℝ)≤(cached out eps C cp e.2.1 e.2.2:ℝ) ∧
+      cached out eps C cp e.2.1 e.2.2=NativeGraftCombinedMetric.query bank eps
+        (endpoint out eps C cp e.2.1) (endpoint out eps C cp e.2.2) ∧
+      endpoint out eps C cp e.2.1∈t.leaves ∧ endpoint out eps C cp e.2.2∈t.leaves := by
+  obtain ⟨r,t,stored,inside⟩ := NativeRetimeComponentGeometry.component out eps i
+  refine ⟨r,t,stored,?_⟩
+  intro e hit
+  let x := e.2.1
+  let y := e.2.2
+  have ordered := List.mem_map_of_mem (f:=Prod.snd) hit
+  change e.2∈(NativeAdjacentBoundaries.edges ((Y).trees i.val) (label i)).map Prod.snd at ordered
+  rw [NativeAdjacentBoundaries.partition] at ordered
+  obtain ⟨left,right⟩ := List.of_mem_zip ordered
+  obtain ⟨vx,hx⟩ := source out eps C cp δ η i x left
+  obtain ⟨vy,hy⟩ := source out eps C cp δ η i y (List.mem_of_mem_tail right)
+  have ox := inside (copy x) vx hx
+  have oy := inside (copy y) vy hy
+  let fallback := NativeMemoryPhysicalRoutes.fallback q P D
+  have oldPrice : (NativeMemoryPhysicalRoutes.quotes q P D (copy x) (copy y)).amount=NativeGraftCombinedMetric.query bank eps
+      (old q (origin (copy x))) (old q (origin (copy y))) := by
+    change (NativeGraftPhysicalRouter.run q P D fallback limit ε (copy x) (copy y)).amount=_
+    rw [NativeGraftPhysicalRouter.installed _ _ _ _ limit ε eps]
+    exact NativeGraftPhysicalRouter.select q P D bank eps fallback _ _
+      (NativeMemoryCertificateLocal.decoded out eps _ vx) (NativeMemoryCertificateLocal.decoded out eps _ vy)
+      (NativeMemoryCertificateLocal.fits out eps _ vx) (NativeMemoryCertificateLocal.fits out eps _ vy) stored ox oy
+  refine ⟨?_,oldPrice,ox,oy⟩
+  exact_mod_cast (NativeRetimeMixedService.cheaper base (buckets store) x y).trans (NativeAssignedPromotedSourceBills.quote_le out eps C cp x y)
+
 theorem component :
     ∃r,∃t : Shape q,(state).trees.get r=some t ∧
       ∀e∈word out eps C cp δ η i,((paid e.2.1 e.2.2).amount:ℝ)≤2*(t.links.map (fun z => (z.id:ℝ))).sum := by
