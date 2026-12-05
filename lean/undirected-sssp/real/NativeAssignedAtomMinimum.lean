@@ -101,22 +101,35 @@ private theorem receipt (pairs : Vector (NativeMemoryJobs.Handle q (out.forest e
     rw [empty] at hit
     contradiction
 
+private def liftSaved (value : Option X) (route : ∀a,value=some a→Y) : Option Y :=
+  match yes : value with
+  | none => none
+  | some a => some (route a yes)
+
+private theorem liftSaved_map (value : Option X) (route : ∀a,value=some a→Y) (measure : Y→Z) (quote : X→Z)
+    (same : ∀a (yes : value=some a),measure (route a yes)=quote a) :
+    (liftSaved value route).map measure=value.map quote := by
+  cases value with
+  | none => rfl
+  | some a => exact congrArg some (same a rfl)
+
 def read (pairs : Vector (NativeMemoryJobs.Handle q (out.forest eps) × NativeMemoryJobs.Handle q (out.forest eps)) k) : (i : Fin k)→Option (Quote G pts (pairs.get i).1 (pairs.get i).2) :=
   let table := cache out eps pairs
   fun i =>
     let p : NativeMemoryJobs.Handle q (out.forest eps) × NativeMemoryJobs.Handle q (out.forest eps) := pairs.get i
     if hx : on p.1=true then if hy : on p.2=true then
-      match saved : table.get i with
-      | none => none
-      | some r => by
+      liftSaved (table.get i) fun r saved => by
         have here : (queries out eps pairs).get i=(origin p.1,origin p.2) := Vector.getElem_map ..
         have eq := (receipt out eps pairs i r saved).2.trans here
-        exact some (NativePhysicalAtomOffers.lift out eps p.1 p.2 hx hy r (congrArg Prod.fst eq) (congrArg Prod.snd eq)).road
+        exact (NativePhysicalAtomOffers.lift out eps p.1 p.2 hx hy r (congrArg Prod.fst eq) (congrArg Prod.snd eq)).road
     else none else none
 
 theorem read_price (pairs : Vector (NativeMemoryJobs.Handle q (out.forest eps) × NativeMemoryJobs.Handle q (out.forest eps)) k) (i : Fin k) (left : on (pairs.get i).1=true) (right : on (pairs.get i).2=true) :
     ((read out eps pairs i).map (fun q => q.amount))=((cache out eps pairs).get i).map price := by
-  cases saved : (cache out eps pairs).get i <;> simp only [read,dite_eq_left left,dite_eq_left right,saved] <;> rfl
+  simp only [read,dite_eq_left left,dite_eq_left right]
+  apply liftSaved_map
+  intro r saved
+  rfl
 
 theorem bid (pairs : Vector (NativeMemoryJobs.Handle q (out.forest eps) × NativeMemoryJobs.Handle q (out.forest eps)) k) (i : Fin k) (left : on (pairs.get i).1=true) (right : on (pairs.get i).2=true)
     (a : Offer G ss) (listed : a∈offers) (atA : key a=(queries out eps pairs).get i) :
@@ -136,7 +149,11 @@ theorem repeated (pairs : Vector (NativeMemoryJobs.Handle q (out.forest eps) × 
   · by_cases right : on (pairs.get i).2=true
     · rw [read_price out eps pairs i left right,read_price out eps others j (same ▸ left) (same ▸ right)]
       apply NativeAssignedPairMinimum.amounts
-      simpa only [queries,Vector.getElem_map,same]
+      let name := fun p : H×H => (origin p.1,origin p.2)
+      calc
+        _=name (pairs.get i) := Vector.getElem_map ..
+        _=name (others.get j) := congrArg name same
+        _=_ := (show (queries out eps others).get j=name (others.get j) from Vector.getElem_map ..).symm
     · have noRight : ¬on (others.get j).2=true := same ▸ right
       simp only [read,dite_eq_left left,dite_eq_left (same ▸ left),dite_eq_right right,dite_eq_right noRight,Option.map_none]
   · have noLeft : ¬on (others.get j).1=true := same ▸ left
