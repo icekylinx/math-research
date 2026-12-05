@@ -72,8 +72,9 @@ def emit (tag : K) (d : ℝ≥0) (attained : OriginalWalk G s (point tag) d)
   · simpa [NativeWideBlocks.price,empty,←same] using left
   · simpa [NativeWideBlocks.price,numbered] using (OriginalOutput.Walk.snoc left hop trivial)
 
-def outgoing (tag : K) (d : ℝ≥0) (attained : OriginalWalk G s (point tag) d) : List (Deposit es s) :=
-  ((table).get tag).attach.map (fun row => emit p pos out stored tag d attained row.val row.property)
+def outgoing : (tag : K) → (d : ℝ≥0) → OriginalWalk G s (point tag) d → List (Deposit es s) :=
+  let exits := table
+  fun tag d attained => (exits.get tag).attach.map (fun row => emit p pos out stored tag d attained row.val row.property)
 
 theorem paid (tag : K) (d : ℝ≥0) (attained : OriginalWalk G s (point tag) d) :
     (outgoing p pos out stored tag d attained).length=((table).get tag).length := by simp [outgoing]
