@@ -35,7 +35,13 @@ theorem read {xs : List S} (valid : ∀e∈xs,feasible e.before.direct) (e : S) 
     rcases List.mem_cons.mp present with same|mem
     · subst a
       apply List.mem_append_left
-      simpa only [emitOne,direct] using issued
+      unfold emitOne
+      split
+      next missing => exact False.elim (Option.noConfusion (missing.symm.trans direct))
+      next q found =>
+        have samePrice : q=p := Option.some.inj (found.symm.trans direct)
+        subst q
+        exact issued
     · apply List.mem_append_right
       exact ih (fun x h => valid x (List.mem_cons_of_mem _ h)) mem issued
 
