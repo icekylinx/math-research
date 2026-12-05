@@ -126,13 +126,13 @@ def openRoot (compare : DecidableLE ℝ) (dir : NativeSoftBodyPositions.Director
   have step : out.1=reference := checked.1
   let words := NativeCappedFrameOwners.build view (NativeCutPatches.index tree)
   let adjust := fun x z => loc.ports.adjust ((addr).decode x) z
-  let last := NativeSoftBodyHomeArchive.save plans words out.2.page (roots).get j.root adjust awake out.2.base slab.length
+  let last := NativeSoftBodyHomeArchive.save plans words out.2.1.page (roots).get j.root adjust awake out.2.1.base slab.length out.2.2
   have goodPool : NativeSoftBodyHomePool.Good (addr) (own) (roots).get (degree) (R).tickets j.root.val
-      reference.1.store.machine.body out.2.base := by
+      reference.1.store.machine.body out.2.1.base := by
     rw [exactRoot]
     exact checked.2.1
-  have final_ := NativeSoftBodyHomeArchive.saved plans words out.2.page (addr) (own) (roots).get (degree) (R).tickets j.root
-    adjust awake rfl out.2.base slab.length book reference.1.store.machine.body opened goodPool checked.2.2.1 checked.2.2.2
+  have final_ := NativeSoftBodyHomeArchive.saved plans words out.2.1.page (addr) (own) (roots).get (degree) (R).tickets j.root
+    adjust awake rfl out.2.1.base slab.length out.2.2 book reference.1.store.machine.body opened goodPool checked.2.2.1 checked.2.2.2
   let state := NativeRetimeProjection.state fit out.1.1
   let rad := NativePhysicalReserveTable.reserve (fun a b => (quotes a b).leg) j.original.tree j.original.location.handle
   let task := NativePreparedQuotedLayout.task q p D cfg j pr.listed rad
@@ -214,5 +214,11 @@ theorem observed (compare : DecidableLE ℝ) :
       out.carry.templateCells=out.carry.launched*((geometry q p).bodyCount*(extent)) := by
   let out := run q p D cfg routing compare
   exact ⟨out.valid.parked.1,out.valid.parked.2,out.valid.cells⟩
+
+theorem failed_journal (compare : DecidableLE ℝ) :
+    let out := run q p D cfg routing compare
+    (out.carry.failedByRoot.map Prod.snd).sum=out.carry.failed ∧ out.carry.failedByRoot.length=out.carry.launched := by
+  let out := run q p D cfg routing compare
+  exact ⟨out.valid.probes,out.valid.launched⟩
 
 end UndirectedSSSP.NativeSoftBodyHomeAgenda
