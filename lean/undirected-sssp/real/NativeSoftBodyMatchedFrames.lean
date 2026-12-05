@@ -69,7 +69,7 @@ theorem time (pos : Position g t) (regular : Preserves pos) (a b : Path g)
   intro child edge face seen
   exact .inr (fun x => (upper edge face seen).inc_trans (separated.inc_trans (lower (edge.embed x))))
 
-private theorem fromLeft (pos : Position g (.join l w r)) (f : Frame w) (x : Path g)
+theorem fromLeft (pos : Position g (.join l w r)) (f : Frame w) (x : Path g)
     (old : Window (pos.left f) f.slice.lower f.slice.rightCut x) :
     Window pos f.slice.lower f.slice.rightCut x := by
   obtain ⟨idx,frame⟩ := pos
@@ -82,7 +82,7 @@ private theorem fromLeft (pos : Position g (.join l w r)) (f : Frame w) (x : Pat
     | left z => exact lower z
     | right => exact Cut.inc_refl _
 
-private theorem fromRight (pos : Position g (.join l w r)) (f : Frame w) (x : Path g)
+theorem fromRight (pos : Position g (.join l w r)) (f : Frame w) (x : Path g)
     (span : (lowerCut f.slice.lower).Included f.slice.rightCut)
     (old : Window (pos.right f) f.slice.lower f.slice.rightCut x) :
     Window pos f.slice.lower f.slice.rightCut x := by
