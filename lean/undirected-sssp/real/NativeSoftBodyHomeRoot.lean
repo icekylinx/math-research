@@ -99,7 +99,8 @@ def run (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (carry : Car
 include ordered widths empty assigned narrow mono rooted subset date compiled in
 theorem actual (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (carry : Carry n b)
     (ok : Valid addr owner home degree s.store.machine.body carry)
-    (past : NativeSoftBodyHomeCoverage.Past addr owner home roster loc.ports.root carry) :
+    (past : NativeSoftBodyHomeCoverage.Past addr owner home roster loc.ports.root carry)
+    (quiet : NativeSoftBodyParkedGuard.Parked carry) :
     let out := run addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono rooted w
       src ordinal ranked view inverse compare plans roster subset cur date tab compiled packets program verified lo hi s carry
     let ref := NativeCappedKernel.run slots program.leaders (visitor slots loc family) program.depth program.program
@@ -116,6 +117,6 @@ theorem actual (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (carr
   exact op.correct ⟨initial,warm⟩
     (show NativeSoftBodyHomePool.Good addr owner home degree roster loc.ports.root s.store.machine.body initial ∧
        NativeSoftBodyWarmProgram.Good warm ∧ NativeSoftBodyWarmProgram.Logged warm from
-       ⟨⟨seed,past⟩,⟨le_rfl,le_rfl⟩,⟨[],.init⟩⟩) trivial
+       ⟨⟨seed,past,quiet⟩,⟨le_rfl,le_rfl⟩,⟨[],.init⟩⟩) trivial
 
 end UndirectedSSSP.NativeSoftBodyHomeRoot

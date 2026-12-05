@@ -121,7 +121,7 @@ def openRoot (compare : DecidableLE ℝ) (dir : NativeSoftBodyPositions.Director
     (fun _ _ => rfl) page fresh assigned narrow mono rooted writer pr.machine.source ordinal rank view inverse compare plans (R).tickets
     subset j.root exactRoot tab built pr.machine.table program pr.machine.consistent win.1 ⟨win.2,true⟩ initial awake.replay.retained.raw
     opened.raw (show NativeSoftBodyHomeCoverage.Past (addr) (own) (roots).get (R).tickets loc.ports.root awake.replay.retained.raw from
-      exactRoot ▸ opened.past)
+      exactRoot ▸ opened.past) opened.parked
   let reference := NativeCappedKernel.begin slots program.leaders vis program.program win.1 ⟨win.2,true⟩ initial
   have step : out.1=reference := checked.1
   let words := NativeCappedFrameOwners.build view (NativeCutPatches.index tree)
@@ -164,7 +164,7 @@ def run (compare : DecidableLE ℝ) :
   let raw := NativeSoftBodyFrontierTransaction.start (b:=(geometry q p).bodyCount) (addr) book
   let seeds := seedTable
   let mask_ := NativeSoftBodyHomeTemplates.mask (addr) (R).tickets
-  let store := NativeSoftBodyHomeArchive.initial (addr) (roots).get D.count (R).tickets raw
+  let store := NativeSoftBodyHomeArchive.fromRows seeds raw
   let jobs := NativeSoftBodyGrowingPrepared.jobs q p D cfg routing
   have sorted : NativeSoftBodyHomeOrdered.Ordered (spec_) jobs := by
     change List.Pairwise (fun a b : Pr => a.job.root.val<b.job.root.val) jobs
@@ -178,7 +178,7 @@ def run (compare : DecidableLE ℝ) :
     (openRoot q p D cfg routing compare directory ranks rfl seeds rfl mask_) jobs sorted book index store
     ⟨NativeArchiveIndex.empty_agrees _,fun _ h => by cases h⟩
     (NativeSoftBodyHomeArchive.start (addr) (own) (roots).get (degree) (R).tickets D.count book raw
-      (NativeSoftBodyFrontierTransaction.initial (addr) (own) (roots).get (degree) book (fun _ => rfl)))
+      (NativeSoftBodyFrontierTransaction.initial (addr) (own) (roots).get (degree) book (fun _ => rfl)) ⟨rfl,rfl⟩)
     (fun _ h => by cases h)
     ⟨PhysicalBusiness.initial_sound _ _ _ (L).source rfl,(fun _ h => by cases h),(fun _ h => by cases h),(fun _ h => by cases h)⟩
     (fun _ _ => Nat.zero_le _)
@@ -207,5 +207,12 @@ theorem seed_work (compare : DecidableLE ℝ) :
   have c := out.valid.replay.mass
   have d := out.valid.replay.charged
   exact ⟨by omega,by omega,by omega⟩
+
+theorem observed (compare : DecidableLE ℝ) :
+    let out := run q p D cfg routing compare
+    out.carry.replay.retained.raw.revisits=0 ∧ out.carry.replay.retained.raw.futureRevisits=0 ∧
+      out.carry.templateCells=out.carry.launched*((geometry q p).bodyCount*(extent)) := by
+  let out := run q p D cfg routing compare
+  exact ⟨out.valid.parked.1,out.valid.parked.2,out.valid.cells⟩
 
 end UndirectedSSSP.NativeSoftBodyHomeAgenda
