@@ -32,6 +32,12 @@ def lift {ctx : Context K U} {k : K} {see : X→K} {ref : X} (action : Action ct
   ⟨fun u => let out := action.eval u.1; (out.1,out.2,u.2),action.prior,
     fun u good allow => action.correct u.1 good allow⟩
 
+def redirect {ctx : Context K U} {k : K} {see : X→K} {x y : X}
+    (op : Action ctx k see x) (same : x=y) : Action ctx k see y :=
+  ⟨op.eval,fun allow => op.prior (same.symm ▸ allow),fun u ready allow =>
+    let ok := op.correct u ready (same.symm ▸ allow)
+    ⟨ok.1.trans same,same ▸ ok.2⟩⟩
+
 def count (ctx : Context K U) : Post (carrying ctx) := fun paid _ =>
   ⟨fun u => ((),u.1,u.2+paid),id,fun _ good _ => ⟨rfl,good⟩⟩
 

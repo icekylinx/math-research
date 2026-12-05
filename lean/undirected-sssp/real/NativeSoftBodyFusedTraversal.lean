@@ -121,8 +121,9 @@ def meteredWith (report : NativeSoftBodyMeasuredFrames.Post ctx) (begin_ : Open 
         (out.1,out.2.map (fun a => ⟨val.1,a⟩))
       have ref := NativeCappedPatchedPaths.down_exact f (g.route val.1) c.pos
       change Action ctx (log live) issued (back (NativeCappedKernel.run slots leaders business k _ _ _ _ live))
-      rw [←ref]
-      exact NativeCappedAuxSweep.map action issued back (fun _ => rfl)
+      exact NativeSoftBodyMeasuredFrames.redirect (NativeCappedAuxSweep.map action issued back (fun _ => rfl))
+        (congrArg (fun path => back (NativeCappedKernel.run slots leaders business k (g.child val.1)
+          ⟨_,.localCell f⟩ path val.2 live)) ref)
     let start := fee s (1+latest.2+span.tested+span.setup+span.probes)
     let end_ := NativeSoftBodyMeasuredFrames.frames slots leaders report g.gaps g.directory serve span.frames go ⟨start,old.opened,old.items⟩
     let close (out : Loop A T full h g.count ((i : Fin (g.count+1)) × Saved k (g.child i))) :
