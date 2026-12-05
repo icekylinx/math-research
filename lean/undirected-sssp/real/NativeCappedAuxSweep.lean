@@ -71,10 +71,10 @@ def retarget {ctx : Context K U} {k : K} {see : X→K} {x y : X}
     let checked := op.correct u ready (eq.symm ▸ allow)
     ⟨checked.1.trans eq,eq ▸ checked.2⟩⟩
 
-def dispatch {I B : Type*} (p : Option I) (empty : p=none→B) (present : ∀i,p=some i→B) : B :=
-  match h : p with
-  | none => empty h
-  | some i => present i h
+def dispatch {I B : Type*} (p : Option I) : (p=none→B)→(∀i,p=some i→B)→B :=
+  match p with
+  | none => fun empty _ => empty rfl
+  | some i => fun _ present => present i rfl
 
 theorem dispatch_none {I B : Type*} {p : Option I} (h : p=none) (empty : p=none→B) (present : ∀i,p=some i→B) :
     dispatch p empty present=empty h := by
@@ -95,7 +95,7 @@ def scan : (n : Nat) → (r : Range h) → (a : Acc A T g h m M) →
     have same := unchanged r a.opened a.state
     refine dispatch out.pivot (fun selected => ?_) (fun pivot selected => ?_)
     · refine retarget (rebase same (pure snapshot {next with reverse:=.cold r::a.reverse})) ?_
-      simp only [NativeCappedSweep.scan,show (step r a.opened a.state).pivot=none from selected]
+      simp only [NativeCappedSweep.scan,show (step r a.opened a.state).pivot=none from selected] <;> rfl
     · let child := d.bounds.get pivot.index
       let opened := {next with starts:=a.starts+1}
       let left := if e : r.first.val<child.first.val then NativeCappedSweep.scan step d serve n (NativeColdIntervals.left r child e) opened else opened
@@ -108,7 +108,7 @@ def scan : (n : Nat) → (r : Range h) → (a : Acc A T g h m M) →
         if e : child.last.val<r.last.val then retarget (scan n (NativeColdIntervals.right r child e) v) (by rw [dite_eq_left e])
         else retarget (pure snapshot v) (by rw [dite_eq_right e])
       refine retarget (rebase same (bind (bind head (hot serve visit pivot.index (serve.first pivot))) rest)) ?_
-      simp only [NativeCappedSweep.scan,show (step r a.opened a.state).pivot=some pivot from selected]
+      simp only [NativeCappedSweep.scan,show (step r a.opened a.state).pivot=some pivot from selected] <;> rfl
 
 def sweep : (items : List (Item M h m)) → (a : Acc A T g h m M) →
     Action ctx (snapshot a) snapshot (NativeCappedSweep.sweep step d serve items a)
