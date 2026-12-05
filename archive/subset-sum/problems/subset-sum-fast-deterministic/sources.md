@@ -109,9 +109,8 @@ lineage. In particular:
   the multi-prime selection approach, instantiated and proved locally.
 - Horowitz–Sahni [1974](https://doi.org/10.1145/321812.321823) and
   Schroeppel–Shamir [1981](https://doi.org/10.1137/0210033): classical
-  comparison points. The separate
-  [low-space result](../subset-sum-low-space-deterministic/) has its own
-  algorithm and dependency map.
+  comparison points. The [low-space preprint](../../../../preprints/deterministic-low-space-subset-sum/)
+  gives the separate writable-space bound.
 
 The [import record](https://github.com/icekylinx/algorithm-frontier/blob/77140c264e7cc9e7d2853a7cc86c76f4a7ad7d28/provenance/README.md) and
 [notice](NOTICE.md) retain source revisions, attribution and applicable

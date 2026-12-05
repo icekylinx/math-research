@@ -5,7 +5,6 @@ Selected research drafts and reproducibility material from the earlier repositor
 ## Algorithms
 
 - [Faster deterministic Subset Sum](subset-sum/problems/subset-sum-fast-deterministic/). A deterministic time exponent of $0.495748$ for decision and indexed witness recovery.
-- [Low-space deterministic Subset Sum](subset-sum/problems/subset-sum-low-space-deterministic/). An exact algorithm with writable-space exponent $0.1826163577$ and meet-in-the-middle time.
 - [Randomized exact Subset Sum counting](subset-sum/problems/subset-sum-exact-counting/). A time exponent of $0.48986$ for recovering the exact count with success probability at least $2/3$.
 
 ## Optimization and computational topology

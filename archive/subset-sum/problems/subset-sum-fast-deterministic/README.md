@@ -69,6 +69,6 @@ conditional composition with its own historical contact premise. The refined
 theorem above uses the newly reconstructed menu directly and does not depend
 on an older contact receipt.
 
-The time-focused algorithm and the [low-space algorithm](../subset-sum-low-space-deterministic/) are separate constructions with separate resource guarantees.
+The time-focused algorithm and the [low-space algorithm](../../../../preprints/deterministic-low-space-subset-sum/) are separate constructions with separate resource guarantees.
 
 **Attribution:** icekylinx and GPT-6 Astra Pro.

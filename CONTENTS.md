@@ -8,6 +8,7 @@
 
 | Preprint | PDF editions | Verification |
 | --- | --- | --- |
+| [Deterministic low-space Subset Sum](preprints/deterministic-low-space-subset-sum/) | [v1](preprints/deterministic-low-space-subset-sum/v1/paper.pdf) | [Reproduce](verification/deterministic-low-space-subset-sum/) |
 | [Four Iterated Logarithms for Undirected Shortest Paths](preprints/undirected-shortest-paths/) | [v1](preprints/undirected-shortest-paths/v1/paper.pdf) | — |
 | [Faster deterministic min-plus matrix multiplication](preprints/min-plus-matrix-multiplication/) | [v1](preprints/min-plus-matrix-multiplication/v1/paper.pdf) | [Reproduce](verification/min-plus-matrix-multiplication/) |
 | [Deterministic almost-linear time for general matching and network flow](preprints/matching-and-flow/) | [v1](preprints/matching-and-flow/v1/paper.pdf) | — |

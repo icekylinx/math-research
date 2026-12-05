@@ -1,11 +1,10 @@
 # Subset Sum drafts
 
-These drafts address exact Subset Sum for arbitrary signed binary inputs. The two decision algorithms also recover the selected input indices.
+These drafts address exact Subset Sum for arbitrary signed binary inputs. The deterministic decision algorithm also recovers the selected input indices.
 
 | Draft | Bound | Materials |
 | --- | --- | --- |
 | [Deterministic running time](problems/subset-sum-fast-deterministic/) | $C+\mathrm{poly}(n,L)2^{0.495748n}$ time with a fixed startup cost $C$ | [Proof](problems/subset-sum-fast-deterministic/proof.md) · [Draft PDF](problems/subset-sum-fast-deterministic/paper.pdf) · [Verification](problems/subset-sum-fast-deterministic/verify/) |
-| [Deterministic writable space](problems/subset-sum-low-space-deterministic/) | $\mathrm{poly}(n,L)2^{0.18261635770550353n}$ writable space at $\mathrm{poly}(n,L)2^{n/2}$ time | [Proof](problems/subset-sum-low-space-deterministic/proof.md) · [Short-range companion](problems/subset-sum-low-space-deterministic/range-branch.md) · [Verification](problems/subset-sum-low-space-deterministic/verify/) |
 | [Randomized exact counting](problems/subset-sum-exact-counting/) | $\mathrm{poly}(n,L)2^{0.48986n}$ time with success probability at least $2/3$ | [Proof](problems/subset-sum-exact-counting/proof.md) · [Parameter certificate](problems/subset-sum-exact-counting/parameter-certificate.md) · [Verification](problems/subset-sum-exact-counting/verify/) |
 
 Here $n$ is the number of items and $L$ is the full input length in bits. The counting draft identifies the filtering and alias results it uses in its [source map](problems/subset-sum-exact-counting/sources.md).

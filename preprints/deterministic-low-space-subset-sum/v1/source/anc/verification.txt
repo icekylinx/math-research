@@ -1,0 +1,89 @@
+Exact resource verification
+
+Time exponent: 1/2
+Writable-space exponent: 18103/100000
+Policy intervals: 61
+Terminal boxes: 4827
+Maximum subdivision depth: 18
+
+Regime                       Policy intervals   Terminal boxes   Depth
+biased augmented                             1                6       3
+biased high reserve                          4               21       6
+biased plain                                 1               13       4
+mixed                                       46             4778      18
+owner                                        9                9       0
+
+Every policy interval for the linear preparation rate was replayed using
+exact integer and GMP rational arithmetic. The distributed checker reproduces the comparisons with
+standard-library fractions. The standard-library runs also verified
+the structural guards and every nonmixed interval.
+
+The inverse-entropy bound uses 291 lower entropy nodes and rational
+chords. Independent high-precision checks exercised the logarithm and
+inverse enclosures. All algorithm component checks passed.
+
+python3 anc/verify.py --workers 4
+python3 anc/check_components.py
+
+Policy interval details
+row 0 owner: 1 intervals at depth 0
+row 1 owner: 1 intervals at depth 0
+row 2 owner: 1 intervals at depth 0
+row 3 owner: 1 intervals at depth 0
+row 4 owner: 1 intervals at depth 0
+row 5 owner: 1 intervals at depth 0
+row 6 owner: 1 intervals at depth 0
+row 7 owner: 1 intervals at depth 0
+row 8 owner: 1 intervals at depth 0
+row 9 mixed: 36 intervals at depth 10
+row 10 mixed: 35 intervals at depth 10
+row 11 mixed: 32 intervals at depth 10
+row 12 mixed: 35 intervals at depth 10
+row 13 mixed: 40 intervals at depth 9
+row 14 mixed: 75 intervals at depth 11
+row 15 mixed: 94 intervals at depth 12
+row 16 mixed: 67 intervals at depth 11
+row 17 mixed: 70 intervals at depth 11
+row 18 mixed: 84 intervals at depth 12
+row 19 mixed: 84 intervals at depth 12
+row 20 mixed: 85 intervals at depth 12
+row 21 mixed: 88 intervals at depth 12
+row 22 mixed: 98 intervals at depth 12
+row 23 mixed: 95 intervals at depth 12
+row 24 mixed: 95 intervals at depth 13
+row 25 mixed: 75 intervals at depth 12
+row 26 mixed: 118 intervals at depth 15
+row 27 mixed: 38 intervals at depth 13
+row 28 mixed: 62 intervals at depth 17
+row 29 mixed: 58 intervals at depth 14
+row 30 mixed: 57 intervals at depth 14
+row 31 mixed: 64 intervals at depth 15
+row 32 mixed: 60 intervals at depth 13
+row 33 mixed: 60 intervals at depth 13
+row 34 mixed: 54 intervals at depth 12
+row 35 mixed: 82 intervals at depth 15
+row 36 mixed: 72 intervals at depth 12
+row 37 mixed: 83 intervals at depth 13
+row 38 mixed: 94 intervals at depth 14
+row 39 mixed: 103 intervals at depth 14
+row 40 mixed: 141 intervals at depth 16
+row 41 mixed: 126 intervals at depth 14
+row 42 mixed: 126 intervals at depth 14
+row 43 mixed: 132 intervals at depth 14
+row 44 mixed: 177 intervals at depth 15
+row 45 mixed: 218 intervals at depth 16
+row 46 mixed: 271 intervals at depth 16
+row 47 mixed: 381 intervals at depth 18
+row 48 mixed: 120 intervals at depth 14
+row 49 mixed: 126 intervals at depth 14
+row 50 mixed: 126 intervals at depth 14
+row 51 mixed: 127 intervals at depth 14
+row 52 mixed: 130 intervals at depth 14
+row 53 mixed: 171 intervals at depth 15
+row 54 mixed: 213 intervals at depth 16
+row 55 biased high reserve: 7 intervals at depth 6
+row 56 biased high reserve: 7 intervals at depth 6
+row 57 biased high reserve: 5 intervals at depth 4
+row 58 biased high reserve: 2 intervals at depth 1
+row 59 biased augmented: 6 intervals at depth 3
+row 60 biased plain: 13 intervals at depth 4

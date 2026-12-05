@@ -30,6 +30,15 @@ d8eca2c080c0e675877a08fb4ad4de542f018ccf9ec40853d60c9c10b83aa56a  chen-grh/v1/so
 b73999c0dd6ee595c81a557fcd9d1481da9eeaca49883699adb07c2b708a6123  chen-grh/v1/source/anc/verification-output.log
 87d969c5d63fc1ef2fa5d0469b97bf454194de579ac424e7e2eae14fa2282b0c  chen-grh/v1/source/anc/verify.py
 6fb3f19059e36b7ab5974a6f9e6aa8ec0f3a69fe5b0c343f4a76d71245bac2c9  chen-grh/v1/source/main.tex
+3efd064a6134a0c4ad456b20d6c4d33d068bae7e9d6156dc17ec1b62aedeb485  deterministic-low-space-subset-sum/v1/paper.pdf
+fadb53c0af90a5e85005b6ef28bc34151dfcd530f3276756f7a9cf27a348c2bc  deterministic-low-space-subset-sum/v1/source/anc/certify_space.py
+23c42787ab06ca49469e76518d6f5f9441abc70cfd11df92f32977ec537bb19d  deterministic-low-space-subset-sum/v1/source/anc/check_components.py
+f7352309e3230cc368174522b0ab2e9088d54e502a3f3f7b137dc13abf766618  deterministic-low-space-subset-sum/v1/source/anc/extract_block.py
+6565a381a4e4497cf475ee79687a144762f729056d86cc37cc7bfad4168a4e46  deterministic-low-space-subset-sum/v1/source/anc/rank_selector.py
+4ef7471230ca0c02a25219214cd36b08c3992de7c9eaa343e31f81f844f18cdb  deterministic-low-space-subset-sum/v1/source/anc/top_policy.tsv
+66844c79b334aa2032c6e4f972de8b9b935bd069d449092161557a2d6fbad596  deterministic-low-space-subset-sum/v1/source/anc/verification.txt
+74b06e37fbd3538f4b1b249c31496f2efe545c51abda519b07cbf7ce738d45fc  deterministic-low-space-subset-sum/v1/source/anc/verify.py
+9c5dbb02c34c5e250baf1b35ff86b9d0e2aa29e02ba0c57acd26773e0dcbb6e8  deterministic-low-space-subset-sum/v1/source/main.tex
 b3eaf9bde47e0a15a455025162ca2458d9d81a7e7a9ec87883fc3654748fb0f5  five-row-permanent-border-rank/v1/paper.pdf
 918c0da5d7541a5d3ebcdc7b41744f5d17e94cb4d51a890da9416fa4727fbe6a  five-row-permanent-border-rank/v1/source/anc/A_01.log
 1f37f4997c773b7a374eb3150167714b08860972031e9706fdf49e7fdbd32c34  five-row-permanent-border-rank/v1/source/anc/A_02.log
