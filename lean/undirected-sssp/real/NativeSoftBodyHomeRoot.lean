@@ -1,5 +1,5 @@
 import NativeSoftBodyHomeDriver
-import NativeSoftBodyMeasuredWarm
+import NativeSoftBodyMeasuredRun
 
 /-! Execute the full capped kernel with original-home routing. Both the
 per-body donor pools and the current-root guard refer to the same physical
@@ -119,5 +119,26 @@ theorem actual (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (carr
     (show NativeSoftBodyHomePool.Good addr owner home degree roster loc.ports.root s.store.machine.body initial ∧
        NativeSoftBodyWarmProgram.Good warm ∧ NativeSoftBodyWarmProgram.Logged warm from
        ⟨⟨seed,past,quiet⟩,⟨le_rfl,le_rfl⟩,⟨[],.init⟩⟩) trivial
+
+include ordered widths empty assigned narrow mono rooted subset date compiled in
+theorem counted (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (carry : Carry n b)
+    (ok : Valid addr owner home degree s.store.machine.body carry)
+    (past : NativeSoftBodyHomeCoverage.Past addr owner home roster loc.ports.root carry)
+    (quiet : NativeSoftBodyParkedGuard.Parked carry) :
+    let out := run addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono rooted w
+      src ordinal ranked view inverse compare plans roster subset cur date tab compiled packets program verified lo hi s carry
+    out.2.2=NativeObservedRecursiveProbes.failed slots program.leaders loc family program.depth program.program
+      ⟨none,.root lo hi⟩ (NativeSoftBodyFusedTraversal.origin view (NativeClockBlueprint.size full)).pos.native
+      (fresh program.depth program.program lo) s := by
+  let page := NativeSoftBodyGrowingDirectory.prepare plans loc body slots
+  let initial : NativeSoftBodyHomePool.State n (width plans) := ⟨NativeSoftBodyGrowingBodies.start loc plans page carry,0,0⟩
+  let warm := NativeSoftBodyWarmProgram.blank (NativeClockBlueprint.size full)
+  have seed := NativeSoftBodyGrowingBodies.started addr owner home degree loc plans page s.store.machine.body carry ok
+  have ready : NativeSoftBodyHomePool.Good addr owner home degree roster loc.ports.root s.store.machine.body initial ∧
+      NativeSoftBodyWarmProgram.Good warm ∧ NativeSoftBodyWarmProgram.Logged warm :=
+    ⟨⟨seed,past,quiet⟩,⟨le_rfl,le_rfl⟩,⟨[],.init⟩⟩
+  unfold run action
+  exact (NativeSoftBodyMeasuredRun.counted (ctx:=ctx) slots program.leaders loc family view (NativeClockBlueprint.size full)
+    packets _ program.depth program.program _ _ verified _ _ s ⟨initial,warm⟩ 0 ready trivial).trans (Nat.zero_add _)
 
 end UndirectedSSSP.NativeSoftBodyHomeRoot

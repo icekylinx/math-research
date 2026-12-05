@@ -1,3 +1,4 @@
+import NativePreparedQuotedProbeJournal
 import NativeSoftBodyHomeArchive
 import NativeSoftBodyHomeTemplates
 import NativeSoftBodyHomeOrdered
@@ -47,6 +48,8 @@ local notation "agrees" => fun (s : Saved) book => NativeSoftBodyHomeArchive.Rea
 local notation "spec_" => NativeSoftBodyGrowingAgenda.spec q p D cfg routing
 local notation "seedTable" => NativeSoftBodyHomeDirectory.table (addr) (roots).get D.count (R).tickets
 
+local notation "receipt" => fun (e : E) => (e.job.root.val,NativePreparedQuotedProbeJournal.count q p D cfg routing e)
+
 private theorem root_eq (j : J) (listed : j∈(L).jobs) : j.original.location.ports.root=j.root.val := by
   obtain ⟨i,_,found⟩ := List.mem_filterMap.mp listed
   obtain ⟨sites,read,rfl⟩ := (NativeFiberJobs.shape ..).mp found
@@ -56,7 +59,7 @@ def openRoot (compare : DecidableLE ℝ) (dir : NativeSoftBodyPositions.Director
     (ranks : Vector (Nat×Nat) (extent)) (numbered : ranks=NativeSoftBodyGrowingPrepared.positions q p D cfg)
     (seeds : Vector (List (NativeSoftBodyHomeCalendar.Event (extent))) D.count) (dated : seeds=(seedTable))
     (mask_ : Vector Bool (extent)) :
-    NativeSoftBodyHomeOrdered.Open (spec_) (L).seeds (agrees) (roots) (fun s : Saved => s.last) := by
+    NativeSoftBodyHomeOrdered.Open (spec_) (L).seeds (agrees) (roots) (fun s : Saved => s.last) (fun s : Saved => s.failedByRoot) (receipt) := by
   intro pr book idx saved valid storage forward enabled good
   let j := pr.job
   let awake := NativeSoftBodyHomeArchive.wake (own) j.root saved
@@ -148,15 +151,30 @@ def openRoot (compare : DecidableLE ℝ) (dir : NativeSoftBodyPositions.Director
     rw [price,show program=NativePreparedQuotedService.compile q p D cfg quotes j pr.listed from pr.checked]
     rfl
   let e : E := ⟨j,pr.listed,book,state,actual,j.named ▸ enabled,good.1,good.2⟩
+  have measured := NativeSoftBodyHomeRoot.counted (addr) (own) (roots).get (degree) slots loc family which orders ordered
+    (fun _ _ => rfl) page fresh assigned narrow mono rooted writer pr.machine.source ordinal rank view inverse compare plans (R).tickets
+    subset j.root exactRoot tab built pr.machine.table program pr.machine.consistent win.1 ⟨win.2,true⟩ initial awake.replay.retained.raw
+    opened.raw (show NativeSoftBodyHomeCoverage.Past (addr) (own) (roots).get (R).tickets loc.ports.root awake.replay.retained.raw from
+      exactRoot ▸ opened.past) opened.parked
+  have nativeCount : out.2.2=NativePreparedQuotedProbeJournal.count q p D cfg routing e := by
+    calc
+      out.2.2 = _ := measured
+      _ = NativePreparedQuotedProbeJournal.count q p D cfg routing e := by
+        dsimp only [initial,win]
+        rw [price,show program=NativePreparedQuotedService.compile q p D cfg quotes j pr.listed from pr.checked]
+        rfl
   have next : (agrees) last e.after := by
     change NativeSoftBodyHomeArchive.Ready (addr) (own) (roots).get (degree) (R).tickets out.1.1.store.machine.body last
     rw [step]
     exact final_
-  exact ⟨⟨e,last,rfl,rfl,e.segment.1,next,e.records.1.sound,e.effects.reads.1⟩,rfl⟩
+  exact ⟨⟨e,last,rfl,rfl,e.segment.1,next,e.records.1.sound,e.effects.reads.1⟩,rfl,?_⟩
+  change (j.root.val,out.2.2)::saved.failedByRoot=(j.root.val,NativePreparedQuotedProbeJournal.count q p D cfg routing e)::saved.failedByRoot
+  rw [nativeCount]
 
-def run (compare : DecidableLE ℝ) :
-    NativeSoftBodyRetainedAgenda.Outcome (spec_) (L).seeds (agrees) (L).jobs
-      (GraphForest.initial (A:=H) (L).source) := by
+def recordedRun (compare : DecidableLE ℝ) :
+    {out : NativeSoftBodyRetainedAgenda.Outcome (spec_) (L).seeds (agrees) (L).jobs
+      (GraphForest.initial (A:=H) (L).source) //
+      out.carry.failedByRoot=(out.opened.map (receipt)).reverse} := by
   let book := GraphForest.initial (A:=H) (L).source
   let index := NativeArchiveIndex.empty D.count (extent)
   let directory := NativeSoftBodyPositions.prepare (addr) (bodies)
@@ -174,7 +192,8 @@ def run (compare : DecidableLE ℝ) :
       intro a b earlier
       simpa only [a.named,b.named] using earlier
     exact List.pairwise_map.mp all
-  let out := NativeSoftBodyHomeOrdered.run (spec_) (L).seeds (agrees) (roots) (fun s : Saved => s.last) compare
+  let out := NativeSoftBodyHomeOrdered.run (spec_) (L).seeds (agrees) (roots) (fun s : Saved => s.last)
+    (fun s : Saved => s.failedByRoot) (receipt) compare
     (openRoot q p D cfg routing compare directory ranks rfl seeds rfl mask_) jobs sorted book index store
     ⟨NativeArchiveIndex.empty_agrees _,fun _ h => by cases h⟩
     (NativeSoftBodyHomeArchive.start (addr) (own) (roots).get (degree) (R).tickets D.count book raw
@@ -182,7 +201,26 @@ def run (compare : DecidableLE ℝ) :
     (fun _ h => by cases h)
     ⟨PhysicalBusiness.initial_sound _ _ _ (L).source rfl,(fun _ h => by cases h),(fun _ h => by cases h),(fun _ h => by cases h)⟩
     (fun _ _ => Nat.zero_le _)
-  exact (NativeSoftBodyGrowingPrepared.listed_jobs q p D cfg routing) ▸ out
+  rw [←NativeSoftBodyGrowingPrepared.listed_jobs q p D cfg routing]
+  exact ⟨out.1,by simpa only [show store.failedByRoot=[] from rfl,List.append_nil] using out.2⟩
+
+def run (compare : DecidableLE ℝ) :
+    NativeSoftBodyRetainedAgenda.Outcome (spec_) (L).seeds (agrees) (L).jobs
+      (GraphForest.initial (A:=H) (L).source) :=
+  (recordedRun q p D cfg routing compare).1
+
+theorem matched_probes (compare : DecidableLE ℝ) :
+    let out := run q p D cfg routing compare
+    out.carry.failedByRoot=(out.opened.map (receipt)).reverse :=
+  (recordedRun q p D cfg routing compare).2
+
+theorem actual_probes (compare : DecidableLE ℝ) :
+    let out := run q p D cfg routing compare
+    out.carry.failed=(out.opened.map (NativePreparedQuotedProbeJournal.count q p D cfg routing)).sum := by
+  let out := run q p D cfg routing compare
+  have total := out.valid.probes.symm
+  rw [show out.carry.failedByRoot=(out.opened.map (receipt)).reverse from matched_probes q p D cfg routing compare] at total
+  simpa only [List.map_reverse,List.map_map,List.sum_reverse,Function.comp_def] using total
 
 theorem projected (compare : DecidableLE ℝ) :
     let out := run q p D cfg routing compare
