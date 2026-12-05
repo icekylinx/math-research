@@ -81,23 +81,48 @@ def fromArrays (i : K) (root : Fin D.count) (coord : Nat×Nat) (idx : Index) (ra
       (congrArg (fun j => rank.lpack (D.trees j)) home))⟩,home,exactRank⟩
   else none
 
-def pages : Vector Page D.count :=
-  let pointers := (book).coordinates
-  let indices := (book).roots
-  let ranks := NativeAssignedRegularForest.indices D
-  let source := roster D missing
+def cachedRoster (physical : NativeAssignedRegistrationBook.Book n (slots D.count D.names) D.count) : List K :=
+  let decode := NativeAssignedRegularForest.decode D missing
+  let original := (List.finRange (8*n*slots D.count D.names)).filter fun i =>
+    physical.live (decode i) && decide (key D.names (decode i)=i)
+  let copies := fun i : K => D.sourceCopies (decode i).role (decode i).slot.val
+  NativeCertificateCopies.roster copies original D.preorder
+
+theorem cachedRoster_eq :
+    cachedRoster D missing (NativeAssignedRegistrationBook.build D.count D.names D.fallback)=roster D missing := by
+  simp only [cachedRoster,roster,NativeAssignedRegistrationBook.live_exact]
+
+def emitPages (old : NativeAssignedRegularRows.Directory loc D.count) (ranks : Vector (Array Nat) D.count)
+    (assignments : NativeAssignedRegularScan.State (8*n*slots D.count D.names)) (source : List K)
+    (dirEq : old=book) (rankEq : ranks=NativeAssignedRegularForest.indices D) (scanEq : assignments=scan) :
+    Vector Page D.count :=
+  let pointers := old.coordinates
   let groups := BusinessIndex.bucketed (fun i : K => NativeLaneForest.rootKey D.count (pointers.get i).1) source
-  let assignments := scan
+  have valid : NativeAssignedRegularScan.Valid loc price assignments.words := by rw [scanEq];exact law
   Vector.ofFn fun root =>
-    let idx := indices.get root
-    let old := ranks.get root
+    let idx := old.roots.get root
+    let previous := ranks.get root
     let entries := (groups.get root).filterMap fun i =>
-      fromArrays D missing i root (pointers.get i) idx old rfl rfl rfl
-    let rows := entries.map (row loc price dir assignments law nn idx ((book).roots_exact root))
+      fromArrays D missing i root (pointers.get i) idx previous
+        (congrArg (fun previous => previous.coordinates.get i) dirEq)
+        (congrArg (fun previous => previous.roots.get root) dirEq)
+        (congrArg (fun tables => tables.get root) rankEq)
+    let rows := entries.map (row loc price dir assignments valid nn idx (old.roots_exact root))
     page (NativeAssignedRegularDirectory.build (D.trees root.val) rows)
 
-theorem page_at (root : Fin D.count) : (pages D missing g ε factor inside ep large).get root=page (make root) :=
-  Vector.getElem_ofFn _
+def pages : Vector Page D.count :=
+  let physical := NativeAssignedRegistrationBook.build D.count D.names D.fallback
+  let old := NativeAssignedRegularRegistration.directoryAt D.names D.fallback missing physical rfl
+  let ranks := NativeAssignedRegularForest.indices D
+  let issued := NativeAssignedRegularHooks.requestsAt D.names D.fallback missing g ε factor inside ep large physical rfl
+  let assignments := NativeAssignedRegularScan.run loc price issued
+  let source := cachedRoster D missing physical
+  emitPages D missing g ε factor inside ep large old ranks assignments source rfl rfl rfl
+
+theorem page_at (root : Fin D.count) : (pages D missing g ε factor inside ep large).get root=page (make root) := by
+  unfold pages
+  rw [cachedRoster_eq]
+  exact Vector.getElem_ofFn _
 
 def lookup {d c : Nat} (roots : Vector Page c) (indices : Vector Index c) (ranks : Vector (Array Nat) c)
     (coordinates : Vector (Nat×Nat) d) (directions : Fin d→NativeRegularExtremes.Side)
@@ -118,12 +143,17 @@ structure Bank (c d : Nat) where
   roots : Vector Page c
   addresses : Vector (Nat×Nat) d
 
+/-- The emitted pages and final coordinate lookup share the numerical
+indices, live buckets, copied coordinates, source ranks, and winning scan. -/
 def compile : Bank D.count (8*n*slots D.count D.names) :=
-  let roots := pages D missing g ε factor inside ep large
-  let old := book
+  let physical := NativeAssignedRegistrationBook.build D.count D.names D.fallback
+  let old := NativeAssignedRegularRegistration.directoryAt D.names D.fallback missing physical rfl
   let ranks := NativeAssignedRegularForest.indices D
-  let words := (scan).words
-  ⟨roots,Vector.ofFn (lookup roots old.roots ranks old.coordinates dir words)⟩
+  let issued := NativeAssignedRegularHooks.requestsAt D.names D.fallback missing g ε factor inside ep large physical rfl
+  let assignments := NativeAssignedRegularScan.run loc price issued
+  let source := cachedRoster D missing physical
+  let roots := emitPages D missing g ε factor inside ep large old ranks assignments source rfl rfl rfl
+  ⟨roots,Vector.ofFn (lookup roots old.roots ranks old.coordinates dir assignments.words)⟩
 
 theorem cached (i : K) : ((compile D missing g ε factor inside ep large).addresses.get i)=
     coordinate D missing g ε factor inside ep large i := Vector.getElem_ofFn _

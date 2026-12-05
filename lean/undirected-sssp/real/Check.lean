@@ -1,3 +1,28 @@
+import NativeLargeZeroGate
+import NativeOrdinaryGroupCalls
+import NativeOrdinaryGroupLifetime
+import NativeOrdinaryGroupLiveBill
+import NativeOrdinaryGroupMeter
+import NativeOrdinaryGroupTrace
+import NativeOrdinaryLifetimeLedger
+import NativeOrdinaryOriginalOutput
+import NativeOrdinaryVisitCharges
+import NativeOrdinaryVisitTranscripts
+import NativeSoftBodyGrowingDelivery
+import NativeSoftBodyGrowingDonor
+import NativeSoftBodyGrowingLifecycle
+import NativeSoftBodyGrowingTransaction
+import NativeSoftBodyHandleRanks
+import NativeSoftBodyInterleavedOwners
+import NativeSoftBodyOwnerMasterBound
+import NativeSoftBodyPhysicalMasterSize
+import NativeSoftBodySurvivorErase
+import NativeAssignedDyadicMass
+import NativeAssignedFirstDirectoryCost
+import NativeAssignedFirstScanBudget
+import NativeAssignedRegistrationBook
+import NativeAssignedMountedObservations
+import NativeAssignedMountedLowClocks
 import NativePreparedQuotedTiming
 import NativePreparedQuotedOrder
 import NativePreparedQuotedPurchase
@@ -8865,3 +8890,84 @@ import Discovery
 #print axioms UndirectedSSSP.NativePreparedQuotedStrictReads.read
 #check UndirectedSSSP.NativePreparedQuotedSourceObservation.source
 #print axioms UndirectedSSSP.NativePreparedQuotedSourceObservation.source
+
+#check UndirectedSSSP.NativeLargeZeroGate.size
+#print axioms UndirectedSSSP.NativeLargeZeroGate.size
+#check UndirectedSSSP.NativeLargeZeroGate.rows
+#print axioms UndirectedSSSP.NativeLargeZeroGate.rows
+#check UndirectedSSSP.NativeOrdinaryGroupLifetime.cold
+#print axioms UndirectedSSSP.NativeOrdinaryGroupLifetime.cold
+#check UndirectedSSSP.NativeOrdinaryGroupCalls.charged
+#print axioms UndirectedSSSP.NativeOrdinaryGroupCalls.charged
+#check UndirectedSSSP.NativeOrdinaryGroupCalls.replay
+#print axioms UndirectedSSSP.NativeOrdinaryGroupCalls.replay
+#check UndirectedSSSP.NativeOrdinaryGroupCalls.lifetime
+#print axioms UndirectedSSSP.NativeOrdinaryGroupCalls.lifetime
+#check UndirectedSSSP.NativeOrdinaryGroupMeter.charged
+#print axioms UndirectedSSSP.NativeOrdinaryGroupMeter.charged
+#check UndirectedSSSP.NativeOrdinaryLifetimeLedger.charged
+#print axioms UndirectedSSSP.NativeOrdinaryLifetimeLedger.charged
+#check UndirectedSSSP.NativeOrdinaryVisitTranscripts.projected
+#print axioms UndirectedSSSP.NativeOrdinaryVisitTranscripts.projected
+#check UndirectedSSSP.NativeOrdinaryVisitCharges.weighted
+#print axioms UndirectedSSSP.NativeOrdinaryVisitCharges.weighted
+#check UndirectedSSSP.NativeOrdinaryOriginalOutput.read
+#print axioms UndirectedSSSP.NativeOrdinaryOriginalOutput.read
+#check UndirectedSSSP.NativeOrdinaryOriginalOutput.reached
+#print axioms UndirectedSSSP.NativeOrdinaryOriginalOutput.reached
+#check UndirectedSSSP.NativeOrdinaryOriginalOutput.zero_radius
+#print axioms UndirectedSSSP.NativeOrdinaryOriginalOutput.zero_radius
+#check UndirectedSSSP.NativeOrdinaryOriginalOutput.recovery_work
+#print axioms UndirectedSSSP.NativeOrdinaryOriginalOutput.recovery_work
+#check UndirectedSSSP.NativeSoftBodyPhysicalMasterSize.counted
+#print axioms UndirectedSSSP.NativeSoftBodyPhysicalMasterSize.counted
+#check UndirectedSSSP.NativeSoftBodyHandleRanks.physical
+#print axioms UndirectedSSSP.NativeSoftBodyHandleRanks.physical
+#check UndirectedSSSP.NativeSoftBodyHandleRanks.padded
+#print axioms UndirectedSSSP.NativeSoftBodyHandleRanks.padded
+#check UndirectedSSSP.NativeSoftBodyOwnerMasterBound.uniform
+#print axioms UndirectedSSSP.NativeSoftBodyOwnerMasterBound.uniform
+#check UndirectedSSSP.NativeSoftBodyOwnerMasterBound.restoration
+#print axioms UndirectedSSSP.NativeSoftBodyOwnerMasterBound.restoration
+#check UndirectedSSSP.NativeSoftBodySurvivorErase.paid
+#print axioms UndirectedSSSP.NativeSoftBodySurvivorErase.paid
+#check UndirectedSSSP.NativeSoftBodyGrowingDonor.arrived
+#print axioms UndirectedSSSP.NativeSoftBodyGrowingDonor.arrived
+#check UndirectedSSSP.NativeSoftBodyGrowingDonor.lowered
+#print axioms UndirectedSSSP.NativeSoftBodyGrowingDonor.lowered
+#check UndirectedSSSP.NativeSoftBodyGrowingLifecycle.closed
+#print axioms UndirectedSSSP.NativeSoftBodyGrowingLifecycle.closed
+#check UndirectedSSSP.NativeSoftBodyInterleavedOwners.moved
+#print axioms UndirectedSSSP.NativeSoftBodyInterleavedOwners.moved
+#check UndirectedSSSP.NativeSoftBodyInterleavedOwners.population
+#print axioms UndirectedSSSP.NativeSoftBodyInterleavedOwners.population
+#check UndirectedSSSP.NativeSoftBodyGrowingDelivery.received
+#print axioms UndirectedSSSP.NativeSoftBodyGrowingDelivery.received
+#check UndirectedSSSP.NativeSoftBodyGrowingTransaction.checked
+#print axioms UndirectedSSSP.NativeSoftBodyGrowingTransaction.checked
+#check UndirectedSSSP.NativeAssignedDyadicMass.safe
+#print axioms UndirectedSSSP.NativeAssignedDyadicMass.safe
+#check UndirectedSSSP.NativeAssignedDyadicMass.slice
+#print axioms UndirectedSSSP.NativeAssignedDyadicMass.slice
+#check UndirectedSSSP.NativeAssignedDyadicMass.root
+#print axioms UndirectedSSSP.NativeAssignedDyadicMass.root
+#check UndirectedSSSP.NativeAssignedRegistrationBook.live_exact
+#print axioms UndirectedSSSP.NativeAssignedRegistrationBook.live_exact
+#check UndirectedSSSP.NativeAssignedRegistrationBook.fee_legacy
+#print axioms UndirectedSSSP.NativeAssignedRegistrationBook.fee_legacy
+#check UndirectedSSSP.NativeAssignedRegistrationBook.permits_legacy
+#print axioms UndirectedSSSP.NativeAssignedRegistrationBook.permits_legacy
+#check UndirectedSSSP.NativeAssignedFirstScanBudget.actual
+#print axioms UndirectedSSSP.NativeAssignedFirstScanBudget.actual
+#check UndirectedSSSP.NativeAssignedFirstScanBudget.input
+#print axioms UndirectedSSSP.NativeAssignedFirstScanBudget.input
+#check UndirectedSSSP.NativeAssignedFirstDirectoryCost.actual
+#print axioms UndirectedSSSP.NativeAssignedFirstDirectoryCost.actual
+#check UndirectedSSSP.NativeAssignedFirstDirectoryCost.input
+#print axioms UndirectedSSSP.NativeAssignedFirstDirectoryCost.input
+#check UndirectedSSSP.NativeAssignedMountedObservations.common
+#print axioms UndirectedSSSP.NativeAssignedMountedObservations.common
+#check UndirectedSSSP.NativeAssignedMountedObservations.chosen_source
+#print axioms UndirectedSSSP.NativeAssignedMountedObservations.chosen_source
+#check UndirectedSSSP.NativeAssignedMountedLowClocks.low
+#print axioms UndirectedSSSP.NativeAssignedMountedLowClocks.low

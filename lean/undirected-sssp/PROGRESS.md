@@ -87,3 +87,34 @@ The mounted service's source argument names and archive-work projection
 have been repaired. The next integration step is to discharge the chosen
 mounted handles and their low/high propagation obligations. Section 8
 remains open until that execution has a final exact-output theorem.
+
+## Restored lifetime, donor, and directory candidates
+
+The recovery branches now supply ten ordinary-service modules, nine donor
+modules, and four placement modules to the registered build. Three
+foundation jobs independently check these dependency closures, including
+their public definitions and all transitive axioms.
+
+The ordinary group transcript records actual continuation calls, including
+the retiring call, and replays the associated work. The original-output
+adapter retains attained labels and tree-recovery work; its exact-label
+completion is deliberately kept outside the registered build until the
+missing due-answer closure has been recovered and checked.
+
+The growing donor interface shares current ownership and position tables
+at delivery time. Its open, late-arrival, close, and retained transaction
+statements account for the same physical operation. This candidate still
+needs compilation, integration into the main scheduler, and removal or
+payment of the old guard revisits.
+
+The placement registration uses a shared coordinate and permission book.
+The first scan and directory candidates measure the actual enumerated
+occurrences and setup work. The restored dyadic-mass lemma is a component
+of the remaining whole-input charge; it does not close that charge alone.
+
+The assigned/promoted source and low-clock modules now consume the
+configured agenda. Their source-compatible handle choice is derived from
+the mounted records, and the low wake uses the actual registered batch
+and its accepted clock test. The high/passive propagation and final
+exact-output theorem remain outstanding. All reconstructed sources above
+require successful fresh CI before they are counted as verified.

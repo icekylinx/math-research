@@ -84,11 +84,32 @@ private theorem pointers_at (a : Copy n (slots count A)) :
       NativeClockQueries.encode (location count A fallback a) :=
   NativeClockOffsets.pointers_read count (marks A) fallback _ (NativeOldFibers.capacity_bound count (marks A)) _ _
 
+/-- Both permission endpoints are read from the numerical book captured
+outside the candidate loop. Its proof-side identity supplies the old
+source-location obligation in the emitted row. -/
+def cached (ep : 0≤ε) (B : NativeAssignedRegistrationBook.Book n (slots count A) count)
+    (ready : B=NativeAssignedRegistrationBook.build count A fallback) (row : Entry (count:=count) A g) :
+    Option (Input (count:=count) (whereAt A fallback missing)
+      (allowance A missing (NativeRoles.table g) ε) (direction A missing)) :=
+  let wake := row.1.1.val
+  let x : Copy n (slots count A) := ⟨⟨wake.host,.hard⟩,row.1.2⟩
+  let y : Copy n (slots count A) := ⟨⟨wake.guest,.late⟩,row.2⟩
+  if ax : B.live x=true then
+    if B.live y=true then
+      if paid : B.fee (NativeDelays.hook ε (NativeRoles.table g) wake).barrier (B.point x) (B.point y)=true then
+        some (make A fallback missing g ε ep wake row.1.1.property row.1.2 row.2
+          (by simpa only [ready,NativeAssignedRegistrationBook.live_exact] using ax) (by
+            have active : live count A x=true := by simpa only [ready,NativeAssignedRegistrationBook.live_exact] using ax
+            simpa only [ready,NativeAssignedRegistrationBook.point_exact,
+              NativeAssignedRegistrationBook.fee_exact count A fallback _ _ _ (NativeMarkedFiberJobs.actual_mark A count fallback x active).1] using paid))
+      else none
+    else none
+  else none
+
 def inputs (ep : 0≤ε) : List (Input (count:=count) (whereAt A fallback missing)
     (allowance A missing (NativeRoles.table g) ε) (direction A missing)) :=
-  let bank := NativeClockQueries.makeBank (fun i : Fin count => trees i.val)
-  let pointers := NativeClockOffsets.pointers count (marks A) fallback (slots count A)
-  (candidates A g).filterMap fun row => select A fallback missing g ε ep bank pointers row (pointers_at A fallback) rfl
+  let B := NativeAssignedRegistrationBook.build count A fallback
+  (candidates A g).filterMap (cached A fallback missing g ε ep B rfl)
 
 theorem accepted (ep : 0≤ε) (wake : NativeRoles.Wake n) (generated : wake∈NativeRoles.wakes (NativeRoles.table g))
     (i j : Fin (slots count A)) (onX : live count A ⟨⟨wake.host,.hard⟩,i⟩=true)
@@ -102,11 +123,15 @@ theorem accepted (ep : 0≤ε) (wake : NativeRoles.Wake n) (generated : wake∈N
   apply List.mem_filterMap.mpr
   refine ⟨row,?_,?_⟩
   · exact List.mem_product.mpr ⟨List.mem_product.mpr ⟨List.mem_attach ..,List.mem_finRange _⟩,List.mem_finRange _⟩
-  · have paid := (NativeClockQueries.forestFee_exact count (NativeDelays.hook ε (NativeRoles.table g) wake).barrier
-        (location count A fallback x) (location count A fallback y) (NativeMarkedFiberJobs.actual_mark A count fallback x onX).1).trans old
-    rw [←pointers_at A fallback x,←pointers_at A fallback y] at paid
-    simp only [select,row,dite_eq_left onX,dite_eq_left onY]
-    exact dite_eq_left paid
+  · let B := NativeAssignedRegistrationBook.build count A fallback
+    have ax : B.live x=true := (NativeAssignedRegistrationBook.live_exact count A fallback x).trans onX
+    have ay : B.live y=true := (NativeAssignedRegistrationBook.live_exact count A fallback y).trans onY
+    have paid : B.fee (NativeDelays.hook ε (NativeRoles.table g) wake).barrier (B.point x) (B.point y)=true := by
+      dsimp only [B]
+      rw [NativeAssignedRegistrationBook.point_exact,NativeAssignedRegistrationBook.point_exact,
+        NativeAssignedRegistrationBook.fee_exact count A fallback _ _ _ (NativeMarkedFiberJobs.actual_mark A count fallback x onX).1]
+      exact old
+    simp only [cached,row,dite_eq_left ax,ite_eq_left ay,dite_eq_left paid]
 
 theorem input_count (ep : 0≤ε) :
     (inputs A fallback missing g ε ep).length≤n*(slots count A)^2 := by
@@ -124,10 +149,26 @@ theorem input_count (ep : 0≤ε) :
 def allInputs (factor : ℝ≥0) (inside : fallback.tree<count) (ep : 0≤ε) (large : 1≤factor) :=
   NativeAssignedRegularRegistration.inputs A fallback missing g ε factor inside ep large ++ inputs A fallback missing g ε ep
 
-def requests (factor : ℝ≥0) (inside : fallback.tree<count) (ep : 0≤ε) (large : 1≤factor) :=
-  let entries := directory A fallback missing
+def issuedAt (factor : ℝ≥0) (inside : fallback.tree<count) (ep : 0≤ε) (large : 1≤factor)
+    (B : NativeAssignedRegistrationBook.Book n (slots count A) count)
+    (ready : B=NativeAssignedRegistrationBook.build count A fallback) :=
+  NativeAssignedRegularRegistration.inputsAt A fallback missing g ε factor inside ep large B ready ++
+    (candidates A g).filterMap (cached A fallback missing g ε ep B ready)
+
+theorem issuedAt_eq (factor : ℝ≥0) (inside : fallback.tree<count) (ep : 0≤ε) (large : 1≤factor) :
+    issuedAt A fallback missing g ε factor inside ep large (NativeAssignedRegistrationBook.build count A fallback) rfl=
+      allInputs A fallback missing g ε factor inside ep large := rfl
+
+def requestsAt (factor : ℝ≥0) (inside : fallback.tree<count) (ep : 0≤ε) (large : 1≤factor)
+    (B : NativeAssignedRegistrationBook.Book n (slots count A) count)
+    (ready : B=NativeAssignedRegistrationBook.build count A fallback) :=
+  let entries := NativeAssignedRegularRegistration.directoryAt A fallback missing B ready
   NativeAssignedRegularRows.generated (whereAt A fallback missing) (allowance A missing (NativeRoles.table g) ε)
-    (direction A missing) entries (allInputs A fallback missing g ε factor inside ep large)
+    (direction A missing) entries (issuedAt A fallback missing g ε factor inside ep large B ready)
+
+def requests (factor : ℝ≥0) (inside : fallback.tree<count) (ep : 0≤ε) (large : 1≤factor) :=
+  let B := NativeAssignedRegistrationBook.build count A fallback
+  requestsAt A fallback missing g ε factor inside ep large B rfl
 
 def compile (factor : ℝ≥0) (inside : fallback.tree<count) (ep : 0≤ε) (large : 1≤factor) :=
   NativeAssignedRegularScan.run (whereAt A fallback missing) (allowance A missing (NativeRoles.table g) ε)
