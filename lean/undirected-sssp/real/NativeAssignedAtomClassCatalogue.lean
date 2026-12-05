@@ -29,8 +29,8 @@ def fare {t : Input n} (a : Entry t) : ℝ := weight a.node.tree/a.unit
 
 def rows : (t : Input n)→Clock→Option ℝ→List (Entry t)
   | .join l e r,.join L h R,p =>
-    (if p=some h.height then [] else [⟨.root,h.height⟩])++
-      (rows l L (some h.height)).map (Entry.before (r:=r) (e:=e))++
+    ((if p=some h.height then [] else [⟨.root,h.height⟩])++
+      (rows l L (some h.height)).map (Entry.before (r:=r) (e:=e)))++
       (rows r R (some h.height)).map (Entry.after (l:=l) (e:=e))
   | _,_,_ => []
 
