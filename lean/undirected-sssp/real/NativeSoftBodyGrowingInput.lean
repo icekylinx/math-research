@@ -25,9 +25,10 @@ def edit (s : Bank n m b) (a : NativeWarmCharges.Action m) : Bank n m b :=
 
 def park (s : Bank n m b) (i : Fin m) (x : Fin n) (v : ℝ) : Bank n m b :=
   let old : NativeDonorBank.Bank n m ℝ := ⟨s.base,s.shared.owners.position⟩
-  let next := NativeDonorBank.attach old s.shared.owners.routes i x v
+  let next := if ((s.base.get i).donor.key.get x).isNone then
+    NativeDonorBank.attach old s.shared.owners.routes i x v else old
   let owners := {s.shared.owners with position:=next.position}
-  {s with base:=next.bins,shared:={s.shared with owners:=owners},work:=s.work+1}
+  {s with base:=next.bins,shared:={s.shared with owners:=owners},work:=s.work+2}
 
 def reduce (s : Bank n m b) (i : Fin m) (x : Fin n) (v : ℝ) : Bank n m b :=
   let out := NativeSoftBodyPriorityUpdates.lower (s.base.get i) x v
@@ -92,6 +93,13 @@ theorem resting_carry (owners : Array Nat) (headers : NativeSoftBodyWarmProgram.
         simpa only [positioned,assigned,warm,ite_true,ite_false,low] using original
   · simpa only [positioned,assigned,ite_false] using original
 
+theorem conflict (owners : Array Nat) (headers : NativeSoftBodyWarmProgram.Page room)
+    (d : Directory n m) (cursor : WarmCursor.Cursor) (s : State n m b) (i : Fin m) (x : Fin n) (v k : ℝ)
+    (absent : s.bank.shared.owners.position.get x=none) (recorded : (s.bank.base.get i).donor.key.get x=some k) :
+    let out := resting owners headers d cursor s i x v false
+    out.unplaced=some (x,v) ∧ out.state.bank.base=s.bank.base ∧ out.state.bank.shared.carry=s.bank.shared.carry := by
+  simp [resting,positioned,park,recorded,absent]
+
 private theorem awake_base (owners : Array Nat) (headers : NativeSoftBodyWarmProgram.Page room) (row : GroupRow)
     (s : Bank n m b) (i : Fin m) (v : ℝ) :
     (awake owners headers row s i v).base=s.base ∧ (awake owners headers row s i v).active=s.active := by
@@ -108,7 +116,7 @@ theorem initialHeld (tree : MarkTree.Tree ℝ) (ticket : Fin n → MarkTree.Site
   intro i active mem
   simp [NativeSoftBodyGrowingAt.start,Vector.get] at mem
 
-private theorem positioned_fields (owners : Array Nat) (headers : NativeSoftBodyWarmProgram.Page room)
+theorem positioned_fields (owners : Array Nat) (headers : NativeSoftBodyWarmProgram.Page room)
     (d : Directory n m) (cursor : WarmCursor.Cursor) (s : State n m b) (bank : Bank n m b)
     (i : Fin m) (x : Fin n) (v : ℝ) :
     let out := positioned owners headers d cursor s bank i x v
@@ -120,14 +128,17 @@ private theorem positioned_fields (owners : Array Nat) (headers : NativeSoftBody
         simp only [positioned,assigned,warm,ite_true,ite_false,low] <;> exact ⟨rfl,rfl⟩
   · simp only [positioned,assigned,ite_false];exact ⟨rfl,rfl⟩
 
-private theorem park_away (s : Bank n m b) (i j : Fin m) (x : Fin n) (v : ℝ) (apart : j≠i) :
+theorem park_away (s : Bank n m b) (i j : Fin m) (x : Fin n) (v : ℝ) (apart : j≠i) :
     (park s i x v).base.get j=s.base.get j := by
   let donors : NativeDonorBank.Bank n m ℝ := ⟨s.base,s.shared.owners.position⟩
-  by_cases ok : NativeDonorBank.allowed donors s.shared.owners.routes i x=true
-  · change ((NativeDonorBank.attach donors s.shared.owners.routes i x v).bins.get j)=_
-    simpa only [NativeDonorBank.attach,ok,ite_true,read_set,ite_eq_right apart]
-  · change ((NativeDonorBank.attach donors s.shared.owners.routes i x v).bins.get j)=_
-    simp [NativeDonorBank.attach,ok,donors]
+  by_cases unused : ((s.base.get i).donor.key.get x).isNone=true
+  · by_cases ok : NativeDonorBank.allowed donors s.shared.owners.routes i x=true
+    · simp only [park,unused,ite_true,show NativeDonorBank.allowed
+        (⟨s.base,s.shared.owners.position⟩ : NativeDonorBank.Bank n m ℝ) s.shared.owners.routes i x=true from ok,
+        NativeDonorBank.attach,read_set,ite_eq_right apart]
+    · simp only [park,unused,ite_true,NativeDonorBank.attach,show ¬NativeDonorBank.allowed
+        (⟨s.base,s.shared.owners.position⟩ : NativeDonorBank.Bank n m ℝ) s.shared.owners.routes i x=true from ok,ite_false]
+  · simp [park,unused]
 
 theorem resting_held (owners : Array Nat) (headers : NativeSoftBodyWarmProgram.Page room)
     (d : Directory n m) (cursor : WarmCursor.Cursor) (s : State n m b) (held : Held s.bank)
