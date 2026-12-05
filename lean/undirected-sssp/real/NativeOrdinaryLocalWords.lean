@@ -12,9 +12,9 @@ open LocalWords (Lift Protected slice)
 open NativeLargeShellBank (Route)
 open NativeSubatomProgram (grid rows keep kept)
 variable {n m : Nat} (es : Edges n m) (conn : Connected (OriginalLocal.tagged es)) (s : Fin n) (j : Nat)
-private theorem retained {x y ids} (w : Lift es (grid es conn s j) (q es conn s j).macros.get x y ids)
+private theorem retained {x y ids} (w : Lift es (grid es conn s j) (NativeDistortedBank.input es conn s j).macros.get x y ids)
     (all : ∀i∈ids,(keep es conn s j).get i=true) : Route (rows es conn s j) x y ids := by
-  have eq : rows es conn s j=(NativeWideBlocks.bank es (grid es conn s j) (q es conn s j).macros.get).filter
+  have eq : rows es conn s j=(NativeWideBlocks.bank es (grid es conn s j) (NativeDistortedBank.input es conn s j).macros.get).filter
       (fun a => a.id.elim true (keep es conn s j).get) := by unfold rows NativeDistortedBank.rows; rw [NativeLocalStateBank.bank_exact]; rfl
   induction w with
   | nil => exact .nil

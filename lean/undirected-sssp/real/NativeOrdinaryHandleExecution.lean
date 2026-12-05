@@ -6,7 +6,6 @@ import NativeCappedArchiveInvariant
 noncomputable section
 set_option quotPrecheck false
 set_option maxHeartbeats 2200000
-set_option Elab.async false
 namespace UndirectedSSSP.NativeOrdinaryHandleExecution
 
 open scoped NNReal
@@ -55,9 +54,10 @@ theorem handleTerminal {tree : MarkTree.Tree ℝ} (t : Terminal tree) (name : Si
   cases t with
   | quiet => exact old
   | leaf b =>
-    apply handleLaw (path.embed (.vertex b)) win.2 (path.lift (fun _ => win.2.hi)) (fee s 1) (mask:=mask) bank _ old
-    intro a named
-    exact cover a ⟨.vertex b,(links (.vertex b)).symm.trans named⟩
+    have bound (a : A) (named : loc.handle (path.embed (.vertex b))=some a) : price a≤win.2.cap :=
+      cover a ⟨.vertex b,(links (.vertex b)).symm.trans named⟩
+    exact handleLaw (path.embed (.vertex b)) win.2 (path.lift (fun _ => win.2.hi))
+      (fee s 1) (mask:=mask) bank bound old
 
 def Answer (k : Nat) {t} (p : Program G pts h k t) (name : Site t → Option A) (zone : Range h) (mask : Index h → Prop)
     (out : State A T full h × Option (Saved k p)) :=

@@ -79,8 +79,11 @@ theorem accepted (i : C) (box : NativeOrdinaryCallbackRuntime.Mail P) (floor : �
     ∃z∈NativeOrdinaryMailbox.receive P r i box.bank box.law floor,
       z=NativeOrdinaryPacketService.receipt P r i equal letter.walk floor := by
   let child := atom P ((NativeBranchPieceChildren.anchors P r).get i)
-  have at_ : letter∈box.bank.get child := equal ▸ waiting
-  let d : {b // b∈box.bank.get child} := ⟨letter,at_⟩
-  exact ⟨_,List.mem_map.mpr ⟨d,List.mem_attach _ _,rfl⟩,rfl⟩
+  have at_ : letter∈box.bank.get child := by
+    change letter∈box.bank.get (atom P letter.head) at waiting
+    change letter∈box.bank.get (atom P ((NativeBranchPieceChildren.anchors P r).get i))
+    rwa [←equal]
+  let item : {b // b∈box.bank.get child} := ⟨letter,at_⟩
+  exact ⟨_,List.mem_map.mpr ⟨item,List.mem_attach _ _,rfl⟩,rfl⟩
 
 end UndirectedSSSP.NativeOrdinaryPendingDeposits

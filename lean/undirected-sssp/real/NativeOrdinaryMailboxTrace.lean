@@ -1,6 +1,7 @@
 import NativeOrdinaryWorldCalls
 
 /-! Consecutive physical callbacks observe the receive bank left by their predecessor, including callbacks inside a newly split cold range. -/
+set_option quotPrecheck false
 namespace UndirectedSSSP.NativeOrdinaryMailboxTrace
 open NativeOrdinaryWorldSweep (Driver Acc hot)
 open NativeOrdinaryWorldCalls (Call)
