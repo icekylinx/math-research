@@ -6,6 +6,7 @@ import NativeCappedArchiveInvariant
 noncomputable section
 set_option quotPrecheck false
 set_option maxHeartbeats 2200000
+set_option Elab.async false
 namespace UndirectedSSSP.NativeOrdinaryHandleExecution
 
 open scoped NNReal
@@ -47,16 +48,17 @@ variable (leaf : ∀(x : Site full) {tag} (p : Parent tag) (cuts : Site full→N
   P (NativeColdObservation.visit slots loc rows x p cuts s).1)
 
 include leaf in
-private theorem terminal (t : Terminal tree) (name : Site tree→Option A) (win : Window) (path : Path full tree)
+private theorem terminal {tree : MarkTree.Tree ℝ} (t : Terminal tree) (name : Site tree→Option A) (win : Window) (path : Path full tree)
     (links : ∀x,loc.handle (path.embed x)=name x) (s : State A T full h) {mask} (bank : Bank slots s mask)
     (cover : Cover (price) name win.2.cap) (old : P s) :
     P (NativeCappedKernel.terminal (visitor) t win path s).1 := by
   cases t with
   | quiet => exact old
   | leaf b =>
-    apply leaf _ win.2 _ (fee s 1) bank _ old
-    intro a there_
-    exact cover a ⟨.vertex b,(links _).symm.trans there_⟩
+    let x := path.embed (.vertex b)
+    have inRange : ∀a,loc.handle x=some a → price a≤win.2.cap :=
+      fun a named => cover a ⟨.vertex b,(links (.vertex b)).symm.trans named⟩
+    exact leaf x win.2 (path.lift (fun _ => win.2.hi)) (fee s 1) (mask:=mask) bank inRange old
 
 def Answer (k : Nat) {t} (p : Program G pts h k t) (name : Site t → Option A) (zone : Range h) (mask : Index h → Prop)
     (out : State A T full h × Option (Saved k p)) :=
@@ -72,13 +74,13 @@ theorem run (k : Nat) {t} (p : Program G pts h k t) (zone : Range h) (name : Sit
     Answer slots dist Q k p name zone mask (NativeCappedKernel.run slots leaders (visitor) k p win path mem s) := by
   induction k generalizing t zone win s mask with
   | zero =>
-    exact ⟨terminal slots loc rows dist Q leaf p name win path links s bank cover old,mask,
+    exact ⟨terminal (pts:=pts) slots loc rows dist Q leaf p name win path links s bank cover old,mask,
       NativeCappedFenceExecution.terminal slots _ (NativeCappedFenceExecution.physical slots loc rows) p win path s bank,
       fun _ _ live => live,fun _ _ => ⟨trivial,by simp [data]⟩⟩
   | succ k ih =>
     cases p with
     | inl p =>
-      exact ⟨terminal slots loc rows dist Q leaf p name win path links s bank cover old,mask,
+      exact ⟨terminal (pts:=pts) slots loc rows dist Q leaf p name win path links s bank cover old,mask,
         NativeCappedFenceExecution.terminal slots _ (NativeCappedFenceExecution.physical slots loc rows) p win path s bank,
         fun _ _ live => live,fun _ _ => ⟨trivial,by simp [data]⟩⟩
     | inr g =>

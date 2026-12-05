@@ -52,7 +52,7 @@ local notation "origin" => (⟨id,id⟩ : NativeClockPhysical.Path clock clock)
 theorem licensed : NativeCappedMetricProgram.Licensed (code).depth (code).program names := by
   let lookup := NativeColdGeometry.read (slots).names
   let view := NativeColdGeometry.build life lookup none 0 0 clock widths
-  let bank := NativeColdOffsets.build (NativeColdLeaves.width clock) view.nextNode (NativeColdAuxiliary.root view.view)
+  let bank := NativeColdOffsets.build size view.nextNode (NativeColdAuxiliary.root view.view)
   let table := NativeCappedPrepared.packets start radius paths life (slots).names clock widths
   have found : NativeColdBuild.build table life (slots).names clock widths=some code := (Option.some_get _).symm
   change (do let p ← NativeColdBuild.fromView table bank view.nextNode view.view

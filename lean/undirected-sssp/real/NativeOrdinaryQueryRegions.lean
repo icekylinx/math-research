@@ -58,7 +58,7 @@ theorem reached (k h : Nat) (p : Bank k h) (cuts : Index h→Prop) (valid : Corr
             by simpa only [NativeSplitBlocks.slot_embed] using low⟩)
         · exact (NativeSplitScopes.order ..).mpr (Or.inl (by simpa using across))
       have right_ : P (lift (block z) (query k (inner h) (p.lower.get (block z)) (origin (inner h)) (slot z)).state).1 := by
-        obtain ⟨x,_,high,linked⟩ := ih (inner h) _ _ (valid.2.2.1 (block z)) _ _ (Nat.zero_le (slot z).val)
+        obtain ⟨x,_,high,linked⟩ := ih (inner h) _ _ (valid.2.2.1 (block z)) (origin (inner h)) (slot z) (Nat.zero_le (slot z).val)
         apply landed (block z) x _ _ _ linked
         · exact (NativeSplitScopes.order ..).mpr (Or.inl (by simpa using across))
         · exact (NativeSplitScopes.order ..).mpr (Or.inr ⟨NativeSplitBlocks.block_embed ..,

@@ -11,12 +11,12 @@ variable (d : Driver A S M h k) (area : Range h) (prior later : M→Prop) (ok : 
 open NativeOrdinaryScopedSweep (Items Ready left right scanned swept warm)
 open NativeOrdinaryWorldCalls (Call)
 
-variable (test : ∀r bits s,Within area r→ok s→
+variable (test : ∀r bits s,Within area r → ok s→
   let out := d.probe r bits s
   ok out.1 ∧ ∀p,out.2.2=some p→Within r (d.child.bounds.get p.index) ∧ prior (d.start p))
-variable (visit : ∀i m s,prior m→ok s→
+variable (visit : ∀i m s,prior m → ok s→
   let out := d.visit i m s
-  ok out.1 ∧ ∀z,out.2=some z→later z)
+  ok out.1 ∧ ∀z,out.2=some z → later z)
 
 include test visit in
 theorem scanned_ (fuel : Nat) (r : Range h) (s : Acc S M h k) (inside : Within area r)
