@@ -96,16 +96,44 @@ variable (code : NativeColdBuild.Prepared G pts h full)
 variable (verified : NativeSoftBodyFusedProgram.Matches table (NativeClockBlueprint.size full) code.depth code.program view 0 0)
 
 include ordered widths empty assigned narrow mono rooted in
-def run (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (carry : Carry n b) :=
-  let work := templates.map NativeSoftBodyGrowingDirectory.compile
-  let page := NativeSoftBodyGrowingDirectory.prepare work loc body slots
+def execute (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (carry : Carry n b) :=
+  let page := NativeSoftBodyGrowingDirectory.prepare plans loc body slots
   let words := NativeCappedFrameOwners.build view (NativeCutPatches.index full)
   let leaf := select addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono
-    rooted w src ordinal ranked view inverse compare work page words rfl
+    rooted w src ordinal ranked view inverse compare plans page words rfl
   let op := NativeSoftBodyWarmProgram.run slots code.leaders (visitor slots loc family) view (NativeClockBlueprint.size full)
     table leaf code.depth code.program ⟨none,.root lo hi⟩ (NativeSoftBodyFusedTraversal.origin view _) verified
     (fun _ seen => ⟨_,_,seen⟩) (fresh code.depth code.program lo) s
-  op.eval ⟨start loc work page carry,NativeSoftBodyWarmProgram.blank (NativeClockBlueprint.size full)⟩
+  op.eval ⟨start loc plans page carry,NativeSoftBodyWarmProgram.blank (NativeClockBlueprint.size full)⟩
+
+include ordered widths empty assigned narrow mono rooted in
+theorem executed (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (carry : Carry n b)
+    (old : Valid addr owner home degree s.store.machine.body carry) :
+    let result := execute addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono rooted w
+      src ordinal ranked view inverse compare plans table code verified lo hi s carry
+    let reference := NativeCappedKernel.run slots code.leaders (visitor slots loc family) code.depth code.program
+      ⟨none,.root lo hi⟩ (NativeSoftBodyFusedTraversal.origin view (NativeClockBlueprint.size full)).pos.native
+      (fresh code.depth code.program lo) s
+    result.1=reference ∧ Ready addr owner home degree (issued reference).2 result.2.base ∧
+      NativeSoftBodyWarmProgram.Good result.2.page ∧ NativeSoftBodyWarmProgram.Logged result.2.page := by
+  let page := NativeSoftBodyGrowingDirectory.prepare plans loc body slots
+  let words := NativeCappedFrameOwners.build view (NativeCutPatches.index full)
+  let leaf := select addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono
+    rooted w src ordinal ranked view inverse compare plans page words rfl
+  let op := NativeSoftBodyWarmProgram.run slots code.leaders (visitor slots loc family) view (NativeClockBlueprint.size full)
+    table leaf code.depth code.program ⟨none,.root lo hi⟩ (NativeSoftBodyFusedTraversal.origin view _) verified
+    (fun _ seen => ⟨_,_,seen⟩) (fresh code.depth code.program lo) s
+  let initial := start loc plans page carry
+  let warm := NativeSoftBodyWarmProgram.blank (NativeClockBlueprint.size full)
+  have seed := started addr owner home degree loc plans page s.store.machine.body carry old
+  exact op.correct ⟨initial,warm⟩
+    (show _ ∧ NativeSoftBodyWarmProgram.Good warm ∧ NativeSoftBodyWarmProgram.Logged warm from
+      ⟨seed,⟨le_rfl,le_rfl⟩,⟨[],.init⟩⟩) trivial
+
+include ordered widths empty assigned narrow mono rooted in
+def run (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (carry : Carry n b) :=
+  execute addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono rooted w
+    src ordinal ranked view inverse compare (templates.map NativeSoftBodyGrowingDirectory.compile) table code verified lo hi s carry
 
 include ordered widths empty assigned narrow mono rooted in
 theorem actual (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (carry : Carry n b)
@@ -116,20 +144,8 @@ theorem actual (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (carr
       ⟨none,.root lo hi⟩ (NativeSoftBodyFusedTraversal.origin view (NativeClockBlueprint.size full)).pos.native
       (fresh code.depth code.program lo) s
     result.1=reference ∧ Ready addr owner home degree (issued reference).2 result.2.base ∧
-      NativeSoftBodyWarmProgram.Good result.2.page ∧ NativeSoftBodyWarmProgram.Logged result.2.page := by
-  let work := templates.map NativeSoftBodyGrowingDirectory.compile
-  let page := NativeSoftBodyGrowingDirectory.prepare work loc body slots
-  let words := NativeCappedFrameOwners.build view (NativeCutPatches.index full)
-  let leaf := select addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono
-    rooted w src ordinal ranked view inverse compare work page words rfl
-  let op := NativeSoftBodyWarmProgram.run slots code.leaders (visitor slots loc family) view (NativeClockBlueprint.size full)
-    table leaf code.depth code.program ⟨none,.root lo hi⟩ (NativeSoftBodyFusedTraversal.origin view _) verified
-    (fun _ seen => ⟨_,_,seen⟩) (fresh code.depth code.program lo) s
-  let initial := start loc work page carry
-  let warm := NativeSoftBodyWarmProgram.blank (NativeClockBlueprint.size full)
-  have seed := started addr owner home degree loc work page s.store.machine.body carry old
-  exact op.correct ⟨initial,warm⟩
-    (show _ ∧ NativeSoftBodyWarmProgram.Good warm ∧ NativeSoftBodyWarmProgram.Logged warm from
-      ⟨seed,⟨le_rfl,le_rfl⟩,⟨[],.init⟩⟩) trivial
+      NativeSoftBodyWarmProgram.Good result.2.page ∧ NativeSoftBodyWarmProgram.Logged result.2.page :=
+  executed addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono rooted w
+    src ordinal ranked view inverse compare (templates.map NativeSoftBodyGrowingDirectory.compile) table code verified lo hi s carry old
 
 end UndirectedSSSP.NativeSoftBodyGrowingBodies
