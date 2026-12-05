@@ -56,7 +56,8 @@ def start (tree : MarkTree.Tree ℝ) (ticket : Fin n → Site tree) (base m : Na
     (carry : NativeSoftBodyFrontierTransaction.Carry n b) : Bank n m b :=
   let world := (NativeSoftBodyFusedIntake.initial tree ticket base m).world
   ⟨world.donors.bins,Vector.replicate m none,
-    ⟨NativeSoftBodyInterleavedOwners.initial world,carry,[],0⟩,NativeSoftBodyCountedMaster.empty m,0,0⟩
+    ⟨NativeSoftBodyInterleavedOwners.initial world,carry,[],0,
+      NativeSoftBodyChildInbox.initial (NativeCutPatches.index tree) ticket base⟩,NativeSoftBodyCountedMaster.empty m,0,0⟩
 
 theorem started (tree : MarkTree.Tree ℝ) (ticket : Fin n → Site tree) (base m : Nat)
     (carry : NativeSoftBodyFrontierTransaction.Carry n b) :

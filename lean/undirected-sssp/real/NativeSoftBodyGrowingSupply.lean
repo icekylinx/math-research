@@ -34,18 +34,19 @@ theorem receive (s : Shared n m b) (t : Target) (test : Fin n→ℝ→Bool) (ite
     P (NativeSoftBodyGrowingDelivery.receive owner s t test item).carry := by
   cases item with
   | none => exact ok
-  | some pair => exact deliver owner P noted s t _ ok
+  | some pair => exact NativeSoftBodyGrowingDelivery.dispatch_carry owner P noted s ok t pair.1 pair.2 (test pair.1 pair.2)
 
 include noted in
 theorem opening (s : Shared n m b) (bin : Bin n ℝ) (cut : Cut ℝ) (region : NativeOwnerLedger.Interval)
     (test : Fin n→ℝ→Bool) (ok : P s.carry) : P (NativeSoftBodyGrowingDelivery.opening owner s bin cut region test).2.2.carry := by
   let t := (NativeSoftBodyInterleavedOwners.reserve s.owners bin.parent region).1
-  let action := fun (w : Shared n m b) (x : Fin n) => NativeSoftBodyGrowingDelivery.deliver owner w t (x,(bin.donor.key.get x).any (test x))
+  let action := fun (w : Shared n m b) (x : Fin n) => NativeSoftBodyGrowingDelivery.receive owner w t test ((bin.donor.key.get x).map (fun z=>(x,z)))
   have iter (xs : List (Fin n)) (w : Shared n m b) (ready : P w.carry) : P (xs.foldl action w).carry := by
     induction xs generalizing w with
     | nil => exact ready
-    | cons x xs ih => exact ih _ (deliver owner P noted w t _ ready)
-  exact iter _ {s with owners:=(NativeSoftBodyInterleavedOwners.reserve s.owners bin.parent region).2} ok
+    | cons x xs ih => exact ih _ (receive owner P noted w t test _ ready)
+  exact iter _ {s with owners:=(NativeSoftBodyInterleavedOwners.reserve s.owners bin.parent region).2,
+    children:=NativeSoftBodyChildInbox.reserve s.children} ok
 
 include noted in
 theorem offered (s : Shared n m b) (ok : P s.carry) (t : Target) (group : Fin m)

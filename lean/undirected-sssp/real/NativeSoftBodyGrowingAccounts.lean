@@ -83,6 +83,8 @@ theorem all (pool : Pool n (width plans)) (book : Book A T) (ok : Ready addr own
 structure Residual (n : Nat) where
   prices : List (List (Fin n × ℝ))
   forward : List (Fin n)
+  childPrices : Array (List (NativeSoftBodyChildInbox.Item n))
+  stale : List (Fin n × ℝ)
 
 structure State (n b : Nat) where
   raw : Carry n b
@@ -93,7 +95,8 @@ def blank (c : Carry n b) : State n b := ⟨c,[]⟩
 def collect {w : Fin b→Nat} (pool : Pool n w) : Vector (Residual n) b :=
   Vector.ofFn fun j =>
     let resident := pool.rows.get j
-    ⟨resident.deferred,resident.state.bank.shared.forward⟩
+    ⟨resident.deferred,resident.state.bank.shared.forward,resident.state.bank.shared.children.queues,
+      resident.state.bank.shared.children.residual⟩
 
 def archive (s : State n b) (pool : Pool n (width plans)) : State n b :=
   let final := stop plans owners page pool
@@ -111,7 +114,8 @@ theorem archived (s : State n b) (pool : Pool n (width plans)) (book : Book A T)
   obtain ⟨valid,held⟩ := all addr owner home degree plans owners page pool book ok
   refine ⟨NativeSoftBodyFrontierTransaction.retained addr owner home degree final.current valid.observed page good log,rfl,?_⟩
   intro j
-  have eq : (collect final).get j=⟨(final.rows.get j).deferred,(final.rows.get j).state.bank.shared.forward⟩ :=
+  have eq : (collect final).get j=⟨(final.rows.get j).deferred,(final.rows.get j).state.bank.shared.forward,
+      (final.rows.get j).state.bank.shared.children.queues,(final.rows.get j).state.bank.shared.children.residual⟩ :=
     Vector.getElem_ofFn j.isLt
   rw [eq]
   exact ⟨(held j).1,rfl⟩
