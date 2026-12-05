@@ -25,31 +25,32 @@ local notation "home" => NativeBranchAtomPrograms.site P child
 local notation "plan" => NativeBranchPieceScan.compile P r saved
 local notation "local_" => input P child
 local notation "conn" => connected P child
-local notation "src" => start P child
-local notation "pts" => NativeSubatomPositiveRoutes.anchors local_ conn src 0
-local notation "point" => home ∘ (pts).site
+local notation "start_" => start P child
+local notation "pts" => NativeSubatomPositiveRoutes.anchors local_ conn start_ 0
+local notation "siteAt_" => home ∘ (pts).site
 local notation "G" => OriginalSSSP.Graph P.edges
 local notation "q" => NativeOrdinaryPacketService.width P r saved
 local notation "pos" => (plan).positive
 local notation "span" => NativeOrdinaryPacketService.spans P r saved i
-local notation "tree" => NativeClippedDiscovery.tree local_ q conn src 0 4 (by decide) pos
+local notation "tree" => NativeClippedDiscovery.tree local_ q conn start_ 0 4 (by decide) pos
 local notation "clock" => (tree).erase mark
-local notation "K" => (NativeBareComponents.partition (NativeSubatomZeroNames.graph local_ conn src 0) (NativeSubatomZeroNames.zero local_ conn src 0)).1
+local notation "K" => (NativeBareComponents.partition (NativeSubatomZeroNames.graph local_ conn start_ 0) (NativeSubatomZeroNames.zero local_ conn start_ 0)).1
 local notation "sample" => NativePhysicalCalendar.Sample (Fin K) (Fin K) clock
-local notation "handle" => NativeSubatomBusinessRows.handle local_ conn src 0
-local notation "roads" => fun j => NativeOrdinaryPacketService.project P r i (NativeSubatomBusinessRows.issued local_ conn src 0 j)
+local notation "handle" => NativeSubatomBusinessRows.handle local_ conn start_ 0
+local notation "roads" => fun j => NativeOrdinaryPacketService.project P r i (NativeSubatomBusinessRows.issued local_ conn start_ 0 j)
 
 
-local notation "session" => NativeOrdinaryService.Session local_ conn src 0 4 (by decide) q pos span
+local notation "session" => NativeOrdinaryService.Session local_ conn start_ 0 4 (by decide) q pos span
 local notation "live" => NativeOrdinaryCallbackRuntime.Live P r saved i
 
 local notation "I" => Fin (rows P).length
 local notation "queue" => NativeOrdinaryTicketDispatch.stream P
 
-local notation "wires" => NativeSubatomBusinessRows.wires local_ conn src 0
+local notation "wires" => NativeSubatomBusinessRows.wires local_ conn start_ 0
 local notation "graph" => OriginalSSSP.Graph local_
 local notation "root" => fun _ : Fin K => (0:Nat)
-local notation "source_" => handle (LocalCopies.native src .inward)
+local notation "source_" => handle (LocalCopies.native start_ .inward)
+local notation "all_" => NativeClippedDiscovery.complete local_ q conn start_ 0 4 (by decide) pos
 local notation "address" => NativeOrdinaryAddresses.address tree all_
 local notation "names" => some ∘ (tree).name mark
 local notation "ports" => NativeOrdinaryWriters.ports root 0 source_
@@ -57,7 +58,7 @@ local notation "loc" => (⟨ports,names,address⟩ : NativePhysicalCalendar.Addr
 local notation "business" => NativeOrdinaryWriters.writers graph (pts).site wires root
 local notation "dist" => NativeBranchDispatch.distance P
 local notation "Book" => NativeOrdinaryRetiredArchive.Archive P k i
-local notation "records" => NativeOrdinaryTightRead.Records (ambient:=G) (src:=P.source) (point:=point) graph (pts).site wires root dist names
+local notation "records" => NativeOrdinaryTightRead.Records (ambient:=G) (src:=P.source) (point:=siteAt_) graph (pts).site wires root dist names
 
 def opening (book : Book) : ℝ := book.resident.state.store.machine.reached source_
 structure Certified (book : Book) : Prop where
