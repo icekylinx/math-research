@@ -78,4 +78,16 @@ theorem apart (i k : I) (piece : (entry P i).1=(entry P k).1) (different : i≠k
   have right := (NativeBranchPieceCalendars.matched P (registered P k) hasY).1
   exact different (determined P i k (left.symm.trans right))
 
+theorem ranges (u v : Packet P) (saved : u∈rows P) (listed : v∈rows P) (one : u.1=v.1) :
+    let extent := NativeOrdinaryWorldBanks.scope P (NativeBranchPieceAccess.region P)
+    u=v ∨ (extent u).last.val<(extent v).first.val ∨ (extent v).last.val<(extent u).first.val := by
+  obtain ⟨i,where_⟩ := List.mem_iff_get.mp saved
+  obtain ⟨k,at_⟩ := List.mem_iff_get.mp listed
+  have stored : entry P i=u := where_
+  have found : entry P k=v := at_
+  by_cases eq : i=k
+  · subst k;exact .inl (stored.symm.trans found)
+  · subst u;subst v
+    exact .inr (apart P i k one eq)
+
 end UndirectedSSSP.NativeOrdinaryPacketSeparation
