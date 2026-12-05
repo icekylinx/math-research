@@ -69,8 +69,8 @@ theorem started (tree : MarkTree.Tree ℝ) (ticket : Fin n → Site tree) (base 
 variable (body : Fin n→Option (Fin b)) (compare : DecidableLE ℝ) (src : NativeSoftBodyEulerQueries.Index)
     (directory : Array Nat) (roster : Directory n p.width)
 
-def probe (a : At v p physical) (s : Bank n p.width b) : Bank n p.width b :=
-  match decision src directory a roster s.master with
+def perform (a : At v p physical) (s : Bank n p.width b) (answer : NativeWarmHook.Decision p.width) : Bank n p.width b :=
+  match answer with
   | .stop => {s with work:=s.work+1}
   | .update action =>
     let out := NativeSoftBodyCountedMaster.step s.master action
@@ -82,8 +82,15 @@ def probe (a : At v p physical) (s : Bank n p.width b) : Bank n p.width b :=
       let test := NativeSoftBodyLiveTransfer.Test.admits compare src roster.donor.slots (frame directory a)
       let opened := NativeSoftBodyGrowingDelivery.opening body s.shared (s.base.get i) cap (roster.donor.ranges.get i) test
       let update := NativeSoftBodyCountedMaster.step s.master ⟨i,.detach⟩
-      {s with shared:=opened.2.2,active:=NativeDonorBank.set s.active i (some ⟨opened.2.1,opened.1⟩),
-        master:=update.state,work:=s.work+2+update.work,installs:=s.installs+update.installs}
+      {s with
+        shared:=opened.2.2
+        active:=NativeDonorBank.set s.active i (some ⟨opened.2.1,opened.1⟩)
+        master:=update.state
+        work:=s.work+2+update.work
+        installs:=s.installs+update.installs}
+
+def probe (a : At v p physical) (s : Bank n p.width b) : Bank n p.width b :=
+  perform body compare src directory roster a s (decision src directory a roster s.master)
 
 theorem productive (a : At v p physical) (s : Bank n p.width b) (i : Fin p.width) (cap : Cut ℝ)
     (local_ : Local (s.base.get i))
@@ -104,7 +111,7 @@ theorem productive (a : At v p physical) (s : Bank n p.width b) (i : Fin p.width
   have present : x∈waiting.local_.session.first := (started.2.2 x).mpr ⟨e.minimum,stored,
     (NativeSoftBodyExpiryDonors.admitted cap e.minimum).mpr passes⟩
   refine ⟨waiting,?_,fun no => ?_,rfl⟩
-  · simp [probe,chosen,free,NativeDonorBank.read_set,waiting,opened,test]
+  · simp [probe,perform,chosen,free,NativeDonorBank.read_set,waiting,opened,test]
   · rw [no] at present
     contradiction
 

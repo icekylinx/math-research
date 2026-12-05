@@ -109,7 +109,8 @@ theorem closed (b : Bin n W) (s : Cursor n W) (valid : Valid b s) :
   have nlate := Finset.card_le_card subset
   have count := Finset.card_sdiff_add_card_eq_card subset
   have fits : a+c≤P := by omega
-  obtain ⟨ok,hist,free,members,keys,cost⟩ := HeapDonorOccurrence.expire_spec valid.local_.holds P (by omega)
+  have limit : (liveSet q.forest).card≤P := by omega
+  obtain ⟨ok,hist,free,members,keys,cost⟩ := HeapDonorOccurrence.expire_spec valid.local_.holds P limit
   let final := HeapDonorOccurrence.expire P s.session.opened
   have card : (liveSet final.donor.forest).card=P-(a+c) := by
     rw [members]
