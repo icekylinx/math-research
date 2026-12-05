@@ -1,4 +1,5 @@
 import NativeLargeBaseResident
+import NativeLargeOuterReserve
 import NativeLargeZeroGate
 
 /-! Allocate programs by the actual large-shell directory. Each recursive root owns its stored graph, permanent gate clock, and persistent local state. -/
@@ -51,11 +52,7 @@ def pack {r : Fin (4*n)} {t : Node n m} (found : (state p pos out).trees.get r=s
     (clock : Clock (gate p pos out found) (ceiling (graph p pos out found))) : Operator B D :=
   let compiled := NativeLargeResident.install p pos out found C positive clock
   let op := NativeLargeMailbox.callback p pos out found C positive clock compiled
-  let edges := graph p pos out found
-  let conn_ := NativeLargeSubatomGraph.connected p pos out found
-  let start := (⟨0,(block p pos out found).positive⟩ : Fin (block p pos out found).size)
-  let span := 2*NativeOrdinaryService.spare edges conn_ start j C positive clock.width clock.positive
-    (NativeLargeServiceLedger.span p pos out found clock) 0
+  let span := 2*(NativeLargeOuterReserve.length es t+clock.width)
   ⟨clock.width,by exact_mod_cast clock.positive,span,NativeLargeResident.Resident p pos out found C positive clock,compiled.openAt,op,
     (fun x => x.issued),(NativeLargeExteriorRows.entries p pos out found).length,
     (fun _ _ => rfl),
@@ -64,13 +61,10 @@ def pack {r : Fin (4*n)} {t : Node n m} (found : (state p pos out).trees.get r=s
 
 def packBase {r : Fin (4*n)} {t : Node n m} (found : (state p pos out).trees.get r=some t)
     (clock : Clock (gate p pos out found) (ceiling (graph p pos out found))) : Operator B D :=
-  let edges := graph p pos out found
-  let con := NativeLargeSubatomGraph.connected p pos out found
-  let first := (⟨0,(block p pos out found).positive⟩ : Fin (block p pos out found).size)
-  let radius := NativeLargeBaseService.spare edges con first clock.width 0
+  let span := 2*(NativeLargeOuterReserve.length es t+clock.width)
   let engine := NativeLargeBaseResident.install p pos out found clock
   let step := NativeLargeBaseResident.callback p pos out found clock engine
-  ⟨clock.width,by exact_mod_cast clock.positive,2*radius,NativeLargeBaseResident.Resident p pos out found clock,
+  ⟨clock.width,by exact_mod_cast clock.positive,span,NativeLargeBaseResident.Resident p pos out found clock,
     engine.openAt,step,(fun m => m.issued),(NativeLargeExteriorRows.crossings p pos out r).length,
     (fun _ _ => rfl),(fun f m b => NativeLargeBaseResident.counted p pos out found clock f m b),
     (fun m => NativeLargeBaseResident.lifetime p pos out found clock m)⟩
