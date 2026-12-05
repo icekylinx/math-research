@@ -36,7 +36,7 @@ local notation "jOf" => fun (a : A) => a.val-(offsets P).get k
 def Attained (i : C) (v : Fin n) := ∃book : NativeOrdinaryRetiredArchive.Archive P k i,
   ∃e∈book.resident.state.samples,e.reading.event.key≤(distance P v:ℝ)
 
-theorem missing (past tail : List (A×Nat)) (a : A) (ticket : past++(a,k.val)::tail=queue)
+theorem blocked (past tail : List (A×Nat)) (a : A) (ticket : past++(a,k.val)::tail=queue)
     (y : Fin n) (leaf : NativeSplitBlocks.Index H) (named : (plan).slots.names.get leaf=some y)
     (due : (f (jOf a)).slice.Contains (distance P y:ℝ))
     (paid : ((st past).shared.banks.read (r).1).store.machine.key y≤(distance P y:ℝ)) :
@@ -46,7 +46,7 @@ theorem missing (past tail : List (A×Nat)) (a : A) (ticket : past++(a,k.val)::t
       ∀(l t : C) (order : l.val≤t.val),Piece.cold l t order∈parts →
         Includes ((band).span l t order) leaf →
         ∃(c : C) (v : Fin n),l.val≤c.val ∧ c.val≤t.val ∧ atom P v=atom P (rep c) ∧
-          distance P v<distance P y ∧ ¬Attained P k c v := by
+          distance P v<distance P y ∧ ¬NativeOrdinaryPastOpenings.StartedBy P k c (distance P v:ℝ) := by
   let s := st past
   let cache := s.caches.read k
   let j := jOf a
@@ -86,13 +86,32 @@ theorem missing (past tail : List (A×Nat)) (a : A) (ticket : past++(a,k.val)::t
     have cheap : (distance P v:ℝ)<(j:ℝ)*(plan).width := lt_of_le_of_lt (world.1.1 (r).1 v) less
     have side := (NativeBranchPieceScan.contains plan _ _).mp due
     refine ⟨c,v,left,right,owner,by exact_mod_cast cheap.trans_le side.1,?_⟩
-    rintro ⟨book,e,seen,price⟩
+    intro opened
     have before : cache.opened.get c=true := by
       change ((st past).caches.read k).opened.get c=true
       rw [←NativeOrdinaryRetirementOrder.prefix P past]
-      exact NativeOrdinaryPastOpenings.marked P k c past tail a ticket book e seen (price.trans_lt cheap)
+      exact NativeOrdinaryPastOpenings.before P k c past tail a ticket (distance P v:ℝ) opened cheap
     have still : out.1.opened.get c=true := NativeOrdinaryStickyMasks.swept (d j)
       (NativeOrdinaryDistributedProbeLedger.valid P r saved j) cache.items base c before
     exact Bool.noConfusion (still.symm.trans (unused c left right))
+
+theorem missing (past tail : List (A×Nat)) (a : A) (ticket : past++(a,k.val)::tail=queue)
+    (y : Fin n) (leaf : NativeSplitBlocks.Index H) (named : (plan).slots.names.get leaf=some y)
+    (due : (f (jOf a)).slice.Contains (distance P y:ℝ))
+    (paid : ((st past).shared.banks.read (r).1).store.machine.key y≤(distance P y:ℝ)) :
+    let s := st past
+    let out := (op).tick (jOf a) (s.caches.read k) s.shared
+    ∃parts,out.1.items=parts.map (raw band) ∧
+      ∀(l t : C) (order : l.val≤t.val),Piece.cold l t order∈parts →
+        Includes ((band).span l t order) leaf →
+        ∃(c : C) (v : Fin n),l.val≤c.val ∧ c.val≤t.val ∧ atom P v=atom P (rep c) ∧
+          distance P v<distance P y ∧ ¬Attained P k c v := by
+  obtain ⟨parts,list,found⟩ := blocked P k past tail a ticket y leaf named due paid
+  refine ⟨parts,list,?_⟩
+  intro l t order present inside
+  obtain ⟨c,v,low,high,owner,smaller,notStarted⟩ := found l t order present inside
+  refine ⟨c,v,low,high,owner,smaller,?_⟩
+  rintro ⟨book,e,logged,bound⟩
+  exact notStarted (NativeOrdinaryPastOpenings.archive P k c book e logged (distance P v:ℝ) bound)
 
 end UndirectedSSSP.NativeOrdinaryColdObstruction

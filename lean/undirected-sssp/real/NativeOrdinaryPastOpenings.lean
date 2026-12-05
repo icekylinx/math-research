@@ -74,16 +74,27 @@ open NativeOrdinaryPublishedLabels (prefix_)
 local notation "frame" => NativeOrdinaryExteriorHistory.frame P r saved
 local notation "slot_" => fun (a : A) => a.val-(offsets P).get k
 
-theorem marked (past tail : List (A×Nat)) (a : A) (ticket : past++(a,k.val)::tail=queue)
-    (archive : NativeOrdinaryRetiredArchive.Archive P k i) (e : sample) (logged : e∈archive.resident.state.samples)
-    (cheap : e.reading.event.key<(slot_ a:ℝ)*(plan).width) :
-    ((prefix_ P past).caches.read k).opened.get i=true := by
-  obtain ⟨began,b,after_,source_,c,called,which,event,fresh,same⟩ := NativeOrdinaryReadingOrigins.archive P k i archive e logged
+/-- A real callback for this atom occurred no later than a given nominal time. -/
+def StartedBy (limit : ℝ) : Prop :=
+  ∃(past : List (A×Nat)) (a : A) (rest : List (A×Nat)),past++(a,k.val)::rest=queue ∧
+    (slot_ a:ℝ)*(plan).width≤limit ∧ ∃c∈NativeOrdinaryPublishedLabels.calls P r saved (slot_ a)
+      ((prefix_ P past).caches.read k) (prefix_ P past).shared,c.memo.1=i
+
+theorem archive (archive_ : NativeOrdinaryRetiredArchive.Archive P k i) (e : sample)
+    (logged : e∈archive_.resident.state.samples) (limit : ℝ) (cheap : e.reading.event.key≤limit) :
+    StartedBy P k i limit := by
+  obtain ⟨began,b,after_,source_,c,called,which,event,fresh,same⟩ := NativeOrdinaryReadingOrigins.archive P k i archive_ e logged
   subst i
   have equal : event=e := eq_of_heq same
   have placed := NativeOrdinaryFreshCell.actual P began b k c called event fresh
   rw [equal] at placed
-  have low := ((NativeBranchPieceScan.contains plan _ _).mp placed).1
+  exact ⟨began,b,after_,source_,((NativeBranchPieceScan.contains plan _ _).mp placed).1.trans cheap,c,called,rfl⟩
+
+theorem before (past tail : List (A×Nat)) (a : A) (ticket : past++(a,k.val)::tail=queue) (limit : ℝ)
+    (recorded : StartedBy P k i limit) (cheap : limit<(slot_ a:ℝ)*(plan).width) :
+    ((prefix_ P past).caches.read k).opened.get i=true := by
+  obtain ⟨began,b,after_,source_,low,c,called,which⟩ := recorded
+  subst i
   have before : slot_ b<slot_ a := by
     by_contra! wrong
     have later := mul_le_mul_of_nonneg_right (show (slot_ a:ℝ)≤slot_ b from by exact_mod_cast wrong) (plan).positive.le
@@ -96,5 +107,11 @@ theorem marked (past tail : List (A×Nat)) (a : A) (ticket : past++(a,k.val)::ta
     after_ tail (source_.trans ticket.symm) counts
   rw [where_]
   exact NativeOrdinaryCalledMasks.holds P k began mid b c called
+
+theorem marked (past tail : List (A×Nat)) (a : A) (ticket : past++(a,k.val)::tail=queue)
+    (archive : NativeOrdinaryRetiredArchive.Archive P k i) (e : sample) (logged : e∈archive.resident.state.samples)
+    (cheap : e.reading.event.key<(slot_ a:ℝ)*(plan).width) :
+    ((prefix_ P past).caches.read k).opened.get i=true := by
+  exact before P k i past tail a ticket e.reading.event.key (NativeOrdinaryPastOpenings.archive P k i archive e logged _ le_rfl) cheap
 
 end UndirectedSSSP.NativeOrdinaryPastOpenings
