@@ -41,8 +41,8 @@ theorem initial (b : Bin n W) (ok : Local b) (admit : W → Bool) (down : HeapTh
   · exact HeapThresholdDrain.amortized ok.valid ok.cert down b.count ok.count.le
 
 def inserted (s : Session n W) (x : Site n) (v : W) : Session n W :=
-  {s with capacity:=s.capacity+1,opened:={s.opened with donor:=HandledHeap.insert s.opened.donor x v},
-    work:=s.work+1}
+  ⟨s.capacity+1,s.admit,s.first,{s.opened with donor:=HandledHeap.insert s.opened.donor x v},
+    s.reverseLate,s.work+1⟩
 
 theorem live_insert (s : Session n W) (x : Site n) (v : W) :
     liveSet (inserted s x v).opened.donor.forest=insert x (liveSet s.opened.donor.forest) := by
@@ -50,7 +50,11 @@ theorem live_insert (s : Session n W) (x : Site n) (v : W) :
   have read := read_set s.opened.donor.forest.live x y true
   change (HandledHeap.insert s.opened.donor x v).forest.live.get y =
     (if y=x then true else s.opened.donor.forest.live.get y) at read
-  by_cases same : y=x <;> simp [inserted,liveSet,read,same]
+  simp only [liveSet,Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_insert]
+  change (HandledHeap.insert s.opened.donor x v).forest.live.get y=true ↔
+    y=x ∨ s.opened.donor.forest.live.get y=true
+  rw [read]
+  by_cases same : y=x <;> simp [same]
 
 theorem insert_paid (s : Session n W) (ok : Good s) (x : Site n) (v : W)
     (new_ : s.opened.donor.key.get x=none) (outside : s.admit v=false) :
@@ -82,6 +86,7 @@ theorem insert_paid (s : Session n W) (ok : Good s) (x : Site n) (v : W)
   · change s.first.length+(liveSet (inserted s x v).opened.donor.forest).card=s.capacity+1
     rw [members,Finset.card_insert_of_notMem free]
     have eq := ok.capacity
+    change s.first.length+((liveSet s.opened.donor.forest).card+1)=s.capacity+1
     omega
   · change s.work+1+2*(7*HandledHeap.potential (HandledHeap.insertRoot q.forest x))=
       s.work+2*(7*HandledHeap.potential q.forest)+15

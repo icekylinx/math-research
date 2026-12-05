@@ -34,7 +34,7 @@ theorem born (s : State n m) (parent : Nat) (region : Interval) :
     out.1.child=s.counts.size ∧ out.2.counts.size=s.counts.size+1 ∧
     out.2.counts[out.1.child]?=some 0 ∧
     (∀ j,j<s.counts.size → out.2.counts[j]?=s.counts[j]?) := by
-  refine ⟨rfl,Array.size_push,?_,?_⟩
+  refine ⟨rfl,Array.size_push _,?_,?_⟩
   · simp [reserve,Array.getElem?_push]
   · intro j past
     simp [reserve,Array.getElem?_push,past.ne]
@@ -46,8 +46,8 @@ theorem moved (s : State n m) (t : Target) (v : Vote n) :
     out.position.get v.1=none ∧
     (∀ y,y≠v.1 → out.routes.get y=s.routes.get y ∧ out.position.get y=s.position.get y) := by
   refine ⟨?_,Vector.getElem_set_self _,(read_set s.position v.1 v.1 none).trans (if_pos rfl),?_⟩
-  · unfold move
-    split <;> simp
+  · cases d : NativeDonorLedger.descends (t.hook (fun _ => v.2) []) (s.routes.get v.1) v.1 <;>
+      simp [move,d]
   · intro y ne
     exact ⟨Vector.getElem_set_ne v.1.isLt y.isLt (fun eq => ne (Fin.ext eq.symm)),
       (read_set s.position v.1 y none).trans (if_neg ne)⟩

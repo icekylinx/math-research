@@ -91,33 +91,33 @@ theorem submit (s : State n m) (x : Fin n) (z : ℝ) :
 
 theorem installedWorld (s : State n m) (i : Fin m) :
     (NativeSoftBodyFusedIntake.install owners headers dir.rows s i).state.world=s.world := by
-  unfold NativeSoftBodyFusedIntake.install
-  split <;> first | rfl | (split <;> rfl)
+  cases hdr : NativeSoftBodyFusedIntake.read owners headers (dir.rows.get i) <;>
+    cases val : NativeWarmInstall.minimum (s.world.donors.bins.get i) <;>
+    by_cases wide : 0<(dir.rows.get i).width <;>
+    simp only [NativeSoftBodyFusedIntake.install,hdr,val,wide,ite_true,ite_false] <;> rfl
 
 theorem others (s : State n m) (i j : Fin m) (ne : j≠i) :
     ((NativeSoftBodyFusedIntake.install owners headers dir.rows s i).state.master.slots.get j)=s.master.slots.get j := by
-  unfold NativeSoftBodyFusedIntake.install
-  split
-  · split
-    · change (NativeDonorBank.set s.master.slots i _).get j=_
-      rw [read_set,if_neg ne]
-    · rfl
-  all_goals rfl
+  cases hdr : NativeSoftBodyFusedIntake.read owners headers (dir.rows.get i) <;>
+    cases val : NativeWarmInstall.minimum (s.world.donors.bins.get i) <;>
+    by_cases wide : 0<(dir.rows.get i).width <;>
+    simp only [NativeSoftBodyFusedIntake.install,hdr,val,wide,ite_true,ite_false] <;> try rfl
+  change (NativeDonorBank.set s.master.slots i _).get j=_
+  rw [read_set,ite_eq_right ne]
 
 theorem remains (s : State n m) (i j : Fin m) (prior : (s.master.slots.get j).isSome=true) :
     ((NativeSoftBodyFusedIntake.install owners headers dir.rows s i).state.master.slots.get j).isSome=true := by
   by_cases eq : j=i
   · subst j
-    unfold NativeSoftBodyFusedIntake.install
-    split
-    · split
-      · change ((NativeDonorBank.set s.master.slots i (NativeWarmCharges.choose (s.master.slots.get i) _).1).get i).isSome=true
-        rw [read_set,if_pos rfl]
-        cases stored : s.master.slots.get i with
-        | none => simp [stored] at prior
-        | some e => rfl
-      · exact prior
-    all_goals exact prior
+    cases hdr : NativeSoftBodyFusedIntake.read owners headers (dir.rows.get i) <;>
+      cases val : NativeWarmInstall.minimum (s.world.donors.bins.get i) <;>
+      by_cases wide : 0<(dir.rows.get i).width <;>
+      simp only [NativeSoftBodyFusedIntake.install,hdr,val,wide,ite_true,ite_false] <;> try exact prior
+    change ((NativeDonorBank.set s.master.slots i (NativeWarmCharges.choose (s.master.slots.get i) _).1).get i).isSome=true
+    rw [read_set,ite_eq_left rfl]
+    cases stored : s.master.slots.get i with
+    | none => simp [stored] at prior
+    | some e => rfl
   · rw [others owners headers dir s i j eq]
     exact prior
 
@@ -161,16 +161,14 @@ theorem offered (s : State n m) (good : Sound dir.rows s) (old : Covered owners 
   intro i quiet request occupied
   by_cases prior : 0<(s.world.donors.bins.get i).count
   · have existing := (advanced.master i).trans (old i quiet request prior)
-    unfold NativeSoftBodyFirstProxy.resting
-    split
-    · exact existing
-    · exact remains owners headers dir mid _ i existing
+    cases pick : (NativeSoftBodyFirstProxy.select dir cur s (NativeSoftBodyFusedRoster.submit dir s x z).state x).group with
+    | none => simpa only [NativeSoftBodyFirstProxy.resting,pick] using existing
+    | some j => simpa only [NativeSoftBodyFirstProxy.resting,pick] using remains owners headers dir mid j i existing
   · have empty : (s.world.donors.bins.get i).count=0 := Nat.eq_zero_of_not_pos prior
     have after : (NativeSoftBodyFirstProxy.resting owners headers dir cur s x z).state.world=mid.world := by
-      unfold NativeSoftBodyFirstProxy.resting
-      split
-      · rfl
-      · exact installedWorld owners headers dir mid _
+      cases pick : (NativeSoftBodyFirstProxy.select dir cur s (NativeSoftBodyFusedRoster.submit dir s x z).state x).group with
+      | none => simp only [NativeSoftBodyFirstProxy.resting,pick,mid]
+      | some j => simpa only [NativeSoftBodyFirstProxy.resting,pick] using installedWorld owners headers dir mid j
     rw [after] at occupied
     have arrived : mid.world.donors.position.get x=some i :=
       (advanced.counts i).resolve_left (fun eq => by
