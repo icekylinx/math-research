@@ -160,27 +160,36 @@ structure Result (A T : Type) (n b : Nat) where
 
 variable (dispatch : IndexedNativeCalendar.Dispatch ports rows a r)
 
-def transact (order : TicketOrder T) (q : NativeSoftBodyReadyHeap.Heap order) (body : Option (Fin b)) (cuts : A→Cut ℝ)
-    (handle : A) (z : ℝ) (book : Book A T) (s : Carry n b) : Result A T n b :=
+structure Detailed (A T : Type) (n b : Nat) extends Result A T n b where
+  touched : List T
+  receipts : List T
+
+def transactFor (order : TicketOrder T) (q : NativeSoftBodyReadyHeap.Heap order) (body wake : Option (Fin b)) (cuts : A→Cut ℝ)
+    (handle : A) (z : ℝ) (book : Book A T) (s : Carry n b) : Detailed A T n b :=
   let f := ClosedPhysicalRoot.event ports handle z book.next
   let gate := RawRetirement.InCut (⟨[],ClosedPhysicalRoot.gate ports cuts f⟩ : RawRetirement.Event T ℝ≥0)
   let ready := NativeSoftBodySurvivorReplay.ready addr order gate s.storage
-  let poll := NativeSoftBodySplitProbe.check s.waiting ports.root body ready (order.entries.size.log2+1)
+  let poll := NativeSoftBodySplitProbe.check s.waiting ports.root wake ready (order.entries.size.log2+1)
   let active := poll.active
   let xs := changed addr s active body
   let settled := NativeSoftBodyHeapClosure.close addr order gate q rows.internal s.storage xs
   let store := settled.store
   let old := NativeSoftBodySplitProbe.take active s.waiting
   let wait := NativeSoftBodySplitWake.collect owner home ports.root addr (settled.touched.filter (live addr store)) old.2
-  let out := NativeSoftBodyTransaction.finish addr owner dispatch body cuts handle z book s.toCarry store
+  let transfer := NativeSoftBodyTransaction.journal addr owner dispatch body cuts handle z book s.toCarry store
+  let out := transfer.1
   let budget := 31*settled.meter.positions+257*(order.entries.size.log2+1)*settled.meter.rebuilds+
     xs.length+settled.pops+settled.writes
   let count := old.1.length
   let large := if order.entries.size.log2+1<count then count else 0
-  ⟨out.book,out.offers,⟨out.carry,wait,s.revisits+count,s.largeRevisits+large,
+  ⟨⟨out.book,out.offers,⟨out.carry,wait,s.revisits+count,s.largeRevisits+large,
     s.probeChecks+poll.tests,s.hookCredits+(order.entries.size.log2+1),s.priorityWork+settled.meter.work,
     s.priorityBudget+budget,s.pops+settled.pops,s.rowWrites+settled.writes,s.weightedPops+(order.entries.size.log2+1)*settled.pops,s.warm,
-    s.futureRevisits+(NativeSoftBodyWakeBank.take active.2 s.waiting.future).1.length⟩⟩
+    s.futureRevisits+(NativeSoftBodyWakeBank.take active.2 s.waiting.future).1.length⟩⟩,settled.touched,transfer.2⟩
+
+def transact (order : TicketOrder T) (q : NativeSoftBodyReadyHeap.Heap order) (body : Option (Fin b)) (cuts : A→Cut ℝ)
+    (handle : A) (z : ℝ) (book : Book A T) (s : Carry n b) : Result A T n b :=
+  (transactFor addr owner home dispatch order q body body cuts handle z book s).toResult
 
 def futureMass (owner : Fin n→Option (Fin b)) (root : Nat) (s : Carry n b) :=
   s.futureRevisits+(NativeSoftBodySplitMass.stock owner root s.waiting).card
@@ -205,23 +214,27 @@ theorem future_step (order : TicketOrder T) (q : NativeSoftBodyReadyHeap.Heap or
     s.futureRevisits+(NativeSoftBodySplitMass.stock owner ports.root s.waiting).card
   omega
 
-theorem actual (widths : ∀t,degree t=(rows.internal t).length) (rooted : ∀t,home (addr.slot t)≤ports.ticketRoot t) (order : TicketOrder T) (q : NativeSoftBodyReadyHeap.Heap order) (empty : NativeSoftBodyHeapClosure.Empty order q)
-    (ordered : order.entries.toList=rows.tickets) (body : Option (Fin b))
-    (assigned : Scope addr owner order body) (narrow : ∀t,(order.positions t).length≤1)
+theorem onFrontierFor (widths : ∀t,degree t=(rows.internal t).length) (order : TicketOrder T) (q : NativeSoftBodyReadyHeap.Heap order) (empty : NativeSoftBodyHeapClosure.Empty order q)
+    (ordered : order.entries.toList=rows.tickets) (body wake : Option (Fin b))
+    (narrow : ∀t,(order.positions t).length≤1)
     (mono : ∀t,Monotone (ports.adjust t)) (cuts : A→Cut ℝ) (handle : A) (z : ℝ) (book : Book A T)
-    (s : Carry n b) (good : Valid addr owner home degree book s) :
-    let out := transact addr owner home dispatch order q body cuts handle z book s
+    (s : Carry n b) (good : Valid addr owner home degree book s)
+    (found : let fire := ClosedPhysicalRoot.event ports handle z book.next
+      let gate := RawRetirement.InCut (⟨[],ClosedPhysicalRoot.gate ports cuts fire⟩ : RawRetirement.Event T ℝ≥0)
+      let active := (NativeSoftBodySplitProbe.check s.waiting ports.root wake (NativeSoftBodySurvivorReplay.ready addr order gate s.storage) (order.entries.size.log2+1)).active
+      NativeSoftBodyFrontier.ReadyFrontier addr order gate s.storage (changed addr s active body)) :
+    let out := transactFor addr owner home dispatch order q body wake cuts handle z book s
     (out.book,out.offers)=ClosedPhysicalRoot.work ports rows cuts handle z book ∧ Valid addr owner home degree out.book out.carry := by
   let f := ClosedPhysicalRoot.event ports handle z book.next
   let gate := RawRetirement.InCut (⟨[],ClosedPhysicalRoot.gate ports cuts f⟩ : RawRetirement.Event T ℝ≥0)
   let ready := NativeSoftBodySurvivorReplay.ready addr order gate s.storage
-  let active := (NativeSoftBodySplitProbe.check s.waiting ports.root body ready (order.entries.size.log2+1)).active
+  let active := (NativeSoftBodySplitProbe.check s.waiting ports.root wake ready (order.entries.size.log2+1)).active
   let settled := NativeSoftBodyHeapClosure.close addr order gate q rows.internal s.storage (changed addr s active body)
   let store := settled.store
   have dense := NativeSoftBodyFrontier.actual_ready addr order gate rows.internal s.storage (changed addr s active body)
-    (frontier addr owner home degree s good order body assigned cuts f rooted)
+    found
   have matched := NativeSoftBodyHeapClosure.actual_ready addr order gate q empty rows.internal s.storage (changed addr s active body)
-    (frontier addr owner home degree s good order body assigned cuts f rooted)
+    found
   have same : store=(NativeSoftBodyFrontier.run addr order gate rows.internal s.storage (changed addr s active body)).cursor.store := matched.1
   have store_eq : store=NativeSoftBodyTransaction.close addr order rows (ClosedPhysicalRoot.gate ports cuts f) s.storage :=
     same.trans (congrArg (·.store) dense.1)
@@ -247,7 +260,7 @@ theorem actual (widths : ∀t,degree t=(rows.internal t).length) (rooted : ∀t,
   have afterDone : out.book.physical.bank.done=(store.view addr).done := sent.done
   have beforeDone : (s.storage.view addr).done=book.physical.bank.done := congrArg RawRetirement.Bank.done good.base.1
   have popRows := NativeSoftBodyHeapClosure.close_stock addr order gate q empty rows.internal s.storage (changed addr s active body)
-    (frontier addr owner home degree s good order body assigned cuts f rooted)
+    found
   have pc := popRows.1
   have wc := popRows.2
   change settled.pops+NativeSoftBodyHeapClosure.stock addr (fun _ => 1) (s.storage.view addr).done=
@@ -261,7 +274,7 @@ theorem actual (widths : ∀t,degree t=(rows.internal t).length) (rooted : ∀t,
       257*(order.entries.size.log2+1)*settled.meter.rebuilds+(changed addr s active body).length+settled.pops+settled.writes)
     omega
   · have localFee := NativeSoftBodyFastRows.work_ready addr order gate (NativeSoftBodyFastRows.gate_down ports cuts f mono) narrow
-      q empty rows.internal s.storage (changed addr s active body) (frontier addr owner home degree s good order body assigned cuts f rooted)
+      q empty rows.internal s.storage (changed addr s active body) found
     let tickets := (take body s.inbox).1
     let waiting := blocked.1
     have width : (changed addr s active body).length=tickets.length+waiting.length := by simp [changed,tickets,waiting,blocked]
@@ -278,17 +291,17 @@ theorem actual (widths : ∀t,degree t=(rows.internal t).length) (rooted : ∀t,
     by_cases large : depth<blocked.1.length
     · rw [ite_eq_left large]; omega
     · rw [ite_eq_right large]
-      have issued := NativeSoftBodySplitProbe.released s.waiting ports.root body ready depth
+      have issued := NativeSoftBodySplitProbe.released s.waiting ports.root wake ready depth
       change blocked.1=[] ∨ depth<blocked.1.length ∨ ∃i∈blocked.1,ready i=true at issued
       rcases issued with none|tooMany|⟨i,_,due⟩
       · rw [none,List.length_nil]; omega
       · exact (large tooMany).elim
       · have earned := NativeSoftBodySurvivorReplay.productive addr order gate q empty rows.internal s.storage
-          (changed addr s active body) (frontier addr owner home degree s good order body assigned cuts f rooted) i due
+          (changed addr s active body) found i due
         change 0<settled.pops at earned
         have enough : depth≤depth*settled.pops := Nat.le_mul_of_pos_right _ earned
         omega
-  · exact Nat.add_le_add good.probesPaid (NativeSoftBodySplitProbe.work s.waiting ports.root body ready _)
+  · exact Nat.add_le_add good.probesPaid (NativeSoftBodySplitProbe.work s.waiting ports.root wake ready _)
   · change s.hookCredits+(order.entries.size.log2+1)≤(book.next+1)*(n.log2+1)
     rw [Nat.add_mul,Nat.one_mul]
     exact Nat.add_le_add good.hookBound (Nat.add_le_add_right (log_le (capacity addr order narrow)) 1)
@@ -334,5 +347,15 @@ theorem actual (widths : ∀t,degree t=(rows.internal t).length) (rooted : ∀t,
       · rcases dormant.2 _ j waited with kept|released
         · exact .inr ((save.2.1 _ j).mpr (.inl kept))
         · exact False.elim (miss (woken addr s active body t released))
+
+theorem actual (widths : ∀t,degree t=(rows.internal t).length) (rooted : ∀t,home (addr.slot t)≤ports.ticketRoot t) (order : TicketOrder T) (q : NativeSoftBodyReadyHeap.Heap order) (empty : NativeSoftBodyHeapClosure.Empty order q)
+    (ordered : order.entries.toList=rows.tickets) (body : Option (Fin b))
+    (assigned : Scope addr owner order body) (narrow : ∀t,(order.positions t).length≤1)
+    (mono : ∀t,Monotone (ports.adjust t)) (cuts : A→Cut ℝ) (handle : A) (z : ℝ) (book : Book A T)
+    (s : Carry n b) (good : Valid addr owner home degree book s) :
+    let out := transact addr owner home dispatch order q body cuts handle z book s
+    (out.book,out.offers)=ClosedPhysicalRoot.work ports rows cuts handle z book ∧ Valid addr owner home degree out.book out.carry :=
+  onFrontierFor addr owner home degree dispatch widths order q empty ordered body body narrow mono cuts handle z book s good
+    (frontier addr owner home degree s good order body assigned cuts (ClosedPhysicalRoot.event ports handle z book.next) rooted)
 
 end UndirectedSSSP.NativeSoftBodyFrontierTransaction

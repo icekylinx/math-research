@@ -1,3 +1,7 @@
+import NativeSoftBodyPriceTrie
+import NativeSoftBodyPriceReport
+import NativeSoftBodyIndexedPrices
+import NativeSoftBodyQuietClosure
 import NativeAssignedFlatLCA
 import NativeAssignedFlatEulerTags
 import NativeAssignedFlatEuler
@@ -8608,3 +8612,23 @@ import Discovery
 #print axioms UndirectedSSSP.NativeOrdinaryWorldBanks.machine
 #check UndirectedSSSP.NativeOrdinaryFenceCosts.charged
 #print axioms UndirectedSSSP.NativeOrdinaryFenceCosts.charged
+
+/- Indexed physical callbacks with explicit search costs. -/
+#check UndirectedSSSP.NativeSoftBodyFrontierTransaction.onFrontierFor
+#print axioms UndirectedSSSP.NativeSoftBodyFrontierTransaction.onFrontierFor
+#check UndirectedSSSP.NativeSoftBodyFrontierTransaction.actual
+#print axioms UndirectedSSSP.NativeSoftBodyFrontierTransaction.actual
+#check UndirectedSSSP.NativeSoftBodyPriceTrie.readBack
+#print axioms UndirectedSSSP.NativeSoftBodyPriceTrie.readBack
+#check UndirectedSSSP.NativeSoftBodyPriceTrie.soundPut
+#print axioms UndirectedSSSP.NativeSoftBodyPriceTrie.soundPut
+#check UndirectedSSSP.NativeSoftBodyPriceReport.exact_
+#print axioms UndirectedSSSP.NativeSoftBodyPriceReport.exact_
+#check UndirectedSSSP.NativeSoftBodyPriceReport.measured
+#print axioms UndirectedSSSP.NativeSoftBodyPriceReport.measured
+#check UndirectedSSSP.NativeSoftBodyIndexedPrices.updated
+#print axioms UndirectedSSSP.NativeSoftBodyIndexedPrices.updated
+#check UndirectedSSSP.NativeSoftBodyQuietClosure.complete
+#print axioms UndirectedSSSP.NativeSoftBodyQuietClosure.complete
+#check UndirectedSSSP.NativeSoftBodyQuietClosure.checked
+#print axioms UndirectedSSSP.NativeSoftBodyQuietClosure.checked

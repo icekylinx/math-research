@@ -23,3 +23,9 @@ The physical ordinary banks now isolate every packet's actual address interval b
 The flattened-LCA modules identify the least surviving equal-unit plateau node, build its numerical word once per Euler slot, and prove that an original RMQ followed by one payload lookup returns that node. Their allocation and comparison counters describe the actual construction. Connection to the first-adjustment production directory remains a separate integration obligation.
 
 All new endpoints are included in the same full build, representative checks, and transitive axiom audit. This exact revision still requires its own CI result.
+
+## Indexed callback contracts
+
+The physical transaction exposes its actual touched-ticket and exterior-receipt journals while retaining the existing public transaction behavior. A sparse price page is repaired only from these journals. The indexed quiet callback derives frontier coverage from its price-page invariant and explicit cut/coordinate hypotheses, executes the physical closure with waiting generations parked, and preserves the new page.
+
+Its query bound explicitly includes unsuccessful internal expansions (`failed`) and reported leaves. Neither term has yet been reduced to the target global complexity. Independent minima in a summary can cause linear empty scans even with one owner, one root, and antitone cuts; a successful correctness proof of this callback does not remove that cost. The current full algorithm has not been switched to this interface on the strength of an unproved complexity claim.

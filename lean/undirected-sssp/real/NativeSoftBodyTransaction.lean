@@ -66,17 +66,21 @@ theorem take_valid (body : Option (Fin b)) (s : Bank n b) (good : Good owner s) 
   | none => exact ⟨good,rfl⟩
   | some j => exact ⟨(NativeSoftBodyPending.taken _ s good j).1,NativeSoftBodyPending.take_work s j⟩
 
-def finish (body : Option (Fin b)) (cuts : A→Cut ℝ) (handle : A) (z : ℝ)
-    (book : Book A T) (s : Carry n b) (store : Storage n ℝ≥0) : Result A T n b :=
+def journal (body : Option (Fin b)) (cuts : A→Cut ℝ) (handle : A) (z : ℝ)
+    (book : Book A T) (s : Carry n b) (store : Storage n ℝ≥0) : Result A T n b × List T :=
   let f := ClosedPhysicalRoot.event ports handle z book.next
   let pending := take body s.inbox
   let snap := {book.physical with bank:=store.view addr}
   let res := receive addr owner dispatch handle z book.next snap (fun y => cuts (ports.destination y)) store pending.2
   let written := res.1.physical.2.map (ScalarExecution.Proposal.written f)
   let local_ := res.1.physical.2.filter (fun op => op.target.root==ports.root)
-  ⟨⟨res.1.physical.1,book.next+1,(handle,f)::book.events,written++book.offers,(f,snap)::book.samples⟩,
+  (⟨⟨res.1.physical.1,book.next+1,(handle,f)::book.events,written++book.offers,(f,snap)::book.samples⟩,
     local_.map (fun op => ⟨ports.destination op.target,op.scalar,op.frontier.endpoint⟩),
-    ⟨res.1.storage,res.2,s.arrivals+res.1.receipts.length,s.drained+pending.1.length⟩⟩
+    ⟨res.1.storage,res.2,s.arrivals+res.1.receipts.length,s.drained+pending.1.length⟩⟩,res.1.receipts)
+
+def finish (body : Option (Fin b)) (cuts : A→Cut ℝ) (handle : A) (z : ℝ)
+    (book : Book A T) (s : Carry n b) (store : Storage n ℝ≥0) : Result A T n b :=
+  (journal addr owner dispatch body cuts handle z book s store).1
 
 def transact (order : TicketOrder T) (body : Option (Fin b)) (cuts : A→Cut ℝ) (handle : A) (z : ℝ)
     (book : Book A T) (s : Carry n b) : Result A T n b :=

@@ -1,3 +1,7 @@
+import NativeSoftBodyPriceTrie
+import NativeSoftBodyPriceReport
+import NativeSoftBodyIndexedPrices
+import NativeSoftBodyQuietClosure
 import NativeAssignedFlatLCA
 import NativeAssignedFlatEulerTags
 import NativeAssignedFlatEuler
