@@ -189,13 +189,13 @@ theorem emitted (i : Fin D.count) (x : Site ((Y).trees i.val)) (a : Handle q D) 
     have member:=((NativeAssignedAnchorBook.listed q p D δ seed inside dp large η ν v.1 v.2).mp inPool).1
     exact eq ▸ member
 
-theorem positions (i : Fin D.count) (x : Site ((Y).trees i.val)) (a : Handle q D) (read : both i x=some a) :
-    original (moved a)=(i.val,rank x) ∨ original (old a)=(i.val,rank x) ∨ original (atNative a)=(i.val,rank x) := by
+theorem labels (i : Fin D.count) (x : Site ((Y).trees i.val)) (a : Handle q D) (read : both i x=some a) :
+    tag i x=some a ∨ original (old a)=(i.val,rank x) ∨ original (atNative a)=(i.val,rank x) := by
   cases actual : tag i x with
   | some b =>
     simp only [expanded,actual,Option.orElse_some,Option.some.injEq] at read
     subst b
-    exact .inl ((NativeFiberJobs.handle_iff Y T i x a).mp actual).2.2.2
+    exact .inl actual
   | none =>
     simp only [expanded,actual,Option.orElse_none,readCell] at read
     obtain ⟨v,hit,eq⟩:=Option.map_eq_some_iff.mp read
@@ -207,6 +207,12 @@ theorem positions (i : Fin D.count) (x : Site ((Y).trees i.val)) (a : Handle q D
     obtain la|lb:=((NativeAssignedAnchorBook.listed q p D δ seed inside dp large η ν a xy).mp held).2
     · exact .inr (.inl (la.symm.trans where_))
     · exact .inr (.inr (lb.symm.trans where_))
+
+theorem positions (i : Fin D.count) (x : Site ((Y).trees i.val)) (a : Handle q D) (read : both i x=some a) :
+    original (moved a)=(i.val,rank x) ∨ original (old a)=(i.val,rank x) ∨ original (atNative a)=(i.val,rank x) := by
+  rcases labels q p D δ seed inside dp large η ν np i x a read with on|inert
+  · exact .inl ((NativeFiberJobs.handle_iff Y T i x a).mp on).2.2.2
+  · exact .inr inert
 
 theorem native_at (i : Fin D.count) (x : Site ((Y).trees i.val)) (a : Handle q D) (member : a∈names)
     (atOld : original (atNative a)=(i.val,rank x)) : both i x=some a := by
