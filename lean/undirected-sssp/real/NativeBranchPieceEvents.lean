@@ -40,7 +40,7 @@ theorem unique : ((rows P).map (key P)).Nodup := by
     obtain ⟨_,mv,eq⟩ := List.mem_map.mp (show v∈(List.map (Prod.mk b) (chunks.get b)) from by assumption)
     exact different (congrArg Prod.fst (eq ▸ same).symm)
 
-private theorem total : ((rows P).map (fun r => sizeAt (horizon P r))).sum≤321*n := by
+theorem total : ((rows P).map (fun r => sizeAt (horizon P r))).sum≤321*n := by
   classical
   let ks := (rows P).map (key P)
   let bs := ks.toFinset

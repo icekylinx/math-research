@@ -135,7 +135,7 @@ theorem purchase (i : Fin f.roots.size) (e : ℝ×H×H) (actual : e∈word out e
   have offered := NativeAssignedPhysicalOffers.issued out eps C cp δ η i _ _ appears
   exact NativeRetimeMixedService.purchased base store _ offered
 
-private theorem compareOne (i : Fin f.roots.size) (e : ℝ×H×H) (actual : e∈word out eps C cp δ η i)
+theorem compareOne (i : Fin f.roots.size) (e : ℝ×H×H) (actual : e∈word out eps C cp δ η i)
     (r : receipt) (found : read out eps C cp e.2.1 e.2.2=some r) :
     ((paid e.2.1 e.2.2).amount:ℝ)/e.1≤e.1⁻¹*(r.fee idx:ℝ) := by
   have cheaper := (purchase out eps C cp δ η i e actual).trans (quote out eps C cp _ _ r found)

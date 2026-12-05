@@ -86,19 +86,19 @@ def remainder (i : Fin f.roots.size) : ℝ :=
   ((((pending out eps C cp δ η i).filter (fun e => (selectedAt e.2.1 e.2.2).isNone))).map
     (fun e => ((paid e.2.1 e.2.2).amount:ℝ)/e.1)).sum
 
-theorem local_cost (i : Fin f.roots.size) :
-    NativeAssignedOuterPurchases.residual out eps C cp δ η i≤
-      ((hits out eps C cp δ η i).map (fun p => p.2*money p.1)).sum+remainder out eps C cp δ η i := by
-  let due := fun e : ℝ×H×H => ((paid e.2.1 e.2.2).amount:ℝ)/e.1
-  have compare (e : ℝ×H×H) (appears : e∈word out eps C cp δ η i) (s : slot) (read : selectedAt e.2.1 e.2.2=some s) :
-      due e≤e.1⁻¹*money s := by
+theorem compareOne (i : Fin f.roots.size) (e : ℝ×H×H) (appears : e∈word out eps C cp δ η i) (s : slot) (read : selectedAt e.2.1 e.2.2=some s) :
+      ((paid e.2.1 e.2.2).amount:ℝ)/e.1≤e.1⁻¹*money s := by
     have actual := NativeAssignedOuterPurchases.purchase out eps C cp δ η i e appears
     have h := (show ((paid e.2.1 e.2.2).amount:ℝ)≤((winner out eps C cp e.2.1 e.2.2).road.amount:ℝ) by exact_mod_cast actual).trans
       (found out eps C cp e.2.1 e.2.2 s read)
     have pos := NativeAssignedOuterPurchases.width out eps C cp δ η i e appears
-    unfold due
     rw [div_eq_mul_inv,mul_comm]
     exact mul_le_mul_of_nonneg_left h (inv_nonneg.mpr pos.le)
+
+theorem local_cost (i : Fin f.roots.size) :
+    NativeAssignedOuterPurchases.residual out eps C cp δ η i≤
+      ((hits out eps C cp δ η i).map (fun p => p.2*money p.1)).sum+remainder out eps C cp δ η i := by
+  let due := fun e : ℝ×H×H => ((paid e.2.1 e.2.2).amount:ℝ)/e.1
   have all (xs : List (ℝ×H×H)) (valid : ∀e∈xs,e∈word out eps C cp δ η i) :
       (xs.map due).sum≤((xs.filterMap fun e => (selectedAt e.2.1 e.2.2).map (fun s => (s,e.1⁻¹))).map
         (fun p => p.2*money p.1)).sum+
@@ -112,7 +112,7 @@ theorem local_cost (i : Fin f.roots.size) :
         simp only [List.filterMap_cons,h,Option.map_none,List.filter_cons,Option.isNone_none,ite_true,List.map_cons,List.sum_cons]
         linarith only [rest]
       | some s =>
-        have one := compare e (valid e List.mem_cons_self) s h
+        have one := compareOne out eps C cp δ η i e (valid e List.mem_cons_self) s h
         simp only [List.filterMap_cons,h,Option.map_some,List.filter_cons,Option.isNone_some,Bool.false_eq_true,ite_false,List.map_cons,List.sum_cons]
         linarith only [one,rest]
   exact all (pending out eps C cp δ η i) (fun _ h => (List.mem_filter.mp h).1)

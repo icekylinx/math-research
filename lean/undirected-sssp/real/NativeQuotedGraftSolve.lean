@@ -55,7 +55,7 @@ private theorem recoverChecked
     (run q p f δ ε slot routing compare).final_valid.1 covered
 end Generic
 
-variable (limit : Nat)
+variable (limit : NativeGraftWords.ServiceForest)
 local notation "N" => q.addresses.size
 local notation "P" => NativeRadialCompiler.parameters N
 local notation "D" => NativeGraftWords.forest q limit delta positive
@@ -76,17 +76,17 @@ def finish : OutputChecker.Arrays n m ℝ≥0 :=
 theorem checked : OutputChecker.check (finish q limit routing compare) s=true :=
   recoverChecked q P D delta epsilon 0 routing compare (reached q limit routing compare)
 
-abbrev Routing (es : InputEdges n m ℝ≥0) (s : Fin n) (limit : Nat) :=
+abbrev Routing (es : InputEdges n m ℝ≥0) (s : Fin n) (limit : NativeGraftWords.ServiceForest) :=
   NativeQuotedRouting.Family (ExecutableFrontend.sourceMask es s).quotient
     (NativeRadialCompiler.parameters (ExecutableFrontend.sourceMask es s).quotient.addresses.size)
     (NativeGraftWords.forest (ExecutableFrontend.sourceMask es s).quotient limit delta positive)
     delta epsilon 0
 
-def solve (es : InputEdges n m ℝ≥0) (s : Fin n) (limit : Nat)
+def solve (es : InputEdges n m ℝ≥0) (s : Fin n) (limit : NativeGraftWords.ServiceForest)
     (routing : Routing es s limit) (compare : DecidableLE ℝ) : OutputChecker.Arrays n m ℝ≥0 :=
   finish (ExecutableFrontend.sourceMask es s).quotient limit routing compare
 
-theorem solve_checked (es : InputEdges n m ℝ≥0) (s : Fin n) (limit : Nat)
+theorem solve_checked (es : InputEdges n m ℝ≥0) (s : Fin n) (limit : NativeGraftWords.ServiceForest)
     (routing : Routing es s limit) (compare : DecidableLE ℝ) :
     OutputChecker.check (solve es s limit routing compare) s=true :=
   checked (ExecutableFrontend.sourceMask es s).quotient limit routing compare

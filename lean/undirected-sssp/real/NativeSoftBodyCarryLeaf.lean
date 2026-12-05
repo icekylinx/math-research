@@ -1,4 +1,5 @@
 import NativeSoftBodyFusedTraversal
+import NativeSoftBodyCallbackInvariant
 import NativeSoftBodyFrontierTransaction
 import NativeCappedIndexedJob
 
@@ -110,22 +111,32 @@ variable (view : NativeColdGeometry.View A none full)
 variable (inverse : ∀x a,loc.handle x=some a → loc.address a=x)
 variable (directory : Array Nat) (prepared : directory=NativeCappedFrameOwners.build view (NativeCutPatches.index full))
 
+abbrev Counted (root : Nat) (start : Log A T full) (observe : X → Log A T full) (ref : X) :=
+  {op : Action (context addr owner home degree) start observe ref //
+    ∀budget,NativeSoftBodyCallbackInvariant.Keeps (fun c => NativeSoftBodyFrontierTransaction.futureMass owner root c≤budget) op}
+
 include ordered widths empty assigned narrow mono rooted in
-def fusedLeaf : NativeSoftBodyFusedTraversal.Leaf (visitor slots loc family) view (NativeClockBlueprint.size full) (context addr owner home degree) := by
+def countedLeaf :
+    ∀{bit tag} {v : NativeColdGeometry.View A tag (.vertex bit)} (win : Window) {id parent}
+      (c : NativeSoftBodyFusedTraversal.Cursor view v id parent (NativeClockBlueprint.size full))
+      (_ : NativeSoftBodyFusedProgram.TerminalAt (.leaf bit) v id) (_ : id<NativeClockBlueprint.size full)
+      (_ : NativeSoftBodyObservedPath.Packed c.pos win.2) (s : State A T full h),
+      Counted addr owner home degree loc.ports.root (log s) issued
+        (NativeCappedKernel.terminal (visitor slots loc family) (.leaf bit) win c.pos.native s) := by
   intro bit tag v win id parent pos ok room _within s
   let x := pos.pos.native.embed (.vertex bit)
   let cut := win.2.hi
   let state := NativeColdProgram.fee s 1
-  change Action _ (log s) issued (NativeColdObservation.visit slots loc (family x) x win.2 (pos.pos.native.lift _) state)
+  change Counted addr owner home degree loc.ports.root (log s) issued (NativeColdObservation.visit slots loc (family x) x win.2 (pos.pos.native.lift _) state)
   unfold NativeColdObservation.visit
   cases atSite : loc.handle x with
-  | none => exact NativeCappedAuxSweep.pure issued (state,none)
+  | none => exact ⟨NativeCappedAuxSweep.pure issued (state,none),fun _ _ _ _ h => h⟩
   | some a =>
     dsimp only
     split
-    · exact NativeCappedAuxSweep.pure issued (state,none)
+    · exact ⟨NativeCappedAuxSweep.pure issued (state,none),fun _ _ _ _ h => h⟩
     · cases NativeColdObservation.selected win.2 (state.store.machine.key a) with
-      | none => exact NativeCappedAuxSweep.pure issued (state,some ())
+      | none => exact ⟨NativeCappedAuxSweep.pure issued (state,some ()),fun _ _ _ _ h => h⟩
       | some z =>
         let frames := (NativeSoftBodyFusedTraversal.terminal pos cut).frames
         let slotOf := fun u => (NativeSoftBodyEulerQueries.leaf src.index (ordinal u)).ownerSlot
@@ -145,8 +156,19 @@ def fusedLeaf : NativeSoftBodyFusedTraversal.Leaf (visitor slots loc family) vie
         have priced : cutAt=NativePhysicalCalendar.cutsFor loc cuts := by
           funext u;exact congrArg read (target u)
         rw [←whole]
-        exact NativeCappedAuxSweep.map (commit addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono rooted w x cuts cutAt priced a z state)
-          issued (fun val => (val,none)) (fun _ => rfl)
+        refine ⟨NativeCappedAuxSweep.map (commit addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono rooted w x cuts cutAt priced a z state)
+          issued (fun val => (val,none)) (fun _ => rfl),?_⟩
+        intro bound
+        apply NativeSoftBodyCallbackInvariant.mapped
+        intro carry ready _ held
+        exact (NativeSoftBodyFrontierTransaction.future_step addr owner home (w x) (order x) (pages x) (body x)
+          cutAt a z state.store.machine.body carry ready.waiting).trans held
+
+include ordered widths empty assigned narrow mono rooted in
+def fusedLeaf : NativeSoftBodyFusedTraversal.Leaf (visitor slots loc family) view (NativeClockBlueprint.size full) (context addr owner home degree) := by
+  intro bit tag v win id parent c fit space within s
+  exact (countedLeaf addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono rooted w
+    src ordinal ranked view inverse directory prepared win c fit space within s).val
 
 include ordered widths empty assigned narrow mono rooted in
 def fusedRoot (table : Array (Option (NativeColdBuild.Packet G pts))) (code : NativeColdBuild.Prepared G pts h full)

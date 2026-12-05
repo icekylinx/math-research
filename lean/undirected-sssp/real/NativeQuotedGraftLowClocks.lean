@@ -27,7 +27,7 @@ open NativeQuotedObservations (Seen)
 open NativeGraftLowClocks (Chosen actual live)
 open NativeCopiedReceipts (compiled)
 variable {n m : Nat} {es : InputEdges n m ℝ≥0} {s : Fin n} {mask : SourceMask es s}
-  (q : mask.Quotient) (limit : Nat)
+  (q : mask.Quotient) (limit : NativeGraftWords.ServiceForest)
 local notation "N" => q.addresses.size
 local notation "P" => NativeRadialCompiler.parameters N
 local notation "G" => geometry q P

@@ -38,7 +38,7 @@ theorem recover_eq :
   rw [store,book]
 end Generic
 
-variable (limit : Nat)
+variable (limit : NativeGraftWords.ServiceForest)
 local notation "P" => NativeRadialCompiler.parameters q.addresses.size
 local notation "D" => NativeGraftWords.forest q limit delta positive
 variable (routing : NativeQuotedRouting.Family q (NativeRadialCompiler.parameters q.addresses.size)
@@ -51,11 +51,11 @@ theorem checked : OutputChecker.check (finish q limit routing compare) s=true :=
   rw [finish,recover_eq]
   exact NativeQuotedGraftSolve.checked q limit routing compare
 
-def solve (es : InputEdges n m ℝ≥0) (s : Fin n) (limit : Nat)
+def solve (es : InputEdges n m ℝ≥0) (s : Fin n) (limit : NativeGraftWords.ServiceForest)
     (routing : NativeQuotedGraftSolve.Routing es s limit) (compare : DecidableLE ℝ) : OutputChecker.Arrays n m ℝ≥0 :=
   finish (ExecutableFrontend.sourceMask es s).quotient limit routing compare
 
-theorem solve_checked (es : InputEdges n m ℝ≥0) (s : Fin n) (limit : Nat)
+theorem solve_checked (es : InputEdges n m ℝ≥0) (s : Fin n) (limit : NativeGraftWords.ServiceForest)
     (routing : NativeQuotedGraftSolve.Routing es s limit) (compare : DecidableLE ℝ) :
     OutputChecker.check (solve es s limit routing compare) s=true :=
   checked (ExecutableFrontend.sourceMask es s).quotient limit routing compare

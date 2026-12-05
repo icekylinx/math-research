@@ -171,7 +171,7 @@ theorem payment (denom : Nat→Nat→ℝ) (covers : Covers (q:=q) (limit:=limit)
       simp only [invoice,original,nil,charge,List.map_nil,List.sum_nil,zero_div,mul_zero,ratio,hp,false_and,ite_false,add_zero,zero_add]
       positivity
 
-private theorem degree_bound : (((catalog).entries.attach.map (fun a => (degree a:ℝ))).sum)≤2*(count:ℝ) := by
+theorem degree_bound : (((catalog).entries.attach.map (fun a => (degree a:ℝ))).sum)≤2*(count:ℝ) := by
   classical
   let as := (catalog).entries.attach
   let code := NativeGroupProjection.address rows

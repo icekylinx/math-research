@@ -51,17 +51,18 @@ theorem opening {memory_ : Saved (k+1) (Sum.inr g : Program G pts h (k+1) t)} (s
   obtain ⟨xs,b,out,_,inside,cover⟩ := seen
   exact cover _ _ (.inl ⟨rfl,rfl,_,inside,opened⟩)
 
-theorem child {memory_ : Saved (k+1) (Sum.inr g : Program G pts h (k+1) t)} (seen : active (k+1) parent id win path memory_ before)
+theorem atChild {memory_ : Saved (k+1) (Sum.inr g : Program G pts h (k+1) t)} (xs : List (Call (k+1) parent T full))
+    (chronology : Stream slots leaders business (k+1) parent xs) (born : Bool) (returned : Option (Saved (k+1) parent))
+    (inside : (⟨born,memory_,returned,⟨win,path,before⟩⟩ : Call (k+1) parent T full)∈xs)
     (f : NativeClockMachine.Frame g.width)
     (x : NativeCappedCallTrace.Call A T (NativeCappedChildService.Memo g) full h g.count)
     (issued : (f,x)∈NativeCappedCallTrace.frames g.directory slots leaders g.gaps
       (NativeCappedChildService.dispatch slots leaders g business path)
       (NativeSoftBodyPacketDescent.visit g (⟨false,memory_,none,⟨win,path,before⟩⟩ : Call (k+1) parent T full)).frames
       (NativeSoftBodyPacketDescent.start g ⟨false,memory_,none,⟨win,path,before⟩⟩)) :
-    x.memo.1=x.index ∧ active k (g.child x.memo.1) (childId table id x.memo.1.val)
-      ⟨_,.localCell f⟩ (NativeColdTerminal.descend f (g.route x.memo.1) path) x.memo.2 x.before := by
-  obtain ⟨xs,b,out,chronology,inside,cover⟩ := seen
-  let a : Call (k+1) parent T full := ⟨b,memory_,out,⟨win,path,before⟩⟩
+    x.memo.1=x.index ∧ ∃b out,(⟨b,x.memo.2,out,⟨⟨_,.localCell f⟩,NativeColdTerminal.descend f (g.route x.memo.1) path,x.before⟩⟩ :
+      Call k (g.child x.memo.1) T full)∈xs.flatMap (children slots leaders business g x.memo.1) := by
+  let a : Call (k+1) parent T full := ⟨born,memory_,returned,⟨win,path,before⟩⟩
   let srv := NativeCappedChildService.dispatch slots leaders g business path
   let fs := (NativeSoftBodyPacketDescent.visit g a).frames
   let sc := NativeSoftBodyPacketDescent.start g a
@@ -81,13 +82,26 @@ theorem child {memory_ : Saved (k+1) (Sum.inr g : Program G pts h (k+1) t)} (see
   let event := NativeSoftBodyPacketDescent.mapTurn (NativeSoftBodyPacketDescent.unpack g i) (NativeSoftBodyPacketDescent.context g i a) z
   let childCalls := xs.flatMap (children slots leaders business g i)
   have called : event∈childCalls := List.mem_flatMap.mpr ⟨a,inside,List.mem_map.mpr ⟨z,member,rfl⟩⟩
-  refine ⟨childCalls,event.fresh,event.output,NativeSoftBodyPacketDescent.project slots leaders business g i xs chronology,?_,
-    fun j r row => cover j r (.inr ⟨i,row⟩)⟩
+  refine ⟨event.fresh,event.output,?_⟩
   have entry : NativeSoftBodyPacketDescent.unpack g i z.input=x.memo.2 := by
     rw [input];simp [NativeSoftBodyPacketDescent.unpack,i]
   have ctx : NativeSoftBodyPacketDescent.context g i a z.call=⟨⟨_,.localCell f⟩,NativeColdTerminal.descend f (g.route i) path,x.before⟩ := by
     rw [callEq];rfl
   change (⟨z.fresh,_,z.output.map _,_⟩ : Call k (g.child i) T full)∈childCalls
   rwa [←entry,←ctx]
+
+theorem child {memory_ : Saved (k+1) (Sum.inr g : Program G pts h (k+1) t)} (seen : active (k+1) parent id win path memory_ before)
+    (f : NativeClockMachine.Frame g.width)
+    (x : NativeCappedCallTrace.Call A T (NativeCappedChildService.Memo g) full h g.count)
+    (issued : (f,x)∈NativeCappedCallTrace.frames g.directory slots leaders g.gaps
+      (NativeCappedChildService.dispatch slots leaders g business path)
+      (NativeSoftBodyPacketDescent.visit g (⟨false,memory_,none,⟨win,path,before⟩⟩ : Call (k+1) parent T full)).frames
+      (NativeSoftBodyPacketDescent.start g ⟨false,memory_,none,⟨win,path,before⟩⟩)) :
+    x.memo.1=x.index ∧ active k (g.child x.memo.1) (childId table id x.memo.1.val)
+      ⟨_,.localCell f⟩ (NativeColdTerminal.descend f (g.route x.memo.1) path) x.memo.2 x.before := by
+  obtain ⟨xs,b,out,chronology,inside,cover⟩ := seen
+  obtain ⟨num,born,saved,hit⟩ := atChild slots leaders business g xs chronology b out inside f x issued
+  exact ⟨num,_,born,saved,NativeSoftBodyPacketDescent.project slots leaders business g x.memo.1 xs chronology,hit,
+    fun j r row => cover j r (.inr ⟨x.memo.1,row⟩)⟩
 
 end UndirectedSSSP.NativeSoftBodyPacketEvidence

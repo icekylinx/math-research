@@ -60,7 +60,7 @@ theorem lower (a : Handle q D) (x : Seen L a) :
   NativeCopiedCalibration.seen_lower (NativeMemoryRegistration.raw q p D δ ε slot)
     (NativeFiberJobs.positive q p _ δ (NativeMemoryCopies.pack slot 0)) _ (NativeCopiedBoundary.metric q) x
 
-variable (limit : Nat)
+variable (limit : NativeGraftWords.ServiceForest)
 local notation "P" => NativeRadialCompiler.parameters q.addresses.size
 local notation "G" => geometry q P
 local notation "F" => NativeGraftWords.forest q limit delta positive

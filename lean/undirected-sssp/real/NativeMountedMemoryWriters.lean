@@ -41,10 +41,9 @@ local notation "L" => NativeMemoryRegistration.raw q par D ε η 0
 local notation "pt" => NativeMemoryJobs.clock q par D ε η (NativeMemoryRegistration.micro q)
 
 def Record : (o : Demand E)→Routed fees f eps o→Prop
-  | .original ord op,r =>
+  | .original _ op,r =>
       ∀v∈NativeBodyMemory.operationVariants G M op,∀launch : Fin 2,∃a b : Fin 2,
-      let old : NativeCopiedRows.Registered E K := ⟨ord,op,r.left,r.right,r.left⟩
-      let z := NativeMemoryCopies.row old a b (NativeMemoryLaunch.lane op.dispatch a launch)
+      let z := NativeMemoryCopies.row (NativeMountedMemoryDispatch.original fees f eps r) a b (NativeMemoryLaunch.lane op.dispatch a launch)
       z∈NativeCopiedRows.register ops (L).placement (L).permits ∧
       (NativeMemoryCopies.tracks op.tail.role=true → NativeMemoryCopies.read M z.tail=some v.band.tail) ∧
       (NativeMemoryCopies.tracks op.head.role=true → NativeMemoryCopies.read M z.head=some v.band.head) ∧

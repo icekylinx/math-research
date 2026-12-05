@@ -1,3 +1,5 @@
+import NativeSoftBodyRetainedPrefix
+import NativeSoftBodyCarryGrid
 import NativeSoftBodyWarmChronology
 import NativeSoftBodyRootTapes
 import NativeSoftBodySlotPreparation
@@ -80,11 +82,30 @@ private theorem booked {xs start receipts last} (traced : NativeCappedRootAgenda
   | skip j cold _ ih => exact .skip j cold ih
   | step e _ ih => exact .step e ih
 
-def openRoot (compare : DecidableLE ℝ) (index : NativeSoftBodyBusiness.Index (R) (owner (T))) (bankEq : index=bank q p D δ ε slot)
+/-- A physical root archive and all of its retimed sample readings share
+the same original packet origins. The generic itinerary may be specialized
+to any normalized clock assignment. -/
+def HeaderGrid (e : E) (archive : NativeSoftBodyWarmArchive.Archive) : Prop :=
+  let quotes := routing e.job e.listed
+  let code := NativeQuotedMemoryService.compile q p D δ ε slot quotes e.job e.listed
+  let tree := NativeQuotedMemoryService.tree q p D δ ε slot quotes e.job e.listed
+  let job := NativeQuotedRootCalendar.job q p D δ ε slot quotes e.job e.listed
+  NativeSoftBodySpacedTree.Normal code.depth code.program none →
+    ∃(physical : NativeColdGeometry.View H none tree) (lookup : Nat → Option NativeSoftBodyPacketAtlas.Row),
+      (∃read reserve,NativeColdRegistration.Valid read reserve 0 0 physical) ∧
+      NativeSoftBodyHeaderFields.Agrees lookup archive.last.2 ∧ NativeSoftBodyHeaderPresence.Covers lookup archive.last.2 ∧
+      ∀x∈NativeSoftBodyWarmChronology.readings e,NativeSoftBodyObservedGrid.Seen lookup none 0 physical
+        (job.opening e.before) (job.cap e.before) x.reading
+
+def certifiedOpen (compare : DecidableLE ℝ) (index : NativeSoftBodyBusiness.Index (R) (owner (T))) (bankEq : index=bank q p D δ ε slot)
     (dir : NativeSoftBodyPositions.Directory (addr) index) (offsets : Vector (Option (Nat×Nat)) (extent))
     (packed : offsets=NativeSoftBodyHandleOffsets.bank q p D δ ε (NativeMemoryRegistration.micro q) (addr))
     (words : Vector (List (NativeSoftBodySlotTape.Word H)) D.count) (decoded : words=NativeSoftBodySlotTape.bank q p D δ ε) :
-    NativeCappedObserverAgenda.Open (schedule q p D δ ε slot routing) (L).seeds (agrees) (roots) := by
+    ∀ pr book (idx : NativeArchiveIndex.Tables D.count (extent)) carry, IndexedRootForest.Valid (roots) book idx → (agrees) carry book →
+      GraphForest.rootEnabled (L).seeds book ((schedule q p D δ ε slot routing).root ((schedule q p D δ ε slot routing).job pr)).val=true →
+      (schedule q p D δ ε slot routing).valid book →
+      {out : NativeCappedObserverAgenda.Entered (schedule q p D δ ε slot routing) (agrees) (roots) pr book //
+        HeaderGrid q p D δ ε slot routing out.entry out.store.warm} := by
   intro pr book idx carry valid storage enabled good
   let j := pr.job
   let loc := NativeQuotedMemoryService.location q p D δ ε slot (routing j pr.listed) j pr.listed
@@ -162,12 +183,37 @@ def openRoot (compare : DecidableLE ℝ) (index : NativeSoftBodyBusiness.Index (
     rw [NativeSoftBodySlotProgram.run slots refSlots same]
     rfl
   let e : E := ⟨j,pr.listed,book,state,result,j.named ▸ enabled,good.1,good.2⟩
-  refine ⟨e,concrete.2,rfl,rfl,e.segment.1,?_,e.records.1.sound,e.effects.reads.1⟩
-  change NativeSoftBodyFrontierTransaction.Valid (addr) (own) (roots).get (degree) concrete.1.1.store.machine.body concrete.2
-  rw [step.1];exact step.2
+  have bank : (agrees) concrete.2 (schedule q p D δ ε slot routing |>.after_ e) := by
+    change NativeSoftBodyFrontierTransaction.Valid (addr) (own) (roots).get (degree) concrete.1.1.store.machine.body concrete.2
+    rw [step.1];exact step.2
+  refine ⟨⟨e,concrete.2,rfl,rfl,e.segment.1,bank,e.records.1.sound,e.effects.reads.1⟩,?_⟩
+  intro normal
+  have spacing : NativeSoftBodySpacedTree.Normal code.depth code.program none := by
+    change NativeSoftBodySpacedTree.Normal machine.val.code.depth machine.val.code.program none
+    rw [machine.property];exact normal
+  obtain ⟨lookup,saved,covered,reads⟩ := NativeSoftBodyCarryGrid.archive (addr) (own) (roots).get (degree) slots loc family which orders correct (fun _ _ => rfl) page fresh assigned narrow mono rooted dispatch cuts ordinal ranked rendering
+    (NativeQuotedRootCalendar.inverse q p D δ ε slot (routing j pr.listed) j pr.listed)
+    table code regs spacing win.1 ⟨win.2,true⟩ start rfl carry storage
+  refine ⟨rendering,lookup,machine.val.numbered,saved,covered,?_⟩
+  have written : NativeSoftBodyWarmChronology.readings e=concrete.1.1.samples := by
+    change (concrete.1.1.samples.map (NativeRetimeProjection.sample fit)).map (NativeSoftBodyWarmChronology.normalized fit)=_
+    simp [List.map_map,Function.comp_def,NativeSoftBodyWarmChronology.undo]
+  rw [written]
+  intro x mem
+  have seen := reads x mem
+  dsimp only [win] at seen
+  rw [prices] at seen
+  exact seen
 
-def run (compare : DecidableLE ℝ) :
-    NativeSoftBodyRetainedAgenda.Outcome (spec q p D δ ε slot routing) (L).seeds (agrees) (L).jobs (GraphForest.initial (A:=H) (L).source) := by
+def openRoot (compare : DecidableLE ℝ) (index : NativeSoftBodyBusiness.Index (R) (owner (T))) (bankEq : index=bank q p D δ ε slot)
+    (dir : NativeSoftBodyPositions.Directory (addr) index) (offsets : Vector (Option (Nat×Nat)) (extent))
+    (packed : offsets=NativeSoftBodyHandleOffsets.bank q p D δ ε (NativeMemoryRegistration.micro q) (addr))
+    (words : Vector (List (NativeSoftBodySlotTape.Word H)) D.count) (decoded : words=NativeSoftBodySlotTape.bank q p D δ ε) :
+    NativeCappedObserverAgenda.Open (schedule q p D δ ε slot routing) (L).seeds (agrees) (roots) := by
+  intro pr book idx carry valid storage enabled good
+  exact (certifiedOpen q p D δ ε slot routing compare index bankEq dir offsets packed words decoded pr book idx carry valid storage enabled good).val
+
+private def scopedRun (compare : DecidableLE ℝ) (select_ : List (Ready q p D δ ε slot) → List (Ready q p D δ ε slot)) :=
   let book := GraphForest.initial (A:=H) (L).source
   let stream := NativeSoftBodyHandleOffsets.stream q p D δ ε (NativeMemoryRegistration.micro q)
   let words := NativeSoftBodySlotTape.partition D.count (fun a : H => a.role.role.real) stream
@@ -177,14 +223,91 @@ def run (compare : DecidableLE ℝ) :
   let dir := NativeSoftBodyPositions.prepare (addr) bodies
   let offsets := NativeMergePointers.scatter (stream.map (fun (a,w) => ((addr).slot a,w)))
   let start := NativeSoftBodyFrontierTransaction.start (b:=(geometry q p).bodyCount) (addr) book
-  let out := NativeSoftBodyRetainedAgenda.run (schedule q p D δ ε slot routing) (L).seeds (agrees) (roots) compare
-    (openRoot q p D δ ε slot routing compare bodies rfl dir offsets rfl words rfl) prepared book index start
+  NativeSoftBodyRetainedAgenda.run (schedule q p D δ ε slot routing) (L).seeds (agrees) (roots) compare
+    (openRoot q p D δ ε slot routing compare bodies rfl dir offsets rfl words rfl) (select_ prepared) book index start
     ⟨NativeArchiveIndex.empty_agrees _,fun _ no => by cases no⟩ (NativeSoftBodyFrontierTransaction.initial (addr) (own) (roots).get (degree) book (fun _ => rfl)) (fun _ no => by cases no)
     ⟨PhysicalBusiness.initial_sound _ _ _ (L).source rfl,(fun _ no => by cases no),(fun _ no => by cases no),(fun _ no => by cases no)⟩
+
+/-- Last opened entry and its retained archive after an initial segment
+of the actual prepared agenda. Disabled roots consume a guard check only. -/
+def atPrefix (compare : DecidableLE ℝ) (limit : Nat) :=
+  let out := scopedRun q p D δ ε slot routing compare (List.take limit)
+  (out.opened.getLast?,out.carry.warm)
+
+def run (compare : DecidableLE ℝ) :
+    NativeSoftBodyRetainedAgenda.Outcome (spec q p D δ ε slot routing) (L).seeds (agrees) (L).jobs (GraphForest.initial (A:=H) (L).source) := by
+  let out := scopedRun q p D δ ε slot routing compare id
+  let words := NativeSoftBodySlotTape.bank q p D δ ε
+  let prepared := packedJobs q p D δ ε slot words rfl
   have history := booked q p D δ ε slot routing out.trace
   have eq : prepared.map (schedule q p D δ ε slot routing).job=(L).jobs := packed_jobs q p D δ ε slot words rfl
   exact ⟨⟨out.book,out.opened,out.checks,out.serialChecks,out.writes,eq ▸ history,eq ▸ out.tested,
     out.examined,out.growth,out.final_valid⟩,out.carry,out.valid⟩
+
+/-- The final retained archive belongs to the last opened root, including
+when subsequent roots were disabled. -/
+theorem last_grid (compare : DecidableLE ℝ) :
+    let out := run q p D δ ε slot routing compare
+    (out.opened=[] ∧ out.carry.warm.last=NativeSoftBodyWarmArchive.empty.last) ∨
+      ∃e,out.opened.getLast?=some e ∧ HeaderGrid q p D δ ε slot routing e out.carry.warm := by
+  let book := GraphForest.initial (A:=H) (L).source
+  let stream := NativeSoftBodyHandleOffsets.stream q p D δ ε (NativeMemoryRegistration.micro q)
+  let words := NativeSoftBodySlotTape.partition D.count (fun a : H => a.role.role.real) stream
+  let prepared := packedJobs q p D δ ε slot words rfl
+  let index := NativeArchiveIndex.empty D.count (extent)
+  let bodies := bank q p D δ ε slot
+  let dir := NativeSoftBodyPositions.prepare (addr) bodies
+  let offsets := NativeMergePointers.scatter (stream.map (fun (a,w) => ((addr).slot a,w)))
+  let start := NativeSoftBodyFrontierTransaction.start (b:=(geometry q p).bodyCount) (addr) book
+  let go := openRoot q p D δ ε slot routing compare bodies rfl dir offsets rfl words rfl
+  let relation (e : E) (c : NativeSoftBodyFrontierTransaction.Carry (extent) (geometry q p).bodyCount) :=
+    HeaderGrid q p D δ ε slot routing e c.warm
+  have reported := NativeSoftBodyRetainedLast.last (schedule q p D δ ε slot routing) (L).seeds (agrees) (roots) compare go relation
+    (fun pr prior idx carry valid storage enabled good =>
+      (certifiedOpen q p D δ ε slot routing compare bodies rfl dir offsets rfl words rfl pr prior idx carry valid storage enabled good).property)
+    prepared book index start ⟨NativeArchiveIndex.empty_agrees _,fun _ no => by cases no⟩
+    (NativeSoftBodyFrontierTransaction.initial (addr) (own) (roots).get (degree) book (fun _ => rfl)) (fun _ no => by cases no)
+    ⟨PhysicalBusiness.initial_sound _ _ _ (L).source rfl,(fun _ no => by cases no),(fun _ no => by cases no),(fun _ no => by cases no)⟩
+  rcases reported with ⟨cold,eq⟩|hit
+  · exact .inl ⟨cold,congrArg (fun c => c.warm.last) eq⟩
+  · exact .inr hit
+
+/-- Relate each emitted entry to the actual header page retained when
+its own execution prefix ended, including all preceding root updates. -/
+theorem each_grid (compare : DecidableLE ℝ) (e : E) (seen : e∈(run q p D δ ε slot routing compare).opened) :
+    ∃k,k≤(L).jobs.length ∧ (atPrefix q p D δ ε slot routing compare k).1=some e ∧
+      HeaderGrid q p D δ ε slot routing e (atPrefix q p D δ ε slot routing compare k).2 := by
+  let book := GraphForest.initial (A:=H) (L).source
+  let stream := NativeSoftBodyHandleOffsets.stream q p D δ ε (NativeMemoryRegistration.micro q)
+  let words := NativeSoftBodySlotTape.partition D.count (fun a : H => a.role.role.real) stream
+  let prepared := packedJobs q p D δ ε slot words rfl
+  let index := NativeArchiveIndex.empty D.count (extent)
+  let bodies := bank q p D δ ε slot
+  let dir := NativeSoftBodyPositions.prepare (addr) bodies
+  let offsets := NativeMergePointers.scatter (stream.map (fun (a,w) => ((addr).slot a,w)))
+  let start := NativeSoftBodyFrontierTransaction.start (b:=(geometry q p).bodyCount) (addr) book
+  let go := openRoot q p D δ ε slot routing compare bodies rfl dir offsets rfl words rfl
+  let relation (e : E) (c : NativeSoftBodyFrontierTransaction.Carry (extent) (geometry q p).bodyCount) :=
+    HeaderGrid q p D δ ε slot routing e c.warm
+  obtain ⟨front,tail,split_,end_,grid⟩ := NativeSoftBodyRetainedPrefix.archived (schedule q p D δ ε slot routing) (L).seeds (agrees) (roots) compare go relation
+    (fun pr prior idx carry valid storage enabled good =>
+      (certifiedOpen q p D δ ε slot routing compare bodies rfl dir offsets rfl words rfl pr prior idx carry valid storage enabled good).property)
+    prepared book index start ⟨NativeArchiveIndex.empty_agrees _,fun _ no => by cases no⟩
+    (NativeSoftBodyFrontierTransaction.initial (addr) (own) (roots).get (degree) book (fun _ => rfl)) (fun _ no => by cases no)
+    ⟨PhysicalBusiness.initial_sound _ _ _ (L).source rfl,(fun _ no => by cases no),(fun _ no => by cases no),(fun _ no => by cases no)⟩ e seen
+  have bound : front.length≤prepared.length := by rw [split_,List.length_append];omega
+  have actual : prepared.length=(L).jobs.length := by
+    rw [←packed_jobs q p D δ ε slot words rfl,List.length_map]
+  have take : prepared.take front.length=front := by simp [split_]
+  let walk (js : List (Ready q p D δ ε slot)) := NativeSoftBodyRetainedAgenda.run (schedule q p D δ ε slot routing)
+    (L).seeds (agrees) (roots) compare go js book index start ⟨NativeArchiveIndex.empty_agrees _,fun _ no => by cases no⟩
+    (NativeSoftBodyFrontierTransaction.initial (addr) (own) (roots).get (degree) book (fun _ => rfl)) (fun _ no => by cases no)
+    ⟨PhysicalBusiness.initial_sound _ _ _ (L).source rfl,(fun _ no => by cases no),(fun _ no => by cases no),(fun _ no => by cases no)⟩
+  refine ⟨front.length,bound.trans actual.le,?_,?_⟩
+  · change (walk (prepared.take front.length)).opened.getLast?=some e
+    rw [take];exact end_
+  · change HeaderGrid q p D δ ε slot routing e (walk (prepared.take front.length)).carry.warm
+    rw [take];exact grid
 
 private theorem entries (x y : E) (job : x.job=y.job) (prior : x.before=y.before) : x=y := by
   cases x with

@@ -1,3 +1,13 @@
+import NativeAssignedBridgeLedger
+import NativeAssignedPromotedPacketAccounts
+import NativeMountedRetainedService
+import NativeMountedRetainedSolve
+import NativeMountedRootVolume
+import NativeOrdinaryDistributedWriterTotal
+import NativeOrdinaryWaitingTotal
+import NativeSoftBodyFusedRun
+import NativeSoftBodyRetainedCorrection
+import NativeSoftBodyRetainedGrid
 import NativeAssignedCombinedLedger
 import NativeAssignedOuterStock
 import NativeMountedMemoryService
@@ -8353,3 +8363,38 @@ import Discovery
 
 #check UndirectedSSSP.NativeSoftBodyScopedBoundary.lift
 #print axioms UndirectedSSSP.NativeSoftBodyScopedBoundary.lift
+
+#check UndirectedSSSP.NativeAssignedBridgeLedger.input
+#print axioms UndirectedSSSP.NativeAssignedBridgeLedger.input
+
+
+
+#check UndirectedSSSP.NativeAssignedPromotedPacketAccounts.multiplicity
+#print axioms UndirectedSSSP.NativeAssignedPromotedPacketAccounts.multiplicity
+
+#check UndirectedSSSP.NativeMountedRootVolume.forest
+#print axioms UndirectedSSSP.NativeMountedRootVolume.forest
+
+#check UndirectedSSSP.NativeMountedRetainedService.row_work
+#print axioms UndirectedSSSP.NativeMountedRetainedService.row_work
+
+#check UndirectedSSSP.NativeMountedRetainedService.popped
+#print axioms UndirectedSSSP.NativeMountedRetainedService.popped
+
+#check UndirectedSSSP.NativeMountedRetainedSolve.solve_checked
+#print axioms UndirectedSSSP.NativeMountedRetainedSolve.solve_checked
+
+#check UndirectedSSSP.NativeOrdinaryDistributedWriterTotal.total
+#print axioms UndirectedSSSP.NativeOrdinaryDistributedWriterTotal.total
+
+#check UndirectedSSSP.NativeOrdinaryWaitingTotal.probes
+#print axioms UndirectedSSSP.NativeOrdinaryWaitingTotal.probes
+
+#check UndirectedSSSP.NativeSoftBodyFusedRun.total
+#print axioms UndirectedSSSP.NativeSoftBodyFusedRun.total
+
+#check UndirectedSSSP.NativeSoftBodyRetainedGrid.archived
+#print axioms UndirectedSSSP.NativeSoftBodyRetainedGrid.archived
+
+#check UndirectedSSSP.NativeSoftBodyRetainedCorrection.forEach
+#print axioms UndirectedSSSP.NativeSoftBodyRetainedCorrection.forEach

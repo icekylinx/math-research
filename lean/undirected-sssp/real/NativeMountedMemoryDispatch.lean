@@ -53,9 +53,12 @@ variable (start : Fin (NativeMemoryJobs.capacity q (NativeMountedCopyMemory.fore
 local notation "prior" => NativeMemoryRegistration.prior q par D ε start
 local notation "addr" => location (D).count (D).names (D).fallback
 
+def original {ord : Nat} {op : NativeRoles.Operation E} (r : Routed fees f eps (.original ord op)) : Registered E K :=
+  ⟨ord,op,r.left,r.right,r.left⟩
+
 theorem registered {ord : Nat} {op : NativeRoles.Operation E} (generated : (op,ord)∈(ops).zipIdx)
     (r : Routed fees f eps (.original ord op)) :
-    (⟨ord,op,r.left,r.right,r.left⟩ : Registered E K)∈NativeCopiedRows.register ops (prior).placement (prior).permits := by
+    original fees f eps r∈NativeCopiedRows.register ops (prior).placement (prior).permits := by
   apply (NativeCopiedRows.register_exact ..).mpr
   refine ⟨generated,(live_base (D).names op.tail r.left).symm.trans r.warm,(live_base (D).names op.head r.right).symm.trans r.resident,
     launch_ok op ord _ _,?_⟩
@@ -71,9 +74,7 @@ local notation "raw" => NativeMemoryRegistration.raw q par D ε η start
 theorem variant {ord : Nat} {op : NativeRoles.Operation E} (generated : (op,ord)∈(ops).zipIdx)
     (r : Routed fees f eps (.original ord op)) (v : NativeBodyMemory.Variant op)
     (gen : v∈NativeBodyMemory.operationVariants G M op) (launch : Fin 2) :
-    ∃a b : Fin 2,
-      let old : Registered E K := ⟨ord,op,r.left,r.right,r.left⟩
-      let o := NativeMemoryCopies.row old a b (NativeMemoryLaunch.lane op.dispatch a launch)
+    ∃a b : Fin 2,let o := NativeMemoryCopies.row (original fees f eps r) a b (NativeMemoryLaunch.lane op.dispatch a launch)
       o∈NativeCopiedRows.register ops (raw).placement (raw).permits ∧
       (NativeMemoryCopies.tracks op.tail.role=true → NativeMemoryCopies.read M o.tail=some v.band.tail) ∧
       (NativeMemoryCopies.tracks op.head.role=true → NativeMemoryCopies.read M o.head=some v.band.head) ∧

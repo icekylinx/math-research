@@ -538,16 +538,23 @@ The pinned Lean 4.36.0 checkpoint passes the core build (64 jobs), real build (7
 - [NativeOrdinaryDistributedProbeLedger.openings](real/NativeOrdinaryDistributedProbeLedger.lean) bounds positive child openings by the vertex count. [NativeOrdinaryDistributedDeliveries.issued](real/NativeOrdinaryDistributedDeliveries.lean) bounds exterior deposits by eight times the original edge count.
 - [NativeSoftBodyPacketAtlas.checked](real/NativeSoftBodyPacketAtlas.lean) locates compiled packet IDs through the proof trace. [NativeSoftBodyGridStream.checked](real/NativeSoftBodyGridStream.lean) verifies the inherited grids for recorded calls, and [NativeSoftBodyScopedBoundary.lift](real/NativeSoftBodyScopedBoundary.lean) transports an observed boundary through the selected child route.
 
+## Input-level ledgers and retained archives
+
+- [NativeOrdinaryDistributedWriterTotal.total](real/NativeOrdinaryDistributedWriterTotal.lean) bounds the measured ordinary writer work by `24m + 12n`. [NativeOrdinaryWaitingTotal.probes](real/NativeOrdinaryWaitingTotal.lean) bounds the agenda's probes by `842n` plus its measured waiting debits.
+- [NativeAssignedBridgeLedger.input](real/NativeAssignedBridgeLedger.lean) bounds failed probes for the indexed forest built from the input quotient using the physical exterior and interior inventories and the fallback congestion. [NativeAssignedPromotedPacketAccounts.multiplicity](real/NativeAssignedPromotedPacketAccounts.lean) bounds each promoted owner group by two.
+- [NativeMountedRootVolume.forest](real/NativeMountedRootVolume.lean) bounds the mounted forest's leaf volume by `650` times the number of quotient addresses. [NativeMountedRetainedService](real/NativeMountedRetainedService.lean) bounds row writes and heap pops in the mounted run, and [NativeMountedRetainedSolve.solve_checked](real/NativeMountedRetainedSolve.lean) checks its original-input output.
+- [NativeRetainedQuotedAgenda.each_grid](real/NativeRetainedQuotedAgenda.lean) associates each opened entry with the archive retained when its execution prefix ended. [NativeSoftBodyRetainedCorrection.forEach](real/NativeSoftBodyRetainedCorrection.lean) applies the correction using that archive. [NativeSoftBodyFusedRun.total](real/NativeSoftBodyFusedRun.lean) gives the cost inequality for a supplied body event stream.
+
 ## Theorem 1.1
 
 The capped, scoped, normalized, quoted and retained mixed `solve_checked` results prove original-input output-checker correctness on their actual executions. The required `O(m + n log^(4) n)` general time bound remains open. The remaining manuscript obligations are:
 
 | Section | Remaining connection |
 | --- | --- |
-| §6.2 | Bound the total recursive probes in the ordinary ticket agenda and combine them with its opening and exterior deposit bounds. |
+| §6.2 | Bound the aggregate waiting debits and all-depth recursive probes in the ordinary ticket agenda and combine them with its opening, writer, and exterior deposit bounds. |
 | §7.1 | Connect the installed numerical first adjustment to the retained mixed end-to-end run and bound the complete preparation pass. |
 | §7.6 | Complete the aggregate preprocessing and dispatch charges for the final ordinary and large-mode hierarchy. |
-| §§9.2–9.4 | Bound the weighted inventory and residual purchases across roots and close the large-cohort revisit charge for the retained run. |
+| §§9.2–9.4 | Bound the exterior and interior inventories and the remaining fallback congestion across roots, and bound the large-cohort revisits and weighted pops of the retained run. |
 | §10 | Compose the same implementation's preparation, ordinary/large execution, probe, priority, archive and recovery bounds into the four-iterated-logarithmic total. |
 
 The all-depth failed-probe inequality already uses actual generated physical income; its remaining global term is the sum of actual weighted adjacent bills. Positive source-host coverage and per-host promoted tick counts are proved, but their combination across every final physical stage remains open. The four Prim passes, body completion, radial SCCs and inter-root archive maintenance already have measured bounds.

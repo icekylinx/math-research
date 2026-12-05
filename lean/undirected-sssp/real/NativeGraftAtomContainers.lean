@@ -23,8 +23,8 @@ variable {n m : Nat} {es : InputEdges n m ℝ≥0} {s : Fin n} {mask : SourceMas
   {limit : Nat} {p : Prepared q (seed q limit) (back q limit)} {index : NativeAtomCapIndex.Compiled q limit}
   {ε : ℝ≥0} {b : Bank q limit p index ε}
 
-theorem support (e : Entry q limit p index ε) (d : Container e.out.clock.tree) :
-    ∃u : NativeAtomReserves.Node e,∀i, d.Holds (e.out.clock.addresses.get i) ↔
+theorem traced (e : Entry q limit p index ε) (d : Container e.out.clock.tree) :
+    ∃u : NativeAtomReserves.Node e,NativeGraftContainerOrigins.path u=NativeGraftContainerOrigins.address d ∧ ∀i, d.Holds (e.out.clock.addresses.get i) ↔
       number (e.out.base.cache.point i)∈u.tree.leaves := by
   rcases e with ⟨r,t,stored,o,proper⟩
   subst o
@@ -34,12 +34,12 @@ theorem support (e : Entry q limit p index ε) (d : Container e.out.clock.tree) 
   let mark := NativeBaseCuts.mark (n:=o.piece.block.size+o.piece.block.size)
   let raw := tree.erase mark
   have sort : contract raw=c.tree := (congrArg contract (NativeAtomRoot.erased c.cache)).symm.trans (c.cache.tree.trans c.tree_exact.symm)
-  obtain ⟨capC,first⟩ := contracted (NativeCappedForest.cap (o.value:ℝ) c.tree) d
-  obtain ⟨mid,second⟩ := cap_at (o.value:ℝ) c.tree capC
-  obtain ⟨third,three⟩ := cast_site sort mid
-  obtain ⟨prior,four⟩ := contracted raw third
-  obtain ⟨node,five⟩ := erased tree mark (NativeAtomRoot.unique c.cache) prior
-  refine ⟨node,?_⟩
+  obtain ⟨capC,p1,first⟩ := NativeGraftContainerOrigins.traced_contract (NativeCappedForest.cap (o.value:ℝ) c.tree) d
+  obtain ⟨mid,p2,second⟩ := NativeGraftContainerOrigins.traced_cap (o.value:ℝ) c.tree capC
+  obtain ⟨third,p3,three⟩ := NativeGraftContainerOrigins.traced_cast sort mid
+  obtain ⟨prior,p4,four⟩ := NativeGraftContainerOrigins.traced_contract raw third
+  obtain ⟨node,p5,five⟩ := NativeGraftContainerOrigins.traced_erase tree mark (NativeAtomRoot.unique c.cache) prior
+  refine ⟨node,p5.trans (p4.trans (p3.trans (p2.trans p1))),?_⟩
   intro i
   let a := NativeAtomRoot.site c.cache i
   have actual : o.clock.addresses.get i=project (capSite (o.value:ℝ) (c.addresses.get i)) := Vector.getElem_map _ i.isLt
@@ -48,6 +48,12 @@ theorem support (e : Entry q limit p index ε) (d : Container e.out.clock.tree) 
   rw [actual,←named]
   exact (first (capSite (o.value:ℝ) (c.addresses.get i))).trans ((second (c.addresses.get i)).trans
     ((three (project a) _ (NativeAtomFibers.projected c i)).trans ((four a).trans (five a))))
+
+theorem support (e : Entry q limit p index ε) (d : Container e.out.clock.tree) :
+    ∃u : NativeAtomReserves.Node e,∀i, d.Holds (e.out.clock.addresses.get i) ↔
+      number (e.out.base.cache.point i)∈u.tree.leaves := by
+  obtain ⟨u,_,law⟩ := traced e d
+  exact ⟨u,law⟩
 
 theorem routes (e : Entry q limit p index ε) (eps : 0<ε) (d : Container e.out.clock.tree)
     (cache : NativeAtomReserves.Data e) :

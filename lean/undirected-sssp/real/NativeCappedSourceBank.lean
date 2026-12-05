@@ -81,7 +81,7 @@ theorem source_read (compare : DecidableLE ℝ) :
 
 open NativeGraftPassivePrices (delta epsilon positive)
 open NativeGroupedSolve (geometry)
-variable (limit : Nat) (compare : DecidableLE ℝ)
+variable (limit : NativeGraftWords.ServiceForest) (compare : DecidableLE ℝ)
 local notation "P0" => NativeRadialCompiler.parameters q.addresses.size
 local notation "G0" => geometry q P0
 local notation "F" => NativeGraftWords.forest q limit delta positive

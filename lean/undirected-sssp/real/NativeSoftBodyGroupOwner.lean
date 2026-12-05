@@ -82,6 +82,41 @@ theorem width (v : View A mode t) (g : Group t) (x : Site t) (inside : Inside g 
       | left => contradiction
       | right y => exact ir g y inside live parent past old
 
+theorem upper {read : Nat → Option A} {reserve : Nat → ℝ} {id pos parent : Nat}
+    (v : View A mode t) (valid : NativeColdRegistration.Valid read reserve id pos v) (earlier : parent≤id)
+    (g : Group t) (x : Site t) (inside : Inside g x) (live : (signs v x).2=true) :
+    parent≤owner v g parent ∧ ∀j∈NativeSoftBodyGroupPacket.chain v g,j≤owner v g parent := by
+  induction v generalizing id pos parent with
+  | quiet => contradiction
+  | real => cases g
+  | @clock mode l r w positive span num band a b il ir =>
+    obtain rfl := valid.1
+    cases g with
+    | first | last => exact ⟨earlier,by simp [NativeSoftBodyGroupPacket.chain,owner]⟩
+    | left g =>
+      cases x with
+      | right => contradiction
+      | left y =>
+        obtain ⟨before,rest⟩ := il valid.2.2.2.2.1 (Nat.le_succ _) g y inside live
+        exact ⟨earlier.trans before,fun j mem => (List.mem_cons.mp mem).elim (fun eq => eq ▸ before) (rest j)⟩
+    | right g =>
+      cases x with
+      | left => contradiction
+      | right y =>
+        obtain ⟨before,rest⟩ := ir valid.2.2.2.2.2 (show num≤num+1+NativeClockBlueprint.size l by omega) g y inside live
+        exact ⟨earlier.trans before,fun j mem => (List.mem_cons.mp mem).elim (fun eq => eq ▸ before) (rest j)⟩
+  | @share l r w num band a b il ir =>
+    cases g with
+    | first | last => exact ⟨le_rfl,by simp [NativeSoftBodyGroupPacket.chain]⟩
+    | left g =>
+      cases x with
+      | right => contradiction
+      | left y => exact il valid.2.2.1 (earlier.trans (Nat.le_succ _)) g y inside live
+    | right g =>
+      cases x with
+      | left => contradiction
+      | right y => exact ir valid.2.2.2 (by omega) g y inside live
+
 theorem root (v : View A none t) (g : Group t) (x : Site t) (inside : Inside g x) (live : (signs v x).2=true) :
     let num := owner v g 0
     let dir := NativeCappedFrameOwners.build v (NativeCutPatches.index t)

@@ -186,14 +186,26 @@ theorem unique (lo upper : ℝ) (xs : List (Frame (q:ℝ) × List (Seed K))) :
     | cons p xs ih => exact ih _ (step_valid es conn s j C pos q qp light st p.1 p.2 ok)
   exact allSteps _ ⟨⟨List.nodup_nil,fun _ h => by cases h⟩,rfl,rfl⟩
 
+theorem writer_bounds (st : session) (ok : Ready es conn s j C pos q qp light st) :
+    st.counts.rows≤2*(8*m+4*n) ∧ st.counts.tests≤8*m+4*n := by
+  have data := NativeOrdinaryExecutionLedger.callbacks graph (pts).site wires root 0 start address st.state.samples ok.1.1
+  have cap := NativeSubatomProgram.row_count es conn s j
+  exact ⟨ok.2.2.le.trans (data.1.trans (Nat.mul_le_mul_left 2 cap)),ok.2.1.le.trans (data.2.trans cap)⟩
+
+theorem writer_increases (first last : session)
+    (old : Ready es conn s j C pos q qp light first) (next : Ready es conn s j C pos q qp light last)
+    (extends_ : ∃fresh,last.state.samples=fresh++first.state.samples) :
+    first.counts.rows+first.counts.tests≤last.counts.rows+last.counts.tests := by
+  obtain ⟨fresh,added⟩ := extends_
+  obtain ⟨a,b⟩ := old.2
+  obtain ⟨c,d⟩ := next.2
+  rw [added,List.map_append,List.sum_append] at c d
+  omega
+
 theorem writerRows_work (lo upper : ℝ) (xs : List (Frame (q:ℝ) × List (Seed K))) :
     let out := runRows es conn s j C pos q qp light lo upper xs
-    out.counts.rows≤2*(8*m+4*n) ∧ out.counts.tests≤8*m+4*n := by
-  let out := runRows es conn s j C pos q qp light lo upper xs
-  have good := unique es conn s j C pos q qp light lo upper xs
-  have data := NativeOrdinaryExecutionLedger.callbacks graph (pts).site wires root 0 start address out.state.samples good.1.1
-  have cap := NativeSubatomProgram.row_count es conn s j
-  exact ⟨good.2.2.le.trans (data.1.trans (Nat.mul_le_mul_left 2 cap)),good.2.1.le.trans (data.2.trans cap)⟩
+    out.counts.rows≤2*(8*m+4*n) ∧ out.counts.tests≤8*m+4*n :=
+  writer_bounds es conn s j C pos q qp light _ (unique es conn s j C pos q qp light lo upper xs)
 
 /-- A registered exterior deposit carries an attained price at its actual
 physical site, measured from the original global source. -/

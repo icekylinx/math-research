@@ -21,7 +21,7 @@ open NativeCopiedRows (Copy)
 variable {n m : Nat} {es : InputEdges n m ℝ≥0} {s : Fin n} {mask : SourceMask es s}
 open NativeGraftPassivePrices (delta epsilon positive)
 open NativeGroupedSolve (geometry)
-variable (q : mask.Quotient) (limit : Nat)
+variable (q : mask.Quotient) (limit : NativeGraftWords.ServiceForest)
 local notation "P0" => NativeRadialCompiler.parameters q.addresses.size
 local notation "G0" => geometry q P0
 local notation "F" => NativeGraftWords.forest q limit delta positive

@@ -1,10 +1,10 @@
-import NativeSoftBodySurvivorReplay
+import NativeSoftBodySplitMass
 import NativeSoftBodyTransaction
 import NativeSoftBodyWarmArchive
 
 /-! Execute the retained body's actual passive closure from a sparse frontier.
 The next observation receives exterior arrivals through its generation inbox.
-A separate generation holds unsettled prices that survived the last gate. -/
+Survivors assigned to a future root stay in their own indexed generation. -/
 noncomputable section
 namespace UndirectedSSSP.NativeSoftBodyFrontierTransaction
 open scoped NNReal
@@ -22,7 +22,7 @@ variable (home : Fin n→Nat) (degree : T→Nat)
 variable {ports : Ports A T} {rows : GraphRows G pt}
 
 structure Carry (n b : Nat) extends NativeSoftBodyTransaction.Carry n b where
-  waiting : NativeSoftBodyWakeBank.Page n b
+  waiting : NativeSoftBodySplitWake.Page n b
   revisits : Nat
   largeRevisits : Nat
   probeChecks : Nat
@@ -33,10 +33,11 @@ structure Carry (n b : Nat) extends NativeSoftBodyTransaction.Carry n b where
   rowWrites : Nat
   weightedPops : Nat
   warm : NativeSoftBodyWarmArchive.Archive
+  futureRevisits : Nat
 
 structure Valid (book : Book A T) (s : Carry n b) : Prop where
   base : NativeSoftBodyTransaction.Valid addr owner book s.toCarry
-  waiting : NativeSoftBodyWakeBank.Good owner home s.waiting
+  waiting : NativeSoftBodySplitWake.Good owner home s.waiting
   metered : s.priorityWork≤s.priorityBudget
   priority : s.priorityWork≤32*(s.drained+s.revisits+s.pops+s.rowWrites)+257*s.weightedPops
   smallPaid : s.revisits≤s.largeRevisits+s.weightedPops
@@ -48,16 +49,16 @@ structure Valid (book : Book A T) (s : Carry n b) : Prop where
   popStock : s.pops≤NativeSoftBodyHeapClosure.stock addr (fun _ => 1) book.physical.bank.done
   rowStock : s.rowWrites≤NativeSoftBodyHeapClosure.stock addr degree book.physical.bank.done
   covers : ∀t j,owner (addr.slot t)=some j → (s.storage.view addr).done t=none →
-    ∀z,(s.storage.view addr).raw t=some z → addr.slot t∈s.inbox.pending.get j ∨ addr.slot t∈s.waiting.bank.pending.get j
+    ∀z,(s.storage.view addr).raw t=some z → addr.slot t∈s.inbox.pending.get j ∨ NativeSoftBodySplitWake.Member s.waiting (addr.slot t) j
 
 def start (book : Book A T) : Carry n b :=
-  ⟨NativeSoftBodyTransaction.startup addr book,NativeSoftBodyWakeBank.blank n b,0,0,0,0,0,0,0,0,0,NativeSoftBodyWarmArchive.empty⟩
+  ⟨NativeSoftBodyTransaction.startup addr book,NativeSoftBodySplitWake.blank n b,0,0,0,0,0,0,0,0,0,NativeSoftBodyWarmArchive.empty,0⟩
 
 omit [DecidableEq T] in
 theorem initial (book : Book A T) (empty : ∀t,book.physical.bank.raw t=none) :
     Valid addr owner home degree book (start (b:=b) addr book) := by
   have base := NativeSoftBodyTransaction.startup_valid addr owner book
-  refine ⟨base,NativeSoftBodyWakeBank.empty_good _ _,le_rfl,by simp [start,NativeSoftBodyTransaction.startup],le_rfl,le_rfl,Nat.zero_le _,by simp [start],NativeSoftBodyWarmArchive.initial,Nat.zero_le _,Nat.zero_le _,Nat.zero_le _,?_⟩
+  refine ⟨base,NativeSoftBodySplitWake.initial _ _,le_rfl,by simp [start,NativeSoftBodyTransaction.startup],le_rfl,le_rfl,Nat.zero_le _,by simp [start],NativeSoftBodyWarmArchive.initial,Nat.zero_le _,Nat.zero_le _,Nat.zero_le _,?_⟩
   intro t j belongs alive z price
   change ((NativeSoftBodyTransaction.startup (b:=b) addr book).storage.view addr).raw t=some z at price
   rw [base.1,empty] at price
@@ -72,8 +73,8 @@ theorem retained (s : Carry n b) {book : Book A T} (ready : Valid addr owner hom
     (hist : NativeSoftBodyWarmProgram.Logged p) : Valid addr owner home degree book (retain s p) :=
   {ready with warm:=NativeSoftBodyWarmArchive.retained _ ready.warm p good hist}
 
-def changed (s : Carry n b) (active body : Option (Fin b)) :=
-  ((take body s.inbox).1++(NativeSoftBodyWakeBank.take active s.waiting).1).map addr.decode
+def changed (s : Carry n b) (active : NativeSoftBodySplitProbe.Choice b) (body : Option (Fin b)) :=
+  ((take body s.inbox).1++(NativeSoftBodySplitProbe.take active s.waiting).1).map addr.decode
 
 def Scope (order : TicketOrder T) (body : Option (Fin b)) :=
   ∀t∈order.entries.toList,∃ j,body=some j ∧ owner (addr.slot t)=some j
@@ -102,18 +103,15 @@ private theorem log_le {x y : Nat} (xy : x≤y) : x.log2≤y.log2 := by
   · exact (Nat.le_log2 (positive.trans_le xy).ne').mpr ((Nat.log2_self_le positive.ne').trans xy)
 
 omit [DecidableEq T] in
-private theorem notified (s : Carry n b) (active body : Option (Fin b)) (t : T) (j : Fin b)
+private theorem notified (s : Carry n b) (active : NativeSoftBodySplitProbe.Choice b) (body : Option (Fin b)) (t : T) (j : Fin b)
     (here : body=some j) (found : addr.slot t∈s.inbox.pending.get j) : t∈changed addr s active body := by
   subst body
   exact List.mem_map.mpr ⟨addr.slot t,List.mem_append_left _ found,addr.decode_slot t⟩
 
 omit [DecidableEq T] in
-private theorem woken (s : Carry n b) (active body : Option (Fin b)) (t : T) (j : Fin b)
-    (here : active=some j)
-    (found : addr.slot t∈s.waiting.bank.pending.get j) : t∈changed addr s active body := by
-  unfold changed
-  rw [here]
-  exact List.mem_map.mpr ⟨addr.slot t,List.mem_append_right _ found,addr.decode_slot t⟩
+private theorem woken (s : Carry n b) (active : NativeSoftBodySplitProbe.Choice b) (body : Option (Fin b)) (t : T)
+    (released : addr.slot t∈(NativeSoftBodySplitProbe.take active s.waiting).1) : t∈changed addr s active body :=
+  List.mem_map.mpr ⟨addr.slot t,List.mem_append_right _ released,addr.decode_slot t⟩
 
 omit [DecidableEq T] in
 theorem frontier (s : Carry n b) {book : Book A T} (good : Valid addr owner home degree book s)
@@ -121,7 +119,7 @@ theorem frontier (s : Carry n b) {book : Book A T} (good : Valid addr owner home
     (cuts : A→Cut ℝ) (f : ProxyCalendar.Fire) (rooted : ∀t,home (addr.slot t)≤ports.ticketRoot t) :
     let gate := RawRetirement.InCut (⟨[],ClosedPhysicalRoot.gate ports cuts f⟩ : RawRetirement.Event T ℝ≥0)
     let ready := NativeSoftBodySurvivorReplay.ready addr order gate s.storage
-    let active := (NativeSoftBodySurvivorReplay.check s.waiting ports.root body ready (order.entries.size.log2+1)).active
+    let active := (NativeSoftBodySplitProbe.check s.waiting ports.root body ready (order.entries.size.log2+1)).active
     NativeSoftBodyFrontier.ReadyFrontier addr order gate s.storage (changed addr s active body) := by
   intro gate ready active t listed z eligible
   obtain ⟨alive,written,admitted⟩ := RawRetirement.eligible_some.mp eligible
@@ -136,8 +134,8 @@ theorem frontier (s : Carry n b) {book : Book A T} (good : Valid addr owner home
     subst body
     have paid : ready (addr.slot t)=true := (NativeSoftBodySurvivorReplay.ready_iff addr order gate s.storage _).mpr
       (by rw [addr.decode_slot]; exact ⟨listed,z,eligible⟩)
-    exact woken addr s _ _ t j (NativeSoftBodySurvivorReplay.present s.waiting ports.root _ ready _ j
-      ((NativeSoftBodyWakeBank.selection owner home s.waiting good.waiting _ j).mpr ⟨_,waiting,rank⟩) waiting paid) waiting
+    exact woken addr s _ _ t (NativeSoftBodySplitProbe.present owner home s.waiting good.waiting ports.root j ready _
+      (addr.slot t) waiting rank paid)
 
 private theorem kept (bank : Bank n b) (good : Good owner bank) (body : Option (Fin b))
     (j : Fin b) (away : body≠some j) (t : Fin n) (seen : t∈bank.pending.get j) :
@@ -167,13 +165,13 @@ def transact (order : TicketOrder T) (q : NativeSoftBodyReadyHeap.Heap order) (b
   let f := ClosedPhysicalRoot.event ports handle z book.next
   let gate := RawRetirement.InCut (⟨[],ClosedPhysicalRoot.gate ports cuts f⟩ : RawRetirement.Event T ℝ≥0)
   let ready := NativeSoftBodySurvivorReplay.ready addr order gate s.storage
-  let poll := NativeSoftBodySurvivorReplay.check s.waiting ports.root body ready (order.entries.size.log2+1)
+  let poll := NativeSoftBodySplitProbe.check s.waiting ports.root body ready (order.entries.size.log2+1)
   let active := poll.active
   let xs := changed addr s active body
   let settled := NativeSoftBodyHeapClosure.close addr order gate q rows.internal s.storage xs
   let store := settled.store
-  let old := NativeSoftBodyWakeBank.take active s.waiting
-  let wait := NativeSoftBodyWakeBank.collect owner home addr (settled.touched.filter (live addr store)) old.2
+  let old := NativeSoftBodySplitProbe.take active s.waiting
+  let wait := NativeSoftBodySplitWake.collect owner home ports.root addr (settled.touched.filter (live addr store)) old.2
   let out := NativeSoftBodyTransaction.finish addr owner dispatch body cuts handle z book s.toCarry store
   let budget := 31*settled.meter.positions+257*(order.entries.size.log2+1)*settled.meter.rebuilds+
     xs.length+settled.pops+settled.writes
@@ -181,7 +179,31 @@ def transact (order : TicketOrder T) (q : NativeSoftBodyReadyHeap.Heap order) (b
   let large := if order.entries.size.log2+1<count then count else 0
   ⟨out.book,out.offers,⟨out.carry,wait,s.revisits+count,s.largeRevisits+large,
     s.probeChecks+poll.tests,s.hookCredits+(order.entries.size.log2+1),s.priorityWork+settled.meter.work,
-    s.priorityBudget+budget,s.pops+settled.pops,s.rowWrites+settled.writes,s.weightedPops+(order.entries.size.log2+1)*settled.pops,s.warm⟩⟩
+    s.priorityBudget+budget,s.pops+settled.pops,s.rowWrites+settled.writes,s.weightedPops+(order.entries.size.log2+1)*settled.pops,s.warm,
+    s.futureRevisits+(NativeSoftBodyWakeBank.take active.2 s.waiting.future).1.length⟩⟩
+
+def futureMass (owner : Fin n→Option (Fin b)) (root : Nat) (s : Carry n b) :=
+  s.futureRevisits+(NativeSoftBodySplitMass.stock owner root s.waiting).card
+
+theorem future_step (order : TicketOrder T) (q : NativeSoftBodyReadyHeap.Heap order) (body : Option (Fin b))
+    (cuts : A→Cut ℝ) (handle : A) (z : ℝ) (book : Book A T) (s : Carry n b)
+    (ok : NativeSoftBodySplitWake.Good owner home s.waiting) :
+    futureMass owner ports.root (transact addr owner home dispatch order q body cuts handle z book s).carry≤
+      futureMass owner ports.root s := by
+  let f := ClosedPhysicalRoot.event ports handle z book.next
+  let gate := RawRetirement.InCut (⟨[],ClosedPhysicalRoot.gate ports cuts f⟩ : RawRetirement.Event T ℝ≥0)
+  let ready := NativeSoftBodySurvivorReplay.ready addr order gate s.storage
+  let depth := order.entries.size.log2+1
+  let active := (NativeSoftBodySplitProbe.check s.waiting ports.root body ready depth).active
+  let closure := NativeSoftBodyHeapClosure.close addr order gate q rows.internal s.storage (changed addr s active body)
+  let xs := closure.touched.filter (live addr closure.store)
+  let next := NativeSoftBodySplitWake.collect owner home ports.root addr xs (NativeSoftBodySplitProbe.take active s.waiting).2
+  let consumed := (NativeSoftBodyWakeBank.take active.2 s.waiting.future).1.length
+  have debit := NativeSoftBodySplitMass.paid owner home s.waiting ok ports.root body ready depth addr xs
+  change consumed+(NativeSoftBodySplitMass.stock owner ports.root next).card≤(NativeSoftBodySplitMass.stock owner ports.root s.waiting).card at debit
+  change s.futureRevisits+consumed+(NativeSoftBodySplitMass.stock owner ports.root next).card≤
+    s.futureRevisits+(NativeSoftBodySplitMass.stock owner ports.root s.waiting).card
+  omega
 
 theorem actual (widths : ∀t,degree t=(rows.internal t).length) (rooted : ∀t,home (addr.slot t)≤ports.ticketRoot t) (order : TicketOrder T) (q : NativeSoftBodyReadyHeap.Heap order) (empty : NativeSoftBodyHeapClosure.Empty order q)
     (ordered : order.entries.toList=rows.tickets) (body : Option (Fin b))
@@ -193,7 +215,7 @@ theorem actual (widths : ∀t,degree t=(rows.internal t).length) (rooted : ∀t,
   let f := ClosedPhysicalRoot.event ports handle z book.next
   let gate := RawRetirement.InCut (⟨[],ClosedPhysicalRoot.gate ports cuts f⟩ : RawRetirement.Event T ℝ≥0)
   let ready := NativeSoftBodySurvivorReplay.ready addr order gate s.storage
-  let active := (NativeSoftBodySurvivorReplay.check s.waiting ports.root body ready (order.entries.size.log2+1)).active
+  let active := (NativeSoftBodySplitProbe.check s.waiting ports.root body ready (order.entries.size.log2+1)).active
   let settled := NativeSoftBodyHeapClosure.close addr order gate q rows.internal s.storage (changed addr s active body)
   let store := settled.store
   have dense := NativeSoftBodyFrontier.actual_ready addr order gate rows.internal s.storage (changed addr s active body)
@@ -210,10 +232,10 @@ theorem actual (widths : ∀t,degree t=(rows.internal t).length) (rooted : ∀t,
     rfl
   have base := NativeSoftBodyTransaction.actual addr owner dispatch order ordered body cuts handle z book s.toCarry good.base
   rw [←eq] at base
-  let blocked := NativeSoftBodyWakeBank.take active s.waiting
-  let wait := NativeSoftBodyWakeBank.collect owner home addr (settled.touched.filter (live addr store)) blocked.2
-  have dormant := NativeSoftBodyWakeBank.taken owner home s.waiting good.waiting active
-  have save := NativeSoftBodyWakeBank.collected owner home addr (settled.touched.filter (live addr store)) blocked.2 dormant.1
+  let blocked := NativeSoftBodySplitProbe.take active s.waiting
+  let wait := NativeSoftBodySplitWake.collect owner home ports.root addr (settled.touched.filter (live addr store)) blocked.2
+  have dormant := NativeSoftBodySplitProbe.taken owner home s.waiting good.waiting active
+  have save := NativeSoftBodySplitWake.collected owner home ports.root addr (settled.touched.filter (live addr store)) blocked.2 dormant.1
   have debit := matched.2.2
   change settled.meter.work+HeapDeleteCost.workPotential settled.meter.heap.forest+31*0+257*(order.entries.size.log2+1)*0≤
     0+HeapDeleteCost.workPotential q.forest+31*settled.meter.positions+257*(order.entries.size.log2+1)*settled.meter.rebuilds+
@@ -256,7 +278,7 @@ theorem actual (widths : ∀t,degree t=(rows.internal t).length) (rooted : ∀t,
     by_cases large : depth<blocked.1.length
     · rw [ite_eq_left large]; omega
     · rw [ite_eq_right large]
-      have issued := NativeSoftBodySurvivorReplay.released s.waiting ports.root body ready depth
+      have issued := NativeSoftBodySplitProbe.released s.waiting ports.root body ready depth
       change blocked.1=[] ∨ depth<blocked.1.length ∨ ∃i∈blocked.1,ready i=true at issued
       rcases issued with none|tooMany|⟨i,_,due⟩
       · rw [none,List.length_nil]; omega
@@ -266,7 +288,7 @@ theorem actual (widths : ∀t,degree t=(rows.internal t).length) (rooted : ∀t,
         change 0<settled.pops at earned
         have enough : depth≤depth*settled.pops := Nat.le_mul_of_pos_right _ earned
         omega
-  · exact Nat.add_le_add good.probesPaid (NativeSoftBodySurvivorReplay.work s.waiting ports.root body ready _)
+  · exact Nat.add_le_add good.probesPaid (NativeSoftBodySplitProbe.work s.waiting ports.root body ready _)
   · change s.hookCredits+(order.entries.size.log2+1)≤(book.next+1)*(n.log2+1)
     rw [Nat.add_mul,Nat.one_mul]
     exact Nat.add_le_add good.hookBound (Nat.add_le_add_right (log_le (capacity addr order narrow)) 1)
@@ -277,7 +299,7 @@ theorem actual (widths : ∀t,degree t=(rows.internal t).length) (rooted : ∀t,
     rw [Nat.add_mul,Nat.one_mul]
     apply Nat.add_le_add good.revisitBound
     split
-    · exact NativeSoftBodyWakeBank.take_capacity owner home s.waiting good.waiting active
+    · exact NativeSoftBodySplitProbe.capacity owner home s.waiting good.waiting active
     · exact Nat.zero_le _
   · change s.pops+settled.pops≤NativeSoftBodyHeapClosure.stock addr (fun _ => 1) out.book.physical.bank.done
     have prev := good.popStock
@@ -291,7 +313,7 @@ theorem actual (widths : ∀t,degree t=(rows.internal t).length) (rooted : ∀t,
   let batch := NativeSoftBodyNotifications.receive addr owner dispatch handle z book.next snap front store prior.2
   have added := NativeSoftBodyNotifications.collected addr owner batch.1.receipts prior.2
     (NativeSoftBodyTransaction.take_valid owner body s.inbox good.base.2.1).1
-  change addr.slot t∈batch.2.pending.get j ∨ addr.slot t∈wait.bank.pending.get j
+  change addr.slot t∈batch.2.pending.get j ∨ NativeSoftBodySplitWake.Member wait (addr.slot t) j
   by_cases extReceipt : t∈batch.1.receipts
   · exact .inl ((added.2.2 _ j).mpr (.inr ⟨⟨t,extReceipt,rfl⟩,owns⟩))
   · have sync : batch.1.storage.view addr=batch.1.physical.1.bank := sent.valid
@@ -301,7 +323,7 @@ theorem actual (widths : ∀t,degree t=(rows.internal t).length) (rooted : ∀t,
     have paid : (store.view addr).raw t=some p := (sent.raw t extReceipt).symm.trans written
     have pending : (store.view addr).done t=none := (congrFun sent.done t).symm.trans done
     by_cases internal : t∈settled.touched
-    · exact .inr ((save.2 _ j).mpr (.inr ⟨⟨t,List.mem_filter.mpr ⟨internal,alive addr pending paid⟩,rfl⟩,owns⟩))
+    · exact .inr ((save.2.1 _ j).mpr (.inr ⟨⟨t,List.mem_filter.mpr ⟨internal,alive addr pending paid⟩,rfl⟩,owns⟩))
     · have absent := fun seen => internal (matched.2.1.symm ▸ seen)
       obtain ⟨miss,raw,unpaid⟩ := dense.2 t absent
       rw [same] at pending paid
@@ -309,8 +331,8 @@ theorem actual (widths : ∀t,degree t=(rows.internal t).length) (rooted : ∀t,
       rcases old with ext|waited
       · have away : body≠some j := fun here => miss (notified addr s _ body t j here ext)
         exact .inl ((added.2.2 _ j).mpr (.inl (kept owner s.inbox good.base.2.1 body j away _ ext)))
-      · have away : active≠some j :=
-          fun selected => miss (woken addr s _ body t j selected waited)
-        exact .inr ((save.2 _ j).mpr (.inl ((dormant.2 _ j).mpr ⟨away,waited⟩)))
+      · rcases dormant.2 _ j waited with kept|released
+        · exact .inr ((save.2.1 _ j).mpr (.inl kept))
+        · exact False.elim (miss (woken addr s active body t released))
 
 end UndirectedSSSP.NativeSoftBodyFrontierTransaction

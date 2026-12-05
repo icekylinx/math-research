@@ -77,6 +77,14 @@ def bank (report : Nat → Row → Prop) (id : Nat) : Option Row := by
   classical
   exact if found : ∃r,report id r then some found.choose else none
 
+theorem fromBank {report : Nat → Row → Prop} (found : bank report j=some r) : report j r := by
+  classical
+  unfold bank at found
+  split at found
+  · rename_i exists_
+    exact Option.some.inj found ▸ exists_.choose_spec
+  · contradiction
+
 theorem read {report : Nat → Row → Prop} (h : Exact lo hi report) (found : report j r) : bank report j=some r := by
   classical
   unfold bank

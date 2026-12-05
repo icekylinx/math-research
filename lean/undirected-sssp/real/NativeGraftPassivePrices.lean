@@ -18,7 +18,7 @@ open NativeGraftWords (forest)
 open NativeFiberSelectedPaths (active path)
 open NativeMemoryCopies (row)
 variable {n m : Nat} {es : InputEdges n m ℝ≥0} {s : Fin n} {mask : SourceMask es s}
-  (q : mask.Quotient) (limit : Nat)
+  (q : mask.Quotient) (limit : NativeGraftWords.ServiceForest)
 def delta : ℝ≥0 := 1/786432
 def epsilon : ℝ := 1/65536
 theorem positive : 0<delta := by norm_num [delta]

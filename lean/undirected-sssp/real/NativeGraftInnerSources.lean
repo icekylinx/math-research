@@ -70,10 +70,18 @@ theorem route (eps : 0<ε) (f : Link (Count q) ℝ≥0 ℝ) (held : f∈(shape e
   NativeGraftSourceMap.priced (source e) (NativeGraftAtomRouter.fee e) (NativeAtomReserves.fee e) (fun w => (w:ℝ))
     (fun _ h => NativeGraftAtomRouter.charged e eps (NativeAtomRoot.stored (c)) h) (NativeGraftCombinedNames.projection e) f held
 
-theorem support (d : AffordablePlacement.Container e.out.clock.tree) :
-    ∃u : Node (shape e),∀v : Vertex q,v∈e.tree.leaves → (d.Holds (e.port v) ↔ old q (embed q v)∈u.tree.leaves) := by
-  obtain ⟨u,law⟩ := NativeGraftAtomContainers.support e d
-  refine ⟨NativeGraftSourceMap.subtree (source e) (NativeGraftAtomRouter.fee e) (NativeAtomReserves.fee e) u,?_⟩
+private theorem mapped_path {a b : Nat} {I J U V : Type*} (f : Fin a→Fin b)
+    (data : Link a I U→J) (wt : Link a I U→V) {t : Tree a I U} (u : Node t) :
+    NativeGraftContainerOrigins.path (NativeGraftSourceMap.subtree f data wt u)=NativeGraftContainerOrigins.path u := by
+  induction u with
+  | root => rfl
+  | left u ih => exact congrArg (false :: ·) ih
+  | right u ih => exact congrArg (true :: ·) ih
+
+theorem traced (d : AffordablePlacement.Container e.out.clock.tree) :
+    ∃u : Node (shape e),NativeGraftContainerOrigins.path u=NativeGraftContainerOrigins.address d ∧ ∀v : Vertex q,v∈e.tree.leaves → (d.Holds (e.port v) ↔ old q (embed q v)∈u.tree.leaves) := by
+  obtain ⟨u,addr,law⟩ := NativeGraftAtomContainers.traced e d
+  refine ⟨NativeGraftSourceMap.subtree (source e) (NativeGraftAtomRouter.fee e) (NativeAtomReserves.fee e) u,(mapped_path _ _ _ _).trans addr,?_⟩
   intro v inside
   let i := e.out.piece.block.index v
   have id_ := NativeGraftCombinedNames.port e i
@@ -83,5 +91,10 @@ theorem support (d : AffordablePlacement.Container e.out.clock.tree) :
   rw [←id_]
   exact (law i).trans (NativeGraftSourceMap.exact (source e) (NativeGraftAtomRouter.fee e) (NativeAtomReserves.fee e)
     u (NativeGraftCombinedNames.injective e) (number ((c).point i))).symm
+
+theorem support (d : AffordablePlacement.Container e.out.clock.tree) :
+    ∃u : Node (shape e),∀v : Vertex q,v∈e.tree.leaves → (d.Holds (e.port v) ↔ old q (embed q v)∈u.tree.leaves) := by
+  obtain ⟨u,_,law⟩ := traced e d
+  exact ⟨u,law⟩
 
 end UndirectedSSSP.NativeGraftInnerSources

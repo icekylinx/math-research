@@ -95,6 +95,22 @@ private theorem unique : ((rows P).flatMap (fun r => r.2.sites.map (atom P))).No
     have same := u.1.symm.trans ((congrArg (representative P) (eq.trans ey.symm)).trans v.1)
     exact ne (u.2.1.symm.trans (same ▸ v.2.1))
 
+theorem owned_budget (prices : Atom P→Nat) :
+    ((rows P).map (fun r => ∑i : Fin (r.2.tail.length+1),
+      prices (atom P ((NativeBranchPieceChildren.anchors P r).get i)))).sum≤∑a,prices a := by
+  let roster := fun r : Packet P => r.2.sites.map (atom P)
+  have flatten (rs : List (Packet P)) : (rs.map (fun r => ∑i : Fin (r.2.tail.length+1),
+      prices (atom P ((NativeBranchPieceChildren.anchors P r).get i)))).sum=((rs.flatMap roster).map prices).sum := by
+    induction rs with
+    | nil => rfl
+    | cons r rs ih =>
+      simp only [List.map_cons,List.sum_cons,List.flatMap_cons,List.map_append,List.sum_append,ih]
+      apply congrArg (·+_)
+      simp only [roster,List.map_map,Function.comp_def]
+      exact sum r.2.sites (fun x => prices (atom P x))
+  rw [flatten,←List.sum_toFinset _ (unique P)]
+  exact Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+
 theorem children : ((rows P).flatMap (fun r => r.2.sites)).length≤n := by
   have disjoint : ((rows P).flatMap (fun r => r.2.sites)).Nodup := by
     apply List.Nodup.of_map (atom P)

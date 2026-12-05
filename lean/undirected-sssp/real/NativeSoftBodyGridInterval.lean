@@ -13,7 +13,7 @@ open NativeCappedNormalizedCursor (first)
 def Rule (tag : Option ℝ) (w span : ℝ) := ∀v,tag=some v→
   (w=v ∨ 2*w≤v) ∧ ((∃j : Nat,v=(j:ℝ)*w) ∨ 2*span<v)
 
-private theorem seek {w : ℝ} (pos : 0<w) (z b : ℝ) (near : z<b+w) :
+theorem seek {w : ℝ} (pos : 0<w) (z b : ℝ) (near : z<b+w) :
     let result := NativeWarmFrames.seek w pos z b
     result.1≤z ∧ z<result.1+w ∧ b=result.1+(result.2:ℝ)*w := by
   rw [NativeWarmFrames.seek.eq_def]

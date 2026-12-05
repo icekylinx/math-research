@@ -40,11 +40,31 @@ local notation "G" => OriginalRows.graph (HardeningPipeline.edges q.numerical)
 local notation "base" => NativeMemoryPhysicalRoutes.quotes q P D
 local notation "state" => NativeGraftCombinedRoster.state (NativeGraftPhysicalRouter.canonical q limit ε)
 
-def quote (a z : Handle q fresh) : NativeCertificateRouter.Quote G (NativeCappedMemory.anchors q P fresh) a z := by
+private def cached (a z : Handle q fresh) : NativeCertificateRouter.Quote G (NativeCappedMemory.anchors q P fresh) a z := by
   let cached := base (copy a) (copy z)
   refine ⟨cached.amount,?_⟩
   obtain ⟨l,h⟩ := cached.realized
   exact ⟨⟨l.horizontal,l.path,l.vertical,l.shift⟩,h⟩
+
+local notation "pts" => NativeCappedMemory.anchors q P fresh
+
+/-- Two separate callback IDs may occupy exactly the same graph vertex and
+vertical offset. Their real path is a stationary original route. -/
+def quote (a z : Handle q fresh) : NativeCertificateRouter.Quote G pts a z :=
+  if same : (pts).site a=(pts).site z ∧ (pts).offset a=(pts).offset z then
+    ⟨0, ⟨⟨0, by rw [same.1]; exact .point _, 0, by rw [same.2]; simp⟩, by simp [NativeClockGaps.Leg.cost]⟩⟩
+  else cached out eps C cp a z
+
+theorem quote_le (a z : Handle q fresh) :
+    (quote out eps C cp a z).amount≤(base (copy a) (copy z)).amount := by
+  unfold quote
+  split
+  · exact bot_le
+  · exact le_rfl
+
+theorem stationary (a z : Handle q fresh) (sameSite : (pts).site a=(pts).site z)
+    (sameOffset : (pts).offset a=(pts).offset z) : (quote out eps C cp a z).amount=0 := by
+  simp only [quote,dite_eq_left (And.intro sameSite sameOffset)]
 
 variable (δ : ℝ) (seed : Fin (capacity q (NativePreplacementGraft.build C cp out eps))) (inside : (NativePreplacementGraft.build C cp out eps).fallback.tree<(NativePreplacementGraft.build C cp out eps).count) (dp : 0≤δ) (guard : 1≤(NativeRadialCompiler.parameters q.addresses.size).guard)
     (η ν : ℝ) (np : 0<ν)
@@ -109,7 +129,7 @@ private theorem cheaper (xs : List (Handle q fresh)) : (span fare xs:ℝ)≤Nati
   apply relabel copy fare (fun a b => (NativeMemoryPhysicalRoutes.roads q P D a b).cost)
   intro a b
   rw [NativeMemoryPhysicalRoutes.priced]
-  exact_mod_cast NativeRetimeMixedService.cheaper (quote out eps C cp) (buckets offers) a b
+  exact_mod_cast (NativeRetimeMixedService.cheaper (quote out eps C cp) (buckets offers) a b).trans (quote_le out eps C cp a b)
 
 variable (i : Fin f.roots.size) (pkt : Packet (NativeLaneAnchors.tree ν ((NativeAssignedRegularExecution.family q (NativeRadialCompiler.parameters q.addresses.size) (NativePreplacementGraft.build C cp out eps) δ seed inside dp guard (fun _ => 0) (fun _ => 0)).trees i.val)))
 local notation "node" => container (frame i.val) pkt

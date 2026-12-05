@@ -21,7 +21,7 @@ open NativeGraftWords (forest)
 open NativeFiberSelectedPaths (active path)
 open NativeMemoryCopies (tracks read lift row)
 variable {n m : Nat} {es : InputEdges n m ℝ≥0} {s : Fin n} {mask : SourceMask es s}
-  (q : mask.Quotient) (limit : Nat) (δ : ℝ≥0) (pos : 0<δ) (ε : ℝ)
+  (q : mask.Quotient) (limit : NativeGraftWords.ServiceForest) (δ : ℝ≥0) (pos : 0<δ) (ε : ℝ)
 local notation "N" => q.addresses.size
 local notation "P" => NativeRadialCompiler.parameters N
 local notation "G" => NativeGroupedSolve.geometry q P

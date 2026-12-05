@@ -43,7 +43,7 @@ local notation "Port" => NativeWideDefining.Vertex q × Fin 4
 
 inductive Walk : Port → Port → List (Fin (rows).length) → Prop where
   | nil (x) : Walk x x []
-  | turn {u v w ids} : Walk u v ids → Paid fees f eps 0 v w → Walk u w ids
+  | turn {u v w ids} : Walk u v ids → v.1=w.1 → Paid fees f eps 0 v w → Walk u w ids
   | write {u ids} (k : Fin (rows).length) (a b : Fin 4)
       (payment : Paid fees f eps (((rows).get k).demand.fee ε P (NativeRoles.table G))
         (name ((rows).get k).fromPort,a) (name ((rows).get k).toPort,b))
@@ -80,7 +80,7 @@ theorem endpoints {u v ids} (w : Walk fees f eps η e u v ids) :
     (liveAt (copyOf u)=true ↔ liveAt (copyOf v)=true) ∧ (ids≠[] → liveAt (copyOf v)=true) := by
   induction w with
   | nil => exact ⟨Iff.rfl,fun bad => (bad rfl).elim⟩
-  | turn prev paid ih => exact ⟨⟨fun _ => paid.last,fun _ => ih.1.mpr paid.first⟩,fun _ => paid.last⟩
+  | turn prev same paid ih => exact ⟨⟨fun _ => paid.last,fun _ => ih.1.mpr paid.first⟩,fun _ => paid.last⟩
   | write k a b paid stored prev ih => exact ⟨⟨fun _ => paid.last,fun _ => ih.1.mpr paid.first⟩,fun _ => paid.last⟩
 
 theorem compact {u v ids} (w : Walk fees f eps η e u v ids) (price : ℝ) (nonnegative : 0≤price)
@@ -90,7 +90,7 @@ theorem compact {u v ids} (w : Walk fees f eps η e u v ids) (price : ℝ) (nonn
     let z := point (copyOf u)
     let shape := fun i => (NativeMountedCopyMemory.atRoot (NativeMountedCopyMemory.pieces fees f eps) i).shape
     exact (NativeOldRegistration.test_exact shape price z z).mpr (.inr ⟨rfl,le_rfl⟩)
-  | turn on step ih => exact merge fees f eps (ih covers) (raise_ _ _ le_rfl nonnegative step.transfer)
+  | turn on same step ih => exact merge fees f eps (ih covers) (raise_ _ _ le_rfl nonnegative step.transfer)
   | write k a b paid stored prev ih =>
     have positive : 0≤request k := (mul_nonneg (by positivity) (NativeWideRows.outerPrice q 4 ((rows).get k).demand).coe_nonneg).trans
       (NativePlanningMetric.permitted q (ε:ℝ) ε.coe_nonneg ((rows).get k).demand)
@@ -116,7 +116,7 @@ theorem numbered (i : Fin f.roots.size) (z : Site (plain f.roots[i].shell)) (hit
       rcases NativeSubatomGateGeometry.physical E conn src j a saved with zero|⟨_,mark,_⟩
       · exact zero.2
       · rw [code] at mark;contradiction
-    exact ⟨d,same.symm.trans where_,.turn walk (NativeMountedMemoryDirectory.seated fees f eps i l h atL atH forward)⟩
+    exact ⟨d,same.symm.trans where_,.turn walk rfl (NativeMountedMemoryDirectory.seated fees f eps i l h atL atH forward)⟩
   | @write a ids k sent saved code from_ to_ listed ih =>
     obtain ⟨d,where_,walk⟩ := ih s₀ start
     obtain ⟨slot,found⟩ := List.mem_iff_get.mp saved
@@ -133,6 +133,25 @@ theorem numbered (i : Fin f.roots.size) (z : Site (plain f.roots[i].shell)) (hit
       (NativeMountedMemoryWriters.record fees f eps η nonnegative o.demand o.generated
         (booked.route fees f eps o.demand o.fromRole o.toRole)) (same ▸ walk)⟩
 
+theorem selected_digit (i : Fin f.roots.size) (z : Site (plain f.roots[i].shell)) (hit : (item f.roots[i].shell z).cell=some e)
+    (cp : 0<e.out.value)
+    (mode : NativeLocalModes.mode (NativeAtomServiceGraph.block e.out.base.cache).size (NativeAtomOrdinaryWord.scale q).rank=.recursive)
+    (nonnegative : 0≤η) (dist : Fin q.addresses.size→ℝ≥0)
+    (metric : ∀x,OriginalOutput.IsDistance (NativeSelectedPaths.graph q.numerical) q.source x (dist x))
+    (v : Nat→Fin e.out.piece.block.size) (ids : Nat→Fin (rows).length) (N : Nat)
+    (occurs : ∀k<N,(rows)[ids k].fromPort=v k ∧ (rows)[ids k].toPort=v (k+1) ∧
+      NativeDemandWords.Selected G dist P (rows)[ids k].demand) (nonempty : 0<N) :
+    ∃d,d∈(NativeOrdinaryGraftedService.field (item f.roots[i].shell z)).digits (name (v N)) ∧
+      Walk fees f eps η e (name (v 0),0) (name (v N),d) (LocalWords.slice ids 0 N) := by
+  obtain ⟨y,finish,legal,sent⟩ := NativeAtomCopyRuns.selected e dist metric v ids N occurs nonempty mode
+  obtain ⟨d,eq,walk⟩ := numbered fees f eps η e i z hit cp mode nonnegative sent (v 0) rfl
+  have same : d=v N := by
+    have mapped := congrArg (NativeAtomOrdinaryOffers.port cache) (eq.symm.trans finish)
+    simpa only [Function.comp_apply,NativeAtomOrdinaryOffers.native] using mapped
+  refine ⟨_,?_,same ▸ walk⟩
+  rw [NativeOrdinaryGraftedDispatch.chosen _ z e hit cp mode]
+  exact NativeOrdinaryGraftedService.slot_legal e cp (v N) y finish legal
+
 theorem selected (i : Fin f.roots.size) (z : Site (plain f.roots[i].shell)) (hit : (item f.roots[i].shell z).cell=some e)
     (cp : 0<e.out.value)
     (mode : NativeLocalModes.mode (NativeAtomServiceGraph.block e.out.base.cache).size (NativeAtomOrdinaryWord.scale q).rank=.recursive)
@@ -142,11 +161,7 @@ theorem selected (i : Fin f.roots.size) (z : Site (plain f.roots[i].shell)) (hit
     (occurs : ∀k<N,(rows)[ids k].fromPort=v k ∧ (rows)[ids k].toPort=v (k+1) ∧
       NativeDemandWords.Selected G dist P (rows)[ids k].demand) (nonempty : 0<N) :
     ∃d,Walk fees f eps η e (name (v 0),0) (name (v N),d) (LocalWords.slice ids 0 N) := by
-  obtain ⟨y,finish,_,sent⟩ := NativeAtomCopyRuns.selected e dist metric v ids N occurs nonempty mode
-  obtain ⟨d,eq,walk⟩ := numbered fees f eps η e i z hit cp mode nonnegative sent (v 0) rfl
-  have same : d=v N := by
-    have mapped := congrArg (NativeAtomOrdinaryOffers.port cache) (eq.symm.trans finish)
-    simpa only [Function.comp_apply,NativeAtomOrdinaryOffers.native] using mapped
-  exact ⟨_,same ▸ walk⟩
+  obtain ⟨d,_,walk⟩ := selected_digit fees f eps η e i z hit cp mode nonnegative dist metric v ids N occurs nonempty
+  exact ⟨d,walk⟩
 
 end UndirectedSSSP.NativeMountedMemoryWord

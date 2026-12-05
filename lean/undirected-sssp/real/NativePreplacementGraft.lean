@@ -75,7 +75,7 @@ private theorem filled (patch freshPatch : A→ClockTree) {old fresh : Shell A} 
       (il (fun x hx => localFit x (List.mem_append_left _ hx)) (.at_ rel.1 rel.2))
       (ir (fun x hx => localFit x (List.mem_append_right _ hx)) (.at_ rel.1 rel.2))
 
-private theorem numbered {N : Nat} (row : Nat→Slot N) {t u : ClockTree} (paid : Fits t u) (base : Nat) :
+theorem numbered {N : Nat} (row : Nat→Slot N) {t u : ClockTree} (paid : Fits t u) (base : Nat) :
     Matches (number row t base).2 (number row u base).2 := by
   induction paid generalizing base with
   | leaf => exact .pocket _
@@ -100,7 +100,7 @@ def shell (field : Array NativeBufferedScaleSlots.Row) : Tagged N→Shell (Zone 
   | .join l e r => if e.height.1=0 then .pocket (NativeGraftedClocks.zone b (erase (.join l e r))) else
       .branch (shell field l) (NativeBufferedScaleSlots.unit field width e.height.1 e.height.2) (shell field r)
 
-private theorem stage (eps : 0<ε) (t : Tagged N)
+theorem stage (eps : 0<ε) (t : Tagged N)
     (pos : ∀e∈t.links,e.height.1≠0 → 0<width e.height.1) :
     Matches (NativeGraftedClocks.stage b (erase t)) (shell b cache t) := by
   induction t with
@@ -129,7 +129,7 @@ noncomputable def patch (book : Field) (z : Zone b) : ClockTree :=
     | some clock => clock.erase (fun _ => false)
     | none => e.out.clock.tree
 
-private theorem patch_fit (eps : 0<ε) (z : Zone b) : Fits z.tree (patch b atoms z) := by
+theorem patch_fit (eps : 0<ε) (z : Zone b) : Fits z.tree (patch b atoms z) := by
   unfold patch NativeGraftedClocks.Zone.tree
   cases cell : z.cell with
   | none => exact .leaf false
@@ -156,20 +156,29 @@ def clock (field : Array NativeBufferedScaleSlots.Row) (inner : Field) (t : Tagg
   let tree := put (patch b inner) (shell b field t) none
   NativeCallbackLeaves.output (number (NativeMemoryGraft.row fees z.book) tree 0).2
 
-theorem piece (eps : 0<ε) (t : Tagged N) (raw : erase t=z.book.root.raw)
-    (listed : z.book.root.raw∈NativeBufferedForest.run q limit) :
-    Fits z.tree (clock b z cache atoms t) := by
+theorem root_matches (eps : 0<ε) (r : NativeGraftedClocks.Root b)
+    (t : Tagged N) (raw : erase t=r.raw) (listed : r.raw∈NativeBufferedForest.run q limit) :
+    Matches r.shell (shell b cache t) := by
   have pos (e : Link N Unit (Nat×Nat)) (seen : e∈t.links) (nz : e.height.1≠0) : 0<width e.height.1 := by
-    have old := NativeBufferedWidths.positive idx ε eps z.book.root.raw listed
+    have old := NativeBufferedWidths.positive idx ε eps r.raw listed
     rw [←raw] at old
     apply old (NativeGraftSourceMap.edge id (fun _ => ()) (fun h : Link N Unit (Nat×Nat) => h.height.1) e) _ nz
     rw [erase,NativeGraftSourceMap.links]
     exact List.mem_map_of_mem seen
-  have physical := filled Zone.tree (patch b atoms) (stage b C cp eps t pos)
+  rw [r.shell_eq,←raw]
+  exact stage b C cp eps t pos
+
+theorem inner_fit (eps : 0<ε) (t : Tagged N) (raw : erase t=z.book.root.raw)
+    (listed : z.book.root.raw∈NativeBufferedForest.run q limit) :
+    Fits z.book.root.tree (put (patch b atoms) (shell b cache t) none) := by
+  rw [z.book.root.built]
+  exact filled Zone.tree (patch b atoms) (root_matches b C cp eps _ t raw listed)
     (fun x _ => patch_fit b C cp eps x) .root
-  have atRoot : Fits z.book.root.tree (put (patch b atoms) (shell b cache t) none) := by
-    rw [z.book.root.built,z.book.root.shell_eq,←raw]
-    exact physical
+
+theorem piece (eps : 0<ε) (t : Tagged N) (raw : erase t=z.book.root.raw)
+    (listed : z.book.root.raw∈NativeBufferedForest.run q limit) :
+    Fits z.tree (clock b z cache atoms t) := by
+  have atRoot := inner_fit b C cp z eps t raw listed
   rw [z.built,z.placed]
   apply filled Slot.tree Slot.tree (numbered _ atRoot 0) _ .root
   intro x inside
