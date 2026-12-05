@@ -1,3 +1,4 @@
+import NativeAssignedFlatReceipts
 import NativeSoftBodyPriceTrie
 import NativeSoftBodyPriceReport
 import NativeSoftBodyIndexedPrices

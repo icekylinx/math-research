@@ -1,3 +1,4 @@
+import NativeAssignedFlatReceipts
 import NativeSoftBodyPriceTrie
 import NativeSoftBodyPriceReport
 import NativeSoftBodyIndexedPrices
@@ -8632,3 +8633,21 @@ import Discovery
 #print axioms UndirectedSSSP.NativeSoftBodyQuietClosure.complete
 #check UndirectedSSSP.NativeSoftBodyQuietClosure.checked
 #print axioms UndirectedSSSP.NativeSoftBodyQuietClosure.checked
+
+/- Actual flattened first-adjustment payloads and their setup. -/
+#check UndirectedSSSP.NativeAssignedFlatEuler.setup_bound
+#print axioms UndirectedSSSP.NativeAssignedFlatEuler.setup_bound
+#check UndirectedSSSP.NativeAssignedFlatEuler.query_word
+#print axioms UndirectedSSSP.NativeAssignedFlatEuler.query_word
+#check UndirectedSSSP.NativeAssignedFlatReceipts.located
+#print axioms UndirectedSSSP.NativeAssignedFlatReceipts.located
+#check UndirectedSSSP.NativeAssignedFlatReceipts.fromRun
+#print axioms UndirectedSSSP.NativeAssignedFlatReceipts.fromRun
+#check UndirectedSSSP.NativeAssignedRegularRows.issuer
+#print axioms UndirectedSSSP.NativeAssignedRegularRows.issuer
+#check UndirectedSSSP.NativeAssignedRegularRows.with_setup
+#print axioms UndirectedSSSP.NativeAssignedRegularRows.with_setup
+#check UndirectedSSSP.NativeAssignedRegularPlacement.paid
+#print axioms UndirectedSSSP.NativeAssignedRegularPlacement.paid
+#check UndirectedSSSP.NativeAssignedRegularHooks.work
+#print axioms UndirectedSSSP.NativeAssignedRegularHooks.work

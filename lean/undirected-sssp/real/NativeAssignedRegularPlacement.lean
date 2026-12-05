@@ -140,7 +140,8 @@ theorem paid (r : NativeAssignedRegularRequests.Row whereAt allowance direction)
     obtain ⟨word,which⟩ := NativeAssignedRegularRequests.selected whereAt allowance direction r picked issued
     obtain ⟨w,stored,earlier⟩ := NativeAssignedRegularScan.issued_word whereAt allowance requests picked (present picked issued)
     have before : w.enter≤front (NativeVirtualRosters.lca r.first r.last) := by
-      simpa only [word,r.joint_eq,name,Nat.zero_add] using earlier
+      rw [word] at earlier
+      exact earlier.trans r.earlier
     rcases which with ⟨atTail,dir,_⟩|⟨atHead,dir,_⟩
     · rw [atTail] at stored
       let c := localChosen whereAt allowance result checked r.tail r.root r.first r.tail_at

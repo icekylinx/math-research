@@ -29,3 +29,9 @@ All new endpoints are included in the same full build, representative checks, an
 The physical transaction exposes its actual touched-ticket and exterior-receipt journals while retaining the existing public transaction behavior. A sparse price page is repaired only from these journals. The indexed quiet callback derives frontier coverage from its price-page invariant and explicit cut/coordinate hypotheses, executes the physical closure with waiting generations parked, and preserves the new page.
 
 Its query bound explicitly includes unsuccessful internal expansions (`failed`) and reported leaves. Neither term has yet been reduced to the target global complexity. Independent minima in a summary can cause linear empty scans even with one owner, one root, and antitone cuts; a successful correctness proof of this callback does not remove that cost. The current full algorithm has not been switched to this interface on the strength of an unproved complexity claim.
+
+## First-adjustment production connection
+
+Each actual regular-row directory now builds one plateau payload per root. Each same-root input retains the original binary RMQ result for the existing direction, delay, and allowance tests, then reads one numerical plateau word for the physical request. The original exact binary-LCA field remains intact. The issued request is proved to come from an actual input endpoint and, on an ordered root, to name the actual flattened LCA.
+
+The added payload setup is bounded by 14 times the root leaf total, including layout construction, pass visits and comparisons, emitted list cells, and array cells. The row-loop coefficient increases from 10 to 11 to include the new read. These local bounds still have to be combined with the complete retained preprocessing ledger. Weighted boundary inventory, ordinary tight-edge chronology, donor/master integration, and the final original-input time bound remain open.

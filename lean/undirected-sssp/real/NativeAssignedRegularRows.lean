@@ -1,5 +1,7 @@
 import NativeAssignedRegularRequests
 import NativeClockOffsets
+import NativeAssignedFlatEuler
+import NativeAssignedFlatReceipts
 
 /-! The first adjustment reads the actual old endpoint directory and a
 single shared Euler index per root. A row in a different root emits no
@@ -35,6 +37,8 @@ structure Directory (count : Nat) where
   exact : ∀i,coordinates.get i=encode (whereAt i)
   roots : Vector Index count
   roots_exact : ∀i : Fin count,roots.get i=build (trees i.val)
+  payloads : Vector (Array NativeSoftBodyEulerWords.Word) count
+  payloads_exact : ∀i : Fin count,payloads.get i=NativeAssignedFlatEuler.cache (trees i.val)
 
 def bank (trees : Nat→ClockTree) (count : Nat) : Vector Index count :=
   Vector.ofFn (fun i : Fin count => build (trees i.val))
@@ -43,7 +47,8 @@ theorem bank_read (i : Fin count) : (bank trees count).get i=build (trees i.val)
   Vector.getElem_ofFn _
 
 def prepare (coordinates : Vector (Nat×Nat) d) (exact : ∀i,coordinates.get i=encode (whereAt i)) : Directory whereAt count :=
-  ⟨coordinates,exact,bank trees count,bank_read⟩
+  ⟨coordinates,exact,bank trees count,bank_read,
+    Vector.ofFn (fun i : Fin count => NativeAssignedFlatEuler.cache (trees i.val)),fun _ => Vector.getElem_ofFn _⟩
 
 variable (entries : Directory whereAt count) (r : Input (count:=count) whereAt allowance direction)
 
@@ -73,6 +78,22 @@ def localRow (same : (entries.coordinates.get r.tail).1=(entries.coordinates.get
   have right_eq : right.2=NativeClockLCA.offset y := by rw [show right=encode (whereAt r.head) from entries.exact _,head];rfl
   have root_eq : left.1=i := by simp only [left,entries.exact,encode,i]
   have bound : left.1<count := root_eq ▸ r.root_bound
+  let raw := query (entries.roots.get ⟨left.1,bound⟩) left.2 right.2
+  let payload := entries.payloads.get ⟨left.1,bound⟩
+  let physical := payload[raw.ownerSlot]?.getD raw
+  have observed : raw=NativeSoftBodyEulerWords.name 0 0 (NativeVirtualRosters.lca x y) := by
+    dsimp only [raw]
+    rw [entries.roots_exact]
+    simp only [Fin.val_mk]
+    rw [root_eq,left_eq,right_eq]
+    exact NativeSoftBodyEulerQueries.query_exact x y
+  have selected : physical=NativeAssignedFlatEulerTags.select (NativeVirtualRosters.lca x y) 0 0 none := by
+    change NativeAssignedFlatEuler.query (entries.roots.get ⟨left.1,bound⟩)
+      (entries.payloads.get ⟨left.1,bound⟩) left.2 right.2=_
+    rw [entries.roots_exact,entries.payloads_exact]
+    simp only [Fin.val_mk]
+    rw [root_eq,left_eq,right_eq]
+    exact NativeAssignedFlatEuler.query_word x y
   exact {
     tail := r.tail
     head := r.head
@@ -85,12 +106,11 @@ def localRow (same : (entries.coordinates.get r.tail).1=(entries.coordinates.get
     rightWord := right.2
     left_eq := left_eq
     right_eq := right_eq
-    joint := query (entries.roots.get ⟨left.1,bound⟩) left.2 right.2
-    joint_eq := by
-      rw [entries.roots_exact]
-      simp only [Fin.val_mk]
-      rw [root_eq,left_eq,right_eq]
-      exact NativeSoftBodyEulerQueries.query_exact x y
+    joint := raw
+    joint_eq := observed
+    physical := physical
+    resolved := selected.symm ▸ NativeAssignedFlatReceipts.located (NativeVirtualRosters.lca x y)
+    normalized := fun shape => selected.trans (NativeAssignedFlatEulerTags.actual shape _)
     work := r.work
     allowed := by
       have allowed := r.legal
@@ -133,18 +153,58 @@ theorem volume (rows : List (Input (count:=count) whereAt allowance direction)) 
     (generated whereAt allowance direction entries rows).length≤rows.length := List.length_filterMap_le ..
 
 /-- Each input performs two coordinate reads and one root comparison;
-only equal-root pairs perform an LCA query and the three guarded tests.
+only equal-root pairs perform an LCA query, read its cached plateau
+owner and apply the three guarded tests.
 The selected requests share one endpoint scatter table. -/
 def work (rows : List (Input (count:=count) whereAt allowance direction)) : Nat :=
   let selected := generated whereAt allowance direction entries rows
   let scanned := NativeAssignedRegularScan.run whereAt allowance selected
-  7*rows.length+scanned.reads+scanned.comparisons+scanned.writes
+  8*rows.length+scanned.reads+scanned.comparisons+scanned.writes
 
 theorem work_bound (rows : List (Input (count:=count) whereAt allowance direction)) :
-    work whereAt allowance direction entries rows≤d+10*rows.length := by
+    work whereAt allowance direction entries rows≤d+11*rows.length := by
   have scanned := NativeAssignedRegularScan.work whereAt allowance (generated whereAt allowance direction entries rows)
   have selected := volume whereAt allowance direction entries rows
   dsimp only [work]
   omega
+
+/-- One table per physical root is shared by all registered operations
+and hooks. Its setup and the complete row loop are charged separately. -/
+def payloadSetup (trees : Nat→ClockTree) (count : Nat) :=
+  ((List.finRange count).map (fun i => NativeAssignedFlatEuler.setup (trees i.val))).sum
+
+theorem setup_bound (trees : Nat→ClockTree) (count : Nat) :
+    payloadSetup trees count≤14*((List.finRange count).map (fun i => OrderedCuts.rank.lpack (trees i.val))).sum := by
+  have sum (xs : List (Fin count)) :
+      (xs.map (fun i => NativeAssignedFlatEuler.setup (trees i.val))).sum≤
+        14*(xs.map (fun i => OrderedCuts.rank.lpack (trees i.val))).sum := by
+    induction xs with
+    | nil => simp
+    | cons i xs ih =>
+      simp only [List.map_cons,List.sum_cons,Nat.mul_add]
+      exact Nat.add_le_add (NativeAssignedFlatEuler.setup_bound _) ih
+  exact sum _
+
+theorem with_setup (rows : List (Input (count:=count) whereAt allowance direction)) :
+    payloadSetup trees count+work whereAt allowance direction entries rows≤
+      14*((List.finRange count).map (fun i => OrderedCuts.rank.lpack (trees i.val))).sum+(d+11*rows.length) :=
+  Nat.add_le_add (setup_bound trees count) (work_bound whereAt allowance direction entries rows)
+
+theorem issuer (shape : ∀i : Fin count,BarrierOrder.HeightOrdered (trees i.val))
+    (rows : List (Input (count:=count) whereAt allowance direction)) (i : Fin d) (w : NativeSoftBodyEulerWords.Word) (found : (NativeAssignedRegularScan.run whereAt allowance (generated whereAt allowance direction entries rows)).words.get i=some w) :
+    ∃r∈rows,∃same : (entries.coordinates.get r.tail).1=(entries.coordinates.get r.head).1,
+      let pair := NativeAssignedRegularRows.localRow whereAt allowance direction entries r same
+      (i=pair.tail ∨ i=pair.head) ∧ w=NativeSoftBodyEulerWords.name 0 0 (NativePlateauHosts.promote (NativeVirtualRosters.lca pair.first pair.last)) := by
+  obtain ⟨req,on,id,word⟩ := NativeAssignedFlatReceipts.fromRun whereAt allowance _ i w found
+  obtain ⟨r,listed,issued⟩ := List.mem_filterMap.mp on
+  unfold NativeAssignedRegularRows.issue at issued
+  split at issued
+  next same =>
+    let pair := NativeAssignedRegularRows.localRow whereAt allowance direction entries r same
+    obtain ⟨number,side⟩ := NativeAssignedRegularRequests.selected whereAt allowance direction pair req issued
+    refine ⟨r,listed,same,?_,word.symm.trans (number.trans (pair.normalized (shape ⟨pair.root,r.root_bound⟩)))⟩
+    rw [←id]
+    exact side.elim (fun h => .inl h.1) (fun h => .inr h.1)
+  next => contradiction
 
 end UndirectedSSSP.NativeAssignedRegularRows

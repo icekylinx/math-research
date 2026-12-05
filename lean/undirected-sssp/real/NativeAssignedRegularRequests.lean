@@ -1,4 +1,5 @@
 import NativeAssignedRegularScan
+import NativePlateauHosts
 
 /-! Generate the first-placement request of a real backward operation.
 The decision uses its stored two Euler words and its one prepared LCA
@@ -60,10 +61,36 @@ structure Row where
   right_eq : rightWord=offset last
   joint : Word
   joint_eq : joint=name 0 0 (lca first last)
+  physical : Word
+  resolved : ∃c : Container (trees root),physical=name 0 0 c ∧ (lca first last).Nested c ∧ c.height=(lca first last).height
+  normalized : BarrierOrder.HeightOrdered (trees root) →
+    physical=name 0 0 (NativePlateauHosts.promote (lca first last))
   work : ℝ
   allowed : permits (max work (max (allowance tail) (allowance head))) first last
   tail_safe : direction tail≠.front→allowance tail≤work
   head_safe : direction head≠.rear→allowance head≤work
+
+namespace Row
+variable {whereAt allowance direction}
+
+def host (r : Row whereAt allowance direction) : Container (trees r.root) := Classical.choose r.resolved
+
+theorem atHost (r : Row whereAt allowance direction) :
+    r.physical=name 0 0 r.host ∧ (lca r.first r.last).Nested r.host ∧ r.host.height=(lca r.first r.last).height :=
+  Classical.choose_spec r.resolved
+
+theorem inside (r : Row whereAt allowance direction) : r.host.Holds r.first ∧ r.host.Holds r.last :=
+  ⟨NativeAssignedRegularScan.contains r.atHost.2.1 (ends r.first r.last).1,
+    NativeAssignedRegularScan.contains r.atHost.2.1 (ends r.first r.last).2⟩
+
+theorem earlier (r : Row whereAt allowance direction) : r.physical.enter≤AffordablePlacement.front (lca r.first r.last) := by
+  rw [r.atHost.1]
+  change AffordablePlacement.front r.host≤_
+  by_cases same : lca r.first r.last=r.host
+  · rw [same]
+  · exact (AffordablePlacement.nested_strict r.atHost.2.1 same).1.le
+
+end Row
 
 def request (i : Fin d) (root : Nat) (x : Site (trees root)) (located : whereAt i=⟨root,x⟩)
     (c : Container (trees root)) (word : Word) (stored : word=name 0 0 c)
@@ -96,12 +123,12 @@ def issue : Option (Request whereAt allowance) :=
   if ahead : r.leftWord≤r.rightWord then none
   else if paid : r.joint.unit≤r.work then none
   else if tail : r.joint.unit≤allowance r.tail then
-    some (request whereAt allowance r.tail r.root r.first r.tail_at (lca r.first r.last) r.joint r.joint_eq
-      (ends r.first r.last).1 (by simpa only [r.joint_eq,name] using tail))
+    some (request whereAt allowance r.tail r.root r.first r.tail_at r.host r.physical r.atHost.1
+      r.inside.1 (by simpa only [r.joint_eq,name,r.atHost.2.2] using tail))
   else
-    some (request whereAt allowance r.head r.root r.last r.head_at (lca r.first r.last) r.joint r.joint_eq
-      (ends r.first r.last).2 (by
-        simpa only [r.joint_eq,name] using head_price whereAt allowance direction r ahead paid tail))
+    some (request whereAt allowance r.head r.root r.last r.head_at r.host r.physical r.atHost.1
+      r.inside.2 (by
+        simpa only [r.joint_eq,name,r.atHost.2.2] using head_price whereAt allowance direction r ahead paid tail))
 
 theorem unnecessary (none : issue whereAt allowance direction r=none) : permits r.work r.first r.last := by
   unfold issue at none
@@ -114,10 +141,10 @@ theorem unnecessary (none : issue whereAt allowance direction r=none) : permits 
     · split at none <;> contradiction
 
 /-- The selected original endpoint has the prescribed direction and the
-request stores exactly the row's real LCA. The explicit endpoint equality
+request stores the physical representative of the row's real binary LCA. The explicit endpoint equality
 also retains duplicate or parallel original occurrences independently. -/
 theorem selected (picked : Request whereAt allowance) (found : issue whereAt allowance direction r=some picked) :
-    picked.word=r.joint ∧
+    picked.word=r.physical ∧
       ((picked.id=r.tail ∧ direction r.tail=.front ∧ r.joint.unit≤allowance r.tail) ∨
        (picked.id=r.head ∧ direction r.head=.rear ∧ r.joint.unit≤allowance r.head)) := by
   unfold issue at found

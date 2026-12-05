@@ -25,6 +25,7 @@ private theorem wordAt_exact (t : ClockTree) (b e : Nat) :
 structure Pass where
   words : List Word
   comparisons : Nat
+  visits : Nat
 
 private def test : Option Word→Nat
   | none => 0
@@ -32,12 +33,12 @@ private def test : Option Word→Nat
 
 def run : {t : ClockTree} → Layout t → Nat → Nat → Option Word → List Word → Pass
   | _,s@(.leaf _),b,e,roof,tail =>
-    ⟨inheritWord roof (wordAt s b e)::tail,test roof⟩
+    ⟨inheritWord roof (wordAt s b e)::tail,test roof,1⟩
   | _,s@(.fork l _ r _ _),b,e,roof,tail =>
     let head := inheritWord roof (wordAt s b e)
     let high := run r (b+interval l+2) (e+tour l+2) (some head) (head::tail)
     let low := run l (b+1) (e+1) (some head) (head::high.words)
-    ⟨head::low.words,test roof+low.comparisons+high.comparisons⟩
+    ⟨head::low.words,test roof+low.comparisons+high.comparisons,1+low.visits+high.visits⟩
 
 private def tape : (t : ClockTree) → (Container t→Word) → List Word
   | .vertex _,tag => [tag .here]
@@ -97,9 +98,53 @@ theorem comparisons (t : ClockTree) (b e : Nat) (roof : Option Word) (tail : Lis
       high.comparisons≤1+NativeClockBlueprint.size l+NativeClockBlueprint.size r
     exact add_le_add (add_le_add own forLeft) forRight
 
+theorem visits (t : ClockTree) (b e : Nat) (roof : Option Word) (tail : List Word) :
+    (run (prepare t) b e roof tail).visits=NativeClockBlueprint.size t := by
+  induction t generalizing b e roof tail with
+  | vertex => rfl
+  | join l w r il ir => simp only [prepare,run,il,ir,NativeClockBlueprint.size]
+
 def cache (t : ClockTree) : Array Word := (run (prepare t) 0 0 none []).words.toArray
 
 theorem allocated (t : ClockTree) : (cache t).size=size t := by simp [cache,emitted,count]
+
+private theorem binary (t : ClockTree) : NativeClockBlueprint.size t+1=2*OrderedCuts.rank.lpack t := by
+  induction t with
+  | vertex => rfl
+  | join l w r il ir =>
+    simp only [NativeClockBlueprint.size,OrderedCuts.rank.lpack,Nat.mul_add]
+    omega
+
+private def layoutNodes : {t : ClockTree} → Layout t → Nat
+  | _,.leaf _ => 1
+  | _,.fork l _ r _ _ => 1+layoutNodes l+layoutNodes r
+
+private theorem layout_count (t : ClockTree) : layoutNodes (prepare t)=NativeClockBlueprint.size t := by
+  induction t with
+  | vertex => rfl
+  | join l w r il ir => simp only [prepare,layoutNodes,il,ir,NativeClockBlueprint.size]
+
+/-- The prepared layout nodes, payload-pass visits and height tests,
+emitted list cells and final array cells all belong to this same build. -/
+def setup (t : ClockTree) : Nat :=
+  let shape := prepare t
+  let pass := run shape 0 0 none []
+  layoutNodes shape+pass.visits+pass.comparisons+pass.words.length+pass.words.toArray.size
+
+theorem setup_bound (t : ClockTree) : setup t≤14*OrderedCuts.rank.lpack t := by
+  let pass := run (prepare t) 0 0 none []
+  have n : pass.words.length=size t := by simp only [pass,emitted,List.append_nil,count]
+  have a : pass.words.toArray.size=size t := by simpa using n
+  have v : pass.visits=NativeClockBlueprint.size t := visits t 0 0 none []
+  have h : pass.comparisons≤NativeClockBlueprint.size t := comparisons t 0 0 none []
+  change layoutNodes (prepare t)+pass.visits+pass.comparisons+pass.words.length+pass.words.toArray.size≤_
+  rw [layout_count,v,n,a]
+  have nodes := binary t
+  have slots := NativeClockLCA.size_leaves t
+  omega
+
+theorem indexed (c : Container t) : (cache t)[owner c]?=some (select c 0 0 none) := by
+  simp only [cache,List.getElem?_toArray,emitted,List.append_nil,tape_read]
 
 theorem stored (shape : HeightOrdered t) (c : Container t) :
     (cache t)[owner c]?=some (name 0 0 (NativePlateauHosts.promote c)) := by
@@ -108,6 +153,14 @@ theorem stored (shape : HeightOrdered t) (c : Container t) :
 def query (idx : NativeSoftBodyEulerQueries.Index) (payload : Array Word) (i j : Nat) : Word :=
   let raw := NativeSoftBodyEulerQueries.query idx i j
   payload[raw.ownerSlot]?.getD raw
+
+theorem query_word (x y : Site t) :
+    query (NativeSoftBodyEulerQueries.build t) (cache t) (offset x) (offset y)=
+      select (NativeVirtualRosters.lca x y) 0 0 none := by
+  rw [query,NativeSoftBodyEulerQueries.query_exact]
+  change ((cache t)[0+owner (NativeVirtualRosters.lca x y)]?).getD _=_
+  rw [Nat.zero_add,indexed]
+  rfl
 
 theorem query_exact (shape : HeightOrdered t) (x y : Site t) :
     query (NativeSoftBodyEulerQueries.build t) (cache t) (offset x) (offset y)=

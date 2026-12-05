@@ -148,9 +148,9 @@ theorem volume (factor : ℝ≥0) (inside : fallback.tree<count) (ep : 0≤ε) (
 theorem work (factor : ℝ≥0) (inside : fallback.tree<count) (ep : 0≤ε) (large : 1≤factor) :
     NativeAssignedRegularRows.work (whereAt A fallback missing) (allowance A missing (NativeRoles.table g) ε)
       (direction A missing) (directory A fallback missing) (allInputs A fallback missing g ε factor inside ep large)≤
-      8*n*slots count A+10*(64*m*(slots count A)^3+n*(slots count A)^2) := by
+      8*n*slots count A+11*(64*m*(slots count A)^3+n*(slots count A)^2) := by
   have charged := NativeAssignedRegularRows.work_bound (whereAt A fallback missing) (allowance A missing (NativeRoles.table g) ε)
     (direction A missing) (directory A fallback missing) (allInputs A fallback missing g ε factor inside ep large)
-  exact charged.trans (Nat.add_le_add_left (Nat.mul_le_mul_left 10 (volume A fallback missing g ε factor inside ep large)) _)
+  exact charged.trans (Nat.add_le_add_left (Nat.mul_le_mul_left 11 (volume A fallback missing g ε factor inside ep large)) _)
 
 end UndirectedSSSP.NativeAssignedRegularHooks
