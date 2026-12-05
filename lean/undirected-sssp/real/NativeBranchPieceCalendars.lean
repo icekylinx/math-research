@@ -63,7 +63,7 @@ theorem sorted (a : Piece P) : (input P a).Pairwise (fun x y => rank P x≤rank 
   rw [BusinessIndex.bucketed_at]
   exact ord.filter _
 
-private theorem input_at (a : Piece P) (x : Fin n) : x∈input P a ↔
+theorem input_at (a : Piece P) (x : Fin n) : x∈input P a ↔
     representative P (atom P x)=x ∧ piece P x=a ∧ 0<rad x := by
   change x∈((BusinessIndex.bucketed (fun x => some (piece P x)) (NativeBranchPieceBanks.ordered P)).get a).filter _ ↔ _
   rw [List.mem_filter,BusinessIndex.bucketed_at,List.mem_filter,NativeBranchPieceBanks.ordered,(NativeIntegerBuckets.perm _ _).mem_iff]

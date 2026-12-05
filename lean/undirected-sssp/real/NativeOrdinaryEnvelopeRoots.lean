@@ -65,24 +65,14 @@ theorem cross (past mid rest : List (A×Nat)) (a b : A) (l k : I) (i : kid k)
   obtain ⟨e,logged,at_,held⟩ := NativeOrdinaryMailPositions.accepted P past mid a b l k u c emits called_ letter sent belongs
   exact NativeOrdinaryEnvelopeBirth.located P past xs rest b k i ticket letter own tight listed due funded e logged at_ held
 
-theorem boot (past rest : List (A×Nat)) (b : A) (k : I) (i : kid k) (ticket : past++(b,k.val)::rest=stream)
-    (letter : Deposit P) (initial : letter∈NativeOrdinaryZeroIngress.deposits P) (own : atom P letter.head=atom P (rep k i))
+private theorem initial (past rest : List (A×Nat)) (b : A) (k : I) (i : kid k) (ticket : past++(b,k.val)::rest=stream)
+    (letter : Deposit P) (own : atom P letter.head=atom P (rep k i))
     (tight : letter.price=dist letter.head) (listed : letter.head∈NativeBranchPieceCalendars.sites P (r k))
-    (due : (frame k (j b k)).slice.Contains (dist letter.head:ℝ)) (smaller : smaller_ k letter.head) :
+    (due : (frame k (j b k)).slice.Contains (dist letter.head:ℝ)) (smaller : smaller_ k letter.head) 
+    (pending : Waiting P letter (st []).shared.1.mail.bank)
+    (actual : ((raw past).shared.banks.read (r k).1).store.machine.key letter.head≤(dist letter.head:ℝ)) :
     Captured P k i letter.head := by
-  let world := raw past
   let start := st []
-  have pending : Waiting P letter start.shared.1.mail.bank :=
-    NativeOrdinaryPendingDeposits.scatter P letter (NativeOrdinaryZeroIngress.deposits P) (NativeOrdinaryMailbox.start P) (.inr initial)
-  have paid := NativeOrdinaryDepositFunding.batch P (NativeOrdinaryZeroIngress.deposits P) (NativeOrdinaryWorldBanks.initial P) letter initial
-  let base := NativeOrdinaryDistributedAgenda.initial P (NativeOrdinaryDistributedAgenda.plans P)
-  have progress := NativeOrdinaryDepositFunding.cheaper P base.shared.banks world.shared.banks
-    (NativeOrdinaryWorldEffects.prefix_ P past base) letter.head
-  have actual := progress.trans paid
-  have zero := (NativeOrdinaryWorldEffects.reached P past (NativeBranchPieces.piece P letter.head) letter.head).1
-  have piece : NativeBranchPieces.piece P letter.head=(r k).1 := congrArg Prod.fst (NativeBranchPieceCalendars.matched P (ok k) listed).1
-  unfold NativeOrdinaryDepositFunding.excess at actual
-  rw [zero,max_self,sub_zero,piece,tight] at actual
   obtain ⟨c,visit,who⟩ := NativeOrdinaryDueAdmissions.visiting P k past rest b ticket i letter.head own due actual smaller
   let app := NativeOrdinaryMailPositions.inEvents P b k (st past) c visit
   have here : (⟨b,k,c⟩ : Event P)∈segment P (past++[(b,k.val)]) start := by
@@ -107,6 +97,42 @@ theorem boot (past rest : List (A×Nat)) (b : A) (k : I) (i : kid k) (ticket : p
     · exact List.mem_append_left _ first
     · rw [List.mem_singleton.mp last];exact List.mem_append_right _ List.mem_cons_self
   exact NativeOrdinaryEnvelopeBirth.located P [] past rest b k i ticket letter own tight listed due actual e member at_ held
+
+theorem boot (past rest : List (A×Nat)) (b : A) (k : I) (i : kid k) (ticket : past++(b,k.val)::rest=stream)
+    (letter : Deposit P) (zeroSeed : letter∈NativeOrdinaryZeroIngress.deposits P) (own : atom P letter.head=atom P (rep k i))
+    (tight : letter.price=dist letter.head) (listed : letter.head∈NativeBranchPieceCalendars.sites P (r k))
+    (due : (frame k (j b k)).slice.Contains (dist letter.head:ℝ)) (smaller : smaller_ k letter.head) :
+    Captured P k i letter.head := by
+  let world := raw past
+  let start := st []
+  have pending : Waiting P letter start.shared.1.mail.bank :=
+    NativeOrdinaryPendingDeposits.scatter P letter (NativeOrdinaryZeroIngress.deposits P) (NativeOrdinaryMailbox.start P) (.inr zeroSeed)
+  have paid := NativeOrdinaryDepositFunding.batch P (NativeOrdinaryZeroIngress.deposits P) (NativeOrdinaryWorldBanks.initial P) letter zeroSeed
+  let base := NativeOrdinaryDistributedAgenda.initial P (NativeOrdinaryDistributedAgenda.plans P)
+  have progress := NativeOrdinaryDepositFunding.cheaper P base.shared.banks world.shared.banks
+    (NativeOrdinaryWorldEffects.prefix_ P past base) letter.head
+  have actual := progress.trans paid
+  have zero := (NativeOrdinaryWorldEffects.reached P past (NativeBranchPieces.piece P letter.head) letter.head).1
+  have piece : NativeBranchPieces.piece P letter.head=(r k).1 := congrArg Prod.fst (NativeBranchPieceCalendars.matched P (ok k) listed).1
+  unfold NativeOrdinaryDepositFunding.excess at actual
+  rw [zero,max_self,sub_zero,piece,tight] at actual
+  exact initial P past rest b k i ticket letter own tight listed due smaller pending actual
+
+theorem treeSeed (x : Fin n) : ∃letter∈NativeOrdinaryMailbox.seeds P,letter.head=x ∧ letter.price=NativeSmallBranchMetrics.length P x := by
+  let named := fun v : Fin n => (⟨v,NativeSmallBranchMetrics.length P v,none,NativeOrdinaryZeroIngress.path P v⟩ : Deposit P)
+  exact ⟨named x,List.mem_map.mpr ⟨x,List.mem_finRange _,rfl⟩,rfl,rfl⟩
+
+theorem tree (past rest : List (A×Nat)) (b : A) (k : I) (i : kid k) (ticket : past++(b,k.val)::rest=stream)
+    (y : Fin n) (own : atom P y=atom P (rep k i)) (tight : NativeSmallBranchMetrics.length P y=dist y)
+    (listed : y∈NativeBranchPieceCalendars.sites P (r k))
+    (due : (frame k (j b k)).slice.Contains (dist y:ℝ)) (smaller : smaller_ k y) : Captured P k i y := by
+  obtain ⟨letter,issued_,dst,value⟩ := treeSeed P y
+  subst y
+  have pending := NativeOrdinaryPendingDeposits.scatter P letter (NativeOrdinaryMailbox.seeds P) (NativeOrdinaryMailbox.empty P) (.inr issued_)
+  have supplied := NativeOrdinaryPendingDeposits.scatter P letter (NativeOrdinaryZeroIngress.deposits P) (NativeOrdinaryMailbox.start P) (.inl pending)
+  have funded := (NativeOrdinaryWorldEffects.reached P past (r k).1 letter.head).2
+  rw [tight] at funded
+  exact initial P past rest b k i ticket letter own (value.trans tight) listed due smaller supplied funded
 
 theorem archived (k : I) (i : kid k) (y : Fin n) (own : atom P y=atom P (rep k i)) (captured : Captured P k i y)
     (book : NativeOrdinaryRetiredArchive.Archive P k i) :
