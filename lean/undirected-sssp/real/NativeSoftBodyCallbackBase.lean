@@ -64,12 +64,11 @@ theorem guarded (leaves : SafeLeaves business root room P leaf) (k : Nat) {t} (p
       · intro live ready allowed held
         exact held
       · apply NativeSoftBodyCallbackInvariant.mapped
-        apply NativeSoftBodyCallbackFrames.frames
+        apply NativeSoftBodyCallbackFrames.silent
         intro f hf e selected
         unfold NativeSoftBodyCallbackInvariant.Safe
         dsimp only
-        apply NativeSoftBodyCallbackInvariant.transferred
-        · rw [NativeCappedPatchedPaths.down_exact]
+        apply NativeSoftBodyCallbackFrames.redirected
         apply NativeSoftBodyCallbackInvariant.mapped
         apply ih
 

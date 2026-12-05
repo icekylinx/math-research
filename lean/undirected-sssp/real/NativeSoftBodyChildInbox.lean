@@ -42,8 +42,11 @@ def place (s : State n) (t : Target) (x : Fin n) (z : ℝ) : State n :=
   | e::tail,some batch =>
     if e.region=t.region then
       let item : Item n := ⟨x,z,e.child,tail.head?.map Edge.separator⟩
-      {s with paths:=set s.paths x tail,queues:=s.queues.setIfInBounds t.child (item::batch),
-        checks:=s.checks+1,written:=s.written+1}
+      {s with
+        paths := set s.paths x tail
+        queues := s.queues.setIfInBounds t.child (item::batch)
+        checks := s.checks+1
+        written := s.written+1}
     else reject s x z
   | _,_ => reject s x z
 
@@ -64,21 +67,17 @@ theorem inserted (s : State n) (t : Target) (x : Fin n) (z : ℝ) (e : Edge) (ta
     let out := place s t x z
     out.queues[t.child]?=some (⟨x,z,e.child,tail.head?.map Edge.separator⟩::batch) ∧
       out.paths.get x=tail ∧ out.written=s.written+1 ∧ out.checks=s.checks+1 := by
-  have inside : t.child<s.queues.size := by
-    by_contra h
-    simp [getElem?_neg h] at open_
-  simp only [place,path,open_,same,if_true]
-  exact ⟨Array.getElem?_setIfInBounds_self_of_lt inside,(read_set s.paths x x tail).trans (if_pos rfl),rfl,rfl⟩
+  have inside := (Array.getElem?_eq_some_iff.mp open_).choose
+  simp [place,path,open_,same,Array.getElem?_setIfInBounds_self_of_lt inside,read_set]
 
 theorem consumed (s : State n) (id : Nat) (items : List (Item n)) (found : s.queues[id]?=some items) :
     let out := take s id
     out.1=items ∧ (take out.2 id).1=[] ∧ out.2.checks=s.checks+1 ∧
       ∀j,j≠id → out.2.queues[j]?=s.queues[j]? := by
-  have inside : id<s.queues.size := by
-    by_contra h
-    simp [getElem?_neg h] at found
+  have inside := (Array.getElem?_eq_some_iff.mp found).choose
   have clear : (s.queues.setIfInBounds id [])[id]?=some [] := Array.getElem?_setIfInBounds_self_of_lt inside
-  simp only [take,found,clear]
-  exact ⟨rfl,rfl,rfl,fun j ne => Array.getElem?_setIfInBounds_ne ne.symm⟩
+  refine ⟨by simp [take,found],by simp [take,found,clear],by simp [take,found],?_⟩
+  intro j ne
+  simpa only [take,found] using (Array.getElem?_setIfInBounds_ne (xs:=s.queues) (a:=[]) ne.symm)
 
 end UndirectedSSSP.NativeSoftBodyChildInbox

@@ -1,4 +1,5 @@
 import NativeSoftBodyCallbackInvariant
+import NativeSoftBodyMeasuredFrames
 
 /-! Carry the invariant across the exact sequence of physical frames.
 The frame and the incoming heap state in each premise are both drawn
@@ -38,6 +39,36 @@ theorem frames (fs : List (Frame w))
       apply selected f List.mem_cons_self
       apply List.mem_append_left
       exact List.mem_map.mpr ⟨e,listed,rfl⟩
+    · apply ih
+      intro x found e listed
+      exact selected x (List.mem_cons_of_mem _ found) e (List.mem_append_right _ listed)
+
+theorem redirected {ctx : Context K U} {start : K} {see : X→K} {x y : X} (Q : U→Prop)
+    (op : Action ctx start see x) (same : x=y) (h : Keeps Q op) :
+    Keeps Q (NativeSoftBodyMeasuredFrames.redirect op same) := by
+  subst y
+  exact h
+
+theorem silent (fs : List (Frame w))
+    (callback : ∀f∈fs,∀i memo s,Action ctx (log s) issued ((services f).visit i memo s))
+    (s : Loop A T full h m M)
+    (selected : ∀f (hf : f∈fs) e,(f,e)∈NativeCappedCallTrace.frames d slots leaders c services fs s →
+      Safe (services f) (callback f hf) P e) :
+    Keeps P (NativeSoftBodyMeasuredFrames.frames slots leaders (NativeSoftBodyMeasuredFrames.silent ctx)
+      c d services fs callback s) := by
+  induction fs generalizing s with
+  | nil => exact fun _ _ _ held => held
+  | cons f fs ih =>
+    apply NativeSoftBodyCallbackInvariant.sequence
+    · unfold NativeSoftBodyMeasuredFrames.one
+      apply NativeSoftBodyCallbackInvariant.sequence
+      · apply NativeSoftBodyCallbackInvariant.sweep
+        intro e listed
+        apply selected f List.mem_cons_self
+        apply List.mem_append_left
+        exact List.mem_map.mpr ⟨e,listed,rfl⟩
+      · apply NativeSoftBodyCallbackInvariant.mapped
+        exact fun _ _ _ held => held
     · apply ih
       intro x found e listed
       exact selected x (List.mem_cons_of_mem _ found) e (List.mem_append_right _ listed)

@@ -77,13 +77,12 @@ theorem guarded (leaves : SafeLeaves business root room lookup P leaf) (k : Nat)
           change (NativeClockMachine.enter g.width g.positive g.reserve win.2 cache.cursor _).saved=some m at saved
           simpa only [cold] using saved
       · apply NativeSoftBodyCallbackInvariant.mapped
-        apply NativeSoftBodyCallbackFrames.frames
+        apply NativeSoftBodyCallbackFrames.silent
         intro f hf e selected
         obtain ⟨_,called⟩ := NativeSoftBodyPacketEvidence.child slots leaders business table _ g active f e selected
         unfold NativeSoftBodyCallbackInvariant.Safe
         dsimp only
-        apply NativeSoftBodyCallbackInvariant.transferred
-        · rw [NativeCappedPatchedPaths.down_exact]
+        apply NativeSoftBodyCallbackFrames.redirected
         apply NativeSoftBodyCallbackInvariant.mapped
         apply ih
         simpa only [NativeSoftBodyFusedTraversal.child,NativeCappedPatchedPaths.down_exact] using called
