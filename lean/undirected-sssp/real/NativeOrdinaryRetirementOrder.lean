@@ -51,7 +51,7 @@ theorem executed (opening : ℝ) (events : List (Nat × List Rec))
     rw [List.pairwise_map] at order ⊢
     exact order.imp (fun h => earlier P r saved h)
   unfold NativeOrdinaryPacketService.execute NativeOrdinaryService.run NativeOrdinaryService.eraseReceipts
-  rw [List.map_map]
+  simp only [List.map_map, Function.comp_def]
   exact NativeOrdinaryTemporalProgram.run local_ conn src 0 4 (by decide) q pos light opening (plan).cap (events.map row) sorted
 
 local notation "I" => Fin (rows P).length
@@ -63,7 +63,7 @@ local notation "lift" => NativeOrdinaryOutputAgenda.erase P
 local notation "written" => NativeOrdinaryOutputAgenda.visit P (NativeOrdinaryOutputAgenda.plans P) (offsets P)
 local notation "visit" => NativeOrdinaryDistributedAgenda.visit P (NativeOrdinaryDistributedAgenda.plans P) (offsets P)
 
-theorem prefix (taken : List (A×Nat)) : lift (prefix_ taken)=NativeOrdinaryDistributedHistory.execute P taken := by
+theorem «prefix» (taken : List (A×Nat)) : lift (prefix_ taken)=NativeOrdinaryDistributedHistory.execute P taken := by
   have go (xs : List (A×Nat)) (s : bookrun) :
       lift (xs.foldl (fun st p => written p.1 p.2 st) s)=xs.foldl (fun st p => visit p.1 p.2 st) (lift s) := by
     induction xs generalizing s with
@@ -87,7 +87,7 @@ theorem actual (taken rest : List (A×Nat)) (a : A) (k : I) (occurred : taken++(
   let d := NativeOrdinaryOutputSweep.driver P packet (registered P k) j
   let history := NativeOrdinaryDistributedHistory.History P packet (registered P k)
   have old := NativeOrdinaryDistributedHistory.actual P taken k
-  rw [←prefix P taken] at old
+  rw [←«prefix» P taken] at old
   have fresh := (NativeOrdinaryDistributedHistory.licensed P packet (registered P k) times j).first
   intro c selected
   have stored := NativeOrdinaryWorldCalls.backed d (history times) fresh (st.caches.read k).items

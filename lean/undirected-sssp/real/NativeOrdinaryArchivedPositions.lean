@@ -36,7 +36,7 @@ theorem executed (opening : ℝ) (events : List (Nat×List Rec)) :
     NativeOrdinarySamplePositions.Placed (NativeOrdinaryPacketService.execute P r saved i opening events).state.samples := by
   let row := fun (v : Nat × List Rec) => (frame v.1,v.2.map Receipt.toSeed)
   unfold NativeOrdinaryPacketService.execute NativeOrdinaryService.run NativeOrdinaryService.eraseReceipts
-  rw [List.map_map]
+  simp only [List.map_map, Function.comp_def]
   exact NativeOrdinarySamplePositions.run local_ conn src 0 4 (by decide) q pos light opening (plan).cap (events.map row)
 
 local notation "I" => Fin (rows P).length

@@ -13,7 +13,8 @@ open NativeBranchLightGraph (input connected)
 open NativeBranchAtomPrograms (start)
 open NativeOrdinaryAddresses (mark)
 set_option quotPrecheck false
-set_option maxHeartbeats 600000
+set_option maxHeartbeats 3500000
+set_option maxRecDepth 4096
 variable {n m h : Nat} (P : Input n m h) (k : Fin (rows P).length)
 local notation "r" => NativeOrdinaryDistributedAgenda.entry P k
 local notation "saved" => NativeOrdinaryDistributedAgenda.registered P k
@@ -137,8 +138,8 @@ theorem history (past rest : List (A×Nat)) (whole : past++rest=stream) : Curren
     intro k idx mem found
     let start := NativeOrdinaryOutputAgenda.initial P tasks
     change NativeColdOrder.Item.hot idx mem∈(start.caches.read k).items at found
-    rw [show start.caches.read k=(tasks.read k).fresh from NativeOrdinaryWorldBanks.prepared _ k,
-      show tasks.read k=NativeOrdinaryOutputSweep.compile P (entry P k) (registered P k) from NativeOrdinaryWorldBanks.prepared _ k] at found
+    rw [show start.caches.read k=((tasks).read k).fresh from NativeOrdinaryWorldBanks.prepared _ k,
+      show (tasks).read k=NativeOrdinaryOutputSweep.compile P (entry P k) (registered P k) from NativeOrdinaryWorldBanks.prepared _ k] at found
     change NativeColdOrder.Item.hot idx mem∈[NativeColdOrder.Item.cold _] at found
     cases List.mem_singleton.mp found
   | append_singleton past z ih =>
@@ -155,7 +156,7 @@ theorem history (past rest : List (A×Nat)) (whole : past++rest=stream) : Curren
       by_cases same : slot=key
       · obtain rfl := same
         dsimp only
-        rw [NativeOrdinaryWorldBanks.written,show tasks.read slot=NativeOrdinaryOutputSweep.compile P (entry P slot) (registered P slot)
+        rw [NativeOrdinaryWorldBanks.written,show (tasks).read slot=NativeOrdinaryOutputSweep.compile P (entry P slot) (registered P slot)
           from NativeOrdinaryWorldBanks.prepared _ slot]
         exact tick P slot past rest a before prev
       · dsimp only
