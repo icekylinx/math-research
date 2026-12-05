@@ -64,9 +64,9 @@ theorem select (keep : Handle q fresh→Bool) (t : Shape q) (u : Node t)
     have yes := eq ▸ covers z member
     simp [yes]
 
-private theorem mapSpan {A B : Type} (to : A→B) (paid : A→A→ℝ≥0) (charge : B→B→ℝ)
-    (bounds : ∀a b,(paid a b:ℝ)≤charge (to a) (to b)) (xs : List A) :
-    (span paid xs:ℝ)≤(((xs.map to).zip (xs.map to).tail).map (fun p => charge p.1 p.2)).sum := by
+private theorem mapSpan {A B : Type} (image : A→B) (paid : A→A→ℝ≥0) (charge : B→B→ℝ)
+    (bounds : ∀a b,(paid a b:ℝ)≤charge (image a) (image b)) (xs : List A) :
+    (span paid xs:ℝ)≤(((xs.map image).zip (xs.map image).tail).map (fun p => charge p.1 p.2)).sum := by
   rw [NativeReserveMetricBounds.zipped,NNReal.coe_list_sum,←List.map_tail,List.zip_map]
   simp only [List.map_map,Function.comp_def]
   exact List.sum_le_sum (fun z _ => bounds z.1 z.2)

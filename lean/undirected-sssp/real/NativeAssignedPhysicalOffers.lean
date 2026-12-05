@@ -108,6 +108,7 @@ theorem route_at (i : Fin f.roots.size) :
   have built := NativeAssignedGlobalSheets.mounted source ((positions).map (·.rows))
     (fun ps i => NativeAssignedBatchRoads.roads out eps C cp ps i) (sparsePairs out eps C cp δ η) reference
     (fun ps j => NativeAssignedBatchRoads.agrees out eps C cp ps j) i
+  dsimp only at built
   rw [show ((positions).map (·.rows)).get i=((positions).get i).rows from Vector.getElem_map ..,
     NativeAssignedAnchorRows.actual] at built
   unfold routed
@@ -177,6 +178,7 @@ theorem requests_le :
       exact Nat.add_le_add ((Nat.min_le_left ..).trans (List.length_filterMap_le ..)) ih
   have prior : (sparsePairs out eps C cp δ η).length≤physical.sum := (pairs _).trans_eq (congrArg List.sum regular)
   rw [requests,filled]
+  change (sparsePairs out eps C cp δ η).length+physical.sum≤2*physical.sum
   omega
 
 def compile (i : Fin f.roots.size) := NativeAssignedMixedProgram.compile out eps C cp δ η (inventory out eps C cp δ η) i

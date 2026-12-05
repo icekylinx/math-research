@@ -92,7 +92,7 @@ theorem forest :
                                b.visits+3*b.writes≤2*E i+48*M i := by
     have h:=NativeAssignedFixedProjection.work (frame i.val)
     rw [NativeLaneAnchors.leaves] at h
-    dsimp only [E,M]
+    change (walk _ (frame i.val).tree 0 []).visits+3*(walk _ (frame i.val).tree 0 []).writes≤2*rank.lpack (frame i.val).tree+48*rank.lpack ((first).trees i.val)
     omega
   have price : projection q p D δ seed inside dp large η ν np≤
       2*D.count+((ids).map (fun i=>(2*M i+3*O i)+(2*E i+48*M i))).sum := by
@@ -121,7 +121,7 @@ theorem forest :
     apply List.map_congr_left
     intro i _
     let raw:=NativeFiberNameIndex.cells (NativeExtremeAnchors.trees' frame) D.count Prod.snd entries
-    change ((raw.map (fun row=>row.map (Option.map Prod.fst)))[i.val]).size=_
+    change ((raw.map (fun (row : Array (Option (Handle q D×(Nat×Nat))))=>row.map (Option.map Prod.fst)))[i.val]).size=_
     rw [Vector.getElem_map,Array.size_map]
     exact NativeFiberNameIndex.row_size Prod.snd entries i
   have tree : overlays q p D δ seed inside dp large η ν np≤3*((ids).map E).sum := by
