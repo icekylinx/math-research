@@ -17,7 +17,7 @@ variable {A : Type}
 theorem separates {t : ClockTree} (c : Container t) (shape : BarrierOrder.HeightOrdered t)
     (x y : Site t) (diff : bit c x≠bit c y) : c.height≤(lca x y).height := by
   induction c with
-  | here => simp [bit,Container.Holds] at diff
+  | here => exact (diff ((decide_eq_true trivial).trans (decide_eq_true trivial).symm)).elim
   | @left l w r c ih =>
     cases x with
     | left x => cases y with
@@ -25,18 +25,18 @@ theorem separates {t : ClockTree} (c : Container t) (shape : BarrierOrder.Height
       | right y => exact (c.height_le shape.2.2.1).trans shape.1
     | right x => cases y with
       | left y => exact (c.height_le shape.2.2.1).trans shape.1
-      | right y => simp [bit,Container.Holds] at diff
+      | right y => exact (diff ((decide_eq_false (fun h=>h)).trans (decide_eq_false (fun h=>h)).symm)).elim
   | @right l w r c ih =>
     cases x with
     | left x => cases y with
-      | left y => simp [bit,Container.Holds] at diff
+      | left y => exact (diff ((decide_eq_false (fun h=>h)).trans (decide_eq_false (fun h=>h)).symm)).elim
       | right y => exact (c.height_le shape.2.2.2).trans shape.2.1
     | right x => cases y with
       | left y => exact (c.height_le shape.2.2.2).trans shape.2.1
       | right y => exact ih shape.2.2.2 x y diff
 
 def crossing {t : ClockTree} (c : Container t) (e : ℝ×(Site t×A)×(Site t×A)) :=
-  bit c e.2.1.1!=bit c e.2.2.1
+  bit c e.2.1.1 != bit c e.2.2.1
 
 theorem floor {t : ClockTree} (shape : BarrierOrder.HeightOrdered t) (c : Container t)
     (label : Site t→Option A) (e : ℝ×(Site t×A)×(Site t×A))
@@ -73,7 +73,7 @@ theorem paid {t : ClockTree} (c : Container t) (shape : BarrierOrder.HeightOrder
       linarith only [first,tail]
   have count : entries.length≤2 := by
     change (tape.filter (crossing c)).length≤2
-    simpa only [List.countP_eq_length_filter] using dated_crossings c label
+    simpa only [tape,crossing,List.countP_eq_length_filter] using dated_crossings c label
   exact (combined entries (fun _ h=>h)).trans
     (mul_le_mul_of_nonneg_right (by exact_mod_cast count) (inv_nonneg.mpr positive.le))
 

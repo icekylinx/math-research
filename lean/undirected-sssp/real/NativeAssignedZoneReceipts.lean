@@ -44,7 +44,7 @@ private theorem uniquePath {k : Nat} {I W : Type*} (t : Tree k I W) :
   | leaf => intro x y _;cases x;cases y;rfl
   | join l e r il ir =>
     intro x y h
-    cases x <;> cases y <;> simp only [mark,List.cons.injEq,reduceCtorEq,true_and,false_and] at h <;>
+    cases x <;> cases y <;> simp only [NativeAssignedAtomClassCatalogue.path,List.cons.injEq,reduceCtorEq,true_and,false_and] at h <;>
       first | rfl | contradiction | exact congrArg Node.left (il h) | exact congrArg Node.right (ir h)
 
 private theorem transfer {t u : ClockTree} (e : t=u) (c : Container t) :

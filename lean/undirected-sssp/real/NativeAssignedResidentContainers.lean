@@ -125,6 +125,7 @@ theorem move_key {trees : Nat→ClockTree} (f : ∀i,Frame (trees i)) (i : Nat) 
   have home : j=i := at_root found
   subst i
   apply (at_site j c x).mpr
+  change anchor p=x at base
   rw [←base]
   exact resident (f j) c p ((at_site j _ _).mp found)
 
