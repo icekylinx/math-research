@@ -52,17 +52,32 @@ theorem scanPaid (fuel : Nat) (r : Range h) (a : Acc A T tree h m M) :
       exact NativeSoftBodyAuxCharges.pure _ _
     | some p =>
       let part := d.bounds.get p.index
+      let out := step r a.opened a.state
+      let opened := {a with state:=out.physical, opened:=out.opened, probes:=a.probes+1, starts:=a.starts+1}
+      let refHead := if e : r.first.val<part.first.val then
+        NativeCappedSweep.scan step d serve fuel (NativeColdIntervals.left r part e) opened else opened
+      let refMiddle := NativeColdOrder.hot serve p.index (serve.first p) refHead
+      let leftCost := if e : r.first.val<part.first.val then
+        ((labels fuel (NativeColdIntervals.left r part e) opened).map charge).sum else 0
+      let pivotCost := charge ⟨p.index,serve.first p,refHead.state⟩
+      let rightCost := if e : part.last.val<r.last.val then
+        ((labels fuel (NativeColdIntervals.right r part e) refMiddle).map charge).sum else 0
       by_cases left : r.first.val<part.first.val <;> by_cases right : part.last.val<r.last.val
       all_goals
         dsimp only [part] at left right
         simp only [NativeCappedAuxSweep.scan,NativeCappedAuxSweep.dispatch_some found,NativeCappedCallTrace.scan,found,
           left,right,dite_true,dite_false,List.map_append,List.sum_append,List.map_cons,List.sum_cons,List.map_nil,List.sum_nil]
         apply target
-        refine amount (rebase _ _ (bindAt _ _ (bindAt _ _ (target _ _ ?_) ?_) (target _ _ ?_))) ?_
-        · first | exact ih _ _ | exact NativeSoftBodyAuxCharges.pure _ _
-        · exact hot serve visit charge child _ _ _
-        · first | exact ih _ _ | exact NativeSoftBodyAuxCharges.pure _ _
-        · simp only [Nat.add_assoc,Nat.zero_add,Nat.add_zero]
+        refine amount (rebase _ _ (bindAt (d:=leftCost+pivotCost) (e:=rightCost) _ _
+          (bindAt (d:=leftCost) (e:=pivotCost) _ _ (target _ _ ?_) ?_) (target _ _ ?_))) ?_
+        · simp only [leftCost,part,left,dite_true,dite_false]
+          first | exact ih _ _ | exact NativeSoftBodyAuxCharges.pure _ _
+        · simp only [pivotCost,refHead,part,left,dite_true,dite_false]
+          exact hot serve visit charge child _ _ _
+        · simp only [rightCost,refMiddle,refHead,part,left,right,dite_true,dite_false]
+          first | exact ih _ _ | exact NativeSoftBodyAuxCharges.pure _ _
+        · simp only [leftCost,pivotCost,rightCost,refMiddle,refHead,opened,out,part,left,right,
+            dite_true,dite_false,Nat.add_assoc,Nat.zero_add,Nat.add_zero]
 
 local notation "sweep" => NativeCappedAuxSweep.sweep step stable d serve visit
 local notation "calls" => NativeCappedCallTrace.sweep step d serve
