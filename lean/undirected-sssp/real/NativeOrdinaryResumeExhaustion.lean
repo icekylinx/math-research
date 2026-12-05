@@ -66,7 +66,7 @@ local notation "shape" => Classical.choice (NativeOrdinaryService.shape local_ c
 local notation "ticks" => NativeBranchPayments.count (NativeBranchCalendarGeometry.ofInput P) (horizon P r)
 local notation "parent" => fun j => NativeClockMachine.Parent.localCell (frame j)
 local notation "business" => NativeOrdinaryWriters.writers graph (pts).site wires root
-local notation "origin" => (⟨id,id⟩ : NativeClockPhysical.Path clock clock)
+local notation "origin" => (NativeCappedPatchedPaths.origin clock).native
 
 def Eligible (j : Nat) (s : Session) :=
   NativeOrdinaryFinishedSamples.Marked s.state ∧ ∃ cache, s.cache=some cache ∧
@@ -75,7 +75,10 @@ def Eligible (j : Nat) (s : Session) :=
 
 theorem opening (j : Nat) (lo : ℝ) (within : (frame j).slice.Contains lo) :
     Eligible P r saved i j (begin_ lo (plan).cap) := by
-  refine ⟨fun _ h => by cases h,_,rfl,.inl ⟨lo,rfl,within,fun _ _ => rfl⟩⟩
+  constructor
+  · intro a finished
+    cases finished
+  · exact ⟨_,rfl,Or.inl ⟨lo,rfl,within,fun _ _ => rfl⟩⟩
 
 theorem nextEdge (j : Nat) (more : j+1<ticks) :
     (frame j).slice.rightCut.endpoint=(frame (j+1)).slice.lower := by
@@ -90,7 +93,8 @@ theorem nextEdge (j : Nat) (more : j+1<ticks) :
   rw [←aligned]
   change (NativeLocalCursor.cell (frame j).active (frame j).nominal (frame j).lo (frame j).hi).rightCut.endpoint=_
   rw [NativeCappedContacts.upper]
-  change min _ (min _ (plan).cap)=_
+  change min ((j:ℝ)*(plan).width+(plan).width)
+    (min ((j:ℝ)*(plan).width+(plan).width) (plan).cap)=_
   rw [min_eq_left paid,min_self]
 
 theorem finalCell (j : Nat) (last : j=ticks-1) : (frame j).slice.Contains (frame j).cap := by
@@ -136,7 +140,7 @@ theorem call (j : Nat) (within : j<ticks) (st : Session) (xs : List Rec)
   have final (last : j=ticks-1) : out.cache=none := by
     apply well.final
     have yes : NativeColdForce.finalCell f=true := by simpa [NativeColdForce.finalCell] using finalCell P r saved j last
-    simp [win,NativeColdObservation.limit,yes]
+    simp [win,NativeColdObservation.limit] <;> exact yes
   refine ⟨all,final,?_⟩
   intro some_
   obtain ⟨mem,kept⟩ := Option.isSome_iff_exists.mp some_

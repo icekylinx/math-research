@@ -71,3 +71,19 @@ This checkpoint replays twelve compiler repairs against the pinned source tree. 
 The executor subsequently became unavailable with HTTP 502 and the code runtime was replaced. Previously pushed commits remain available. Uncommitted files in the old workspace are currently inaccessible, and temporary in-memory checkpoints were cleared. A prior local build or audit record does not establish that its entire source closure has been preserved in this branch. Recoverable text is being saved in explicit checkpoint branches and revalidated; reconstructed candidates are not treated as the earlier verified version.
 
 The assigned/promoted output induction is a separate obligation from the earlier retained-layout solve_checked result. The complete Theorem 1.1, including all preparation and execution costs, remains open. The current revision requires its own full build, Check.lean and transitive axiom audit.
+
+## Configured agenda recovery
+
+Eight configured propagation modules have been restored from the former
+proof structure: clock coordinates, within-root deadlines, root ordering,
+ready-item provenance, cross-root offers, scalar propagation, strict raw
+reads, and the actual zero-key source observation. They use the supplied
+physical family throughout, so the assigned/promoted runtime can consume
+them without reverting to the older layout. The new dependency closure
+has its own foundation CI job and participates in the full public-axiom
+audit. These reconstructed files require a fresh successful Lean run.
+
+The mounted service's source argument names and archive-work projection
+have been repaired. The next integration step is to discharge the chosen
+mounted handles and their low/high propagation obligations. Section 8
+remains open until that execution has a final exact-output theorem.

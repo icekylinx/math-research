@@ -2047,4 +2047,12 @@ roots = [
   "NativeAssignedIndexedAnchorRoads",
   "NativeAssignedExteriorStockLinear",
   "NativeAssignedIndexedExteriorDebits",
+  "NativePreparedQuotedTiming",
+  "NativePreparedQuotedOrder",
+  "NativePreparedQuotedPurchase",
+  "NativePreparedQuotedCross",
+  "NativePreparedQuotedScalarFlow",
+  "NativePreparedQuotedStrictReads",
+  "NativePreparedQuotedCoordinates",
+  "NativePreparedQuotedSourceObservation",
 ]

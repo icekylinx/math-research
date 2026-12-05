@@ -64,13 +64,14 @@ theorem history : DirectReceipts.History (NativeCopiedReceipts.compiled (layout 
 
 theorem source :
     (out).book.physical.direct (layout fees f eps η).source=some 0 :=
-  (NativePreparedQuotedSource.actual (q:=q) (p:=par) (D:=D) (cfg:=cfg)
+  (NativePreparedQuotedSource.actual (q:=q) (p:=par) («D»:=D) («cfg»:=cfg)
     (routing:=routing) compare).1
 
 theorem archive_work :
     (out).checks+(out).serialChecks+(out).writes≤
       (layout fees f eps η).jobs.length+(out).opened.length+2*(out).book.offers.length := by
   have tested := (out).tested
+  change (out).checks=(layout fees f eps η).jobs.length at tested
   have examined := (out).examined
   have growth := (out).growth
   change (out).book.offers.length=(out).writes+0 at growth

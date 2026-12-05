@@ -46,9 +46,9 @@ abbrev candidate (dir : Directory n m) (cursor : WarmCursor.Cursor) (before afte
 theorem select_checks (dir : Directory n m) (cursor : WarmCursor.Cursor) (before after : State n m)
     (x : Fin n) : (select dir cursor before after x).checks≤4 := by
   unfold select
-  split
-  · decide
-  · repeat' first | split | decide
+  repeat' split
+  all_goals first | exact (by decide : 1≤4) | exact (by decide : 2≤4) |
+    exact (by decide : 3≤4) | exact (by decide : 4≤4)
 
 theorem candidate_iff (dir : Directory n m) (cursor : WarmCursor.Cursor) (before after : State n m)
     (x : Fin n) (i : Fin m) :
@@ -58,9 +58,16 @@ theorem candidate_iff (dir : Directory n m) (cursor : WarmCursor.Cursor) (before
   cases h : after.world.donors.position.get x with
   | none => simp [candidate,select,h]
   | some j =>
-    by_cases eq : j=i <;> by_cases empty : (before.world.donors.bins.get j).count=0 <;>
-      by_cases warm : (dir.rows.get j).depth≤cursor.previous <;> by_cases fresh : (after.master.slots.get j).isNone=true <;>
-      simp_all [candidate,select]
+    by_cases eq : j=i
+    · subst j
+      by_cases empty : (before.world.donors.bins.get i).count=0 <;>
+        by_cases warm : (dir.rows.get i).depth≤cursor.previous <;>
+        by_cases fresh : (after.master.slots.get i).isNone=true <;>
+        simp [candidate,select,h,empty,warm,fresh]
+    · by_cases empty : (before.world.donors.bins.get j).count=0 <;>
+        by_cases warm : (dir.rows.get j).depth≤cursor.previous <;>
+        by_cases fresh : (after.master.slots.get j).isNone=true <;>
+        simp [candidate,select,h,empty,warm,fresh,eq]
 
 def resting (owners : Array Nat) (headers : NativeSoftBodyWarmProgram.Page room)
     (dir : Directory n m) (cursor : WarmCursor.Cursor) (s : State n m) (x : Fin n) (z : ℝ) : Change n m :=
@@ -178,11 +185,14 @@ theorem installed (owners : Array Nat) (headers : NativeSoftBodyWarmProgram.Page
   let e := NativeSoftBodyWarmOpenings.resident h row.left row.depth row.width v .tentative
   have least := NativeSoftBodyFusedIntake.minimum arrived newGood.good i v minimum
   change (select dir cursor s (NativeSoftBodyFusedRoster.submit dir s x z).state x).group=some i at first
-  simp only [resting,first,NativeSoftBodyFusedIntake.install,recorded,minimum,positive,ite_true]
+  have value : NativeWarmInstall.minimum
+      ((NativeSoftBodyFusedRoster.submit dir s x z).state.world.donors.bins.get i)=some v := minimum
   refine ⟨nonempty,?_,v,e,minimum,?_,rfl,least⟩
-  · change 0+(NativeWarmCharges.choose (arrived.master.slots.get i) (.install e)).2=1
+  · simp only [resting,first,NativeSoftBodyFusedIntake.install,recorded,value,positive,ite_true]
+    change 0+(NativeWarmCharges.choose (arrived.master.slots.get i) (.install e)).2=1
     rw [slot];rfl
-  · change (NativeDonorBank.set arrived.master.slots i (NativeWarmCharges.choose (arrived.master.slots.get i) (.install e)).1).get i=some e
+  · simp only [resting,first,NativeSoftBodyFusedIntake.install,recorded,value,positive,ite_true]
+    change (NativeDonorBank.set arrived.master.slots i (NativeWarmCharges.choose (arrived.master.slots.get i) (.install e)).1).get i=some e
     rw [NativeDonorBank.read_set,if_pos rfl,slot]
     rfl
 

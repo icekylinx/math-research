@@ -46,6 +46,13 @@ jobs:
               import NativeOrdinaryTightRead
               import NativeOrdinaryAtomRetirements
               import NativeOrdinarySeenSamples
+          - name: prepared-propagation
+            targets: "+NativePreparedQuotedStrictReads:olean +NativePreparedQuotedPurchase:olean +NativePreparedQuotedSourceObservation:olean +NativeAssignedMountedService:olean"
+            imports: |
+              import NativePreparedQuotedStrictReads
+              import NativePreparedQuotedPurchase
+              import NativePreparedQuotedSourceObservation
+              import NativeAssignedMountedService
     defaults:
       run:
         shell: bash
