@@ -17,7 +17,7 @@ local notation "scan" => NativeOrdinaryWorldSweep.scan d
 local notation "sweep" => NativeOrdinaryWorldSweep.sweep d
 local notation "calls" => NativeOrdinaryWorldCalls.scan d
 local notation "allCalls" => NativeOrdinaryWorldCalls.sweep d
-local notation "fee" => fun (c : Call S M k) => value (d.visit c.index c.memo c.before).1
+private abbrev observed (c : Call S M k) : ℝ≥0 := value (d.visit c.index c.memo c.before).1
 
 include probed served in
 private theorem scans (fuel : Nat) (r : Range h) (s : Acc S M h k) : value (scan fuel r s).state≤value s.state :=
@@ -29,7 +29,7 @@ private theorem sweeps (xs : List (Item M h k)) (s : Acc S M h k) : value (sweep
 
 include probed served in
 theorem scanned (fuel : Nat) (r : Range h) (s : Acc S M h k) :
-    ∀c∈calls fuel r s,value (scan fuel r s).state≤fee c := by
+    ∀c∈calls fuel r s,value (scan fuel r s).state≤observed d value c := by
   induction fuel generalizing r s with
   | zero => simp [NativeOrdinaryWorldCalls.scan]
   | succ fuel ih =>
@@ -53,10 +53,10 @@ theorem scanned (fuel : Nat) (r : Range h) (s : Acc S M h k) :
       have center : value mid.state≤value head.state := served _ _ _
       simp only [NativeOrdinaryWorldCalls.scan,NativeOrdinaryWorldSweep.scan,
         show (d.probe r s.opened s.state).2.2=some p from hit]
-      change ∀z∈left++⟨p.index,d.start p,head.state⟩::right,value tail.state≤fee z
+      change ∀z∈left++⟨p.index,d.start p,head.state⟩::right,value tail.state≤observed d value z
       intro z member
       rcases List.mem_append.mp member with lower|others
-      · have prior : value head.state≤fee z := by
+      · have prior : value head.state≤observed d value z := by
           dsimp only [head,left] at lower ⊢
           split at lower
           next below => rw [dite_eq_left below];exact ih _ _ z lower
@@ -72,7 +72,7 @@ theorem scanned (fuel : Nat) (r : Range h) (s : Acc S M h k) :
 
 include probed served in
 theorem swept (xs : List (Item M h k)) (s : Acc S M h k) :
-    ∀c∈allCalls xs s,value (sweep xs s).state≤fee c := by
+    ∀c∈allCalls xs s,value (sweep xs s).state≤observed d value c := by
   induction xs generalizing s with
   | nil => simp [NativeOrdinaryWorldCalls.sweep]
   | cons x xs ih =>

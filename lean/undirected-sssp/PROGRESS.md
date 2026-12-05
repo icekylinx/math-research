@@ -4,6 +4,8 @@ This branch targets Theorem 1.1 of the undirected SSSP manuscript: deterministic
 
 ## Verification evidence
 
+- At revision 5321f138a0fb4a95e31305c39317ddecb3722d7e, the separated configured-propagation job completed its 4,945-job build and audited 33,813 public constants and their transitive dependencies. This includes configured passive selection, execution, and completion. The mounted instance is checked independently and remains pending its dependency fixes.
+
 - At revision 7034d70212755784e588e87f15f0baffdda22241, the configured-propagation closure completed 5,200 build jobs and audited 36,056 public constants with their transitive dependencies. This covers the eight restored configured modules and the mounted-service wrapper at that revision. Later additions and changed dependencies require their own check.
 
 - At revision b779a007a47cdff00146e55d0df7f0d60ee28fde, the real project completed all 8,034 build jobs and Check.lean. Its full audit then stopped because the explicitly imported core umbrella SSSP.olean had not been built. The workflow now builds that module before auditing; this fixes the missing artifact without narrowing the audit.
@@ -147,3 +149,16 @@ The full build additionally exposed three let-expression reductions in
 mounted motion and two original-reading-budget elaborations. Their
 source repairs are included, along with the remaining focused fixes.
 These additions await fresh Lean compilation and public-axiom audit.
+
+## Promoted terminal gate candidates
+
+The assigned first-pass coordinate is now proved equal for handles with
+the same numbered old base. That equality supplies a promoted same-base
+movement bound. The actual late terminal and passive clone share a rear
+bank or move forward for free, yielding a zero-price terminal test.
+
+The high and late receipt-gate candidates use those concrete tests,
+together with the configured archive's metric lower bound. High receipts
+pay the fixed small movement margin; late receipts use the genuine host
+arm and passive debt bound. Both are now in the mounted foundation job.
+The outer exterior-entry and shortest-path induction are still open.

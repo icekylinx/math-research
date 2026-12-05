@@ -77,10 +77,11 @@ theorem row_depth (i : Fin p.width) :
   rw [row,show targets.get i=target p i from Vector.getElem_ofFn i.isLt]
   exact target_depth p i
 
-def observe (a : At v p physical) (cur : WarmCursor.Cursor) :=
+def observe {A : Type} {physical : NativeColdGeometry.View A none g}
+    (a : At v p physical) (cur : WarmCursor.Cursor) : WarmCursor.Step :=
   WarmCursor.observe cur (readExit p.width a.address.exit)
 
-theorem actual (a : At v p physical) (cur : WarmCursor.Cursor) :
+theorem actual {A : Type} {physical : NativeColdGeometry.View A none g} (a : At v p physical) (cur : WarmCursor.Cursor) :
     (observe v p a cur).visit.exitDepth=p.depth a.localSite := by
   change readExit p.width a.address.exit=p.depth _
   rw [a.address.exits,exit_depth]

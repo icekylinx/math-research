@@ -1,3 +1,5 @@
+import NativeAssignedMountedTerminals
+import NativeAssignedMountedGateReceipts
 import NativePreparedQuotedSelection
 import NativePreparedQuotedPassiveRun
 import NativePreparedQuotedCompleted
@@ -9007,3 +9009,14 @@ import Discovery
 #print axioms UndirectedSSSP.NativeAssignedMountedPassivePayments.paid
 #check UndirectedSSSP.NativeAssignedMountedPassivePayments.completed
 #print axioms UndirectedSSSP.NativeAssignedMountedPassivePayments.completed
+
+#check UndirectedSSSP.NativeAssignedMountedTerminals.old_base
+#print axioms UndirectedSSSP.NativeAssignedMountedTerminals.old_base
+#check UndirectedSSSP.NativeAssignedMountedTerminals.same
+#print axioms UndirectedSSSP.NativeAssignedMountedTerminals.same
+#check UndirectedSSSP.NativeAssignedMountedTerminals.late
+#print axioms UndirectedSSSP.NativeAssignedMountedTerminals.late
+#check UndirectedSSSP.NativeAssignedMountedGateReceipts.high
+#print axioms UndirectedSSSP.NativeAssignedMountedGateReceipts.high
+#check UndirectedSSSP.NativeAssignedMountedGateReceipts.late
+#print axioms UndirectedSSSP.NativeAssignedMountedGateReceipts.late
