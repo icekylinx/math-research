@@ -58,14 +58,27 @@ private theorem gone (ids : List (Fin m)) (s : State n m b) (i : Fin m) (old : s
       · exact .inl (((step.2.2.1 i same).1).trans absent)
       · exact .inr ((List.mem_cons.mp listed).resolve_left same)
 
-def finish (r : Resident n m b) : Resident n m b :=
+def expire (r : Resident n m b) : Resident n m b :=
   let cold := {r.cursor with previous:=0}
   let cooled := (WarmDepths.crossed 0 r.cursor.previous).foldl (NativeSoftBodyGrowingCrossings.cross owners page dir cold false) r.state
   let retired := NativeSoftBodyGrowingRestore.closeList owners page dir cold cooled (List.finRange m)
-  let bank := retired.bank
+  {r with state:=retired,cursor:=cold,crossings:=r.crossings+r.cursor.previous}
+
+theorem expired (r : Resident n m b) (book : Book A T) (ok : Good addr owner home degree book r.state.bank) :
+    let out := expire owners page dir r
+    Good addr owner home degree book out.state.bank ∧ (∀i,out.state.bank.active.get i=none) ∧ out.deferred=r.deferred := by
+  let cur := {r.cursor with previous:=0}
+  let cooled := (WarmDepths.crossed 0 r.cursor.previous).foldl (NativeSoftBodyGrowingCrossings.cross owners page dir cur false) r.state
+  have seen := NativeSoftBodyGrowingCrossings.crossed owners page dir cur addr owner home degree book false r.state ok
+    (WarmDepths.crossed 0 r.cursor.previous)
+  have good := NativeSoftBodyGrowingService.drained addr owner home degree owners page cur book cooled dir (List.finRange m) seen
+  exact ⟨good,fun i => gone owners page dir cur (List.finRange m) cooled i (.inr (List.mem_finRange i)),rfl⟩
+
+def finish (r : Resident n m b) : Resident n m b :=
+  let out := expire owners page dir r
+  let bank := out.state.bank
   let shared := {bank.shared with carry:=NativeSoftBodyFrontierTransaction.retain bank.shared.carry page}
-  {r with state:={retired with bank:={bank with shared:=shared}},cursor:=cold,
-    crossings:=r.crossings+r.cursor.previous}
+  {out with state:={out.state with bank:={bank with shared:=shared}}}
 
 theorem finished (r : Resident n m b) (book : Book A T) (ok : Good addr owner home degree book r.state.bank)
     (recorded : NativeSoftBodyWarmProgram.Good page) (history : NativeSoftBodyWarmProgram.Logged page) :
