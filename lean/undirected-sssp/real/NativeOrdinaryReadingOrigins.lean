@@ -1,0 +1,179 @@
+import NativeOrdinaryRetiredArchive
+import NativeOrdinarySeenSamples
+
+/-! Locate the very first fresh callback recording each sample of a retiring packet, in the publication stream. -/
+noncomputable section
+namespace UndirectedSSSP.NativeOrdinaryReadingOrigins
+open scoped NNReal
+local instance : NativeCuts.Clock ℝ := ProxyCalendar.realClock
+open NativeSmallBranchInput (Input)
+open NativeBranchPieceCalendars (Packet rows)
+open NativeBranchDispatch (atom)
+open NativeBranchLightGraph (input connected)
+open NativeBranchAtomPrograms (start)
+open NativeOrdinaryAddresses (mark)
+set_option quotPrecheck false
+set_option maxHeartbeats 600000
+variable {n m h : Nat} (P : Input n m h) (k : Fin (rows P).length)
+local notation "r" => NativeOrdinaryDistributedAgenda.entry P k
+local notation "saved" => NativeOrdinaryDistributedAgenda.registered P k
+variable (i : Fin ((r).2.tail.length+1))
+local notation "child" => atom P ((NativeBranchPieceChildren.anchors P r).get i)
+local notation "V" => NativeBranchAtomPrograms.vertices P child
+local notation "home" => NativeBranchAtomPrograms.site P child
+local notation "plan" => NativeBranchPieceScan.compile P r saved
+local notation "local_" => input P child
+local notation "conn" => connected P child
+local notation "src" => start P child
+local notation "pts" => NativeSubatomPositiveRoutes.anchors local_ conn src 0
+local notation "point" => home ∘ (pts).site
+local notation "G" => OriginalSSSP.Graph P.edges
+local notation "q" => NativeOrdinaryPacketService.width P r saved
+local notation "pos" => (plan).positive
+local notation "span" => NativeOrdinaryPacketService.spans P r saved i
+local notation "tree" => NativeClippedDiscovery.tree local_ q conn src 0 4 (by decide) pos
+local notation "clock" => (tree).erase mark
+local notation "K" => (NativeBareComponents.partition (NativeSubatomZeroNames.graph local_ conn src 0) (NativeSubatomZeroNames.zero local_ conn src 0)).1
+local notation "sample" => NativePhysicalCalendar.Sample (Fin K) (Fin K) clock
+local notation "handle" => NativeSubatomBusinessRows.handle local_ conn src 0
+local notation "roads" => fun j => NativeOrdinaryPacketService.project P r i (NativeSubatomBusinessRows.issued local_ conn src 0 j)
+
+
+local notation "session" => NativeOrdinaryService.Session local_ conn src 0 4 (by decide) q pos span
+local notation "live" => NativeOrdinaryCallbackRuntime.Live P r saved i
+
+local notation "I" => Fin (rows P).length
+local notation "queue" => NativeOrdinaryTicketDispatch.stream P
+
+local notation "A" => Fin (NativeBranchAgenda.rows (NativeBranchCalendarGeometry.ofInput P)).length
+def Origin (e : sample) : Prop :=
+  ∃ (past : List (A×Nat)) (a : A) (rest : List (A×Nat)),past++(a,k.val)::rest=queue ∧
+    let st := NativeOrdinaryPublishedLabels.prefix_ P past
+    let j := a.val-(NativeOrdinaryDistributedAgenda.offsets P).get k
+    ∃c∈NativeOrdinaryPublishedLabels.calls P r saved j (st.caches.read k) st.shared,c.memo.1=i ∧
+      let next := ((NativeOrdinaryCallbackRuntime.install P r saved c.memo.1).call j c.memo.2 c.before.1.mail).1.resident
+      ∃z∈NativeOrdinaryArchiveReceipts.fresh c.memo.2.resident.state.samples next.state.samples,HEq z e
+
+def Covered (st : session) : Prop := ∀e∈st.state.samples,Origin P k i e
+
+theorem advance (j : Nat) (m : live) (box : NativeOrdinaryCallbackRuntime.Mail P)
+    (old : Covered P k i m.resident)
+    (new_ : ∀z∈NativeOrdinaryArchiveReceipts.fresh m.resident.state.samples
+      (((NativeOrdinaryCallbackRuntime.install P r saved i).call j m box).1.resident.state.samples),Origin P k i z) :
+    Covered P k i (((NativeOrdinaryCallbackRuntime.install P r saved i).call j m box).1.resident) := by
+  let f := NativeOrdinaryExteriorHistory.frame P r saved j
+  let ds := NativeOrdinaryMailbox.receive P r i box.bank box.law f.slice.lower
+  let out := ((NativeOrdinaryCallbackRuntime.install P r saved i).call j m box).1.resident
+  have bound := (NativeOrdinaryArchiveReceipts.read local_ conn src 0 4 (by decide) q pos span roads m.resident f ds m.valid m.sound).1
+  change out.state.samples=NativeOrdinaryArchiveReceipts.fresh m.resident.state.samples out.state.samples++m.resident.state.samples at bound
+  intro e he
+  change e∈out.state.samples at he
+  rw [bound] at he
+  exact (List.mem_append.mp he).elim (new_ e) (old e)
+
+open NativeOrdinaryDistributedAgenda (entry registered offsets)
+open NativeOrdinaryWorldContinuations (Backed)
+open NativeOrdinaryDistributedSweep (Memo)
+local notation "stream" => NativeOrdinaryTicketDispatch.stream P
+local notation "prefix_" => NativeOrdinaryPublishedLabels.prefix_ P
+local notation "tasks" => NativeOrdinaryOutputAgenda.plans P
+local notation "tick_" => NativeOrdinaryOutputAgenda.visit P tasks (offsets P)
+local notation "packet" => entry P k
+local notation "ok" => registered P k
+local notation "d" => NativeOrdinaryOutputSweep.driver P packet ok
+local notation "task" => NativeOrdinaryOutputSweep.compile P packet ok
+local notation "known" => fun m : Memo P packet ok => Covered P k m.1 m.2.resident
+
+def Current (past : List (A×Nat)) := ∀key : I,Backed
+  (fun m : Memo P (entry P key) (registered P key) => Covered P key m.1 m.2.resident)
+  ((prefix_ past).caches.read key).items
+
+private theorem callback (past rest : List (A×Nat)) (a : A) (whole : past++(a,k.val)::rest=stream)
+    (old : Current P past) :
+    let j := a.val-(offsets P).get k
+    let st := prefix_ past
+    ∀c∈NativeOrdinaryPublishedLabels.calls P packet ok j (st.caches.read k) st.shared,
+      Covered P k c.memo.1 (((NativeOrdinaryCallbackRuntime.install P packet ok c.memo.1).call j c.memo.2 c.before.1.mail).1.resident) := by
+  let j := a.val-(offsets P).get k
+  let st := prefix_ past
+  let cache := st.caches.read k
+  have fresh (p : NativeColdPivot.Pivot (Fin n) (NativeBranchPieceAccess.height P packet.1) packet.2.tail.length) :
+      known ((d j).start p) := by
+    change Covered P k p.index (((NativeOrdinaryOnlineService.direct (NativeOrdinaryCallbackRuntime.install P packet ok) p.index).openAt p.key).resident)
+    rw [NativeOrdinaryOnlineService.direct_at]
+    intro e h;cases h
+  intro c logged
+  have kept := NativeOrdinaryWorldCalls.backed (d j) known fresh cache.items
+    ⟨st.shared,cache.opened,[],0,0,0,0⟩ (old k) c logged
+  exact advance P k c.memo.1 j c.memo.2 c.before.1.mail kept (fun z hz => ⟨past,a,rest,whole,c,logged,rfl,z,hz,HEq.rfl⟩)
+
+private theorem tick (past rest : List (A×Nat)) (a : A) (whole : past++(a,k.val)::rest=stream) (old : Current P past) :
+    let j := a.val-(offsets P).get k
+    let st := prefix_ past
+    Backed known (((task).tick j (st.caches.read k) st.shared).1.items) := by
+  let j := a.val-(offsets P).get k
+  let st := prefix_ past
+  let cache := st.caches.read k
+  let start : NativeOrdinaryWorldSweep.Acc _ _ (NativeBranchPieceAccess.height P packet.1) packet.2.tail.length :=
+    ⟨st.shared,cache.opened,[],0,0,0,0⟩
+  let stop := NativeOrdinaryWorldSweep.sweep (d j) cache.items start
+  intro child m retained
+  change NativeColdOrder.Item.hot child m∈stop.reverse.reverse at retained
+  obtain ⟨c,actual,back⟩ := NativeOrdinarySeenSamples.source (d j) cache.items start rfl child m (List.mem_reverse.mp retained)
+  have covered := callback P k past rest a whole old c actual
+  let called := ((NativeOrdinaryCallbackRuntime.install P packet ok c.memo.1).call j c.memo.2 c.before.1.mail).1
+  let direct := NativeOrdinaryOnlineService.direct (NativeOrdinaryCallbackRuntime.install P packet ok)
+  let raw := ((direct c.memo.1).call j c.memo.2 c.before.1.mail).1
+  have eq : raw=called := by dsimp only [raw,called,direct];rw [NativeOrdinaryOnlineService.direct_at]
+  change (if raw.resident.cache.isSome then some (⟨c.memo.1,raw⟩ : Memo P packet ok) else none)=some m at back
+  rw [eq] at back
+  split at back
+  · obtain rfl := Option.some.inj back;exact covered
+  · contradiction
+
+theorem history (past rest : List (A×Nat)) (whole : past++rest=stream) : Current P past := by
+  induction past using List.reverseRecOn generalizing rest with
+  | nil =>
+    intro k idx mem found
+    let start := NativeOrdinaryOutputAgenda.initial P tasks
+    change NativeColdOrder.Item.hot idx mem∈(start.caches.read k).items at found
+    rw [show start.caches.read k=(tasks.read k).fresh from NativeOrdinaryWorldBanks.prepared _ k,
+      show tasks.read k=NativeOrdinaryOutputSweep.compile P (entry P k) (registered P k) from NativeOrdinaryWorldBanks.prepared _ k] at found
+    change NativeColdOrder.Item.hot idx mem∈[NativeColdOrder.Item.cold _] at found
+    cases List.mem_singleton.mp found
+  | append_singleton past z ih =>
+    obtain ⟨a,t⟩ := z
+    have before : past++(a,t)::rest=stream := by simpa only [List.append_assoc,List.singleton_append] using whole
+    have prev := ih ((a,t)::rest) before
+    have split_ : prefix_ (past++[(a,t)])=tick_ a t (prefix_ past) := by simp [NativeOrdinaryPublishedLabels.prefix_,List.foldl_append]
+    intro key
+    rw [split_]
+    unfold NativeOrdinaryOutputAgenda.visit
+    split
+    next inside =>
+      let slot : I := ⟨t,inside⟩
+      by_cases same : slot=key
+      · obtain rfl := same
+        dsimp only
+        rw [NativeOrdinaryWorldBanks.written,show tasks.read slot=NativeOrdinaryOutputSweep.compile P (entry P slot) (registered P slot)
+          from NativeOrdinaryWorldBanks.prepared _ slot]
+        exact tick P slot past rest a before prev
+      · dsimp only
+        rw [NativeOrdinaryWorldBanks.other _ slot key _ same]
+        exact prev key
+    next => exact prev key
+
+theorem seen (past rest : List (A×Nat)) (a : A) (whole : past++(a,k.val)::rest=stream) :
+    let j := a.val-(offsets P).get k
+    let st := prefix_ past
+    ∀c∈NativeOrdinaryPublishedLabels.calls P packet ok j (st.caches.read k) st.shared,
+      Covered P k c.memo.1 (((NativeOrdinaryCallbackRuntime.install P packet ok c.memo.1).call j c.memo.2 c.before.1.mail).1.resident) :=
+  callback P k past rest a whole (history P past ((a,k.val)::rest) whole)
+
+theorem archive (book : NativeOrdinaryRetiredArchive.Archive P k i) : Covered P k i book.resident := by
+  obtain ⟨past,a,rest,whole,c,called,idx,same⟩ := book.observed
+  subst i
+  rw [←eq_of_heq same]
+  exact seen P k past rest a whole c called
+
+end UndirectedSSSP.NativeOrdinaryReadingOrigins
