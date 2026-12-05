@@ -63,7 +63,7 @@ theorem swept (xs : List (NativeColdOrder.Item M h k)) (s : Acc S M h k) :
 variable {n m b : Nat} (P : Input n m b)
 def Drops (before after : NativeOrdinaryWorldBanks.Banks P) := ∀a,Drop (before.read a) (after.read a)
 
-private theorem write (old : NativeOrdinaryWorldBanks.Banks P) (a : NativeBranchPieces.Piece P)
+theorem write (old : NativeOrdinaryWorldBanks.Banks P) (a : NativeBranchPieces.Piece P)
     (value : NativeOrdinaryWorldBanks.Physical P a) (drop : Drop (old.read a) value) : Drops P old (old.write a value) := by
   intro k
   by_cases same : a=k
@@ -98,15 +98,20 @@ local notation "plan" => NativeBranchPieceScan.compile P r saved
 local notation "driver" => NativeOrdinaryDistributedSweep.driver P r saved
 local notation "task" => NativeOrdinaryDistributedSweep.compile P r saved
 
+theorem probed (j : Nat) (range : NativeColdIntervals.Range (NativeBranchPieceAccess.height P r.1))
+    (tags : Vector Bool (r.2.tail.length+1)) (st : Shared P) :
+    Drops P st.banks (((driver j).probe range tags st).1.banks) := by
+  let f := NativeOrdinaryExteriorHistory.frame P r saved j
+  let out := NativeColdForce.step (plan).slots #[] (plan).gaps (plan).child f range tags (st.banks.read r.1)
+  have drops := NativeCappedKeyDrops.step (plan).slots (plan).gaps (plan).child f #[] range tags (st.banks.read r.1)
+  exact write P st.banks r.1 out.physical ⟨drops.keys,drops.reached⟩
+
 theorem tick (j : Nat) (cache : Cache P r saved) (s : Shared P) :
     Drops P s.banks (((task).tick j cache s).2.banks) := by
-  let f := NativeOrdinaryExteriorHistory.frame P r saved j
   let d := driver j
   let rel := fun (u v : Shared P) => Drops P u.banks v.banks
-  have checked (range : NativeColdIntervals.Range (NativeBranchPieceAccess.height P r.1)) (tags : Vector Bool (r.2.tail.length+1)) (st : Shared P) : rel st (d.probe range tags st).1 := by
-    let out := NativeColdForce.step (plan).slots #[] (plan).gaps (plan).child f range tags (st.banks.read r.1)
-    have drops := NativeCappedKeyDrops.step (plan).slots (plan).gaps (plan).child f #[] range tags (st.banks.read r.1)
-    exact write P st.banks r.1 out.physical ⟨drops.keys,drops.reached⟩
+  have checked (range : NativeColdIntervals.Range (NativeBranchPieceAccess.height P r.1)) (tags : Vector Bool (r.2.tail.length+1)) (st : Shared P) : rel st (d.probe range tags st).1 :=
+    probed P r saved j range tags st
   have called (i : Fin (r.2.tail.length+1)) (mem : Memo P r saved) (st : Shared P) : rel st (d.visit i mem st).1 := deposits P _ _
   let stop := sweep d cache.items ⟨s,cache.opened,[],0,0,0,0⟩
   have all : rel s stop.state := swept d rel (fun _ a => Drop.id _) (fun u v a => (u a).then (v a)) checked called cache.items ⟨s,cache.opened,[],0,0,0,0⟩
