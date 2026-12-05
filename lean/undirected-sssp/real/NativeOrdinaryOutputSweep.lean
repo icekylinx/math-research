@@ -46,7 +46,7 @@ def driver : Nat→Driver (Fin n) (S×B) M H r.2.tail.length :=
       ((tested.1,w.2),tested.2),source.start,call j⟩
 
 local notation "actual" => driver P r saved
-local notation "physical" => NativeOrdinaryWorldProjection.project (M:=M) (h:=H) (k:=r.2.tail.length) (Prod.fst : S×B→S)
+local notation "physical" => NativeOrdinaryWorldProjection.project (Prod.fst : S×B→S)
 
 theorem received (j : Nat) (i : C) (m : M) (w : S×B) (x : Fin n) (p : ℝ≥0)
     (found : (x,p)∈NativeOrdinaryOriginalReadings.readings P r saved m.1 j m.2 w.1.mail) :

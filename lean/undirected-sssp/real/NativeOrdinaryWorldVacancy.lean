@@ -72,7 +72,10 @@ theorem tick (j : Nat) (cache : Cache P r saved) (world : Shared P) (old : Unuse
   let done_ := sweep (d j) cache.items acc
   have across : rel world done_.state := NativeOrdinaryWorldEffects.swept (d j) rel (fun _ => id)
     (fun u v => v ∘ u) (probe P r saved j) (visit P r saved j) cache.items acc
-  apply write P _ r.1 _ rfl (across old)
+  let bins := done_.state.banks
+  let paid := NativeColdProgram.fee (bins.read r.1)
+    (1+cache.items.length+done_.served+done_.reverse.reverse.length)
+  exact write P bins r.1 paid rfl (across old)
 
 local notation "A" => Fin (NativeBranchAgenda.rows (NativeBranchCalendarGeometry.ofInput P)).length
 local notation "I" => Fin (rows P).length
