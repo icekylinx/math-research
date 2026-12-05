@@ -2130,4 +2130,9 @@ roots = [
   "NativeSoftBodyGrowingRegistration",
   "NativeSoftBodyGrowingRestore",
   "NativeSoftBodyGrowingService",
+  "NativeAssignedMountedAliasMotion",
+  "NativeAssignedMountedExteriorMotion",
+  "NativeAssignedGraftChoice",
+  "NativeAssignedGraftEmitter",
+  "NativeAssignedGraftEntryPayment",
 ]

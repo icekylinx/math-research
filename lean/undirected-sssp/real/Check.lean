@@ -1,3 +1,8 @@
+import NativeAssignedMountedAliasMotion
+import NativeAssignedMountedExteriorMotion
+import NativeAssignedGraftChoice
+import NativeAssignedGraftEmitter
+import NativeAssignedGraftEntryPayment
 import NativeAssignedAtomClassCatalogue
 import NativeAssignedAtomClassOrigins
 import NativeAssignedAtomDirectoryBudget
@@ -9089,3 +9094,24 @@ import Discovery
 #print axioms UndirectedSSSP.NativeSoftBodyGrowingRegistration.registered
 #check UndirectedSSSP.NativeSoftBodyGrowingRegistration.selected
 #print axioms UndirectedSSSP.NativeSoftBodyGrowingRegistration.selected
+
+#check UndirectedSSSP.NativeAssignedMountedAliasMotion.actual
+#print axioms UndirectedSSSP.NativeAssignedMountedAliasMotion.actual
+#check UndirectedSSSP.NativeAssignedMountedExteriorMotion.actual
+#print axioms UndirectedSSSP.NativeAssignedMountedExteriorMotion.actual
+#check UndirectedSSSP.NativeAssignedGraftChoice.common
+#print axioms UndirectedSSSP.NativeAssignedGraftChoice.common
+#check UndirectedSSSP.NativeAssignedGraftChoice.legacy
+#print axioms UndirectedSSSP.NativeAssignedGraftChoice.legacy
+#check UndirectedSSSP.NativeAssignedGraftChoice.live
+#print axioms UndirectedSSSP.NativeAssignedGraftChoice.live
+#check UndirectedSSSP.NativeAssignedGraftChoice.native_read
+#print axioms UndirectedSSSP.NativeAssignedGraftChoice.native_read
+#check UndirectedSSSP.NativeAssignedGraftEmitter.registered
+#print axioms UndirectedSSSP.NativeAssignedGraftEmitter.registered
+#check UndirectedSSSP.NativeAssignedGraftEmitter.installed
+#print axioms UndirectedSSSP.NativeAssignedGraftEmitter.installed
+#check UndirectedSSSP.NativeAssignedGraftEntryPayment.height
+#print axioms UndirectedSSSP.NativeAssignedGraftEntryPayment.height
+#check UndirectedSSSP.NativeAssignedGraftEntryPayment.pay
+#print axioms UndirectedSSSP.NativeAssignedGraftEntryPayment.pay

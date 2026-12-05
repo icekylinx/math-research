@@ -57,11 +57,12 @@ jobs:
               import NativePreparedQuotedFirstReceipt
               import NativePreparedQuotedCompleted
           - name: mounted-propagation
-            targets: "+NativeAssignedMountedLowClocks:olean +NativeAssignedMountedPassivePayments:olean +NativeAssignedMountedGateReceipts:olean"
+            targets: "+NativeAssignedMountedLowClocks:olean +NativeAssignedMountedPassivePayments:olean +NativeAssignedMountedGateReceipts:olean +NativeAssignedGraftEntryPayment:olean"
             imports: |
               import NativeAssignedMountedLowClocks
               import NativeAssignedMountedPassivePayments
               import NativeAssignedMountedGateReceipts
+              import NativeAssignedGraftEntryPayment
           - name: ordinary-lifetimes
             targets: "+NativeLargeZeroGate:olean +NativeOrdinaryGroupMeter:olean +NativeOrdinaryLifetimeLedger:olean +NativeOrdinaryVisitCharges:olean +NativeOrdinaryGroupLiveBill:olean +NativeOrdinaryOriginalOutput:olean"
             imports: |

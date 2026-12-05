@@ -71,7 +71,7 @@ private theorem legal (src : NativeSoftBodyActiveFrames.Source g) (tickets : Vec
     rwa [row] at old
   apply NativeSoftBodyFusedHook.correction v src p physical a.slot a.fit a.space a.within a.ask a.event a.picked
     a.localSite a.belongs targets s.master.store ok.master.good shape act
-  simpa only [decision,NativeSoftBodyGrowingAt.frame,a.address.located,a.address.positioned] using ans
+  simpa only [decision,NativeSoftBodyGrowingAt.frame,a.address.located,a.address.positioned,prepare,targets] using ans
 
 private theorem update_none (s : NativeSoftBodyCountedMaster.Counted m) (act : NativeWarmCharges.Action m)
     (i : Fin m) (absent : s.store.slots.get i=none)
@@ -168,7 +168,7 @@ theorem bounded (src : NativeSoftBodyActiveFrames.Source g) (tickets : Vector (S
       change tail.closeNow.length≤tail.applied at queued
       change (balance first.master.store<fuel → tail.stopped=true) at done_
       simp only [loop,show NativeSoftBodyMasterDrain.enabled s.master.store
-        (decision src.index owners a d s.master)=true from enabled,ite_true]
+        (decision src.index (NativeCappedFrameOwners.build physical (NativeCutPatches.index g)) a (prepare v p tickets base) s.master)=true from enabled,ite_true]
       refine ⟨good,?_,?_,?_,?_⟩
       · change 1+tail.applied+balance tail.bank.master.store≤balance s.master.store;omega
       · change 1+tail.probes≤1+tail.applied+1;omega
@@ -176,7 +176,7 @@ theorem bounded (src : NativeSoftBodyActiveFrames.Source g) (tickets : Vector (S
         rw [List.length_append];omega
       · intro room;apply done_;omega
     · simp only [loop,show ¬NativeSoftBodyMasterDrain.enabled s.master.store
-        (decision src.index owners a d s.master)=true from enabled,ite_false]
+        (decision src.index (NativeCappedFrameOwners.build physical (NativeCutPatches.index g)) a (prepare v p tickets base) s.master)=true from enabled,Bool.false_eq_true,ite_false]
       exact ⟨⟨ok.master,ok.layout,ok.detached⟩,by simp,le_rfl,le_rfl,fun _ => rfl⟩
 
 theorem finished (src : NativeSoftBodyActiveFrames.Source g) (tickets : Vector (Site v.tree) n) (base : Nat)
@@ -186,6 +186,7 @@ theorem finished (src : NativeSoftBodyActiveFrames.Source g) (tickets : Vector (
     out.stopped=true ∧ out.probes+balance out.bank.master.store≤1+balance s.master.store ∧
       out.closeNow.length≤out.applied := by
   obtain ⟨_,loss,tests,queue,stopped⟩ := bounded v p physical body compare src tickets base a (3*p.width+1) s ok
+  dsimp only [drain]
   exact ⟨stopped (Nat.lt_succ_of_le (NativeSoftBodyWarmPoll.capacity _)),by omega,queue⟩
 
 end UndirectedSSSP.NativeSoftBodyGrowingPoll

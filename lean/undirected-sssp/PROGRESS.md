@@ -187,3 +187,22 @@ counts the actual master inspection, and restores temporary sessions.
 Unplaced arrivals retain their original new price. The final scheduler must
 consume or preserve them and connect physical events to the same evolving
 service state; this is not yet an end-to-end running-time theorem.
+
+## Actual exterior-entry payment candidates
+
+On commit 6492329 the growing-donors foundation completed 4,413 build jobs
+and audited 32,738 public constants with transitive dependencies. The
+donor-transfers foundation completed 5,170 build jobs and audited 38,520
+public constants with transitive dependencies. The audit whitelist remains
+propext, Quot.sound, and Classical.choice.
+
+Five new assigned/mounted modules connect alias motion, rear entry motion,
+one common numbered choice, actual callback row construction, and the
+first passive receipt payment. The numbering bridge retains the same old
+slots; it does not replace configured observations with a legacy execution.
+The exterior proof obtains the genuine archived write, proves distinct
+original coordinates, and pays the entry with the actual promoted clocks.
+
+These candidates and seven focused source repairs are registered for fresh
+compilation. The complete body propagation, outer shortest-path induction,
+and whole-input running-time closure remain outstanding.

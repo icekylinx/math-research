@@ -50,7 +50,8 @@ theorem blank_ordered (t : RealTree N) : (blank t).Ordered := by
 theorem mass (t : Tagged N) :
     NativeExteriorMassRatios.mass fee t=NativePreplacementClocks.weight (physical t) := by
   simp only [NativeExteriorMassRatios.mass,NativePreplacementClocks.weight,physical,
-    NativeGraftSourceMap.links,List.map_map,Function.comp_def,fee,edge]
+    NativeGraftSourceMap.links,List.map_map,Function.comp_def,edge]
+  rfl
 
 theorem size (t : Tagged N) : t.links.length=(physical t).links.length := by
   simp only [physical,NativeGraftSourceMap.links,List.length_map]
@@ -140,9 +141,9 @@ theorem funded (eps : 0<ε) (t : Outer q) (listed : t∈roots)
   have present := (NativeGraftCombinedRoster.stored b eps _ _).mpr ⟨sourceIn,rfl⟩
   have order := NativeGraftSourceHierarchy.actual b eps present
   rw [←exact_tree b t] at order
-  let from := NativeGraftSourceMap.subtree id (fun e : Gate K=>e.id.1) (fun e=>e.id.2) u
-  have atNode : from.tree=physical u.tree := NativeGraftSourceMap.at_node _ _ _ _
-  have localOrder := child from order
+  let sourceNode := NativeGraftSourceMap.subtree id (fun e : Gate K=>e.id.1) (fun e=>e.id.2) u
+  have atNode : sourceNode.tree=physical u.tree := NativeGraftSourceMap.at_node _ _ _ _
+  have localOrder := child sourceNode order
   rw [atNode] at localOrder
   let RealEdge := NativeGraftSourceMap.edge id (fun e : Gate K=>e.id.1) (fun e=>e.id.2)
   have used : RealEdge a∈(physical u.tree).links := by
