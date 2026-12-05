@@ -24,6 +24,12 @@ variable (step : NativeCappedSweep.Step A T tree h m)
 private theorem amount {K U X : Type} {c : Context K U} {k : K} {see : X→K} {x : X}
     {op : Action (carrying c) k see x} {d e : Nat} (paid : Pays op d) (same : d=e) : Pays op e := same ▸ paid
 
+private theorem target {K U X : Type} {c : Context K U} {k : K} {see : X→K} {x y : X}
+    (op : Action (carrying c) k see x) (eq : x=y) {d : Nat} (paid : Pays op d) :
+    Pays (NativeCappedAuxSweep.retarget op eq) d := by
+  intro u n good allow
+  exact paid u n good (eq.symm ▸ allow)
+
 include child in
 theorem hot (i : Fin (m+1)) (memo : M) (a : Acc A T tree h m M) :
     Pays (NativeCappedAuxSweep.hot serve visit i memo a) (charge ⟨i,memo,a.state⟩) :=
@@ -40,7 +46,8 @@ theorem scanPaid (fuel : Nat) (r : Range h) (a : Acc A T tree h m M) :
   | succ fuel ih =>
     cases found : (step r a.opened a.state).pivot with
     | none =>
-      simp only [NativeCappedAuxSweep.scan,NativeCappedCallTrace.scan,found,List.map_nil,List.sum_nil]
+      simp only [NativeCappedAuxSweep.scan,NativeCappedAuxSweep.dispatch_none found,NativeCappedCallTrace.scan,found,List.map_nil,List.sum_nil]
+      apply target
       apply rebase
       exact NativeSoftBodyAuxCharges.pure _ _
     | some p =>
@@ -48,9 +55,10 @@ theorem scanPaid (fuel : Nat) (r : Range h) (a : Acc A T tree h m M) :
       by_cases left : r.first.val<part.first.val <;> by_cases right : part.last.val<r.last.val
       all_goals
         dsimp only [part] at left right
-        simp only [NativeCappedAuxSweep.scan,NativeCappedCallTrace.scan,found,
+        simp only [NativeCappedAuxSweep.scan,NativeCappedAuxSweep.dispatch_some found,NativeCappedCallTrace.scan,found,
           left,right,dite_true,dite_false,List.map_append,List.sum_append,List.map_cons,List.sum_cons,List.map_nil,List.sum_nil]
-        refine amount (rebase _ _ (bindAt _ _ (bindAt _ _ ?_ ?_) ?_)) ?_
+        apply target
+        refine amount (rebase _ _ (bindAt _ _ (bindAt _ _ (target _ _ ?_) ?_) (target _ _ ?_))) ?_
         · first | exact ih _ _ | exact NativeSoftBodyAuxCharges.pure _ _
         · exact hot serve visit charge child _ _ _
         · first | exact ih _ _ | exact NativeSoftBodyAuxCharges.pure _ _

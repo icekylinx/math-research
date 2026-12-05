@@ -64,6 +64,28 @@ def hot (i : Fin (m+1)) (memo : M) (a : Acc A T g h m M) :
     let save := match got.2 with | none => a.reverse | some v => .hot i v::a.reverse
     {a with state:=got.1,reverse:=save,served:=a.served+1}) (fun _ => rfl)
 
+/-- Retarget a verified action without changing its evaluation function. -/
+def retarget {ctx : Context K U} {k : K} {see : X→K} {x y : X}
+    (op : Action ctx k see x) (eq : x=y) : Action ctx k see y :=
+  ⟨op.eval,fun ok => op.prior (eq.symm ▸ ok),fun u ready allow =>
+    let checked := op.correct u ready (eq.symm ▸ allow)
+    ⟨checked.1.trans eq,eq ▸ checked.2⟩⟩
+
+def dispatch {I B : Type*} (p : Option I) (empty : p=none→B) (present : ∀i,p=some i→B) : B :=
+  match h : p with
+  | none => empty h
+  | some i => present i h
+
+theorem dispatch_none {I B : Type*} {p : Option I} (h : p=none) (empty : p=none→B) (present : ∀i,p=some i→B) :
+    dispatch p empty present=empty h := by
+  subst p
+  rfl
+
+theorem dispatch_some {I B : Type*} {p : Option I} {i : I} (h : p=some i) (empty : p=none→B) (present : ∀i,p=some i→B) :
+    dispatch p empty present=present i h := by
+  subst p
+  rfl
+
 def scan : (n : Nat) → (r : Range h) → (a : Acc A T g h m M) →
     Action ctx (snapshot a) snapshot (NativeCappedSweep.scan step d serve n r a)
   | 0,r,a => pure snapshot {a with reverse:=.cold r::a.reverse,exhausted:=a.exhausted+1}
@@ -71,26 +93,22 @@ def scan : (n : Nat) → (r : Range h) → (a : Acc A T g h m M) →
     let out := step r a.opened a.state
     let next := {a with state:=out.physical,opened:=out.opened,probes:=a.probes+1}
     have same := unchanged r a.opened a.state
-    cases selected : out.pivot with
-    | none =>
+    refine dispatch out.pivot (fun selected => ?_) (fun pivot selected => ?_)
+    · refine retarget (rebase same (pure snapshot {next with reverse:=.cold r::a.reverse})) ?_
       simp only [NativeCappedSweep.scan,show (step r a.opened a.state).pivot=none from selected]
-      exact rebase same (pure snapshot {next with reverse:=.cold r::a.reverse})
-    | some pivot =>
-      let child := d.bounds.get pivot.index
+    · let child := d.bounds.get pivot.index
       let opened := {next with starts:=a.starts+1}
       let left := if e : r.first.val<child.first.val then NativeCappedSweep.scan step d serve n (NativeColdIntervals.left r child e) opened else opened
       let middle := NativeColdOrder.hot serve pivot.index (serve.first pivot) left
-      let head : Action ctx (snapshot opened) snapshot left := by
-        dsimp only [left];split
-        · exact scan n _ opened
-        · exact pure snapshot opened
+      let head : Action ctx (snapshot opened) snapshot left :=
+        if e : r.first.val<child.first.val then retarget (scan n (NativeColdIntervals.left r child e) opened) (by simp only [left,dite_eq_left e])
+        else retarget (pure snapshot opened) (by simp only [left,dite_eq_right e])
       let rest (v : Acc A T g h m M) : Action ctx (snapshot v) snapshot
-          (if e : child.last.val<r.last.val then NativeCappedSweep.scan step d serve n (NativeColdIntervals.right r child e) v else v) := by
-        split
-        · exact scan n _ v
-        · exact pure snapshot v
+          (if e : child.last.val<r.last.val then NativeCappedSweep.scan step d serve n (NativeColdIntervals.right r child e) v else v) :=
+        if e : child.last.val<r.last.val then retarget (scan n (NativeColdIntervals.right r child e) v) (by rw [dite_eq_left e])
+        else retarget (pure snapshot v) (by rw [dite_eq_right e])
+      refine retarget (rebase same (bind (bind head (hot serve visit pivot.index (serve.first pivot))) rest)) ?_
       simp only [NativeCappedSweep.scan,show (step r a.opened a.state).pivot=some pivot from selected]
-      exact rebase same (bind (bind head (hot serve visit pivot.index (serve.first pivot))) rest)
 
 def sweep : (items : List (Item M h m)) → (a : Acc A T g h m M) →
     Action ctx (snapshot a) snapshot (NativeCappedSweep.sweep step d serve items a)
