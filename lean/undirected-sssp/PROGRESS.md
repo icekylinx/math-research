@@ -41,3 +41,15 @@ The added payload setup is bounded by 14 times the root leaf total, including la
 The temporal modules connect the real compact-address program, clipped execution, and distributed output-agenda checkpoints. They establish the strict reverse-time barrier inequality for the actual sample archive, including resumed and retiring invocations. The remaining tight-edge argument must still connect the physical wire barrier, global-distance bounds, and the existence of a fresh observation; the chronology theorem alone does not prove final ordinary output exactness.
 
 A separate push-triggered foundation check compiles and audits the copy-minimum and flattened-LCA dependency closures for faster feedback while the full real project builds. This focused result is not a substitute for the complete registered build, representative checks, and transitive axiom audit.
+
+## Matched transfers and ambient handle prices
+
+The handled-donor journal delivers the actual emitted handles to the retained inbox and identifies their count with the occurrence's released count. The matched callback executes expiry and reinstallation once, then uses that same inbox in the physical transaction. Retained donor keys keep their actual input provenance. This callback still uses the existing two-generation guard for other tickets; its revisit cost has not been eliminated. First insertion into an empty warm-master slot remains an integration issue.
+
+The reference price page now also records that every cached minimum is attained by a real leaf, and preserves that property through sparse physical journals. This strengthens its correctness interface without claiming constant-time offer processing for that reference trie.
+
+The first-host port lemma bounds distinct physical front/rear ticks at each positive unit above one original leaf by two. It does not bound the multiplicity of operation rows or erase the cost of repeated callbacks.
+
+Ordinary handle prices now use shortest distances in the original graph. Actual numbered routes and projected walks prove the required transport inequality, including receipts entering through different boundaries. `entered_by_transport` exposes exactly that local obligation while preserving the old single-source `entered` theorem. Real packet caps, emitted ticket cells, an initial tight quote, and wire barriers are connected to those ambient distances; complete interior progress and final output exactness remain open.
+
+Verified evidence: on revision ff6dcefa0126ee210ad1ef05c25142af60dd8187, the focused copy-minimum build and transitive audit passed, checking 1,051 public constants. Other newly adapted modules require their own CI results.

@@ -1,3 +1,10 @@
+import NativeSoftBodyDonorJournal
+import NativeSoftBodyAttainedPrices
+import NativeSoftBodyMatchedInbox
+import NativeSoftBodyDonorSources
+import NativeSoftBodyMatchedTransaction
+import NativeAssignedFirstHostPorts
+import NativeOrdinaryHandlePrices
 import NativeOrdinaryTemporalProgram
 import NativeOrdinaryRetirementOrder
 import NativeAssignedFlatReceipts
@@ -8663,3 +8670,35 @@ import Discovery
 #print axioms UndirectedSSSP.NativeOrdinaryRetirementOrder.executed
 #check UndirectedSSSP.NativeOrdinaryRetirementOrder.actual
 #print axioms UndirectedSSSP.NativeOrdinaryRetirementOrder.actual
+
+/- Matched donor receipts, actual first ports, and ambient handle prices. -/
+#check UndirectedSSSP.NativeSoftBodyDonorJournal.observed
+#print axioms UndirectedSSSP.NativeSoftBodyDonorJournal.observed
+#check UndirectedSSSP.NativeSoftBodyAttainedPrices.updated
+#print axioms UndirectedSSSP.NativeSoftBodyAttainedPrices.updated
+#check UndirectedSSSP.NativeSoftBodyAttainedPrices.threshold
+#print axioms UndirectedSSSP.NativeSoftBodyAttainedPrices.threshold
+#check UndirectedSSSP.NativeSoftBodyMatchedInbox.checked
+#print axioms UndirectedSSSP.NativeSoftBodyMatchedInbox.checked
+#check UndirectedSSSP.NativeSoftBodyMatchedInbox.eligible
+#print axioms UndirectedSSSP.NativeSoftBodyMatchedInbox.eligible
+#check UndirectedSSSP.NativeSoftBodyDonorSources.matched
+#print axioms UndirectedSSSP.NativeSoftBodyDonorSources.matched
+#check UndirectedSSSP.NativeSoftBodyMatchedTransaction.checked
+#print axioms UndirectedSSSP.NativeSoftBodyMatchedTransaction.checked
+#check UndirectedSSSP.NativeAssignedFirstHostPorts.registered
+#print axioms UndirectedSSSP.NativeAssignedFirstHostPorts.registered
+#check UndirectedSSSP.NativeAssignedFirstHostPorts.multiplicity
+#print axioms UndirectedSSSP.NativeAssignedFirstHostPorts.multiplicity
+#check UndirectedSSSP.NativeOrdinaryHandlePrices.clockTransport
+#print axioms UndirectedSSSP.NativeOrdinaryHandlePrices.clockTransport
+#check UndirectedSSSP.NativeOrdinaryHandlePrices.openedQuote
+#print axioms UndirectedSSSP.NativeOrdinaryHandlePrices.openedQuote
+#check UndirectedSSSP.NativeOrdinaryHandlePrices.posted
+#print axioms UndirectedSSSP.NativeOrdinaryHandlePrices.posted
+#check UndirectedSSSP.NativeOrdinaryHandlePrices.paid
+#print axioms UndirectedSSSP.NativeOrdinaryHandlePrices.paid
+#check UndirectedSSSP.NativeCappedMetricLaunch.entered_by_transport
+#print axioms UndirectedSSSP.NativeCappedMetricLaunch.entered_by_transport
+#check UndirectedSSSP.NativeCappedMetricLaunch.entered
+#print axioms UndirectedSSSP.NativeCappedMetricLaunch.entered

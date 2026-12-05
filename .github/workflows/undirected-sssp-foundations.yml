@@ -28,6 +28,16 @@ jobs:
             imports: |
               import NativeAssignedFlatEuler
               import NativeAssignedFlatReceipts
+          - name: donor-transfers
+            targets: "+NativeSoftBodyMatchedTransaction:olean +NativeSoftBodyAttainedPrices:olean"
+            imports: |
+              import NativeSoftBodyMatchedTransaction
+              import NativeSoftBodyAttainedPrices
+          - name: ordinary-retirement
+            targets: "+NativeOrdinaryRetirementOrder:olean +NativeOrdinaryHandlePrices:olean"
+            imports: |
+              import NativeOrdinaryRetirementOrder
+              import NativeOrdinaryHandlePrices
     defaults:
       run:
         shell: bash

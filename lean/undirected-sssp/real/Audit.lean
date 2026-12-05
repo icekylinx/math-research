@@ -1,3 +1,10 @@
+import NativeSoftBodyDonorJournal
+import NativeSoftBodyAttainedPrices
+import NativeSoftBodyMatchedInbox
+import NativeSoftBodyDonorSources
+import NativeSoftBodyMatchedTransaction
+import NativeAssignedFirstHostPorts
+import NativeOrdinaryHandlePrices
 import NativeOrdinaryTemporalProgram
 import NativeOrdinaryRetirementOrder
 import NativeAssignedFlatReceipts

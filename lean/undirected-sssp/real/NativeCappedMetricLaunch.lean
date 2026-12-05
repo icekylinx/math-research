@@ -41,11 +41,15 @@ theorem owns (a : A) : Own name a ↔ Owns slots g.range a := by
     obtain ⟨y,found⟩ := (layout.owned i a).mpr ⟨x,here,named⟩
     exact ⟨embed (g.route i) y,found⟩
 
-variable (src : V) (dist : V → ℝ≥0) (metric : ∀v,IsDistance G src v (dist v))
+variable (src : V) (dist : V → ℝ≥0)
 local notation "price" => pts.time dist
 
-include roster layout metric in
-theorem entered (roads : ∀a b,Own name a → Own name b → ∃road : Leg G pts a b,road.cost≤g.reserve)
+/- The potential may come from a larger graph. Only transport along each
+actual leg is required to price the child from its refreshed entry. -/
+variable (transport : ∀{a b} (leg : Leg G pts a b),price b≤price a+leg.cost)
+
+include roster layout transport in
+theorem entered_by_transport (roads : ∀a b,Own name a → Own name b → ∃road : Leg G pts a b,road.cost≤g.reserve)
     (p : Parent tag) (mem : Saved (k+1) (Sum.inr g)) (s : State A T full h) (mask : Index h → Prop) (bank : Bank slots s mask)
     (cache : (NativeCappedMetricCache.data (price) (k+1) (Sum.inr g) name mem).Current g.range mask)
     (lower : NativeCappedReach.Lower slots pts dist s) (inherited : Cover (price) name p.cap) :
@@ -78,7 +82,7 @@ theorem entered (roads : ∀a b,Own name a → Own name b → ∃road : Leg G pt
     have local_ : Cover (price) name (z+g.reserve) := by
       intro a named
       obtain ⟨road,cheap⟩ := roads b a ((owns slots leaders g name roster layout b).mpr declared) named
-      exact (road.transport src dist metric).trans (add_le_add first cheap)
+      exact (transport road).trans (add_le_add first cheap)
     by_cases accepted : p.lo≤z ∧ p.hi.Admits z
     · let start := p.start g.width g.positive z g.reserve
       let m : NativeClockMachine.Memo := ⟨z,start.1,min (z+g.reserve) p.cap,some start.1⟩
@@ -87,5 +91,19 @@ theorem entered (roads : ∀a b,Own name a → Own name b → ∃road : Leg G pt
     · have empty : visit=⟨none,[],1,0,0⟩ := by
         dsimp only [visit];rw [current];simp only [NativeClockMachine.enter,accepted,↓reduceIte]
       rw [empty];exact ⟨(fun _ notIn => by cases notIn),(fun _ bad => by cases bad),fun _ => ⟨⟨b,(owns slots leaders g name roster layout b).mpr declared,first⟩,rfl,fresh.2⟩⟩
+
+variable (metric : ∀v,IsDistance G src v (dist v))
+
+include roster layout metric in
+theorem entered (roads : ∀a b,Own name a → Own name b → ∃road : Leg G pts a b,road.cost≤g.reserve)
+    (p : Parent tag) (mem : Saved (k+1) (Sum.inr g)) (s : State A T full h) (mask : Index h → Prop) (bank : Bank slots s mask)
+    (cache : (NativeCappedMetricCache.data (price) (k+1) (Sum.inr g) name mem).Current g.range mask)
+    (lower : NativeCappedReach.Lower slots pts dist s) (inherited : Cover (price) name p.cap) :
+    let z := (NativeCappedProgram.refresh g.range mem.cursor mem.first p.lo s).1
+    let visit := NativeClockMachine.enter g.width g.positive g.reserve p mem.cursor (fun _ => some z)
+    (∀f∈visit.frames,Cover (price) name f.cap) ∧ (∀saved,visit.saved=some saved → Cover (price) name saved.cap) ∧
+      (visit.saved=none → NativeCappedMetricCache.Seed (price) name z ∧ visit.frames=[] ∧ mem.items=[.cold g.range]) :=
+  entered_by_transport slots leaders g name roster layout dist (fun leg => leg.transport src dist metric)
+    roads p mem s mask bank cache lower inherited
 
 end UndirectedSSSP.NativeCappedMetricLaunch
