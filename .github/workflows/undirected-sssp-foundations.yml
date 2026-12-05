@@ -29,15 +29,19 @@ jobs:
               import NativeAssignedFlatEuler
               import NativeAssignedFlatReceipts
           - name: donor-transfers
-            targets: "+NativeSoftBodyMatchedTransaction:olean +NativeSoftBodyAttainedPrices:olean"
+            targets: "+NativeSoftBodyMatchedTransaction:olean +NativeSoftBodyAttainedPrices:olean +NativeSoftBodyMemoHeaders:olean"
             imports: |
               import NativeSoftBodyMatchedTransaction
               import NativeSoftBodyAttainedPrices
+              import NativeSoftBodyMemoHeaders
           - name: ordinary-retirement
-            targets: "+NativeOrdinaryRetirementOrder:olean +NativeOrdinaryHandlePrices:olean"
+            targets: "+NativeOrdinaryTightRead:olean +NativeOrdinaryAtomRetirements:olean +NativeOrdinarySeenSamples:olean"
             imports: |
               import NativeOrdinaryRetirementOrder
               import NativeOrdinaryHandlePrices
+              import NativeOrdinaryTightRead
+              import NativeOrdinaryAtomRetirements
+              import NativeOrdinarySeenSamples
     defaults:
       run:
         shell: bash

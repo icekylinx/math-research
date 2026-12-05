@@ -1,3 +1,20 @@
+import NativeSoftBodyFirstProxy
+import NativeSoftBodyWarmCoverage
+import NativeSoftBodySparseOffers
+import NativeSoftBodyCursorInstall
+import NativeSoftBodyHeaderPrefix
+import NativeSoftBodyMemoHeaders
+import NativeOrdinaryTightRead
+import NativeOrdinaryFinishedSamples
+import NativeOrdinarySelectedContinuations
+import NativeOrdinaryResumeExhaustion
+import NativeOrdinaryRetiringCalls
+import NativeOrdinaryColdMiss
+import NativeOrdinaryWorldVacancy
+import NativeOrdinaryFinalProbe
+import NativeOrdinaryFinalMasks
+import NativeOrdinaryAtomRetirements
+import NativeOrdinarySeenSamples
 import NativeSoftBodyDonorJournal
 import NativeSoftBodyAttainedPrices
 import NativeSoftBodyMatchedInbox
@@ -8702,3 +8719,71 @@ import Discovery
 #print axioms UndirectedSSSP.NativeCappedMetricLaunch.entered_by_transport
 #check UndirectedSSSP.NativeCappedMetricLaunch.entered
 #print axioms UndirectedSSSP.NativeCappedMetricLaunch.entered
+
+-- Actual ordinary retirements and saved warm-header dependencies.
+#check UndirectedSSSP.NativeSoftBodyFirstProxy.first
+#print axioms UndirectedSSSP.NativeSoftBodyFirstProxy.first
+#check UndirectedSSSP.NativeSoftBodyFirstProxy.installed
+#print axioms UndirectedSSSP.NativeSoftBodyFirstProxy.installed
+#check UndirectedSSSP.NativeSoftBodyFirstProxy.checked
+#print axioms UndirectedSSSP.NativeSoftBodyFirstProxy.checked
+#check UndirectedSSSP.NativeSoftBodyWarmCoverage.initial
+#print axioms UndirectedSSSP.NativeSoftBodyWarmCoverage.initial
+#check UndirectedSSSP.NativeSoftBodyWarmCoverage.offered
+#print axioms UndirectedSSSP.NativeSoftBodyWarmCoverage.offered
+#check UndirectedSSSP.NativeSoftBodyWarmCoverage.expired
+#print axioms UndirectedSSSP.NativeSoftBodyWarmCoverage.expired
+#check UndirectedSSSP.NativeSoftBodySparseOffers.consumed
+#print axioms UndirectedSSSP.NativeSoftBodySparseOffers.consumed
+#check UndirectedSSSP.NativeSoftBodySparseOffers.charged
+#print axioms UndirectedSSSP.NativeSoftBodySparseOffers.charged
+#check UndirectedSSSP.NativeSoftBodyCursorInstall.advanced
+#print axioms UndirectedSSSP.NativeSoftBodyCursorInstall.advanced
+#check UndirectedSSSP.NativeSoftBodyCursorInstall.serviced
+#print axioms UndirectedSSSP.NativeSoftBodyCursorInstall.serviced
+#check UndirectedSSSP.NativeSoftBodyCursorInstall.retained
+#print axioms UndirectedSSSP.NativeSoftBodyCursorInstall.retained
+#check UndirectedSSSP.NativeSoftBodyHeaderPrefix.priorSave
+#print axioms UndirectedSSSP.NativeSoftBodyHeaderPrefix.priorSave
+#check UndirectedSSSP.NativeSoftBodyHeaderPrefix.witness
+#print axioms UndirectedSSSP.NativeSoftBodyHeaderPrefix.witness
+#check UndirectedSSSP.NativeSoftBodyMemoHeaders.returnedMemo
+#print axioms UndirectedSSSP.NativeSoftBodyMemoHeaders.returnedMemo
+#check UndirectedSSSP.NativeSoftBodyMemoHeaders.stored
+#print axioms UndirectedSSSP.NativeSoftBodyMemoHeaders.stored
+#check UndirectedSSSP.NativeOrdinaryTightRead.received
+#print axioms UndirectedSSSP.NativeOrdinaryTightRead.received
+#check UndirectedSSSP.NativeOrdinaryTightRead.published
+#print axioms UndirectedSSSP.NativeOrdinaryTightRead.published
+#check UndirectedSSSP.NativeOrdinaryFinishedSamples.run
+#print axioms UndirectedSSSP.NativeOrdinaryFinishedSamples.run
+#check UndirectedSSSP.NativeOrdinaryFinishedSamples.historyRows
+#print axioms UndirectedSSSP.NativeOrdinaryFinishedSamples.historyRows
+#check UndirectedSSSP.NativeOrdinarySelectedContinuations.swept
+#print axioms UndirectedSSSP.NativeOrdinarySelectedContinuations.swept
+#check UndirectedSSSP.NativeOrdinarySelectedContinuations.calls
+#print axioms UndirectedSSSP.NativeOrdinarySelectedContinuations.calls
+#check UndirectedSSSP.NativeOrdinaryResumeExhaustion.finalCell
+#print axioms UndirectedSSSP.NativeOrdinaryResumeExhaustion.finalCell
+#check UndirectedSSSP.NativeOrdinaryResumeExhaustion.call
+#print axioms UndirectedSSSP.NativeOrdinaryResumeExhaustion.call
+#check UndirectedSSSP.NativeOrdinaryRetiringCalls.actual
+#print axioms UndirectedSSSP.NativeOrdinaryRetiringCalls.actual
+#check UndirectedSSSP.NativeOrdinaryRetiringCalls.retired
+#print axioms UndirectedSSSP.NativeOrdinaryRetiringCalls.retired
+#check UndirectedSSSP.NativeOrdinaryColdMiss.actual
+#print axioms UndirectedSSSP.NativeOrdinaryColdMiss.actual
+#check UndirectedSSSP.NativeOrdinaryWorldVacancy.current
+#print axioms UndirectedSSSP.NativeOrdinaryWorldVacancy.current
+#check UndirectedSSSP.NativeOrdinaryFinalProbe.entrance
+#print axioms UndirectedSSSP.NativeOrdinaryFinalProbe.entrance
+#check UndirectedSSSP.NativeOrdinaryFinalProbe.responds
+#print axioms UndirectedSSSP.NativeOrdinaryFinalProbe.responds
+#check UndirectedSSSP.NativeOrdinaryFinalMasks.opened
+#print axioms UndirectedSSSP.NativeOrdinaryFinalMasks.opened
+#check UndirectedSSSP.NativeOrdinaryAtomRetirements.returned
+#print axioms UndirectedSSSP.NativeOrdinaryAtomRetirements.returned
+#check UndirectedSSSP.NativeOrdinarySeenSamples.history
+#print axioms UndirectedSSSP.NativeOrdinarySeenSamples.history
+#check UndirectedSSSP.NativeOrdinarySeenSamples.seen
+#print axioms UndirectedSSSP.NativeOrdinarySeenSamples.seen
