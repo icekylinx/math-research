@@ -206,3 +206,38 @@ original coordinates, and pays the entry with the actual promoted clocks.
 These candidates and seven focused source repairs are registered for fresh
 compilation. The complete body propagation, outer shortest-path induction,
 and whole-input running-time closure remain outstanding.
+
+## Retired receipts, original anchors, and executed growing roots
+
+Commit ef6b272 passed the ordinary-lifetimes foundation: 4,710 build jobs
+and 32,679 public constants with transitive dependencies. Its public output
+adapter is now freshly checked; this does not establish the missing
+DueAnswers correctness closure. The actual mounted Rows, Coverage, Motion,
+Words, Service, Observations, and LowClocks also compiled. The mounted
+closure still failed at Scopes and the numbered-choice bridge; their
+source repairs are included in this batch.
+
+Twenty-six further candidate roots are registered. The body-path bridge
+converts tight logical edges to the configured passive row book; actual
+predecessor payments then supply retired receipts at the real high or late
+callback. The active-service interface records that same observation and
+its real before-bank. The active high path and outer induction remain open.
+
+The ordinary archive closure records actual retiring observations, their
+physical cuts, and literal scalar receipts. The next exact-answer proof
+must connect these to every tight original edge and the real outer launch.
+
+The placement implementation now includes a candidate third anchor at the
+original source coordinate before the first adjustment. A shared fixed-rank
+projection and address book feed the production inert-anchor pages; their
+collision proofs distinguish all anchor pairs. NativeZero removes costs
+between events with the same original source coordinate while retaining
+the genuine cross-source terms. These changes require fresh CI and do not
+yet discharge the complete indexed exterior charge or preparation work.
+
+The growing-root candidate performs a real capped-kernel execution for
+one focus body. It preserves the shared raw carry and deferred original
+prices, follows selected physical leaves, closes active occurrences,
+and stores the final page. The subsequent multi-body integration and
+cross-root work bound remain outstanding. No global time bound is inferred
+from these local service statements.

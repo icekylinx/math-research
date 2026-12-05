@@ -21,12 +21,12 @@ theorem add {x : Item M h k} {xs : List (Item M h k)} (head : ItemOK area prior 
   · exact head
   · exact tail y rest
 
-variable (test : ∀r bits s,Within area r→ok s→
+variable (test : ∀r bits s,Within area r → ok s→
   let out := d.probe r bits s
   ok out.1 ∧ ∀p,out.2.2=some p→Within r (d.child.bounds.get p.index) ∧ prior (d.start p))
-variable (visit : ∀i m s,prior m→ok s→
+variable (visit : ∀i m s,prior m → ok s→
   let out := d.visit i m s
-  ok out.1 ∧ ∀z,out.2=some z→later z)
+  ok out.1 ∧ ∀z,out.2=some z → later z)
 
 include visit in
 theorem warm (i : Fin (k+1)) (m : M) (s : Acc S M h k) (licensed : prior m) (old : Ready area later ok s) :

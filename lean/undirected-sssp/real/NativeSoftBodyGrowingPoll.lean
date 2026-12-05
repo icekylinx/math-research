@@ -177,7 +177,7 @@ theorem bounded (src : NativeSoftBodyActiveFrames.Source g) (tickets : Vector (S
       · intro room;apply done_;omega
     · simp only [loop,show ¬NativeSoftBodyMasterDrain.enabled s.master.store
         (decision src.index (NativeCappedFrameOwners.build physical (NativeCutPatches.index g)) a (prepare v p tickets base) s.master)=true from enabled,Bool.false_eq_true,ite_false]
-      exact ⟨⟨ok.master,ok.layout,ok.detached⟩,by simp,le_rfl,le_rfl,fun _ => rfl⟩
+      exact ⟨⟨ok.master,ok.layout,ok.detached⟩,by simp,le_rfl,le_rfl,fun _ => trivial⟩
 
 theorem finished (src : NativeSoftBodyActiveFrames.Source g) (tickets : Vector (Site v.tree) n) (base : Nat)
     (a : At v p physical) (s : Bank n p.width b) (ok : Ready (prepare v p tickets base) s) :

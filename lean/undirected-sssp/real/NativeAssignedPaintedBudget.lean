@@ -76,7 +76,8 @@ private theorem inactive (k : Nat) (t : Outer q) (none_ : ∀e∈t.links,e.heigh
     have self := none_ e List.mem_cons_self
     have left := il (fun z h=>none_ z (List.mem_cons_of_mem _ (List.mem_append_left _ h))) (some e.height)
     have right := ir (fun z h=>none_ z (List.mem_cons_of_mem _ (List.mem_append_right _ h))) (some e.height)
-    simp only [raw,left,right,self,live,Nat.lt_irrefl,false_and,if_false,add_zero]
+    rw [self] at left right
+    simp only [raw,self,live,Nat.lt_irrefl,false_and,ite_false,left,right,add_zero]
 
 theorem painted (k : Nat) (t : Outer q) (ord : t.Ordered) (p : Option Nat) :
     raw b k t p=bill fee price k (paint b t) p := by
@@ -152,7 +153,7 @@ theorem local_bound (eps : 0<ε) (a : NativeForestCatalog.Member cat) :
       simpa only [NativeAssignedExteriorStockLinear.rate,tree_,if_pos high] using floor.2
     have total : ratio b 0 a.val+ratio b 1 a.val=M/price e.height := by
       rcases Nat.mod_two_eq_zero_or_one e.height with h|h <;> simp [ratio,tree_,high,h,M]
-    rw [calibrated,tree_,if_pos high,total]
+    simp only [calibrated,tree_,ite_eq_left high,total]
     change (ε:ℝ)*(M/u)≤670*(M/((335/32:ℝ)*fare e.height))
     calc
       (ε:ℝ)*(M/u)=(ε:ℝ)*(M*(1/u)) := by ring

@@ -48,7 +48,7 @@ theorem tested {edges : Edges n m} (ops : List (Operation edges)) (where_ : Plac
   intro row _
   rw [NativeCopiedRows.physicalCandidates_count]
   have last : (match row.1.dispatch with | .direct _ | .passive => 1 | .terminal _ | .ready => c)≤32 := by
-    cases row.1.dispatch <;> first | exact small | decide
+    cases row.1.dispatch <;> dsimp only <;> omega
   exact Nat.mul_le_mul (Nat.mul_le_mul (live _) (live _)) last
 
 variable {n m : Nat} {s : Fin n} {es : InputEdges n m ℝ≥0} {mask : SourceMask es s}
@@ -108,6 +108,11 @@ theorem population :
   rw [eqPop]
   exact NativeMemoryCallbackVolume.actual q limit ε eps
 
+private theorem arithmetic (n m : Nat) :
+    (64*m*32768+n*1024)+(64*m*64)+(8*n*32+11*(64*m*32768+n*1024))+
+    (10*(324*n)+4*(8*n*32))+14*(324*n)+280*(324*n)≤112064*n+25169920*m := by omega
+
+set_option maxHeartbeats 4000000 in
 theorem actual : measured q limit ε eps C cp δ≤112064*q.addresses.size+25169920*q.packed.size := by
   let N := q.addresses.size
   let M := q.packed.size
@@ -149,12 +154,8 @@ theorem actual : measured q limit ε eps C cp δ≤112064*q.addresses.size+25169
   have payloadLimit := payload.trans (Nat.mul_le_mul_left 14 stock)
   have indexLimit : indexSetup q limit ε eps C cp≤280*(324*N) :=
     (NativeMemoryNumericalSetup.bound _ _).trans (Nat.mul_le_mul_left 280 stock)
-  change measured q limit ε eps C cp δ≤112064*N+25169920*M
-  unfold measured
-  change NativeMemoryCallbackVolume.population D≤324*N at stock
-  change _≤10*(324*N)+4*(8*N*32) at pageLimit
-  change _≤14*(324*N) at payloadLimit
-  omega
+  exact (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add tests reads)
+    scanLimit) pageLimit) payloadLimit) indexLimit).trans (arithmetic N M)
 
 theorem input : measured q limit ε eps C cp δ≤112064*n+25169920*m :=
   (actual q limit ε eps C cp δ).trans (Nat.add_le_add

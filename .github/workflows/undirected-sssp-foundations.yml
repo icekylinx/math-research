@@ -36,8 +36,10 @@ jobs:
               import NativeSoftBodyMemoHeaders
               import NativeSoftBodyHeaderPrefix
           - name: placement-bills
-            targets: "+NativeAssignedIndexedExteriorDebits:olean"
-            imports: "import NativeAssignedIndexedExteriorDebits"
+            targets: "+NativeAssignedIndexedExteriorDebits:olean +NativeAssignedNativeZero:olean"
+            imports: |
+              import NativeAssignedIndexedExteriorDebits
+              import NativeAssignedNativeZero
           - name: ordinary-retirement
             targets: "+NativeOrdinaryTightRead:olean +NativeOrdinaryAtomRetirements:olean +NativeOrdinarySeenSamples:olean"
             imports: |
@@ -57,12 +59,13 @@ jobs:
               import NativePreparedQuotedFirstReceipt
               import NativePreparedQuotedCompleted
           - name: mounted-propagation
-            targets: "+NativeAssignedMountedLowClocks:olean +NativeAssignedMountedPassivePayments:olean +NativeAssignedMountedGateReceipts:olean +NativeAssignedGraftEntryPayment:olean"
+            targets: "+NativeAssignedMountedLowClocks:olean +NativeAssignedMountedPassivePayments:olean +NativeAssignedMountedGateReceipts:olean +NativeAssignedGraftEntryPayment:olean +NativeAssignedGraftActiveServices:olean"
             imports: |
               import NativeAssignedMountedLowClocks
               import NativeAssignedMountedPassivePayments
               import NativeAssignedMountedGateReceipts
               import NativeAssignedGraftEntryPayment
+              import NativeAssignedGraftActiveServices
           - name: ordinary-lifetimes
             targets: "+NativeLargeZeroGate:olean +NativeOrdinaryGroupMeter:olean +NativeOrdinaryLifetimeLedger:olean +NativeOrdinaryVisitCharges:olean +NativeOrdinaryGroupLiveBill:olean +NativeOrdinaryOriginalOutput:olean"
             imports: |
@@ -81,29 +84,33 @@ jobs:
               import NativeSoftBodySurvivorErase
               import NativeSoftBodyGrowingTransaction
           - name: placement-directory
-            targets: "+NativeAssignedDyadicMass:olean +NativeAssignedRegistrationBook:olean +NativeAssignedFirstDirectoryCost:olean"
+            targets: "+NativeAssignedDyadicMass:olean +NativeAssignedRegistrationBook:olean +NativeAssignedFirstDirectoryCost:olean +NativeAssignedAnchorBook:olean +NativeAssignedAnchorRows:olean"
             imports: |
               import NativeAssignedDyadicMass
               import NativeAssignedRegistrationBook
               import NativeAssignedFirstDirectoryCost
+              import NativeAssignedAnchorBook
+              import NativeAssignedAnchorRows
           - name: ordinary-correctness
-            targets: "+NativeOrdinaryTimelyRuns:olean +NativeOrdinaryArchiveCopies:olean +NativeOrdinaryLaunchSeeds:olean +NativeOrdinaryScopedCalls:olean +NativeOrdinaryOutputWork:olean"
+            targets: "+NativeOrdinaryTimelyRuns:olean +NativeOrdinaryArchiveCopies:olean +NativeOrdinaryLaunchSeeds:olean +NativeOrdinaryScopedCalls:olean +NativeOrdinaryOutputWork:olean +NativeOrdinaryArchivedReceipts:olean"
             imports: |
               import NativeOrdinaryTimelyRuns
               import NativeOrdinaryArchiveCopies
               import NativeOrdinaryLaunchSeeds
               import NativeOrdinaryScopedCalls
               import NativeOrdinaryOutputWork
+              import NativeOrdinaryArchivedReceipts
           - name: placement-catalogues
             targets: "+NativeAssignedAtomClassOrigins:olean +NativeAssignedPaintedBudget:olean"
             imports: |
               import NativeAssignedAtomClassOrigins
               import NativeAssignedPaintedBudget
           - name: growing-service
-            targets: "+NativeSoftBodyGrowingService:olean +NativeSoftBodyGrowingRegistration:olean"
+            targets: "+NativeSoftBodyGrowingService:olean +NativeSoftBodyGrowingRegistration:olean +NativeSoftBodyGrowingExecution:olean"
             imports: |
               import NativeSoftBodyGrowingService
               import NativeSoftBodyGrowingRegistration
+              import NativeSoftBodyGrowingExecution
     defaults:
       run:
         shell: bash

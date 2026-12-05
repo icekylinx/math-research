@@ -79,4 +79,20 @@ theorem finds (position : A → Nat × Nat) (xs : List A)
   obtain ⟨listed,eq⟩ := (bucket position xs i u b).mp hb
   exact unique b listed a member (eq.trans located.symm)
 
+theorem sound (position : A → Nat × Nat) (xs : List A) (i : Fin roots) (u : Site (trees i.val)) (a : A)
+    (read : inverse trees roots position xs i u=some a) : a∈xs ∧ position a=(i.val,rank u) := by
+  rw [query] at read
+  apply (bucket position xs i u a).mp
+  let xs' := (BusinessIndex.bucketed (fun a => key (rank.lpack (trees i.val)) (position a).2)
+    ((groups roots position xs).get i)).get ⟨rank u,OrderedCuts.rank_lt u⟩
+  change xs'.head?=some a at read
+  change a∈xs'
+  cases h : xs' with
+  | nil => simp [h] at read
+  | cons b bs =>
+    rw [h] at read
+    have eq : b=a := Option.some.inj read
+    rw [←eq]
+    exact List.mem_cons_self
+
 end UndirectedSSSP.NativeFiberNameIndex

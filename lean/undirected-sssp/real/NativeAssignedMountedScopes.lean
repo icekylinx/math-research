@@ -8,6 +8,7 @@ nonreset passive/reversed active move goes forward at zero price. -/
 noncomputable section
 set_option maxHeartbeats 1600000
 set_option quotPrecheck false
+set_option Elab.async false
 namespace UndirectedSSSP.NativeAssignedMountedScopes
 open scoped NNReal
 open ExecutableFrontend (InputEdges SourceMask)
@@ -59,7 +60,7 @@ theorem ordered (frames : ∀i,Frame (NativeLaneAnchors.tree ν (trees i))) (pos
       simpa only [origin,NativePromotedBodyTargets.source] using prior
     by_cases equal : NativePromotedBodyTargets.host v a u=NativePromotedBodyTargets.host v b w
     · left
-      refine ⟨rfl,?_⟩
+      refine ⟨trivial,?_⟩
       simp only [NativePromotedBodyTargets.container,equal]
     · right
       change (if h : i=i then _ else _)=true
@@ -123,6 +124,7 @@ theorem actual (body : Fin (geometry q p).bodyCount) (a : Handle q D) (listed : 
   change ((wish) a).position=_
   rw [NativeAssignedPromotedJobs.targets,NativePromotedMemoryPlan.target_position,NativeMemorySparsePlan.position,found,
     NativePromotedMemoryJobs.lookup_position]
+  rfl
 
 theorem pass (ep : 0≤η) (body : Fin (geometry q p).bodyCount) (a b : Handle q D) (xa : a∈(pool)) (xb : b∈(pool))
     (oa : ((T).get a.site).body=some body) (ob : ((T).get b.site).body=some body)

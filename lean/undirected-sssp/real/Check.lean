@@ -1,3 +1,29 @@
+import NativeAssignedAnchorBook
+import NativeAssignedAnchorCoordinates
+import NativeAssignedFirstFixedRoots
+import NativeAssignedFixedProjection
+import NativeAssignedGraftActiveServices
+import NativeAssignedGraftPassivePaths
+import NativeAssignedGraftRetired
+import NativeAssignedNativeZero
+import NativeOrdinaryArchivedPositions
+import NativeOrdinaryArchivedReceipts
+import NativeOrdinaryDispatchReceipt
+import NativeOrdinaryIngressFrontier
+import NativeOrdinaryLiteralReceipts
+import NativeOrdinaryOuterPrices
+import NativeOrdinaryPivotContinuation
+import NativeOrdinaryReceiptBarrier
+import NativeOrdinaryResidentCarry
+import NativeOrdinaryRetainedInbox
+import NativeOrdinarySamplePositions
+import NativeOrdinaryWireRegistration
+import NativeOrdinaryWorldHandles
+import NativeSoftBodyGrowingBoot
+import NativeSoftBodyGrowingCallback
+import NativeSoftBodyGrowingCrossings
+import NativeSoftBodyGrowingExecution
+import NativeSoftBodyGrowingRoot
 import NativeAssignedMountedAliasMotion
 import NativeAssignedMountedExteriorMotion
 import NativeAssignedGraftChoice
@@ -9115,3 +9141,28 @@ import Discovery
 #print axioms UndirectedSSSP.NativeAssignedGraftEntryPayment.height
 #check UndirectedSSSP.NativeAssignedGraftEntryPayment.pay
 #print axioms UndirectedSSSP.NativeAssignedGraftEntryPayment.pay
+
+#check UndirectedSSSP.NativeAssignedGraftPassivePaths.converted
+#print axioms UndirectedSSSP.NativeAssignedGraftPassivePaths.converted
+#check UndirectedSSSP.NativeAssignedGraftPassivePaths.extend
+#print axioms UndirectedSSSP.NativeAssignedGraftPassivePaths.extend
+#check UndirectedSSSP.NativeAssignedGraftPassivePaths.lift
+#print axioms UndirectedSSSP.NativeAssignedGraftPassivePaths.lift
+#check UndirectedSSSP.NativeAssignedGraftPassivePaths.roster_iff
+#print axioms UndirectedSSSP.NativeAssignedGraftPassivePaths.roster_iff
+#check UndirectedSSSP.NativeAssignedGraftRetired.actual
+#print axioms UndirectedSSSP.NativeAssignedGraftRetired.actual
+#check UndirectedSSSP.NativeAssignedGraftActiveServices.own
+#print axioms UndirectedSSSP.NativeAssignedGraftActiveServices.own
+#check UndirectedSSSP.NativeOrdinaryArchivedReceipts.certified
+#print axioms UndirectedSSSP.NativeOrdinaryArchivedReceipts.certified
+#check UndirectedSSSP.NativeAssignedAnchorBook.measured
+#print axioms UndirectedSSSP.NativeAssignedAnchorBook.measured
+#check UndirectedSSSP.NativeAssignedAnchorBook.issued_count
+#print axioms UndirectedSSSP.NativeAssignedAnchorBook.issued_count
+#check UndirectedSSSP.NativeAssignedNativeZero.billing
+#print axioms UndirectedSSSP.NativeAssignedNativeZero.billing
+#check UndirectedSSSP.NativeAssignedNativeZero.missing
+#print axioms UndirectedSSSP.NativeAssignedNativeZero.missing
+#check UndirectedSSSP.NativeSoftBodyGrowingExecution.actual
+#print axioms UndirectedSSSP.NativeSoftBodyGrowingExecution.actual
