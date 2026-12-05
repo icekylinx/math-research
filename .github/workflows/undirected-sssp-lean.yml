@@ -52,8 +52,12 @@ jobs:
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
         with:
           path: ${{ matrix.directory }}/.lake
-          key: undirected-sssp-${{ runner.os }}-${{ runner.arch }}-${{ matrix.name }}-${{ hashFiles('lean/undirected-sssp/**/lean-toolchain', 'lean/undirected-sssp/**/lake-manifest.json') }}-${{ github.sha }}
-          restore-keys: undirected-sssp-${{ runner.os }}-${{ runner.arch }}-${{ matrix.name }}-${{ hashFiles('lean/undirected-sssp/**/lean-toolchain', 'lean/undirected-sssp/**/lake-manifest.json') }}-
+          key: undirected-sssp-${{ runner.os }}-${{ runner.arch }}-${{ matrix.name }}-${{ hashFiles('lean/undirected-sssp/lean-toolchain', 'lean/undirected-sssp/lake-manifest.json', 'lean/undirected-sssp/real/lean-toolchain', 'lean/undirected-sssp/real/lake-manifest.json') }}-${{ github.sha }}
+          # The legacy real cache was built with these same pinned inputs.
+          # Exclude downloaded packages so restore and save use one stable key.
+          restore-keys: |
+            undirected-sssp-${{ runner.os }}-${{ runner.arch }}-${{ matrix.name }}-${{ hashFiles('lean/undirected-sssp/lean-toolchain', 'lean/undirected-sssp/lake-manifest.json', 'lean/undirected-sssp/real/lean-toolchain', 'lean/undirected-sssp/real/lake-manifest.json') }}-
+            ${{ matrix.name == 'real' && hashFiles('lean/undirected-sssp/lean-toolchain', 'lean/undirected-sssp/lake-manifest.json', 'lean/undirected-sssp/real/lean-toolchain', 'lean/undirected-sssp/real/lake-manifest.json') == 'df639e7dac952a9495a3f98cef6019a82bd24ecc55eb40774893a44b5e582977' && format('undirected-sssp-{0}-{1}-real-f95e7221154850d8e0cb65b4ecc874bcd57095b2ca4ee0fe86e8ebddb9d74f45-', runner.os, runner.arch) || '' }}
 
       - name: Record the source revision and toolchain
         run: |
@@ -107,7 +111,7 @@ jobs:
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
         with:
           path: ${{ matrix.directory }}/.lake
-          key: undirected-sssp-${{ runner.os }}-${{ runner.arch }}-${{ matrix.name }}-${{ hashFiles('lean/undirected-sssp/**/lean-toolchain', 'lean/undirected-sssp/**/lake-manifest.json') }}-${{ github.sha }}
+          key: undirected-sssp-${{ runner.os }}-${{ runner.arch }}-${{ matrix.name }}-${{ hashFiles('lean/undirected-sssp/lean-toolchain', 'lean/undirected-sssp/lake-manifest.json', 'lean/undirected-sssp/real/lean-toolchain', 'lean/undirected-sssp/real/lake-manifest.json') }}-${{ github.sha }}
 
       - name: Save verification evidence
         if: always()
