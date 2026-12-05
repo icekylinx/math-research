@@ -72,10 +72,10 @@ theorem holds (s : Shell A) (x : Site (plain s)) (d : Container (patch (item s x
     | left x => exact il x d y
     | right x => exact ir x d y
 
-def prefix : {s : Shell A}→Site (plain s)→List Bool
+def «prefix» : {s : Shell A}→Site (plain s)→List Bool
   | .pocket _,.vertex _ => []
-  | .branch l _ _,.left x => false::prefix (s:=l) x
-  | .branch _ _ r,.right x => true::prefix (s:=r) x
+  | .branch l _ _,.left x => false::«prefix» (s:=l) x
+  | .branch _ _ r,.right x => true::«prefix» (s:=r) x
 
 private theorem capped (h : ℝ) {t : ClockTree} (c : Container t) :
     address (NativeGraftPlateauOrigins.capNode h c)=address c := by
@@ -85,7 +85,7 @@ private theorem capped (h : ℝ) {t : ClockTree} (c : Container t) :
   | right c ih => exact congrArg (true :: ·) ih
 
 theorem location (s : Shell A) (x : Site (plain s)) (d : Container (patch (item s x))) (b : Option ℝ) :
-    address (whereAt (buried s x d) b)=prefix (s:=s) x++address d := by
+    address (whereAt (buried s x d) b)=«prefix» (s:=s) x++address d := by
   induction s generalizing b with
   | pocket a =>
     cases x

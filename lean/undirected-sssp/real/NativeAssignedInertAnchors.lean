@@ -195,7 +195,7 @@ theorem labels (i : Fin D.count) (x : Site ((Y).trees i.val)) (a : Handle q D) (
   | some b =>
     simp only [expanded,actual,Option.orElse_some,Option.some.injEq] at read
     subst b
-    exact .inl actual
+    exact .inl rfl
   | none =>
     simp only [expanded,actual,Option.orElse_none,readCell] at read
     obtain ⟨v,hit,eq⟩:=Option.map_eq_some_iff.mp read
