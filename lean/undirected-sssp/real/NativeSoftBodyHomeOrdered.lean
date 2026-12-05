@@ -31,13 +31,14 @@ def Ahead (xs : List P) (s : S) := ∀p∈xs,last s≤(spec.root (spec.job p)).v
 
 variable (compare : DecidableLE ℝ) (serve : Open spec seeds agrees addresses last log_ receipt)
 variable (flags : Vector Bool r) (computed : flags=NativeArchiveIndex.seeds r seeds)
-def loop : (xs : List P) → Ordered spec xs →
+abbrev Runner (xs : List P) := Ordered spec xs →
     (book : Book A T) → (idx : Tables r d) → (s : S) → Valid addresses book idx → agrees s book →
     Clocked book → spec.valid book → Ahead spec last xs s →
       {out : Outcome spec seeds agrees (xs.map spec.job) book // log_ out.carry=(out.opened.map receipt).reverse++log_ s}
-  | [],_,book,_,s,_,valid,_,good,_ =>
-      ⟨⟨⟨book,[],0,0,0,.nil _,rfl,Nat.zero_le _,(Nat.zero_add _).symm,good⟩,s,valid⟩,rfl⟩
-  | pr::xs,ordered,book,idx,s,ok,valid,clock,good,ahead => by
+
+private def step (pr : P) (xs : List P) (later : Runner spec seeds agrees addresses last log_ receipt xs) :
+    Runner spec seeds agrees addresses last log_ receipt (pr::xs) := by
+    intro ordered book idx s ok valid clock good ahead
     let i := spec.root (spec.job pr)
     have read : NativeArchiveIndex.enabled flags idx i=GraphForest.rootEnabled seeds book i.val := by
       rw [computed];exact NativeArchiveIndex.enabled_exact _ _ ok.1 _
@@ -50,7 +51,7 @@ def loop : (xs : List P) → Ordered spec xs →
         intro p seen
         rw [show last e.store=i.val from got.property.1]
         exact (sorted.1 p seen).le
-      let record := loop xs sorted.2 _ delta.index e.store delta.correct e.bank delta.clocked e.valid ready
+      let record := later sorted.2 _ delta.index e.store delta.correct e.bank delta.clocked e.valid ready
       let tail := record.val
       have traced := NativeCappedRootAgenda.Trace.step e.entry tail.trace
       rw [e.job_eq,e.before_eq] at traced
@@ -60,13 +61,19 @@ def loop : (xs : List P) → Ordered spec xs →
       · have h := delta.archive_growth;have h' := tail.growth;omega
       · change log_ tail.carry=((e.entry::tail.opened).map receipt).reverse++log_ s
         rw [show log_ tail.carry=(tail.opened.map receipt).reverse++log_ e.store from record.property,got.property.2]
-        simp only [List.map_cons,List.reverse_cons,List.append_assoc,List.singleton_append]
+        simp only [List.map_cons,List.reverse_cons,List.append_assoc,List.singleton_append,e]
     else by
-      let record := loop xs sorted.2 book idx s ok valid clock good (fun p seen => ahead p (List.mem_cons_of_mem pr seen))
+      let record := later sorted.2 book idx s ok valid clock good (fun p seen => ahead p (List.mem_cons_of_mem pr seen))
       let tail := record.val
       exact ⟨⟨⟨tail.book,tail.opened,tail.checks+1,tail.serialChecks,tail.writes,
         .skip (spec.job pr) (Bool.eq_false_iff.mpr (fun yes => enabled (read.trans yes))) tail.trace,
         congrArg (·+1) tail.tested,tail.examined,tail.growth,tail.final_valid⟩,tail.carry,tail.valid⟩,record.property⟩
+
+
+def loop (xs : List P) : Runner spec seeds agrees addresses last log_ receipt xs :=
+  List.rec (motive:=fun ys => Runner spec seeds agrees addresses last log_ receipt ys)
+    (fun _ book _ s _ valid _ good _ => ⟨⟨⟨book,[],0,0,0,.nil _,rfl,Nat.zero_le _,(Nat.zero_add _).symm,good⟩,s,valid⟩,rfl⟩)
+    (fun pr ys later => step spec seeds agrees addresses last log_ receipt compare serve flags computed pr ys later) xs
 
 def run (xs : List P) (order : Ordered spec xs) := loop spec seeds agrees addresses last log_ receipt compare serve
   (NativeArchiveIndex.seeds r seeds) rfl xs order
