@@ -36,6 +36,8 @@ local notation "D" => Deposit es s
 
 structure Operator (B D : Type) where
   width : ℝ
+  positive : 0<width
+  span : ℝ≥0
   Memory : Type
   initial : ℝ→ℝ→Memory
   step : Frame width→Memory→B→Memory × B × List D
@@ -49,7 +51,12 @@ def pack {r : Fin (4*n)} {t : Node n m} (found : (state p pos out).trees.get r=s
     (clock : Clock (gate p pos out found) (ceiling (graph p pos out found))) : Operator B D :=
   let compiled := NativeLargeResident.install p pos out found C positive clock
   let op := NativeLargeMailbox.callback p pos out found C positive clock compiled
-  ⟨clock.width,NativeLargeResident.Resident p pos out found C positive clock,compiled.openAt,op,
+  let edges := graph p pos out found
+  let conn_ := NativeLargeSubatomGraph.connected p pos out found
+  let start := (⟨0,(block p pos out found).positive⟩ : Fin (block p pos out found).size)
+  let span := 2*NativeOrdinaryService.spare edges conn_ start j C positive clock.width clock.positive
+    (NativeLargeServiceLedger.span p pos out found clock) 0
+  ⟨clock.width,by exact_mod_cast clock.positive,span,NativeLargeResident.Resident p pos out found C positive clock,compiled.openAt,op,
     (fun x => x.issued),(NativeLargeExteriorRows.entries p pos out found).length,
     (fun _ _ => rfl),
     (fun f m b => (NativeLargeMailbox.transfer p pos out found C positive clock f m b).2),
