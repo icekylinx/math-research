@@ -82,7 +82,7 @@ def plain (body : Option (Fin b)) (scoped : Scope addr owner order body) :
     ordered narrow mono registered old.pool.current good.banks.observed good.past scoped subset rooted cur date
   rw [←compiled] at served
   exact ⟨served.1,NativeSoftBodyHomePool.raw_valid addr owner home degree registered loc.ports.root old _ _ _ (before_) _ good
-    served.2.1 served.2.2.1⟩
+    served.2.1 served.2.2.1 ⟨served.2.2.2.1.trans good.parked.1,served.2.2.2.2.1.trans good.parked.2⟩⟩
 
 variable (compare : DecidableLE ℝ) (src : NativeSoftBodyEulerQueries.Index) (owners : Array Nat)
 variable (headers : NativeSoftBodyWarmProgram.Page room) {physical : NativeColdGeometry.View A none g}
@@ -115,8 +115,12 @@ def native (j : Fin b) (at_ : At (plans.get j).view (plans.get j).spine physical
       (NativeSoftBodyGrowingCrossings.visit owners headers t.directory step r.state).bank.shared.carry
     rw [NativeSoftBodyHomeCrossings.same]
     exact good.past
+  have quiet : NativeSoftBodyParkedGuard.Parked stage.bank.shared.carry := by
+    change NativeSoftBodyParkedGuard.Parked (NativeSoftBodyGrowingCrossings.visit owners headers t.directory step r.state).bank.shared.carry
+    rw [NativeSoftBodyHomeCrossings.same]
+    exact good.parked
   have served := NativeSoftBodyHomeNative.checked addr owner home degree compare src owners headers t.directory step.cursor loc.ports
-    dispatch at_ stage order q empty j scoped cutAt a z (before_) local_ registered later widths ordered subset narrow mono rooted cur date
+    dispatch at_ stage order q empty j scoped cutAt a z (before_) local_ registered later quiet widths ordered subset narrow mono rooted cur date
   rw [←compiled] at served
   exact ⟨served.1,NativeSoftBodyHomePool.installed addr owner home degree registered loc.ports.root j old _ _ _ (before_) _ good
     served.2.1 served.2.2.1⟩

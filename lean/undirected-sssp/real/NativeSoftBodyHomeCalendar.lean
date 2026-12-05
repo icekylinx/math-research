@@ -31,11 +31,11 @@ def mass (xs : Slabs n) := (xs.map List.length).sum
 
 theorem bound (addr : Addressing T n) (home : Fin n→Nat) (r : Nat) (tickets : List T) :
     mass (arrange addr home r tickets)≤2*tickets.length := by
-  have total := NativeBucketVolume.bucket_mass (bucket r) (events addr home tickets)
   have size : (events addr home tickets).length=2*tickets.length := by
     induction tickets with
     | nil => rfl
     | cons t ts ih => simp only [events,List.flatMap_cons,List.length_cons,List.length_append,List.length_nil] at ih ⊢;omega
+  have total := NativeBucketVolume.bucket_mass (bucket r) (events addr home tickets)
   simpa only [mass,arrange,List.map_map,Function.comp_def,size] using total
 
 theorem registered (addr : Addressing T n) (home : Fin n→Nat) (r : Nat) (tickets : List T)

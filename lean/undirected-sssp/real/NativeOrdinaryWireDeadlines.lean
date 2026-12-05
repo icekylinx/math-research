@@ -49,6 +49,7 @@ local notation "wires" => NativeSubatomBusinessRows.wires local_ conn src 0
 local notation "graph" => OriginalSSSP.Graph local_
 local notation "root" => fun _ : Fin K => (0:Nat)
 local notation "source_" => handle (LocalCopies.native src .inward)
+local notation "all_" => NativeClippedDiscovery.complete local_ q conn src 0 4 (by decide) pos
 local notation "address" => NativeOrdinaryAddresses.address tree all_
 local notation "names" => some ∘ (tree).name mark
 local notation "ports" => NativeOrdinaryWriters.ports root 0 source_
@@ -56,7 +57,6 @@ local notation "loc" => (⟨ports,names,address⟩ : NativePhysicalCalendar.Addr
 local notation "business" => NativeOrdinaryWriters.writers graph (pts).site wires root
 local notation "dist" => NativeBranchDispatch.distance P
 local notation "Book" => NativeOrdinaryRetiredArchive.Archive P k i
-local notation "records" => NativeOrdinaryTightRead.Records (ambient:=G) (src:=P.source) (point:=point) graph (pts).site wires root dist names
 
 private theorem ordered {X : Type} {R S : X → X → Prop} {xs : List X} (one : xs.Pairwise R) (two : xs.Pairwise S)
     {u v : X} (hu : u∈xs) (hv : v∈xs) (diff : u≠v) : (R u v ∧ S u v) ∨ (R v u ∧ S v u) := by

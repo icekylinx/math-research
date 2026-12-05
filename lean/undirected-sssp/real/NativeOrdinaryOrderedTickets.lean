@@ -96,4 +96,26 @@ theorem tight (xs ys : List (A×Nat)) (a b : A) (i k : I) (xs' ys' : List (A×Na
   have upper := (NativeSmallBranchMetrics.brackets P (NativeBranchDispatch.exact P y)).2
   exact before P xs ys a b i k xs' ys' first last (NativeBranchServiceOrder.cell_prior G edge sender receiver upper route paid positive)
 
+/-- The actual deferred-row flag supplies the scheduling margin even when
+both ends of a heavy dart belong to the same light-edge component. -/
+theorem deferred (xs ys : List (A×Nat)) (a b : A) (i k : I) (xs' ys' : List (A×Nat))
+    (first : xs++(a,i.val)::xs'=stream) (last : ys++(b,k.val)::ys'=stream)
+    (x y : Fin n) (id : Fin m) (edge : LocalArms.Uses P.edges x id y)
+    (exterior : (NativeBranchDispatch.flags P).get id=false)
+    (inX : x∈sites P (entry P i)) (inY : y∈sites P (entry P k))
+    (early : (frame i (j a i)).slice.Contains (distance P x:ℝ))
+    (late : (frame k (j b k)).slice.Contains (distance P y:ℝ))
+    (route : distance P x+(P.edges.get id).weight≤distance P y) :
+    ∃mid,ys=xs++(a,i.val)::mid := by
+  have heavy : max (win x).low (win y).low≤16*(P.edges.get id).weight := by
+    apply le_of_not_gt
+    intro lt
+    have on := (NativeBranchDispatch.internal P edge).mpr lt
+    rw [exterior] at on
+    contradiction
+  apply tight P xs ys a b i k xs' ys' first last x y id edge inX inY early late _ route
+  calc (win x).low+(win y).low ≤ 16*(P.edges.get id).weight+16*(P.edges.get id).weight :=
+        add_le_add ((le_max_left _ _).trans heavy) ((le_max_right _ _).trans heavy)
+       _ = _ := by ring
+
 end UndirectedSSSP.NativeOrdinaryOrderedTickets

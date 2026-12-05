@@ -29,23 +29,23 @@ local notation "dir" => (plan).child
 theorem winner (j : Nat) (range : Range H) (flags : Vector Bool (r.2.tail.length+1)) (s : Physical P r.1)
     (cuts : Index H→Prop) (sync : Synced slots s.store) (correct : Correct 3 H s.store.bank cuts)
     (idle : Span cuts range.first range.last) (leaf : Index H) (u : Fin n)
-    (inRange : Includes range leaf) (address : slots.names.get leaf=some u)
+    (inRange : Includes range leaf) (address : (slots).names.get leaf=some u)
     (limit : ℝ) (due : (frame j).slice.Contains limit) (envelope : s.store.machine.key u≤limit)
     (free : ∀v,s.store.machine.finished v=false)
-    (layout : ∀x v,Includes range x → slots.names.get x=some v →
-      ∃i : C,NativeColdPivot.child dir x=some i ∧ flags.get i=false ∧ Within range (dir.bounds.get i)) :
+    (layout : ∀x v,Includes range x → (slots).names.get x=some v →
+      ∃i : C,NativeColdPivot.child dir x=some i ∧ flags.get i=false ∧ Within range ((dir).bounds.get i)) :
     (∃p,(NativeColdForce.step slots #[] (plan).gaps dir (frame j) range flags s).pivot=some p ∧ p.key≤limit) ∨
-      ∃v x,Includes range x ∧ slots.names.get x=some v ∧ s.store.machine.key v<(j:ℝ)*(plan).width := by
+      ∃v x,Includes range x ∧ (slots).names.get x=some v ∧ s.store.machine.key v<(j:ℝ)*(plan).width := by
   classical
   let got := (NativeSplitBank.query 3 H s.store.bank range.first range.last).state
   obtain ⟨inside,value,minimum⟩ := NativeColdOffers.least sync correct range.first range.last idle
   have cheaper := minimum leaf inRange
-  change got.2≤NativeColdOffers.raw s.store.machine.key (slots.names.get leaf) at cheaper
+  change got.2≤NativeColdOffers.raw s.store.machine.key ((slots).names.get leaf) at cheaper
   rw [address] at cheaper
   change got.2≤(s.store.machine.key u:NativeSplitRegisters.Price) at cheaper
-  change NativeColdOffers.raw s.store.machine.key (slots.names.get got.1)=got.2 at value
+  change NativeColdOffers.raw s.store.machine.key ((slots).names.get got.1)=got.2 at value
   change Includes range got.1 at inside
-  cases named : slots.names.get got.1 with
+  cases named : (slots).names.get got.1 with
   | none =>
     rw [named] at value
     change (⊤:NativeSplitRegisters.Price)=got.2 at value

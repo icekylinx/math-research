@@ -1,6 +1,6 @@
 import NativeAssignedGraftSolve
 import NativeSoftBodyHomeAgenda
-import NativePreparedQuotedMixedProbes
+import NativeAssignedMountedAnchorWork
 
 /-! Construct the route family from the input's prepared certificate/MST
 caches and shared root prefix sheets, then run the retained replay executor. This entry point takes no
@@ -21,10 +21,20 @@ local notation "q" => (ExecutableFrontend.sourceMask es s).quotient
 local notation "P" => NativeRadialCompiler.parameters (q).addresses.size
 local notation "D" => NativeAssignedGraftChoice.forest (q) limit
 local notation "cfg" => NativeAssignedGraftChoice.configuration (q) limit
+local notation "fees" => NativeMemoryGraft.prices (q) NativeGraftPassivePrices.delta
+local notation "forest" => NativeGraftedClocks.run (q) limit NativeGraftPassivePrices.delta
+local notation "positive" => NativeGraftPassivePrices.positive
+local notation "epsilon" => NativeGraftPassivePrices.epsilon
+
+def offers := NativeAssignedMountedAnchorOffers.offers (fees) (forest) positive epsilon
 
 def routes : NativeAssignedGraftSolve.Routing es s limit :=
-  NativePreparedQuotedMixedProbes.family (q) (P) (D) (cfg)
-    (NativeMemoryPhysicalRoutes.quotes (q) (P) (D)) []
+  NativeAssignedMountedAnchorOffers.routes (fees) (forest) positive epsilon
+
+theorem routes_eq :
+    routes es s limit=NativePreparedQuotedMixedProbes.family (q) (P) (D) (cfg)
+      (NativeMemoryPhysicalRoutes.quotes (q) (P) (D)) (offers es s limit) :=
+  NativeAssignedMountedAnchorOffers.routed (fees) (forest) positive epsilon
 
 variable (compare : DecidableLE ℝ)
 

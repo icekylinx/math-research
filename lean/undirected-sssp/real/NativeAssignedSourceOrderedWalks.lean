@@ -64,16 +64,20 @@ theorem select (keep : Handle q fresh→Bool) (t : Shape q) (u : Node t)
     have yes := eq ▸ covers z member
     simp [yes]
 
-theorem total (xs : List (Handle q fresh)) :
-    (span fare xs:ℝ)≤NativeMemoryInstalledRoutes.bill out eps (xs.map copy) := by
-  unfold NativeMemoryInstalledRoutes.bill
+private theorem mapSpan {A B : Type} (to : A→B) (paid : A→A→ℝ≥0) (charge : B→B→ℝ)
+    (bounds : ∀a b,(paid a b:ℝ)≤charge (to a) (to b)) (xs : List A) :
+    (span paid xs:ℝ)≤(((xs.map to).zip (xs.map to).tail).map (fun p => charge p.1 p.2)).sum := by
   rw [NativeReserveMetricBounds.zipped,NNReal.coe_list_sum,←List.map_tail,List.zip_map]
   simp only [List.map_map,Function.comp_def]
-  apply List.sum_le_sum
-  intro z _
+  exact List.sum_le_sum (fun z _ => bounds z.1 z.2)
+
+theorem total (xs : List (Handle q fresh)) :
+    (span fare xs:ℝ)≤NativeMemoryInstalledRoutes.bill out eps (xs.map copy) := by
+  apply mapSpan (copy) (fare) (fun a b => (NativeMemoryPhysicalRoutes.roads q P D a b).cost) _ xs
+  intro a b
   rw [NativeMemoryPhysicalRoutes.priced]
-  exact_mod_cast (NativeAssignedPivotSubtreePrices.baseline out eps C cp z.1 z.2).trans
-    (NativeAssignedPromotedSourceBills.quote_le out eps C cp z.1 z.2)
+  exact_mod_cast (NativeAssignedPivotSubtreePrices.baseline out eps C cp a b).trans
+    (NativeAssignedPromotedSourceBills.quote_le out eps C cp a b)
 
 theorem subtree (keep : Handle q fresh→Bool) (r : Fin (NativeGraftCombinedNames.Count q)) (t : Shape q)
     (record : (state).trees.get r=some t) (u : Node t)

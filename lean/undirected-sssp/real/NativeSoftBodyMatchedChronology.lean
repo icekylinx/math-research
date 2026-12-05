@@ -13,19 +13,19 @@ open NativeSchedule (Plan lowerCut)
 open NativeCuts (Cut Slice)
 local instance : NativeCuts.Clock ℝ := ProxyCalendar.realClock
 
-inductive Edge : Tree ℝ → Tree ℝ → Type where
-  | first {l r : Tree ℝ} {w : ℝ} : Edge (.join l w r) l
-  | last {l r : Tree ℝ} {w : ℝ} : Edge (.join l w r) r
-  | left {l r sub : Tree ℝ} {w : ℝ} (inner : Edge l sub) : Edge (.join l w r) sub
-  | right {l r sub : Tree ℝ} {w : ℝ} (inner : Edge r sub) : Edge (.join l w r) sub
+inductive Edge : MarkTree.Tree ℝ → MarkTree.Tree ℝ → Type where
+  | first {l r : MarkTree.Tree ℝ} {w : ℝ} : Edge (.join l w r) l
+  | last {l r : MarkTree.Tree ℝ} {w : ℝ} : Edge (.join l w r) r
+  | left {l r sub : MarkTree.Tree ℝ} {w : ℝ} (inner : Edge l sub) : Edge (.join l w r) sub
+  | right {l r sub : MarkTree.Tree ℝ} {w : ℝ} (inner : Edge r sub) : Edge (.join l w r) sub
 
-def Edge.embed : {g k : Tree ℝ} → Edge g k → Site k → Site g
+def Edge.embed : {g k : MarkTree.Tree ℝ} → Edge g k → Site k → Site g
   | _,_,.first,x => .left x
   | _,_,.last,x => .right x
   | _,_,.left e,x => .left (e.embed x)
   | _,_,.right e,x => .right (e.embed x)
 
-def stamp : {g k : Tree ℝ} → Edge g k → Path g → Option Face
+def stamp : {g k : MarkTree.Tree ℝ} → Edge g k → Path g → Option Face
   | _,_,.first,.left c _ _ _ => some (fromCell c)
   | _,_,.last,.right c _ _ _ => some (fromCell c)
   | _,_,.left e,.left _ _ _ p => stamp e p

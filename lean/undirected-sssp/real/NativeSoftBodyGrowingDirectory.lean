@@ -34,11 +34,12 @@ structure Record where
   owner : Fin b
   entry : Entry (plans.get owner).view (plans.get owner).spine loc
 
-def mark (a : A) : Option (Record plans loc) := do
-  let j ← body (loc.address a)
-  let t := plans.get j
-  let e ← NativeSoftBodyGrowingRegistration.one t.view t.spine loc a
-  return ⟨j,e⟩
+def mark (a : A) : Option (Record plans loc) :=
+  match body (loc.address a) with
+  | none => none
+  | some j =>
+    let t := plans.get j
+    (NativeSoftBodyGrowingRegistration.one t.view t.spine loc a).map (fun e => ⟨j,e⟩)
 
 def names : Vector (Option (Record plans loc)) (2^h) := slots.names.map (fun x => x.bind (mark plans loc body))
 
@@ -68,8 +69,10 @@ theorem registered [DecidableEq A] (i : Fin (2^h)) (a : A) (named : slots.names.
       rfl
   let row : Record plans loc := ⟨j,e⟩
   have entry : mark plans loc body a=some row := by
-    simp only [mark,assigned,Option.bind_some,show NativeSoftBodyGrowingRegistration.one
-      (plans.get j).view (plans.get j).spine loc a=some e from one]
+    unfold mark
+    rw [assigned]
+    change (NativeSoftBodyGrowingRegistration.one t.view t.spine loc a).map _=some row
+    rw [one]
     rfl
   have at_ : (names plans loc body slots).get (slots.position a)=some row := by
     rw [slots.inverse i a named]
@@ -97,7 +100,7 @@ theorem counted (xs : List (Option (Record plans loc))) (bank : Vector (List Nat
   | nil => rfl
   | cons head xs ih =>
     cases head with
-    | none => simpa [bucket,atBody] using ih bank
+    | none => simpa only [List.foldl_cons,bucket,List.filterMap_cons,atBody] using ih bank
     | some r =>
       by_cases same : r.owner=j
       · subst j

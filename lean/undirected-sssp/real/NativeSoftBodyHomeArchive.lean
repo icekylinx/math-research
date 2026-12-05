@@ -1,4 +1,5 @@
 import NativeSoftBodyHomeRoot
+import NativeSoftBodyHomeMeter
 import NativeSoftBodyGrowingAccounts
 import NativeSoftBodyReplayRuntime
 import NativeSoftBodyReplayCoverage
@@ -50,9 +51,16 @@ structure State (n b r : Nat) where
   journalReads : Nat
   templateCells : Nat
   rosterRows : Nat
+  launched : Nat
+  measured : NativeSoftBodyHomeMeter.Meter
+  failed : Nat
+  failedByRoot : List (Nat × Nat)
+
+def fromRows (tab : Vector (List (NativeSoftBodyHomeCalendar.Event n)) r) (raw : Carry n b) : State n b r :=
+  ⟨NativeSoftBodyReplayRuntime.initial r raw,⟨(List.finRange r).map tab.get,0,0⟩,0,0,0,0,0,0,NativeSoftBodyHomeMeter.zero,0,[]⟩
 
 def initial (addr : Addressing T n) (home : Fin n→Nat) (r : Nat) (roster : List T) (raw : Carry n b) : State n b r :=
-  ⟨NativeSoftBodyReplayRuntime.initial r raw,⟨NativeSoftBodyHomeCalendar.arrange addr home r roster,0,0⟩,0,0,0,0,0⟩
+  fromRows (NativeSoftBodyHomeDirectory.table addr home r roster) raw
 
 variable {A T : Type} [DecidableEq T] (addr : Addressing T n) (owner : Fin n→Option (Fin b)) (home : Fin n→Nat)
 variable (degree : T→Nat) (roster : List T)
@@ -63,14 +71,18 @@ structure Ready (book : Book A T) (s : State n b r) : Prop where
   rows : s.cursor.rest=(NativeSoftBodyHomeCalendar.arrange addr home r roster).drop s.cursor.reads
   next : s.cursor.reads≤s.last+1
   shape : s.cursor.reads+s.cursor.rest.length=r
+  parked : NativeSoftBodyParkedGuard.Parked s.replay.retained.raw
+  cells : s.templateCells=s.launched*(b*n)
+  probes : (s.failedByRoot.map Prod.snd).sum=s.failed
+  launched : s.failedByRoot.length=s.launched
   charge : s.cursor.delivered+NativeSoftBodyHomeCalendar.mass s.cursor.rest≤2*roster.length
 
-theorem start (r : Nat) (book : Book A T) (c : Carry n b) (good : Valid addr owner home degree book c) :
+theorem start (r : Nat) (book : Book A T) (c : Carry n b) (good : Valid addr owner home degree book c) (quiet : NativeSoftBodyParkedGuard.Parked c) :
     Ready addr owner home degree roster book (initial addr home r roster c) := by
-  refine ⟨good,NativeSoftBodyReplayRuntime.blank home c,?_,rfl,by decide,?_,?_⟩
+  refine ⟨good,NativeSoftBodyReplayRuntime.blank home c,?_,rfl,by decide,?_,quiet,by simp [initial,fromRows],rfl,rfl,?_⟩
   · intro t ht j owns less;omega
-  · simp [initial,NativeSoftBodyHomeCalendar.arrange]
-  · simpa only [initial,Nat.zero_add] using NativeSoftBodyHomeCalendar.bound addr home r roster
+  · simp [initial,fromRows]
+  · simpa only [initial,fromRows,NativeSoftBodyHomeDirectory.table,NativeSoftBodyHomeCalendar.arrange,Nat.zero_add] using NativeSoftBodyHomeCalendar.bound addr home r roster
 
 private theorem prices (fuel : Nat) (s : NativeSoftBodyReplayCalendar.State n b r) (book : Book A T)
     (ok : Valid addr owner home degree book s.raw) (early : NativeSoftBodyReplayCalendar.Earlier home s.calendar)
@@ -121,33 +133,49 @@ theorem woke (cur : Fin r) (s : State n b r) (book : Book A T) (good : Ready add
   have spent : next.1.reads+next.1.rest.length=s.cursor.reads+s.cursor.rest.length := advanced.2.2.1
   have length' : next.1.rest.length=s.cursor.rest.length-fuel := length_
   have rr : next.1.reads=cur.val+1 := by dsimp only [fuel] at length';omega
-  refine ⟨advanced.1,⟨init.2.early,init.2.mass,init.2.charged,init.2.bucketReads,init.2.bound⟩,past,?_,rr.le,spent.trans total,advanced.2.1.le.trans good.charge⟩
-  change next.1.rest=(NativeSoftBodyHomeCalendar.arrange addr home r roster).drop next.1.reads
-  rw [show next.1.rest=s.cursor.rest.drop fuel from advanced.2.2.2,good.rows,List.drop_drop,rr]
-  congr 1
-  dsimp only [fuel];omega
+  refine ⟨advanced.1,⟨init.2.early,init.2.mass,init.2.charged,init.2.bucketReads,init.2.bound⟩,past,?_,rr.le,spent.trans total,?_,good.cells,good.probes,good.launched,advanced.2.1.le.trans good.charge⟩
+  · change next.1.rest=(NativeSoftBodyHomeCalendar.arrange addr home r roster).drop next.1.reads
+    rw [show next.1.rest=s.cursor.rest.drop fuel from advanced.2.2.2,good.rows,List.drop_drop,rr]
+    congr 1
+    dsimp only [fuel];omega
+  · have pre : NativeSoftBodyParkedGuard.Parked replay.retained.raw := NativeSoftBodyParkedGuard.dynamic owner _
+        ⟨s.replay.retained.raw,s.replay.index.calendar⟩ good.parked
+    exact NativeSoftBodyParkedGuard.static_ owner fuel s.cursor replay.retained.raw pre
 
 def save (cur : Fin r) (adjust : Fin n→ℝ≥0→ℝ) (s : State n b r)
-    (out : NativeSoftBodyHomePool.State n (width plans)) (nrows : Nat) : State n b r :=
-  let archive := NativeSoftBodyGrowingAccounts.archive plans owners page s.replay.retained out.pool
+    (out : NativeSoftBodyHomePool.State n (width plans)) (nrows misses : Nat) : State n b r :=
+  let finish := NativeSoftBodyGrowingAccounts.stop plans owners page out.pool
+  let archive : NativeSoftBodyGrowingAccounts.State n b := ⟨NativeSoftBodyFrontierTransaction.retain finish.current page,
+    NativeSoftBodyGrowingAccounts.collect finish::s.replay.retained.history⟩
   let next := NativeSoftBodyReplayRuntime.close home cur adjust s.replay archive
   {s with replay:=next,rowReads:=s.rowReads+out.rowReads,journalReads:=s.journalReads+out.journalReads,
-    templateCells:=s.templateCells+b*n,rosterRows:=s.rosterRows+nrows}
+    templateCells:=s.templateCells+b*n,rosterRows:=s.rosterRows+nrows,
+    launched:=s.launched+1,measured:=NativeSoftBodyHomeMeter.observe s.measured finish,
+    failed:=s.failed+misses,failedByRoot:=(cur.val,misses)::s.failedByRoot}
 
 theorem saved (cur : Fin r) (adjust : Fin n→ℝ≥0→ℝ) (s : State n b r) (atDate : s.last=cur.val)
-    (out : NativeSoftBodyHomePool.State n (width plans)) (nrows : Nat) (before after_ : Book A T)
+    (out : NativeSoftBodyHomePool.State n (width plans)) (nrows misses : Nat) (before after_ : Book A T)
     (ready : Ready addr owner home degree roster before s)
     (good : NativeSoftBodyHomePool.Good addr owner home degree roster cur.val after_ out)
     (well : NativeSoftBodyWarmProgram.Good page) (history : NativeSoftBodyWarmProgram.Logged page) :
-    Ready addr owner home degree roster after_ (save plans owners page home cur adjust s out nrows) := by
+    Ready addr owner home degree roster after_ (save plans owners page home cur adjust s out nrows misses) := by
   let archive := NativeSoftBodyGrowingAccounts.archive plans owners page s.replay.retained out.pool
   have accounted := NativeSoftBodyGrowingAccounts.archived addr owner home degree plans owners page s.replay.retained out.pool after_
     good.banks well history
   have priced := NativeSoftBodyReplayRuntime.closed home cur adjust s.replay ready.replay archive
-  refine ⟨accounted.1,priced,?_,ready.rows,ready.next,ready.shape,ready.charge⟩
-  change Past addr owner home roster s.last
-    (NativeSoftBodyFrontierTransaction.retain (NativeSoftBodyGrowingAccounts.stop plans owners page out.pool).current page)
-  rw [stopped,atDate]
-  exact good.past
+  refine ⟨accounted.1,priced,?_,ready.rows,ready.next,ready.shape,?_,?_,?_,?_,ready.charge⟩
+  · change Past addr owner home roster s.last
+      (NativeSoftBodyFrontierTransaction.retain (NativeSoftBodyGrowingAccounts.stop plans owners page out.pool).current page)
+    rw [stopped,atDate]
+    exact good.past
+  · change NativeSoftBodyParkedGuard.Parked
+      (NativeSoftBodyFrontierTransaction.retain (NativeSoftBodyGrowingAccounts.stop plans owners page out.pool).current page)
+    rw [stopped]
+    exact good.parked
+  · change s.templateCells+b*n=(s.launched+1)*(b*n)
+    rw [ready.cells,Nat.add_mul,Nat.one_mul]
+  · change misses+(s.failedByRoot.map Prod.snd).sum=s.failed+misses
+    rw [ready.probes,Nat.add_comm]
+  · exact congrArg (·+1) ready.launched
 
 end UndirectedSSSP.NativeSoftBodyHomeArchive

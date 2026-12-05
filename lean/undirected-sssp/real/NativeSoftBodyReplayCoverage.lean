@@ -34,7 +34,7 @@ private theorem keep (fuel : Nat) (s : State n b r) (valid : Valid addr owner ho
 
 theorem crosses (fuel : Nat) (s : State n b r) (valid : Valid addr owner home degree book s.raw)
     (early : Earlier home s.calendar) (inside : s.calendar.cursor+fuel≤r)
-    (k : Fin (r+1)) (from_ : s.calendar.cursor≤k.val) (until : k.val<s.calendar.cursor+fuel)
+    (k : Fin (r+1)) (from_ : s.calendar.cursor≤k.val) (through : k.val<s.calendar.cursor+fuel)
     (z : Fin n × ℝ) (listed : z∈s.calendar.slabs.get k) (j : Fin b) (owned : owner z.1=some j) :
     z.1∈(walk owner fuel s).raw.inbox.pending.get j := by
   induction fuel generalizing s with
@@ -60,13 +60,13 @@ theorem crosses (fuel : Nat) (s : State n b r) (valid : Valid addr owner home de
       rw [stored];exact listed
 
 theorem awakened (cur : Fin r) (s : State n b r) (valid : Valid addr owner home degree book s.raw)
-    (early : Earlier home s.calendar) (k : Fin (r+1)) (from_ : s.calendar.cursor≤k.val) (until : k.val≤cur.val)
+    (early : Earlier home s.calendar) (k : Fin (r+1)) (from_ : s.calendar.cursor≤k.val) (through : k.val≤cur.val)
     (z : Fin n × ℝ) (listed : z∈s.calendar.slabs.get k) (j : Fin b) (owned : owner z.1=some j) :
     let out := NativeSoftBodyReplayCalendar.advance owner s cur
     z.1∈out.raw.inbox.pending.get j ∧ home z.1<cur.val := by
   have within := cur.isLt
   refine ⟨crosses addr owner home degree book _ s valid early (by omega) k from_ (by omega) z listed j owned,?_⟩
-  exact (early k (by omega) z listed).trans_le until
+  exact (early k (by omega) z listed).trans_le through
 
 variable {V I : Type} {G : OriginalOutput.Graph V ℝ≥0 I} {point : T→V}
 variable (ports : Ports A T) (rows : PhysicalBusiness.GraphRows G point)
@@ -77,7 +77,7 @@ theorem retires (mono : ∀t,Monotone (ports.adjust t)) (t : T) (registered : t�
     ((ClosedPhysicalRoot.work ports rows cuts a key book).1.physical.bank.done t).isSome=true := by
   apply NativeSoftBodyDueRetirement.changed ports rows cuts a key book mono t registered price present
   classical
-  change ClosedPhysicalRoot.gate ports cuts _ t price=true
+  change ClosedPhysicalRoot.gate ports cuts (ClosedPhysicalRoot.event ports a key book.next) t price=true
   exact decide_eq_true (.inl prior)
 
 end UndirectedSSSP.NativeSoftBodyReplayCoverage

@@ -1,5 +1,6 @@
 import NativeSoftBodyHomeService
 import NativeSoftBodyGrowingSupply
+import NativeSoftBodyParkedGuard
 
 /-! Run the handled donor and tagged master on the actual arrived prices,
 then close one physical transaction from its newly populated inbox and the
@@ -45,6 +46,7 @@ theorem checked (at_ : At v p physical) (s : State n p.width b) (order : TicketO
     (which : Fin b) (scoped : Scope addr body order (some which)) (cuts : A→Cut ℝ) (a : A) (key : ℝ)
     (book : Book A T) (good : Good addr body home degree book s.bank) (registered : List T)
     (past : Past addr body home registered ports.root s.bank.shared.carry)
+    (parked : NativeSoftBodyParkedGuard.Parked s.bank.shared.carry)
     (widths : ∀t,degree t=(rows.internal t).length) (ordered : order.entries.toList=rows.tickets)
     (subset : ∀t∈order.entries.toList,t∈registered) (narrow : ∀t,(order.positions t).length≤1)
     (mono : ∀t,Monotone (ports.adjust t)) (rooted : ∀t,home (addr.slot t)≤ports.ticketRoot t)
@@ -55,6 +57,7 @@ theorem checked (at_ : At v p physical) (s : State n p.width b) (order : TicketO
     (service.tx.book,service.tx.offers)=ClosedPhysicalRoot.work ports rows cuts a key book ∧
       Good addr body home degree service.tx.book out.1.bank ∧
       Past addr body home registered ports.root out.1.bank.shared.carry ∧
+      NativeSoftBodyParkedGuard.Parked out.1.bank.shared.carry ∧
       service.rowReads=(tab.get which).length ∧ service.journalReads=service.tx.touched.length+service.tx.receipts.length := by
   let c := s.bank.shared.carry
   let xs := c.inbox.pending.get which
@@ -68,14 +71,14 @@ theorem checked (at_ : At v p physical) (s : State n p.width b) (order : TicketO
   have polls := NativeSoftBodyGrowingService.polled addr body home degree compare src owners dir at_ book feed.state.bank
     ⟨locals,first.1.1,first.1.2⟩ (3*p.width+1)
   have final := NativeSoftBodyGrowingService.drained addr body home degree owners headers cursor book stage dir poll.closeNow polls
-  let P := fun c => Valid addr body home degree book c ∧ Past addr body home registered ports.root c
+  let P := fun c => Valid addr body home degree book c ∧ Past addr body home registered ports.root c ∧ NativeSoftBodyParkedGuard.Parked c
   have keep (st : Carry n b) (ok : P st) (x : Fin n) : P (NativeSoftBodyGrowingDelivery.note body st x) := by
     have installed := NativeSoftBodyPending.offered body st.inbox ok.1.base.2.1 x
-    refine ⟨NativeSoftBodyGrowingDelivery.noted body addr home degree book st ok.1 x,?_⟩
+    refine ⟨NativeSoftBodyGrowingDelivery.noted body addr home degree book st ok.1 x,?_,ok.2.2⟩
     intro t listed j belongs older alive z value
-    exact (installed.2 _ j).mpr (.inr (ok.2 t listed j belongs older alive z value))
+    exact (installed.2 _ j).mpr (.inr (ok.2.1 t listed j belongs older alive z value))
   have h₁ : P feed.state.bank.shared.carry :=
-    NativeSoftBodyGrowingSupply.fed body P keep compare src owners headers dir cursor addr ports at_ c.storage s ⟨good.carry,past⟩ xs
+    NativeSoftBodyGrowingSupply.fed body P keep compare src owners headers dir cursor addr ports at_ c.storage s ⟨good.carry,past,parked⟩ xs
   have h₂ : P poll.bank.shared.carry :=
     NativeSoftBodyGrowingSupply.polled body P keep compare src owners dir at_ _ _ h₁
   have h₃ : P close.bank.shared.carry := by
@@ -83,7 +86,7 @@ theorem checked (at_ : At v p physical) (s : State n p.width b) (order : TicketO
     rw [NativeSoftBodyGrowingSupply.closed owners headers cursor dir stage poll.closeNow]
     exact h₂
   have serve := NativeSoftBodyHomeService.checked addr body home degree order (some which) q cuts a key book dispatch
-    empty widths ordered narrow mono registered close.bank.shared.carry final.carry h₃.2 scoped subset rooted cur date
-  exact ⟨serve.1,⟨final.locals,final.held,serve.2.1⟩,serve.2.2.1,serve.2.2.2.2.2⟩
+    empty widths ordered narrow mono registered close.bank.shared.carry final.carry h₃.2.1 scoped subset rooted cur date
+  exact ⟨serve.1,⟨final.locals,final.held,serve.2.1⟩,serve.2.2.1,⟨serve.2.2.2.1.trans h₃.2.2.1,serve.2.2.2.2.1.trans h₃.2.2.2⟩,serve.2.2.2.2.2⟩
 
 end UndirectedSSSP.NativeSoftBodyHomeNative

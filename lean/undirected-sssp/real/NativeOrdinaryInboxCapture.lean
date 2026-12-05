@@ -21,8 +21,9 @@ theorem captured (lo : ℝ) (s : S) (zs : List (Seed k)) (z : Seed k) (member : 
   induction zs generalizing s with
   | nil => cases member
   | cons x xs ih =>
-    rcases List.mem_cons.mp member with rfl|known
-    · exact NativeOrdinaryWatchedPrice.seeded slot x.target x.price _ _ xs
+    rcases List.mem_cons.mp member with same|known
+    · subst z
+      exact NativeOrdinaryWatchedPrice.seeded slot x.target x.price _ _ xs
         (NativeOrdinaryWatchedPrice.initial slot x.target x.price s x rfl rfl
           ((hist.pending.1 x.target).le.trans opened) arrived hist.serial)
     · have got := ih (offer slot s x) known (NativeOrdinaryIngressFrontier.offer_history slot loc lo s x hist)
@@ -46,8 +47,9 @@ theorem first (lo : ℝ) (s : S) (zs : List (Seed k)) (z : Seed k) (member : z�
   induction zs generalizing s with
   | nil => cases member
   | cons x xs ih =>
-    rcases List.mem_cons.mp member with rfl|known
-    · exact NativeOrdinaryWatchedPrice.seeded slot x.target x.price 0 _ xs
+    rcases List.mem_cons.mp member with same|known
+    · subst z
+      exact NativeOrdinaryWatchedPrice.seeded slot x.target x.price 0 _ xs
         (clear slot s x ((hist.pending.1 x.target).le.trans opened) arrived unseen)
     · exact ih (offer slot s x) known (NativeOrdinaryIngressFrontier.offer_history slot loc lo s x hist) unseen
 

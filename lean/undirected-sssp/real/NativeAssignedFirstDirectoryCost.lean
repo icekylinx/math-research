@@ -28,7 +28,10 @@ private theorem atMostOne (xs : List α) (f : α→Option β) :
     (xs.map (fun x=>(f x).toList.length)).sum≤xs.length := by
   induction xs with
   | nil => simp
-  | cons x xs ih => cases h : f x <;> simp only [List.map_cons,List.sum_cons,List.length_cons,h,Option.toList] <;> simp <;> omega
+  | cons x xs ih =>
+    have point : (f x).toList.length≤1 := by cases f x <;> simp
+    change (f x).toList.length+(xs.map (fun z => (f z).toList.length)).sum≤xs.length+1
+    omega
 
 theorem offered_root (i : Nat) :
     (NativeClockOffsets.rootRows (marks A) i).length≤rank.lpack (trees i) := by

@@ -20,12 +20,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - name: measured-sweeps
+            targets: "+NativeSoftBodyMeasuredRun:olean"
+            imports: |
+              import NativeSoftBodyMeasuredRun
+          - name: light-addresses
+            targets: "+NativeSoftBodyLightAddresses:olean"
+            imports: |
+              import NativeSoftBodyLightAddresses
           - name: prepared-cost
-            targets: "+NativePreparedQuotedMixedProbes:olean +NativePreparedQuotedProbeJournal:olean +NativeAssignedMountedPopulation:olean"
+            targets: "+NativePreparedQuotedMixedProbes:olean +NativePreparedQuotedProbeJournal:olean +NativeAssignedMountedPopulation:olean +NativeAssignedMountedOfferWork:olean +NativeAssignedMountedAnchorWork:olean"
             imports: |
               import NativePreparedQuotedMixedProbes
               import NativePreparedQuotedProbeJournal
               import NativeAssignedMountedPopulation
+              import NativeAssignedMountedOfferWork
+              import NativeAssignedMountedAnchorWork
           - name: home-service
             targets: "+NativeSoftBodyHomeAgenda:olean +NativeSoftBodyReplayRootCoverage:olean +NativeSoftBodyChronologicalGate:olean"
             imports: |
@@ -71,7 +81,7 @@ jobs:
               import NativeOrdinaryAtomRetirements
               import NativeOrdinarySeenSamples
           - name: prepared-propagation
-            targets: "+NativePreparedQuotedStrictReads:olean +NativePreparedQuotedPurchase:olean +NativePreparedQuotedSourceObservation:olean +NativePreparedQuotedWriters:olean +NativePreparedQuotedGate:olean +NativePreparedQuotedFirstReceipt:olean +NativePreparedQuotedCompleted:olean"
+            targets: "+NativePreparedQuotedStrictReads:olean +NativePreparedQuotedPurchase:olean +NativePreparedQuotedSourceObservation:olean +NativePreparedQuotedWriters:olean +NativePreparedQuotedGate:olean +NativePreparedQuotedFirstReceipt:olean +NativePreparedQuotedCompleted:olean +NativePreparedQuotedPopulation:olean"
             imports: |
               import NativePreparedQuotedStrictReads
               import NativePreparedQuotedPurchase
@@ -80,6 +90,7 @@ jobs:
               import NativePreparedQuotedGate
               import NativePreparedQuotedFirstReceipt
               import NativePreparedQuotedCompleted
+              import NativePreparedQuotedPopulation
           - name: mounted-geometry
             targets: "+NativeAssignedMountedActiveShort:olean +NativeAssignedMountedTerminalShort:olean +NativeAssignedMountedProxyCharge:olean"
             imports: |
@@ -87,7 +98,7 @@ jobs:
               import NativeAssignedMountedTerminalShort
               import NativeAssignedMountedProxyCharge
           - name: mounted-propagation
-            targets: "+NativeAssignedMountedLowClocks:olean +NativeAssignedMountedPassivePayments:olean +NativeAssignedMountedGateReceipts:olean +NativeAssignedGraftEntryPayment:olean +NativeAssignedGraftActiveServices:olean +NativeAssignedGraftFirstHop:olean +NativeAssignedGraftHighHop:olean +NativeAssignedReplaySolve:olean +NativeAssignedAlgorithm:olean"
+            targets: "+NativeAssignedMountedLowClocks:olean +NativeAssignedMountedPassivePayments:olean +NativeAssignedMountedGateReceipts:olean +NativeAssignedGraftEntryPayment:olean +NativeAssignedGraftActiveServices:olean +NativeAssignedGraftFirstHop:olean +NativeAssignedGraftHighHop:olean +NativeAssignedReplaySolve:olean +NativeAssignedAlgorithm:olean +NativeAssignedAlgorithmCounts:olean +NativeAssignedAlgorithmWork:olean"
             imports: |
               import NativeAssignedMountedLowClocks
               import NativeAssignedMountedPassivePayments
@@ -98,6 +109,8 @@ jobs:
               import NativeAssignedGraftHighHop
               import NativeAssignedReplaySolve
               import NativeAssignedAlgorithm
+              import NativeAssignedAlgorithmCounts
+              import NativeAssignedAlgorithmWork
           - name: ordinary-lifetimes
             targets: "+NativeLargeZeroGate:olean +NativeOrdinaryGroupMeter:olean +NativeOrdinaryLifetimeLedger:olean +NativeOrdinaryVisitCharges:olean +NativeOrdinaryGroupLiveBill:olean +NativeOrdinaryOriginalOutput:olean"
             imports: |
@@ -125,7 +138,7 @@ jobs:
               import NativeAssignedAnchorRows
               import NativeAssignedAnchorTableWork
           - name: ordinary-correctness
-            targets: "+NativeOrdinaryTimelyRuns:olean +NativeOrdinaryArchiveCopies:olean +NativeOrdinaryLaunchSeeds:olean +NativeOrdinaryScopedCalls:olean +NativeOrdinaryOutputWork:olean +NativeOrdinaryArchivedReceipts:olean +NativeOrdinaryLightWords:olean +NativeOrdinaryDueCell:olean +NativeOrdinaryFreshCell:olean +NativeOrdinaryMailAgenda:olean +NativeOrdinaryDeadlineProbe:olean +NativeOrdinaryStaleRanges:olean +NativeOrdinaryPacketSeparation:olean"
+            targets: "+NativeOrdinaryTimelyRuns:olean +NativeOrdinaryArchiveCopies:olean +NativeOrdinaryLaunchSeeds:olean +NativeOrdinaryScopedCalls:olean +NativeOrdinaryOutputWork:olean +NativeOrdinaryArchivedReceipts:olean +NativeOrdinaryLightWords:olean +NativeOrdinaryDueCell:olean +NativeOrdinaryFreshCell:olean +NativeOrdinaryMailAgenda:olean +NativeOrdinaryDeadlineProbe:olean +NativeOrdinaryStaleRanges:olean +NativeOrdinaryPacketSeparation:olean +NativeOrdinaryDueAdmissions:olean"
             imports: |
               import NativeOrdinaryTimelyRuns
               import NativeOrdinaryArchiveCopies
@@ -140,6 +153,7 @@ jobs:
               import NativeOrdinaryDeadlineProbe
               import NativeOrdinaryStaleRanges
               import NativeOrdinaryPacketSeparation
+              import NativeOrdinaryDueAdmissions
           - name: placement-catalogues
             targets: "+NativeAssignedAtomClassOrigins:olean +NativeAssignedPaintedBudget:olean"
             imports: |

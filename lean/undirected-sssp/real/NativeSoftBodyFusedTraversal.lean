@@ -1,5 +1,5 @@
 import NativeSoftBodyFusedProgram
-import NativeSoftBodyAuxProgram
+import NativeSoftBodyMeasuredFrames
 
 /-! The retained capped evaluator writes one shared parent register when it
 serves a child and one leaf register at an observation. The parent and
@@ -91,7 +91,7 @@ abbrev Open (ctx : Context (Log A T full) U) := ∀{w : ℝ} {tag : Option ℝ},
     (prior : Option NativeClockMachine.Memo) → (v : NativeClockMachine.Visit w) → Generated span p prior v → (s : State A T full h) →
     Action ctx (log s) (fun _ : Unit => log s) ()
 
-def runWith (begin_ : Open (h:=h) ctx) : (k : Nat) → {t : Tree} → (p : Program G pts h k t) → (win : Window) →
+def meteredWith (report : NativeSoftBodyMeasuredFrames.Post ctx) (begin_ : Open (h:=h) ctx) : (k : Nat) → {t : Tree} → (p : Program G pts h k t) → (win : Window) →
     {tag : Option ℝ} → {v : View A tag t} → {id parent : Nat} → (c : Cursor root v id parent room) →
     Matches table room k p v id parent → Packed c.pos win.2 → (cache : Saved k p) → (s : State A T full h) →
     Action ctx (log s) issued (NativeCappedKernel.run slots leaders business k p win c.pos.native cache s)
@@ -115,21 +115,28 @@ def runWith (begin_ : Open (h:=h) ctx) : (k : Nat) → {t : Tree} → (p : Progr
       have inFrame := (NativeClockMachine.ordered g.width g.positive g.reserve win.2 old.cursor (fun _ => some latest.1)).inside f mem
       have visited : Packed cursor.pos (.localCell f) :=
         NativeSoftBodyObservedPath.packed_down f (g.route val.1) c.pos within inFrame.1 inFrame.2.1 inFrame.2.2
-      let action := runWith begin_ k (g.child val.1) ⟨_,.localCell f⟩ cursor (same.symm ▸ checked.2.2.2) visited val.2 live
+      let action := meteredWith report begin_ k (g.child val.1) ⟨_,.localCell f⟩ cursor (same.symm ▸ checked.2.2.2) visited val.2 live
       let back (out : State A T full h × Option (Saved k (g.child val.1))) :
           State A T full h × Option ((i : Fin (g.count+1)) × Saved k (g.child i)) :=
         (out.1,out.2.map (fun a => ⟨val.1,a⟩))
       have ref := NativeCappedPatchedPaths.down_exact f (g.route val.1) c.pos
       change Action ctx (log live) issued (back (NativeCappedKernel.run slots leaders business k _ _ _ _ live))
-      rw [←ref]
-      exact NativeCappedAuxSweep.map action issued back (fun _ => rfl)
+      exact NativeSoftBodyMeasuredFrames.redirect (NativeCappedAuxSweep.map action issued back (fun _ => rfl))
+        (congrArg (fun path => back (NativeCappedKernel.run slots leaders business k (g.child val.1)
+          ⟨_,.localCell f⟩ path val.2 live)) ref)
     let start := fee s (1+latest.2+span.tested+span.setup+span.probes)
-    let end_ := NativeSoftBodyAuxProgram.frames slots leaders g.gaps g.directory serve span.frames go ⟨start,old.opened,old.items⟩
+    let end_ := NativeSoftBodyMeasuredFrames.frames slots leaders report g.gaps g.directory serve span.frames go ⟨start,old.opened,old.items⟩
     let close (out : Loop A T full h g.count ((i : Fin (g.count+1)) × Saved k (g.child i))) :
         State A T full h × Option (Local h g.count _) :=
       (out.physical,if retain span.saved then some ⟨latest.1,span.saved,out.opened,out.items⟩ else none)
     exact NativeCappedAuxSweep.bind (begin_ id parent g.reserve win.2 old.cursor span ⟨g.positive,_,rfl⟩ s) (fun _ =>
       NativeCappedAuxSweep.map end_ issued close (fun _ => rfl))
+
+def runWith (begin_ : Open (h:=h) ctx) : (k : Nat) → {t : Tree} → (p : Program G pts h k t) → (win : Window) →
+    {tag : Option ℝ} → {v : View A tag t} → {id parent : Nat} → (c : Cursor root v id parent room) →
+    Matches table room k p v id parent → Packed c.pos win.2 → (cache : Saved k p) → (s : State A T full h) →
+    Action ctx (log s) issued (NativeCappedKernel.run slots leaders business k p win c.pos.native cache s) :=
+  meteredWith slots leaders business root room table leaf (NativeSoftBodyMeasuredFrames.silent ctx) begin_
 
 def run (k : Nat) {t : Tree} (p : Program G pts h k t) (win : Window)
     {tag : Option ℝ} {v : View A tag t} {id parent : Nat} (c : Cursor root v id parent room)

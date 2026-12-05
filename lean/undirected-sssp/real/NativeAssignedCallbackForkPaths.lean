@@ -6,6 +6,7 @@ Internal source ports retain their complete address and unit before
 callback refinement. A port in a leaf microtree can contain copies
 of only one original site. -/
 noncomputable section
+set_option quotPrecheck false
 set_option maxHeartbeats 1600000
 namespace UndirectedSSSP.NativeAssignedCallbackForkPaths
 open NativeCallbackLeaves (Slot number anchor)
@@ -33,7 +34,7 @@ private theorem bound {t : ClockTree} {w : ℝ} (c : Container t) (positive : 0<
   | left c ih => exact ih positive upper.2.1
   | right c ih => exact ih positive upper.2.2
 
-private theorem uncapped (b : Option ℝ) (w : ℝ) (inside : ∀h,b=some h→roof b w<h) : roof b w=w := by
+private theorem uncapped (b : Option ℝ) (w : ℝ) (inside : ∀h,b=some h → roof b w<h) : roof b w=w := by
   cases b with
   | none => rfl
   | some h =>

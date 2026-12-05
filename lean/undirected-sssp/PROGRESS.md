@@ -4,6 +4,8 @@ This branch targets Theorem 1.1 of the undirected SSSP manuscript: deterministic
 
 ## Verification evidence
 
+- At revision 66373ff4b15aaf77dce0ffc9dad9686ae9b06343, mounted-geometry completed 4,959 build jobs and audited 35,288 public constants and their transitive dependencies. This includes the active, proxy and front-terminal/terminal-short geometry chain. The same revision's full real build and mounted propagation were not verified; its focused propagation exposed a redundant proof step in GraftChoice, and the ordinary, home and placement groups exposed further errors repaired below.
+
 - At revision 95a18c74c61a924b67c3f70509981002f6d74e42, placement-catalogues completed 4,742 build jobs and audited 33,108 public constants and their transitive dependencies. This checks the actual painted and atom-origin catalogue bills; the independent placement-directory and exterior-bill closures are still under repair.
 
 - At revision 5321f138a0fb4a95e31305c39317ddecb3722d7e, the separated configured-propagation job completed its 4,945-job build and audited 33,813 public constants and their transitive dependencies. This includes configured passive selection, execution, and completion. The mounted instance is checked independently and remains pending its dependency fixes.
@@ -372,3 +374,54 @@ Remaining sections: §6.2, §7.1, §7.6, §8, §§9.2–9.4, and §10. No comple
 same-execution O(m + n log^(4) n) theorem is claimed.
 
 The same a6bc8 retirement job compiled RetirementOrder and then exposed retained-call and tight-read elaboration errors plus a SeenSamples definitional-equality timeout. This checkpoint also includes the three source repairs, factoring the latter coverage argument over an arbitrary packet before instantiating the concrete runtime.
+
+## Measured execution and mounted anchor purchases
+
+This checkpoint registers 2301 source roots. All source changes in this
+checkpoint remain compilation candidates until its own CI finishes.
+
+The input-facing algorithm now purchases from the actual mounted discovery
+inventory and from the three-anchor prefixes on those same registered trees.
+It builds the expanded and final callback sheets through two global integer
+pair joins. The proposed work bounds count both complete handle-key domains,
+all duplicated requests, and the extra prefix offers: at most 67,149,952
+operations per quotient vertex in the stated join model, and at most
+3,527,296 offers per quotient vertex. These counters do not yet include the
+complete preprocessing and path-construction costs.
+
+The measured warm evaluator returns a failed-probe count from its own fused
+frame accumulators and recursive children. The home agenda retains that
+count with each entered root's incoming physical book. Its new journal
+identity connects the actual final carry.failed to these same invocations.
+NativeAssignedAlgorithmWork transports that identity through the opened
+archive and bounds actual failed probes by 23,269,120 times the original
+vertex count plus 48 times the actual mounted expanded-path bill. The
+weighted bill is still an explicit residual. Equality of final output
+states alone is not used to infer equality of costs.
+
+NativePreparedQuotedPopulation counts callbacks in the actual configured
+opened list; NativeAssignedAlgorithmCounts specializes uniqueness, at most
+512 callbacks per original vertex, fewer than 512 times blockSize callbacks
+per body, at most 448 tickets per quotient vertex, and at most 1,556 root
+slots per quotient vertex. The existing seed ledger then charges at most
+896 notifications and 1,556 root reads per original vertex. Dense body
+initialization, current-root row and journal reads, retained-price donor
+operations, and the actual child-heavy-spine execution are not included in
+these partial bounds.
+
+The ordinary chain adds contemporaneous cold-query leases, strictly shorter
+obstructions, persistent opened-bit induction, and a candidate actual due
+admission from the true retirement window. DueAnswers and the final ordinary
+correctness instance remain open. The light-address directory candidate records the actual ticket path and
+bounds its number of light crossings. The agent's independent queue draft
+remains on its checkpoint branch while the same mechanism is being wired
+into GrowingDelivery itself.
+
+Fresh focused jobs isolate measured sweeps and light addresses, and extend
+configured population, mounted costs, due admissions and the input-facing
+algorithm checks. The GraftChoice repair removes the redundant rfl after
+the converted original-row equality has already closed the goal. The
+remaining included source repairs respond to the 66373ff compiler logs.
+
+Remaining sections: §6.2, §7.1, §7.6, §8, §§9.2–9.4, and §10. No complete
+same-execution O(m + n log^(4) n) theorem is claimed.

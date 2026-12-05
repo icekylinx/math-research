@@ -16,8 +16,11 @@ variable {A : Type}
 
 theorem separates {t : ClockTree} (c : Container t) (shape : BarrierOrder.HeightOrdered t)
     (x y : Site t) (diff : bit c x≠bit c y) : c.height≤(lca x y).height := by
+  classical
   induction c with
-  | here => exact (diff ((decide_eq_true trivial).trans (decide_eq_true trivial).symm)).elim
+  | @here t =>
+    have yes (z : Site t) : bit Container.here z=true := decide_eq_true trivial
+    exact (diff ((yes x).trans (yes y).symm)).elim
   | @left l w r c ih =>
     cases x with
     | left x => cases y with
@@ -25,11 +28,15 @@ theorem separates {t : ClockTree} (c : Container t) (shape : BarrierOrder.Height
       | right y => exact (c.height_le shape.2.2.1).trans shape.1
     | right x => cases y with
       | left y => exact (c.height_le shape.2.2.1).trans shape.1
-      | right y => exact (diff ((decide_eq_false (fun h=>h)).trans (decide_eq_false (fun h=>h)).symm)).elim
+      | right y =>
+        have no (z : Site r) : bit (Container.left (r:=r) (w:=w) c) (.right z)=false := decide_eq_false (fun h=>h)
+        exact (diff ((no x).trans (no y).symm)).elim
   | @right l w r c ih =>
     cases x with
     | left x => cases y with
-      | left y => exact (diff ((decide_eq_false (fun h=>h)).trans (decide_eq_false (fun h=>h)).symm)).elim
+      | left y =>
+        have no (z : Site l) : bit (Container.right (l:=l) (w:=w) c) (.left z)=false := decide_eq_false (fun h=>h)
+        exact (diff ((no x).trans (no y).symm)).elim
       | right y => exact (c.height_le shape.2.2.2).trans shape.2.1
     | right x => cases y with
       | left y => exact (c.height_le shape.2.2.2).trans shape.2.1
@@ -72,8 +79,9 @@ theorem paid {t : ClockTree} (c : Container t) (shape : BarrierOrder.HeightOrder
       simp only [List.map_cons,List.sum_cons,List.length_cons,Nat.cast_add,Nat.cast_one,add_mul,one_mul]
       linarith only [first,tail]
   have count : entries.length≤2 := by
-    change (tape.filter (crossing c)).length≤2
-    simpa only [tape,crossing,List.countP_eq_length_filter] using dated_crossings c label
+    change ((edges t (dated label)).filter (fun e => bit c e.2.1.1 != bit c e.2.2.1)).length≤2
+    rw [←List.countP_eq_length_filter]
+    exact dated_crossings c label
   exact (combined entries (fun _ h=>h)).trans
     (mul_le_mul_of_nonneg_right (by exact_mod_cast count) (inv_nonneg.mpr positive.le))
 

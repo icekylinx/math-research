@@ -80,7 +80,6 @@ private theorem old_rows {pick : Address N→Fin K} (chosen : Chosen q limit pic
   have equal : NativeMountedMemoryDispatch.original (fees) (f) positive route=oldRow := by
     unfold NativeMountedMemoryDispatch.original
     rw [left,right]
-    rfl
   have registered := NativeMountedMemoryDispatch.registered (fees) (f) positive 0 selected.1 route
   have initial : oldRow∈NativeCopiedRows.register (ops)
       (NativeMemoryRegistration.prior q P D delta 0).placement
