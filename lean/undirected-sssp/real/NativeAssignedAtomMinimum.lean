@@ -46,16 +46,14 @@ def stock (bank : Bank q limit prep cap ε) :=
 def key (e : Offer G ss) : Fin N×Fin N := (e.src,e.dst)
 def price (e : Offer G ss) := e.road.amount
 
-variable {k : Nat} (pairs : Vector (H×H) k)
+variable {k : Nat}
 def queries (pairs : Vector (NativeMemoryJobs.Handle q (out.forest eps) × NativeMemoryJobs.Handle q (out.forest eps)) k) :
     Vector (Fin (NativeGraftSourceProgram.oldCount q) × Fin (NativeGraftSourceProgram.oldCount q)) k :=
   pairs.map fun p => (NativeMemoryCertificateOrigins.origin out eps p.1,NativeMemoryCertificateOrigins.origin out eps p.2)
-local notation "keys" => queries out eps pairs
 local notation "offers" => stock eps bank
 def cache (pairs : Vector (NativeMemoryJobs.Handle q (out.forest eps) × NativeMemoryJobs.Handle q (out.forest eps)) k) :
     Vector (Option (Offer G ss)) k :=
   NativeAssignedPairMinimum.build (key (q:=q)) (price (q:=q)) (queries out eps pairs) (stock eps bank)
-local notation "found" => cache out eps pairs
 
 theorem underlying (x y : H) (r : Offer G pts)
     (offered : r∈NativePhysicalAtomOffers.pair out eps (NativePhysicalAtomOffers.directory eps bank) x y) :
@@ -82,54 +80,56 @@ theorem underlying (x y : H) (r : Offer G pts)
 theorem input_volume : (offers).length=2*(ports eps bank).length := by
   simp [stock,two_mul]
 
-theorem work :
-    NativeAssignedPairMinimum.work (key (q:=q)) (price (q:=q)) keys offers≤
+theorem work (pairs : Vector (NativeMemoryJobs.Handle q (out.forest eps) × NativeMemoryJobs.Handle q (out.forest eps)) k) :
+    NativeAssignedPairMinimum.work (key (q:=q)) (price (q:=q)) (queries out eps pairs) offers≤
       N+N+k+9*(2*(ports eps bank).length+k) := by
-  exact (NativeAssignedPairMinimum.bound (key (q:=q)) (price (q:=q)) keys offers).trans_eq
-    (congrArg (fun len : Nat => N+N+k+9*(len+k)) (input_volume (bank:=bank) eps))
+  rw [←input_volume (bank:=bank) eps]
+  exact NativeAssignedPairMinimum.bound (key (q:=q)) (price (q:=q)) (queries out eps pairs) (stock eps bank)
 
-private theorem receipt (i : Fin k) (bid : Offer G ss) (hit : (found).get i=some bid) :
-    bid∈offers ∧ key bid=(keys).get i := by
-  by_cases yes : ∃b∈offers,key b=(keys).get i
+private theorem receipt (pairs : Vector (NativeMemoryJobs.Handle q (out.forest eps) × NativeMemoryJobs.Handle q (out.forest eps)) k) (i : Fin k) (bid : Offer G ss) (hit : (cache out eps pairs).get i=some bid) :
+    bid∈offers ∧ key bid=(queries out eps pairs).get i := by
+  by_cases yes : ∃b∈offers,key b=(queries out eps pairs).get i
   · obtain ⟨b,inStock,atKey⟩ := yes
     obtain ⟨c,member,same,old,_⟩ := NativeAssignedPairMinimum.purchase (key (q:=q)) (price (q:=q))
-      keys offers i b inStock atKey
-    exact Option.some.inj (old.symm.trans hit) ▸ And.intro member same
-  · have empty := NativeAssignedPairMinimum.absent (key (q:=q)) (price (q:=q)) keys offers i
+      (queries out eps pairs) offers i b inStock atKey
+    have eq : c=bid := Option.some.inj (old.symm.trans hit)
+    subst bid
+    exact ⟨member,same⟩
+  · have empty := NativeAssignedPairMinimum.absent (key (q:=q)) (price (q:=q)) (queries out eps pairs) offers i
       (fun a h eq => yes ⟨a,h,eq⟩)
-    change (found).get i=none at empty
+    change (cache out eps pairs).get i=none at empty
     rw [empty] at hit
     contradiction
 
-def read : (i : Fin k)→Option (Quote G pts (pairs.get i).1 (pairs.get i).2) :=
-  let table := found
+def read (pairs : Vector (NativeMemoryJobs.Handle q (out.forest eps) × NativeMemoryJobs.Handle q (out.forest eps)) k) : (i : Fin k)→Option (Quote G pts (pairs.get i).1 (pairs.get i).2) :=
+  let table := cache out eps pairs
   fun i =>
-    let p := pairs.get i
+    let p : NativeMemoryJobs.Handle q (out.forest eps) × NativeMemoryJobs.Handle q (out.forest eps) := pairs.get i
     if hx : on p.1=true then if hy : on p.2=true then
       match saved : table.get i with
       | none => none
       | some r => by
-        have here : (keys).get i=(origin p.1,origin p.2) := Vector.getElem_map ..
+        have here : (queries out eps pairs).get i=(origin p.1,origin p.2) := Vector.getElem_map ..
         have eq := (receipt out eps pairs i r saved).2.trans here
         exact some (NativePhysicalAtomOffers.lift out eps p.1 p.2 hx hy r (congrArg Prod.fst eq) (congrArg Prod.snd eq)).road
     else none else none
 
-theorem read_price (i : Fin k) (left : on (pairs.get i).1=true) (right : on (pairs.get i).2=true) :
-    ((read out eps pairs i).map (fun q => q.amount))=((found).get i).map price := by
-  cases saved : (found).get i <;> simp only [read,dite_eq_left left,dite_eq_left right,saved] <;> rfl
+theorem read_price (pairs : Vector (NativeMemoryJobs.Handle q (out.forest eps) × NativeMemoryJobs.Handle q (out.forest eps)) k) (i : Fin k) (left : on (pairs.get i).1=true) (right : on (pairs.get i).2=true) :
+    ((read out eps pairs i).map (fun q => q.amount))=((cache out eps pairs).get i).map price := by
+  cases saved : (cache out eps pairs).get i <;> simp only [read,dite_eq_left left,dite_eq_left right,saved] <;> rfl
 
-theorem bid (i : Fin k) (left : on (pairs.get i).1=true) (right : on (pairs.get i).2=true)
-    (a : Offer G ss) (listed : a∈offers) (atA : key a=(keys).get i) :
+theorem bid (pairs : Vector (NativeMemoryJobs.Handle q (out.forest eps) × NativeMemoryJobs.Handle q (out.forest eps)) k) (i : Fin k) (left : on (pairs.get i).1=true) (right : on (pairs.get i).2=true)
+    (a : Offer G ss) (listed : a∈offers) (atA : key a=(queries out eps pairs).get i) :
     ∃q,read out eps pairs i=some q ∧ q.amount≤a.road.amount := by
   obtain ⟨best,_,_,chosen,least⟩ := NativeAssignedPairMinimum.purchase (key (q:=q)) (price (q:=q))
-    keys offers i a listed atA
+    (queries out eps pairs) offers i a listed atA
   have equal := read_price out eps pairs i left right
-  change (found).get i=some best at chosen
+  change (cache out eps pairs).get i=some best at chosen
   rw [chosen,Option.map_some] at equal
   obtain ⟨got,hit,num⟩ := Option.map_eq_some_iff.mp equal
   exact ⟨got,hit,num.le.trans (least a listed atA)⟩
 
-theorem repeated {l : Nat} (others : Vector (H×H) l) (i : Fin k) (j : Fin l)
+theorem repeated (pairs : Vector (NativeMemoryJobs.Handle q (out.forest eps) × NativeMemoryJobs.Handle q (out.forest eps)) k) {l : Nat} (others : Vector (H×H) l) (i : Fin k) (j : Fin l)
     (same : pairs.get i=others.get j) :
     ((read out eps pairs i).map (fun q => q.amount))=((read out eps others j).map (fun q => q.amount)) := by
   by_cases left : on (pairs.get i).1=true

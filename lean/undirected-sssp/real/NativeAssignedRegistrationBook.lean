@@ -61,7 +61,6 @@ theorem live_exact (a : Copy n (slots count A)) :
       ((NativeClockOffsets.buckets count (marks A)).get (base a.role).index).size := Vector.getElem_map _ _
   unfold Book.live
   rw [row,NativeClockOffsets.bucket_exact,Array.size_map]
-  rfl
 
 theorem point_exact (a : Copy n (slots count A)) :
     (build count A fallback).point a=encode (location count A fallback a) := by
@@ -84,12 +83,15 @@ theorem fee_exact (w : ℝ) (x y : Location trees) (bounded : x.tree<count) :
   change i<count at bounded
   by_cases same : i=j
   · subst j
-    simp only [Book.fee,encode,NativeOldRegistration.test,ite_true,dite_true,dite_eq_left bounded]
+    simp only [Book.fee,encode,NativeOldRegistration.test,ite_true,dite_true]
+    split
+    swap
+    · contradiction
     change (if offset x≤offset y then true else decide ((query
       ((NativeAssignedRegularRows.bank trees count).get ⟨i,bounded⟩) (offset x) (offset y)).unit≤w))=_
     rw [NativeAssignedRegularRows.bank_read]
     exact local_eq _ _ _ _
-  · simp [Book.fee,encode,NativeOldRegistration.test,same]
+  · simp [Book.fee,encode,NativeOldRegistration.test,same] <;> rfl
 
 /-- The old typed query exists only in this equality specification. -/
 theorem fee_legacy (w : ℝ) (x y : Location trees) :
@@ -97,7 +99,11 @@ theorem fee_legacy (w : ℝ) (x y : Location trees) :
       NativeClockQueries.forestFee (NativeClockQueries.makeBank (fun i : Fin count => trees i.val)) w (encode x) (encode y) := by
   by_cases root : x.tree<count
   · exact (fee_exact count A fallback w x y root).trans (NativeClockQueries.forestFee_exact count w x y root).symm
-  · simp only [Book.fee,NativeClockQueries.forestFee,encode,dite_eq_right root]
+  · simp only [Book.fee,NativeClockQueries.forestFee,encode]
+    by_cases same : x.tree=y.tree
+    · simp only [if_pos same]
+      split <;> first | contradiction | rfl | (split <;> first | contradiction | rfl)
+    · simp only [if_neg same] <;> rfl
 
 theorem permits_legacy {edges : Edges n m} (δ : ℝ) (factor : ℝ≥0) (cache : Table n b) (row : Registered edges (slots count A)) :
     (build count A fallback).permits δ factor cache row=
