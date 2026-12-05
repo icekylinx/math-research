@@ -85,7 +85,7 @@ theorem inside (r : Row whereAt allowance direction) : r.host.Holds r.first ∧ 
 
 theorem earlier (r : Row whereAt allowance direction) : r.physical.enter≤AffordablePlacement.front (lca r.first r.last) := by
   rw [r.atHost.1]
-  change AffordablePlacement.front r.host≤_
+  simp only [name,Nat.zero_add]
   by_cases same : lca r.first r.last=r.host
   · rw [same]
   · exact (AffordablePlacement.nested_strict r.atHost.2.1 same).1.le
