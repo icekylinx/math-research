@@ -48,7 +48,7 @@ theorem listed (i k : Nat) (zs : List Slot) (z : Slot) (read : zs[k]?=some z)
     | zero =>
       simp only [List.getElem?_cons_zero,Option.some.injEq] at read
       subst u
-      simpa only [Nat.add_zero] using
+      simpa only [collect,Nat.add_zero] using
         (List.mem_append_left (collect (i+1) us) (List.mem_map_of_mem (f:=ticket i z) held))
     | succ k =>
       have yes : us[k]?=some z := by simpa using read
@@ -93,7 +93,7 @@ theorem actual (eps : 0<ε) (r : R) (held : r∈book b C cp) :
   obtain ⟨j,pos,read,atA⟩ := lookup 0 pool r held
   simp only [Nat.zero_add] at pos
   rw [pos]
-  have mem {A : Type*} {xs : List A} {j : Nat} {z : A} (eq : xs[j]?=some z) : z∈xs := by
+  have mem {A : Type} {xs : List A} {j : Nat} {z : A} (eq : xs[j]?=some z) : z∈xs := by
     induction xs generalizing j with
     | nil => simp at eq
     | cons x xs ih =>
