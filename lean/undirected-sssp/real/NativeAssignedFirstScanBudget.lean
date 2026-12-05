@@ -112,50 +112,72 @@ private theorem arithmetic (n m : Nat) :
     (64*m*32768+n*1024)+(64*m*64)+(8*n*32+11*(64*m*32768+n*1024))+
     (10*(324*n)+4*(8*n*32))+14*(324*n)+280*(324*n)≤112064*n+25169920*m := by omega
 
-set_option maxHeartbeats 4000000 in
-theorem actual : measured q limit ε eps C cp δ≤112064*q.addresses.size+25169920*q.packed.size := by
-  let N := q.addresses.size
-  let M := q.packed.size
-  let c := capacity q D
-  have cap : c≤32 := (NativePreplacementGraft.capacity_kept C cp out eps).le.trans
-    (NativeMemoryCapacity.run_capacity q limit ε eps)
-  have span : ((List.finRange (D).count).map (fun i => rank.lpack ((D).trees i.val))).sum=
-      NativeMemoryCallbackVolume.population D := by
-    unfold NativeMemoryCallbackVolume.population
-    rw [←NativeGraftInventory.range_indices]
-    simp only [List.map_map,Function.comp_def]
-  have stock := population q limit ε eps C cp
-  have opsCount : (ops).length≤64*M := NativeRoles.operations_size (edges:=HardeningPipeline.edges q.numerical) T (P).guard
-  have localTest := tested ops (layout (count:=(D).count) A) cap
-  have opTest := localTest.trans (Nat.mul_le_mul_right 32768 opsCount)
-  have wakes := NativeRoles.wakes_size T
+local notation "sizeN" => q.addresses.size
+local notation "sizeM" => q.packed.size
+local notation "capN" => capacity q D
+
+private theorem cap_bound : capN≤32 :=
+  (NativePreplacementGraft.capacity_kept C cp out eps).le.trans (NativeMemoryCapacity.run_capacity q limit ε eps)
+
+private theorem physical_roots (D' : NativeMemoryJobs.Forest v) :
+    ((List.finRange D'.count).map (fun i=>rank.lpack (D'.trees i.val))).sum=NativeMemoryCallbackVolume.population D' := by
+  unfold NativeMemoryCallbackVolume.population
+  rw [←NativeGraftInventory.range_indices]
+  simp only [List.map_map,Function.comp_def]
+
+private theorem leaves_bound :
+    ((List.finRange (D).count).map (fun i=>rank.lpack ((D).trees i.val))).sum≤324*sizeN :=
+  (physical_roots D).le.trans (population q limit ε eps C cp)
+
+private theorem operation_count : (ops).length≤64*sizeM :=
+  NativeRoles.operations_size (edges:=HardeningPipeline.edges q.numerical) T (P).guard
+
+private theorem hook_count : (NativeAssignedRegularHooks.candidates (count:=(D).count) A G).length≤sizeN*1024 := by
+  have cap:=cap_bound q limit ε eps C cp
   have pairs : (NativeAssignedRegularHooks.candidates (count:=(D).count) A G).length=
-      (NativeRoles.wakes T).length*c*c := by
-    change ((((NativeRoles.wakes T).attach ×ˢ List.finRange c) ×ˢ List.finRange c)).length=_
+      (NativeRoles.wakes T).length*capN*capN := by
+    change ((((NativeRoles.wakes T).attach ×ˢ List.finRange capN) ×ˢ List.finRange capN)).length=_
     rw [List.length_product,List.length_product,List.length_attach,List.length_finRange]
-  have hookTest : (NativeAssignedRegularHooks.candidates (count:=(D).count) A G).length≤N*1024 := by
-    rw [pairs,Nat.mul_assoc]
-    exact Nat.mul_le_mul wakes (Nat.mul_le_mul cap cap)
-  have tests : permissionTests q limit ε eps C cp≤(64*M)*32768+N*1024 := Nat.add_le_add opTest hookTest
-  have reads : liveReads q limit ε eps C cp≤(64*M)*64 := Nat.mul_le_mul opsCount (Nat.mul_le_mul_left 2 cap)
-  have rowsCharge := NativeAssignedRegularHooks.work A (D).fallback Z G (δ : ℝ) (P).guard good δ.coe_nonneg large
-  change scan q limit ε eps C cp δ≤8*N*c+11*(64*M*c^3+N*c^2) at rowsCharge
-  have sq : c^2≤1024 := by simpa only [pow_two] using Nat.mul_le_mul cap cap
-  have cube : c^3≤32768 := by exact (show c^2*c≤32768 from Nat.mul_le_mul sq cap)
-  have scanLimit := rowsCharge.trans (Nat.add_le_add (Nat.mul_le_mul_left (8*N) cap)
-    (Nat.mul_le_mul_left 11 (Nat.add_le_add (Nat.mul_le_mul_left (64*M) cube) (Nat.mul_le_mul_left N sq))))
-  have pagesCharge := NativeAssignedRegularBank.builder_work D Z G (δ : ℝ) (P).guard good δ.coe_nonneg large
-  change pages q limit ε eps C cp δ≤10*_+4*(8*N*c) at pagesCharge
-  rw [span] at pagesCharge
-  have pageLimit := pagesCharge.trans (Nat.add_le_add (Nat.mul_le_mul_left 10 stock)
-    (Nat.mul_le_mul_left 4 (Nat.mul_le_mul_left (8*N) cap)))
-  have payload := NativeAssignedRegularRows.setup_bound (D).trees (D).count
-  rw [span] at payload
-  have payloadLimit := payload.trans (Nat.mul_le_mul_left 14 stock)
-  have indexLimit : indexSetup q limit ε eps C cp≤280*(324*N) :=
-    (NativeMemoryNumericalSetup.bound _ _).trans (Nat.mul_le_mul_left 280 stock)
-  exact (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add tests reads)
-    scanLimit) pageLimit) payloadLimit) indexLimit).trans (arithmetic N M)
+  exact pairs.le.trans ((Nat.mul_assoc _ _ _).le.trans (Nat.mul_le_mul (NativeRoles.wakes_size T) (Nat.mul_le_mul cap cap)))
+
+private theorem tested_bound : permissionTests q limit ε eps C cp≤(64*sizeM)*32768+sizeN*1024 := by
+  let h:=tested ops (layout (count:=(D).count) A) (cap_bound q limit ε eps C cp)
+  exact Nat.add_le_add (h.trans (Nat.mul_le_mul_right 32768 (operation_count q))) (hook_count q limit ε eps C cp)
+
+private theorem read_bound : liveReads q limit ε eps C cp≤(64*sizeM)*64 :=
+  Nat.mul_le_mul (operation_count q) (Nat.mul_le_mul_left 2 (cap_bound q limit ε eps C cp))
+
+private theorem powers {x : Nat} (h : x≤32) : x^2≤1024 ∧ x^3≤32768 := by
+  have sq : x^2≤32*32 := by simpa only [pow_two] using Nat.mul_le_mul h h
+  exact ⟨sq,show x^2*x≤(32*32)*32 from Nat.mul_le_mul sq h⟩
+
+private theorem scan_bound :
+    scan q limit ε eps C cp δ≤8*sizeN*32+11*(64*sizeM*32768+sizeN*1024) := by
+  have cap:=cap_bound q limit ε eps C cp
+  have bits:=powers cap
+  have base : scan q limit ε eps C cp δ≤8*sizeN*capN+11*(64*sizeM*capN^3+sizeN*capN^2) :=
+    NativeAssignedRegularHooks.work A (D).fallback Z G (δ:ℝ) (P).guard good δ.coe_nonneg large
+  exact base.trans (Nat.add_le_add (Nat.mul_le_mul_left (8*sizeN) cap)
+    (Nat.mul_le_mul_left 11 (Nat.add_le_add (Nat.mul_le_mul_left (64*sizeM) bits.2) (Nat.mul_le_mul_left sizeN bits.1))))
+
+private theorem page_bound :
+    pages q limit ε eps C cp δ≤10*(324*sizeN)+4*(8*sizeN*32) := by
+  have base:=NativeAssignedRegularBank.builder_work D Z G (δ:ℝ) (P).guard good δ.coe_nonneg large
+  exact base.trans (Nat.add_le_add (Nat.mul_le_mul_left 10 (leaves_bound q limit ε eps C cp))
+    (Nat.mul_le_mul_left 4 (Nat.mul_le_mul_left (8*sizeN) (cap_bound q limit ε eps C cp))))
+
+private theorem payload_bound :
+    NativeAssignedRegularRows.payloadSetup (D).trees (D).count≤14*(324*sizeN) :=
+  (NativeAssignedRegularRows.setup_bound (D).trees (D).count).trans (Nat.mul_le_mul_left 14 (leaves_bound q limit ε eps C cp))
+
+private theorem index_bound : indexSetup q limit ε eps C cp≤280*(324*sizeN) :=
+  (NativeMemoryNumericalSetup.bound (D).count (D).trees).trans (Nat.mul_le_mul_left 280 (population q limit ε eps C cp))
+
+theorem actual : measured q limit ε eps C cp δ≤112064*sizeN+25169920*sizeM :=
+  (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add
+    (tested_bound q limit ε eps C cp) (read_bound q limit ε eps C cp))
+    (scan_bound q limit ε eps C cp δ)) (page_bound q limit ε eps C cp δ))
+    (payload_bound q limit ε eps C cp)) (index_bound q limit ε eps C cp)).trans (arithmetic sizeN sizeM)
 
 theorem input : measured q limit ε eps C cp δ≤112064*n+25169920*m :=
   (actual q limit ε eps C cp δ).trans (Nat.add_le_add
