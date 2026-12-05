@@ -105,7 +105,7 @@ theorem scanned (fuel : Nat) (r : Range h) (s : Acc S M h k) :
         log_ fuel (NativeColdIntervals.right r c b) mid else []))
         (bank (if b : c.last.val<r.last.val then run fuel (NativeColdIntervals.right r c b) mid else mid).state)
       apply append left
-      apply Trace.cons
+      apply Trace.cons (before:=fun c : Call S M k => bank c.before) (after:=fun c => bank (d.visit c.index c.memo c.before).1) ⟨p.index,d.start p,head.state⟩
       split
       · exact ih _ mid
       · exact .nil _
@@ -118,6 +118,6 @@ theorem swept (xs : List (Item M h k)) (s : Acc S M h k) :
   | cons x xs ih =>
     cases x with
     | cold r => exact append (scanned d bank probe _ r s) (ih _)
-    | hot i m => exact .cons _ (ih (hot d i m s))
+    | hot i m => exact Trace.cons (before:=fun c : Call S M k => bank c.before) (after:=fun c => bank (d.visit c.index c.memo c.before).1) ⟨i,m,s.state⟩ (ih (hot d i m s))
 
 end UndirectedSSSP.NativeOrdinaryMailboxTrace

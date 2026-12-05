@@ -31,6 +31,7 @@ structure Laws : Prop where
 variable {zone B W}
 variable (law : Laws d zone B W)
 local notation "ok" => Known d B W
+include law in
 private theorem warmed (i : Fin (k+1)) (m : M) (s : Acc S M h k) (mask : Index h→Prop)
     (bank : B s.state mask) (old : ok s) :
     B (hot d i m s).state mask ∧ ok (hot d i m s) := by

@@ -20,13 +20,6 @@ open NativeCuts (Cut)
 variable {T A V I : Type} [DecidableEq T] (addr : Addressing T n)
 variable (body : Fin n → Option (Fin b)) (home : Fin n → Nat) (degree : T → Nat)
 
-private theorem deliver_one (book : Book A T) (s : Shared n m b)
-    (good : Valid addr body home degree book s.carry) (t : Target) (vote : Fin n × Bool) :
-    Valid addr body home degree book (NativeSoftBodyGrowingDelivery.deliver body s t vote).carry := by
-  obtain ⟨x,on⟩ := vote
-  exact NativeSoftBodyGrowingDelivery.received body addr home degree book s good t (fun _ _ => on)
-    (some (x,0))
-
 theorem opened (book : Book A T) (s : Shared n m b)
     (good : Valid addr body home degree book s.carry) (bin : Bin n ℝ) (ok : Local bin)
     (cut : Cut ℝ) (region : NativeOwnerLedger.Interval) (test : Fin n→ℝ→Bool) :
@@ -39,13 +32,13 @@ theorem opened (book : Book A T) (s : Shared n m b)
   let fresh := NativeSoftBodyInterleavedOwners.reserve s.owners bin.parent region
   let start := NativeSoftBodyGrowingLifecycle.start bin (NativeSoftBodyLiveTransfer.rule cut)
   let write (w : Shared n m b) (x : Fin n) :=
-    NativeSoftBodyGrowingDelivery.deliver body w fresh.1 (x,(bin.donor.key.get x).any (test x))
+    NativeSoftBodyGrowingDelivery.receive body w fresh.1 test ((bin.donor.key.get x).map (fun z=>(x,z)))
   have iter (xs : List (Fin n)) (w : Shared n m b) (old : Valid addr body home degree book w.carry) :
       Valid addr body home degree book (xs.foldl write w).carry := by
     induction xs generalizing w with
     | nil => exact old
-    | cons x xs ih => exact ih (write w x) (deliver_one addr body home degree book w old _ _)
-  exact ⟨NativeSoftBodyGrowingLifecycle.started bin ok _ down,iter start.session.first {s with owners:=fresh.2} good⟩
+    | cons x xs ih => exact ih (write w x) (NativeSoftBodyGrowingDelivery.received body addr home degree book w old fresh.1 test _)
+  exact ⟨NativeSoftBodyGrowingLifecycle.started bin ok _ down,iter start.session.first {s with owners:=fresh.2,children:=NativeSoftBodyChildInbox.reserve s.children} good⟩
 
 theorem offered (book : Book A T) (s : Shared n m b) (good : Valid addr body home degree book s.carry)
     (bin : Bin n ℝ) (cursor : NativeSoftBodyGrowingLifecycle.Cursor n ℝ) (held : NativeSoftBodyGrowingLifecycle.Valid bin cursor)

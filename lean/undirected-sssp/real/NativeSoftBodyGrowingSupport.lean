@@ -69,7 +69,9 @@ theorem contained (xs : List (Site g)) (x : Site g) (listed : x∈xs) :
   | none => simp [made,NativeVirtualTree.Contains] at yes
   | some v =>
     change (NativeVirtualTree.build g xs).elim False (fun v => ∃y,v.site y=x) at yes
-    simpa only [view,made,Option.getD_some] using (show ∃y,v.site y=x from by simpa only [made,Option.elim_some] using yes)
+    have selected : view xs=v := by simp only [view,made,Option.getD_some]
+    rw [selected]
+    simpa only [made,Option.elim_some] using yes
 
 def ticket (j : Fin b) (v : View g) (p : NativeWarmPaths.Spine v.tree) (enabled : Vector Bool n) (i : Fin n) :=
   let central := NativeSoftBodyFusedMaster.center p
@@ -110,8 +112,11 @@ theorem named (a : A) (i : Fin (2^h)) (present : slots.names.get i=some a) (j : 
   apply List.mem_append_left
   apply List.mem_filterMap.mpr
   refine ⟨a,List.mem_filterMap.mpr ⟨some a,?_,rfl⟩,?_⟩
-  · have at_ : slots.names[i.val]=some a := present
-    exact at_ ▸ (List.getElem_mem (l:=slots.names.toList) (i:=i.val) (by simpa using i.isLt))
+  · have room : i.val<slots.names.toList.length := by simpa only [Vector.length_toList] using i.isLt
+    have found := List.getElem_mem (l:=slots.names.toList) (n:=i.val) room
+    have read : slots.names.toList[i.val]=some a := present
+    rw [read] at found
+    exact found
   · simp [callback,assigned]
 
 theorem located (t : T) (j : Fin b) (registered : t∈tickets)

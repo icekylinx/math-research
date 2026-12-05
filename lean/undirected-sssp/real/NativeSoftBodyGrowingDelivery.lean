@@ -1,3 +1,4 @@
+import NativeSoftBodyChildInbox
 import NativeSoftBodyGrowingLifecycle
 import NativeSoftBodyInterleavedOwners
 import NativeSoftBodyFrontierTransaction
@@ -21,6 +22,7 @@ structure Shared (n m b : Nat) where
   carry : Carry n b
   forward : List (Fin n)
   checks : Nat
+  children : NativeSoftBodyChildInbox.State n
 
 variable (body : Fin n → Option (Fin b))
 
@@ -48,11 +50,36 @@ def deliver (s : Shared n m b) (t : Target) (vote : Vote n) : Shared n m b :=
     {s with owners:=next,carry:=note body s.carry vote.1,checks:=s.checks+1}
   else {s with owners:=next,forward:=vote.1::s.forward,checks:=s.checks+1}
 
+def dispatch (s : Shared n m b) (t : Target) (x : Fin n) (z : ℝ) (vote : Bool) : Shared n m b :=
+  let old := s.owners.routes.get x
+  if old.ready || old.owner != t.parent then
+    {s with children:=NativeSoftBodyChildInbox.reject s.children x z,checks:=s.checks+1}
+  else
+    let out := deliver body s t (x,vote)
+    if (out.owners.routes.get x).ready then out
+    else {out with children:=NativeSoftBodyChildInbox.place s.children t x z}
+
 def receive (s : Shared n m b) (t : Target) (test : Fin n → ℝ → Bool)
     (receipt : Option (Fin n × ℝ)) : Shared n m b :=
   match receipt with
   | none => s
-  | some (x,v) => deliver body s t (x,test x v)
+  | some (x,v) => dispatch body s t x v (test x v)
+
+theorem dispatch_carry (P : NativeSoftBodyFrontierTransaction.Carry n b→Prop)
+    (noted_ : ∀s,P s→∀x,P (note body s x)) (s : Shared n m b) (ok : P s.carry)
+    (t : Target) (x : Fin n) (z : ℝ) (vote : Bool) : P (dispatch body s t x z vote).carry := by
+  unfold dispatch
+  dsimp only
+  split
+  · exact ok
+  · let out := deliver body s t (x,vote)
+    have yes : P out.carry := by
+      unfold out deliver
+      dsimp only
+      split
+      · exact noted_ _ ok _
+      · exact ok
+    split <;> exact yes
 
 theorem delivered (s : Shared n m b) (t : Target) (v : Vote n) :
     let next := deliver body s t v
@@ -69,19 +96,16 @@ theorem received {T A : Type} [DecidableEq T] (addr : IndexedPassiveRetirement.A
     Valid addr body home degree book (receive body s t test receipt).carry := by
   cases receipt with
   | none => exact ok
-  | some pair =>
-    obtain ⟨x,v⟩ := pair
-    by_cases branch : ((move s.owners t (x,test x v)).routes.get x).ready = true
-    · simpa only [receive,deliver,branch,if_true] using noted body addr home degree book s.carry ok x
-    · simpa only [receive,deliver,if_neg branch] using ok
+  | some pair => exact dispatch_carry body (Valid addr body home degree book) (noted body addr home degree book)
+      s ok t pair.1 pair.2 (test pair.1 pair.2)
 
 def opening (s : Shared n m b) (bin : Bin n ℝ) (cut : NativeCuts.Cut ℝ)
     (region : NativeOwnerLedger.Interval) (test : Fin n→ℝ→Bool) :=
   let (t,owners) := NativeSoftBodyInterleavedOwners.reserve s.owners bin.parent region
   let cursor := NativeSoftBodyGrowingLifecycle.start bin (NativeSoftBodyLiveTransfer.rule cut)
   let shared := cursor.session.first.foldl (fun w x =>
-    let vote := (x,(bin.donor.key.get x).any (test x))
-    deliver body w t vote) {s with owners:=owners}
+    receive body w t test ((bin.donor.key.get x).map (fun z => (x,z))))
+    {s with owners:=owners,children:=NativeSoftBodyChildInbox.reserve s.children}
   (cursor,t,shared)
 
 def lower (s : Shared n m b) (t : Target) (cursor : NativeSoftBodyGrowingLifecycle.Cursor n ℝ)

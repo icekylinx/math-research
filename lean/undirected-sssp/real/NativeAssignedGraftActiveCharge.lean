@@ -1,4 +1,5 @@
 import NativeAssignedGraftChoice
+import NativeAssignedMountedOperational
 import NativeAssignedMountedAliasMotion
 import NativeAssignedMountedProxyCharge
 import NativeAssignedMountedActiveShort
@@ -45,32 +46,9 @@ theorem working (r : currentRow q D) (stored : r∈kept) (a : Handle q D)
     (fromReceipt : r.tail.role.role=.receipt) (slots : old r.launchSlot=old r.fromSlot)
     (launcher : proxy r∈roster q P D) (here : Scope T (L).placement a r)
     (j : Fin (G).bodyCount) (ox : (G).owner.get r.tail.site=some j) (oy : (G).owner.get r.head.site=some j) :
-    test (fee ((E).get r.op.id).weight (radius G r.tail.site) (radius G r.head.site)) (clock a) (clock r.head)=true := by
-  have ep : 0≤epsilon := by norm_num [epsilon]
-  have baseEq : base (proxy r).role=base r.tail.role := by
-    change (⟨r.tail.site,.sentinel⟩ : NativeRoles.Address N)=⟨r.tail.site,_⟩
-    rw [fromReceipt]
-  let x := (radius G r.tail.site:ℝ)
-  let y := (radius G r.head.site:ℝ)
-  let w := (((E).get r.op.id).weight:ℝ)
-  have paid := NativeAssignedMountedAliasMotion.actual q P D delta 0 (inside) delta.coe_nonneg (guard) epsilon r stored (proxy r) baseEq slots _ _
-    (NativeAssignedMountedMotion.amount q P D delta 0 (inside) delta.coe_nonneg (guard) epsilon ep (proxy r)) (NativeAssignedMountedMotion.amount q P D delta 0 (inside) delta.coe_nonneg (guard) epsilon ep r.head)
-  rw [NativeMemoryShort.work q P D r delta j ox oy] at paid
-  change test (max ((delta:ℝ)*(w+x+y)) (max (2*epsilon*x) (2*epsilon*y))) (clock (proxy r)) (clock r.head)=true at paid
-  have amount : max ((delta:ℝ)*(w+x+y)) (max (2*epsilon*x) (2*epsilon*y))=fee w x y := by
-    unfold fee delta epsilon;push_cast;ring_nf
-  rw [amount] at paid
-  have xpos : 0≤x := NNReal.coe_nonneg _
-  have cover : 2*x/65536≤fee w x y := (le_max_left ..).trans (le_max_right ..)
-  have nn : 0≤fee w x y := (by linarith : 0≤2*x/65536).trans cover
-  have small : micro q≤x/1048576 := NativeMemoryUnit.soft q P _ j ox
-  have moved := NativeAssignedMountedProxyCharge.actual q P D delta 0 (inside) delta.coe_nonneg (guard) epsilon ep a (proxy r) r.head launcher here.root here.container (fee w x y) nn paid
-  have allowance : max (micro q) (2*epsilon*radius G (proxy r).site)≤fee w x y := by
-    apply max_le
-    · exact small.trans ((by linarith : x/1048576≤2*x/65536).trans cover)
-    · change 2*epsilon*x≤fee w x y
-      unfold epsilon;linarith
-  rwa [max_eq_right allowance] at moved
+    NativeAssignedMountedOperational.Paid q P D 0 (inside) (guard) fee r a :=
+  NativeAssignedMountedOperational.working q P D 0 (inside) (guard) fee (fun _ _ _ => rfl)
+    r stored a fromReceipt slots launcher here j ox oy
 
 theorem short_fee {w x y bottom : ℝ} (short : w≤4*max x y) (drop : 2*x≤bottom)
     (window : y<2*bottom) (pos : 0≤bottom) : fee w x y≤bottom/16 := by

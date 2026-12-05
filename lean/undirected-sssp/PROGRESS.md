@@ -4,6 +4,8 @@ This branch targets Theorem 1.1 of the undirected SSSP manuscript: deterministic
 
 ## Verification evidence
 
+- At revision fe6513efa26d8c66f7c4876ee07e64cfd749124f, prepared-propagation completed 4,946 jobs and audited 33,822 public constants and their transitive dependencies, including the actual configured callback uniqueness and total-population proof. The independent light-addresses job completed 4,313 jobs and audited 31,494 public constants, including the native light-prefix address table. These successes do not certify the entire input-facing algorithm; its upstream measured execution and placement closures still required the new repairs below.
+
 - At revision 66373ff4b15aaf77dce0ffc9dad9686ae9b06343, mounted-geometry completed 4,959 build jobs and audited 35,288 public constants and their transitive dependencies. This includes the active, proxy and front-terminal/terminal-short geometry chain. The same revision's full real build and mounted propagation were not verified; its focused propagation exposed a redundant proof step in GraftChoice, and the ordinary, home and placement groups exposed further errors repaired below.
 
 - At revision 95a18c74c61a924b67c3f70509981002f6d74e42, placement-catalogues completed 4,742 build jobs and audited 33,108 public constants and their transitive dependencies. This checks the actual painted and atom-origin catalogue bills; the independent placement-directory and exterior-bill closures are still under repair.
@@ -425,3 +427,71 @@ remaining included source repairs respond to the 66373ff compiler logs.
 
 Remaining sections: §6.2, §7.1, §7.6, §8, §§9.2–9.4, and §10. No complete
 same-execution O(m + n log^(4) n) theorem is claimed.
+
+## Production child queues and same-configuration resources
+
+This checkpoint registers 2323 source roots. Its added proofs and
+execution changes are candidates until the new CI verifies them.
+
+The growing donor now checks the actual ready/owner word before releasing
+a priced ticket. Native child queues preserve that price and the real next
+separator; the current transaction and root-end handoff consume these
+queues through GrowingDelivery, GrowingAt, HomeNative, HomeDriver and
+HomeArchive. A local potential charges successful queue writes to consumed
+native light edges. The current-root fallback guard and the remaining
+hierarchical successor-heap costs have not been eliminated or globally
+bounded. Dense per-body initialization also remains an explicit cost.
+
+The two mounted anchor joins share a cached physical-site reader. Handles
+at the same original site use a zero-edge original-graph walk and pay exactly
+their vertical displacement. This makes same-site, same-phase aliases cost
+zero. The numerical candidate counts both joins, endpoint reads and the
+site-table range: at most 69,144,449 per quotient vertex in this stated
+model. It does not include the remaining complete preprocessing charges.
+MountedOrigins and MountedPacketRates refer to the actual installed source
+leaves and their certificate subtrees. MountedBridgeSources separates zero
+same-source/same-phase occurrences from the remaining genuine source and
+bridge charges; summing the latter without repeated subtree payments is
+still open.
+
+The actual configured body bank has fewer than 448 times blockSize tickets
+per body, and its handled-heap bit length plus one is at most 11 times the
+fourfold logarithmic parameter of the original input. Its shared position
+rows total at most 448 times the quotient vertex count. The same mounted
+promoted forest has at most 664,832 times that count in blueprint nodes or
+padded leaf slots and 1,329,664 times that count in Euler entries. These are
+counts of the actual selected arrays, not bounds borrowed from an unrelated
+calibrated forest.
+
+The input-facing run's own counters bound root activation checks by 1,556n
+and its chronological callback clock by 512n. Archive-prefix inspections
+and writes are charged to the actual emitted offer count, which remains
+explicit: activation plus serial tests plus writes is at most 3,112n plus
+twice that count. The global emission bound is not assumed.
+
+Ordinary due-publication candidates now connect actual successful queries,
+warm opening prices and a due mailbox item to the produced callback record.
+Earlier consumed mail and its warm continuation remain to be closed. The
+large-shell resident directory keeps each real child checkpoint and shares
+one physical mailbox across arbitrary parent-ticket interleavings; its
+actual exported-deposit count is bounded by 32m+16n. The real parent ticket
+schedule, small-child base execution and complete large-shell operation
+bound remain open.
+
+Source repairs address the fe6513 compilation reports for the measured
+map/bind law, batch quote conversion, anchor rows and expanded packets,
+retirement/cold leases and dependent callback execution, growing support,
+owner chronology and the ordered home loop. The latter is factored through
+a small List.rec step to avoid its previous kernel recursion failure.
+
+Remaining sections: §6.2, §7.1, §7.6, §8, §§9.2–9.4, and §10. No complete
+same-execution O(m + n log^(4) n) theorem is claimed.
+
+The completed fe6513 mounted-propagation log compiled GraftChoice (360s),
+GraftLowClocks and GraftSoftFloors. It then reported reduction timeouts in
+GraftEmitter.registered and GraftActiveCharge.working, plus an ill-typed
+lane reconstruction rewrite. This checkpoint factors registration and
+active charging over an arbitrary prepared forest, then instantiates the
+same statements at the input-generated forest. The lane proof uses typed
+equality composition. The full-run CalendarCells elaboration repair is
+also included. These additional fixes still require fresh compilation.

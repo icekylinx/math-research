@@ -45,11 +45,11 @@ theorem crosses (fuel : Nat) (s : State n b r) (valid : Valid addr owner home de
     have cursor : (tick owner s).calendar.cursor=s.calendar.cursor+1 := by simp [tick,hit]
     have ready := NativeSoftBodyReplayCalendar.ticked addr owner home degree book s valid early
     by_cases same : k=i
-    · subst k
+    · have here : z∈s.calendar.slabs.get i := same ▸ listed
       have moved := NativeSoftBodyReplayCalendar.posted addr owner home degree book s.raw valid (s.calendar.slabs.get i)
       apply keep addr owner home degree book fuel (tick owner s) ready.valid ready.earlier
       simp only [tick,hit,↓reduceDIte]
-      exact (moved.2.2 z.1 j).mpr (.inr ⟨owned,z,listed,rfl⟩)
+      exact (moved.2.2 z.1 j).mpr (.inr ⟨owned,z,here,rfl⟩)
     · have apart : k.val≠s.calendar.cursor := fun eq => same (Fin.ext eq)
       have stored : (tick owner s).calendar.slabs.get k=s.calendar.slabs.get k := by
         simp only [tick,hit,↓reduceDIte]

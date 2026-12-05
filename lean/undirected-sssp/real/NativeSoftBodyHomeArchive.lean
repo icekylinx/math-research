@@ -1,5 +1,6 @@
 import NativeSoftBodyHomeRoot
 import NativeSoftBodyHomeMeter
+import NativeSoftBodyChildFinish
 import NativeSoftBodyGrowingAccounts
 import NativeSoftBodyReplayRuntime
 import NativeSoftBodyReplayCoverage
@@ -144,7 +145,7 @@ theorem woke (cur : Fin r) (s : State n b r) (book : Book A T) (good : Ready add
 
 def save (cur : Fin r) (adjust : Fin n→ℝ≥0→ℝ) (s : State n b r)
     (out : NativeSoftBodyHomePool.State n (width plans)) (nrows misses : Nat) : State n b r :=
-  let finish := NativeSoftBodyGrowingAccounts.stop plans owners page out.pool
+  let finish := NativeSoftBodyChildFinish.stop owner owners page plans out.pool
   let archive : NativeSoftBodyGrowingAccounts.State n b := ⟨NativeSoftBodyFrontierTransaction.retain finish.current page,
     NativeSoftBodyGrowingAccounts.collect finish::s.replay.retained.history⟩
   let next := NativeSoftBodyReplayRuntime.close home cur adjust s.replay archive
@@ -158,20 +159,20 @@ theorem saved (cur : Fin r) (adjust : Fin n→ℝ≥0→ℝ) (s : State n b r) (
     (ready : Ready addr owner home degree roster before s)
     (good : NativeSoftBodyHomePool.Good addr owner home degree roster cur.val after_ out)
     (well : NativeSoftBodyWarmProgram.Good page) (history : NativeSoftBodyWarmProgram.Logged page) :
-    Ready addr owner home degree roster after_ (save plans owners page home cur adjust s out nrows misses) := by
-  let archive := NativeSoftBodyGrowingAccounts.archive plans owners page s.replay.retained out.pool
-  have accounted := NativeSoftBodyGrowingAccounts.archived addr owner home degree plans owners page s.replay.retained out.pool after_
-    good.banks well history
+    Ready addr owner home degree roster after_ (save plans owners page owner home cur adjust s out nrows misses) := by
+  let stop := NativeSoftBodyChildFinish.stop owner owners page plans out.pool
+  let archive : NativeSoftBodyGrowingAccounts.State n b := ⟨NativeSoftBodyFrontierTransaction.retain stop.current page,
+    NativeSoftBodyGrowingAccounts.collect stop::s.replay.retained.history⟩
+  let extra := NativeSoftBodyHomeNative.lifetime addr owner home degree after_ roster cur.val
+  have complete := NativeSoftBodyChildFinish.stopped owner owners page addr home degree after_ extra plans out.pool good.banks
+    ⟨good.banks.observed,good.past,good.parked⟩
+  have accounted := NativeSoftBodyFrontierTransaction.retained addr owner home degree stop.current complete.1.observed page well history
   have priced := NativeSoftBodyReplayRuntime.closed home cur adjust s.replay ready.replay archive
-  refine ⟨accounted.1,priced,?_,ready.rows,ready.next,ready.shape,?_,?_,?_,?_,ready.charge⟩
-  · change Past addr owner home roster s.last
-      (NativeSoftBodyFrontierTransaction.retain (NativeSoftBodyGrowingAccounts.stop plans owners page out.pool).current page)
-    rw [stopped,atDate]
-    exact good.past
-  · change NativeSoftBodyParkedGuard.Parked
-      (NativeSoftBodyFrontierTransaction.retain (NativeSoftBodyGrowingAccounts.stop plans owners page out.pool).current page)
-    rw [stopped]
-    exact good.parked
+  refine ⟨accounted,priced,?_,ready.rows,ready.next,ready.shape,?_,?_,?_,?_,ready.charge⟩
+  · change Past addr owner home roster s.last (NativeSoftBodyFrontierTransaction.retain stop.current page)
+    rw [atDate]
+    exact complete.2.2.1
+  · exact complete.2.2.2
   · change s.templateCells+b*n=(s.launched+1)*(b*n)
     rw [ready.cells,Nat.add_mul,Nat.one_mul]
   · change misses+(s.failedByRoot.map Prod.snd).sum=s.failed+misses

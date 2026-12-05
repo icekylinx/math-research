@@ -65,7 +65,8 @@ theorem winner (j : Nat) (range : Range H) (flags : Vector Bool (r.2.tail.length
       have chosen : NativeColdPivot.pick slots dir (frame j) range flags s got=some p := by
         unfold NativeColdPivot.pick
         have real : (got.2 : Option ℝ)=some (s.store.machine.key v) := value.symm
-        simp [real,named,free,NativeColdPivot.eligible,ready,cached,unopened,NativeColdPivot.inside,fits.1,fits.2,p]
+        simp [real,named,free,NativeColdPivot.eligible,ready,cached,unopened,NativeColdPivot.inside,p]
+        exact ⟨fits.1,fits.2⟩
       have normal : (NativeColdPivot.step slots (plan).gaps dir (frame j) range flags s).pivot=some p :=
         (NativeColdOrder.selected ..).trans chosen
       exact .inl ⟨p,by rw [NativeColdForce.chosen,normal];rfl,price⟩

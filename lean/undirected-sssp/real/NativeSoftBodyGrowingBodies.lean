@@ -82,14 +82,14 @@ def select (directory : Array Nat) (prepared : directory=NativeCappedFrameOwners
   cases chosen : body x with
   | none =>
     let ordinary := NativeSoftBodyCarryLeaf.fusedLeaf addr owner home degree slots loc family body order ordered widths
-      pages empty assigned narrow mono rooted w src ordinal ranked view inverse directory prepared
-    exact NativeSoftBodyGrowingPool.passive addr owner home degree (ordinary win pos fit space within s)
+      pages empty assigned narrow mono rooted w src ordinal ranked view inverse directory prepared win pos fit space within s
+    exact NativeSoftBodyGrowingPool.passive addr owner home degree ordinary
   | some j =>
     let t := plans.get j
     let read := NativeSoftBodyGrowingDirectory.select plans loc slots registered.page j
     let op := NativeSoftBodyGrowingRoot.selectWith t.view t.spine addr owner home degree slots loc family body order ordered widths
-      pages empty assigned narrow mono rooted w src ordinal ranked view inverse directory prepared compare t.directory j read
-    exact NativeSoftBodyGrowingPool.focus addr owner home degree j (op win pos fit space within s headers)
+      pages empty assigned narrow mono rooted w src ordinal ranked view inverse directory prepared compare t.directory j read win pos fit space within s headers
+    exact NativeSoftBodyGrowingPool.focus addr owner home degree j op
 
 variable (templates : Vector (Template n full) b) (table : Array (Option (NativeColdBuild.Packet G pts)))
 variable (code : NativeColdBuild.Prepared G pts h full)

@@ -60,13 +60,23 @@ theorem ledger (k : Fin (rows P).length) (i : ChildIndex P k) (j : Nat) (cache :
   change _=unused (unit P k i) cache.opened+pending (rate P k i) cache.items ∧ pending (rate P k i) end_.reverse.reverse=_
   exact ⟨run.trans (Nat.add_comm ..), by simpa only [pending,List.map_reverse,List.sum_reverse,Nat.zero_add] using saved⟩
 
-private theorem kept_ (k : Fin (rows P).length) (i : ChildIndex P k) (j : Nat) (c : (OutCall P k)) :
-    kept ((driverAt k) j) (rate P k i) c=
-      if (((NativeOrdinaryCallbackRuntime.install P (entry P k) (registered P k) c.memo.1).call j c.memo.2 c.before.1.mail).1.resident.cache).isSome
-      then (rate P k i) c.memo else 0 := by
-  let direct := NativeOrdinaryOnlineService.direct (NativeOrdinaryCallbackRuntime.install P (entry P k) (registered P k))
+theorem map_rates {X : Type} (xs : List X) {f g : X→Nat} (law : ∀x∈xs,f x=g x) :
+    xs.map f=xs.map g := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    change f x::xs.map f=g x::xs.map g
+    rw [law x List.mem_cons_self,ih (fun z h => law z (List.mem_cons_of_mem _ h))]
+
+theorem kept_rate (r : NativeBranchPieceCalendars.Packet P) (saved : r∈rows P) (j : Nat)
+    (price : Fin (r.2.tail.length+1)→Nat) (c : Call W (Memo P r saved) r.2.tail.length) :
+    kept (NativeOrdinaryOutputSweep.driver P r saved j) (fun m => price m.1) c=
+      if (((NativeOrdinaryCallbackRuntime.install P r saved c.memo.1).call j c.memo.2 c.before.1.mail).1.resident.cache).isSome
+      then price c.memo.1 else 0 := by
+  let direct := NativeOrdinaryOnlineService.direct (NativeOrdinaryCallbackRuntime.install P r saved)
   let child := (direct c.memo.1).call j c.memo.2 c.before.1.mail
-  change ((if child.1.resident.cache.isSome then some (⟨c.memo.1,child.1⟩ : (ChildMemo P k)) else none).map (rate P k i)).getD 0=_
+  change ((if child.1.resident.cache.isSome then some (⟨c.memo.1,child.1⟩ : Memo P r saved) else none).map
+    (fun m => price m.1)).getD 0=_
   dsimp only [child,direct]
   rw [NativeOrdinaryOnlineService.direct_at]
   split <;> rfl
@@ -82,7 +92,8 @@ private theorem same (k : Fin (rows P).length) (i : ChildIndex P k) (past rest :
   let xs := calls P (entry P k) (registered P k) j (st.caches.read k) st.shared
   let out := ((taskAt k).tick j (st.caches.read k) st.shared).1
   have equal (c : (OutCall P k)) (mem : c∈xs) : kept ((driverAt k) j) (rate P k i) c=(rate P k i) c.memo := by
-    rw [kept_]
+    change kept ((driverAt k) j) (fun m => (unit P k i) m.1) c=(rate P k i) c.memo
+    rw [kept_rate]
     split
     · rfl
     next missing =>
@@ -92,12 +103,11 @@ private theorem same (k : Fin (rows P).length) (i : ChildIndex P k) (past rest :
         exact False.elim (denied ⟨past,a,rest,whole,c,mem,which,no⟩)
       · simp [rate,unit,which]
   have yes := ledger P k i j (st.caches.read k) st.shared
-  have agree : xs.map (kept ((driverAt k) j) (rate P k i))=xs.map (fun c => (rate P k i) c.memo) := List.map_congr_left.mpr equal
+  have agree : xs.map (kept ((driverAt k) j) (rate P k i))=xs.map (fun c => (rate P k i) c.memo) := map_rates xs equal
   change bill (rate P k i) xs+unused (unit P k i) out.opened=(balance P k i) (st.caches.read k) ∧ pending (rate P k i) out.items=(xs.map _).sum at yes
   rw [agree] at yes
   change unused (unit P k i) out.opened+pending (rate P k i) out.items=_
-  unfold bill at yes
-  omega
+  exact (congrArg (fun v => unused (unit P k i) out.opened+v) yes.2).trans ((Nat.add_comm ..).trans yes.1)
 
 private theorem conserved (k : Fin (rows P).length) (i : ChildIndex P k) (past rest : List (A×Nat)) (whole : past++rest=agenda) (none_ : ¬Returned P k i) :
     (balance P k i) ((prefix_ P past).caches.read k)=1 := by
@@ -134,14 +144,14 @@ private theorem conserved (k : Fin (rows P).length) (i : ChildIndex P k) (past r
 
 private theorem posted (k : Fin (NativeBranchPieceCalendars.rows P).length) : ∃past a rest,past++(a,k.val)::rest=agenda ∧ a.val-(offsets P).get k=(NativeBranchPayments.count (NativeBranchCalendarGeometry.ofInput P) (horizon P (entry P k)))-1 := by
   have fits : (NativeBranchPayments.count (NativeBranchCalendarGeometry.ofInput P) (horizon P (entry P k)))-1<(NativeBranchPayments.count (NativeBranchCalendarGeometry.ofInput P) (horizon P (entry P k))) := by unfold NativeBranchPayments.count;omega
-  have inStream : (NativeBranchPayments.count (NativeBranchCalendarGeometry.ofInput P) (horizon P (entry P k)))-1∈agenda.filterMap (NativeOrdinaryDistributedTickets.read P k) := by
+  have inStream : (NativeBranchPayments.count (NativeBranchCalendarGeometry.ofInput P) (horizon P (entry P k)))-1∈(agenda).filterMap (NativeOrdinaryDistributedTickets.read P k) := by
     rw [NativeOrdinaryDistributedTickets.history]
     exact List.mem_range.mpr fits
   obtain ⟨⟨a,t⟩,at_,id⟩ := List.mem_filterMap.mp inStream
   by_cases same : t=k.val
   · subst t
-    obtain ⟨past,rest,happened⟩ := List.eq_append_cons_of_mem at_
-    exact ⟨past,a,rest,happened.1.symm,by simpa [NativeOrdinaryDistributedTickets.read] using id⟩
+    obtain ⟨past,rest,happened⟩ := List.append_of_mem at_
+    exact ⟨past,a,rest,happened.symm,by simpa [NativeOrdinaryDistributedTickets.read] using id⟩
   · simp [NativeOrdinaryDistributedTickets.read,same] at id
 
 theorem returned (k : Fin (rows P).length) (i : ChildIndex P k) : Returned P k i := by
@@ -156,14 +166,17 @@ theorem returned (k : Fin (rows P).length) (i : ChildIndex P k) : Returned P k i
     have final := NativeOrdinaryFinalMasks.opened P k past a last
     rw [←NativeOrdinaryRetirementOrder.prefix P past] at final
     have same := congrArg Prod.fst (NativeOrdinaryOutputSweep.tick P (entry P k) (registered P k) j (st.caches.read k) st.shared)
-    exact same.symm ▸ final
+    intro v
+    change (((taskAt k).tick j (st.caches.read k) st.shared).1.opened.get v)=true
+    rw [same]
+    exact final v
   have paid := (ledger P k i j (st.caches.read k) st.shared).1
   change bill (rate P k i) log+unused (unit P k i) out.opened=(balance P k i) (st.caches.read k) at paid
   rw [old,show unused (unit P k i) out.opened=0 by simp [unused,opened],Nat.add_zero] at paid
   have target : ∃c∈log,c.memo.1=i := by
     by_contra! empty
     have clear : log.map (fun c => (rate P k i) c.memo)=log.map (fun _ => 0) :=
-      List.map_congr_left.mpr (fun c mem => by simp [rate,unit,empty c mem])
+      map_rates log (fun c mem => by simp [rate,unit,empty c mem])
     change (log.map (fun c => (rate P k i) c.memo)).sum=1 at paid
     rw [clear] at paid
     simp at paid

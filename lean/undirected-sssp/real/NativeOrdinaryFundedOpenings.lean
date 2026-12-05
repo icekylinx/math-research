@@ -55,11 +55,11 @@ local notation "queue" => NativeOrdinaryTicketDispatch.stream P
 local notation "rep" => fun (c : C) => (NativeBranchPieceChildren.anchors P r).get c
 local notation "jOf" => fun (a : A) => a.val-(offsets P).get k
 
-theorem opened (past tail : List (A×Nat)) (a : A) (ticket : past++(a,k.val)::tail=queue)
+theorem visited (past tail : List (A×Nat)) (a : A) (ticket : past++(a,k.val)::tail=queue)
     (i : C) (y : Fin n) (owned : atom P y=atom P (rep i)) (due : (f (jOf a)).slice.Contains (distance P y:ℝ))
     (paid : ((st past).shared.banks.read (r).1).store.machine.key y≤(distance P y:ℝ))
     (smaller : ∀(c : C) (v : Fin n),atom P v=atom P (rep c) → distance P v<distance P y →
-      NativeOrdinaryColdObstruction.Attained P k c v) :
+      NativeOrdinaryPastOpenings.StartedBy P k c (distance P v:ℝ)) :
     let s := st past
     let out := (op).tick (jOf a) (s.caches.read k) s.shared
     out.1.opened.get i=true := by
@@ -86,7 +86,7 @@ theorem opened (past tail : List (A×Nat)) (a : A) (ticket : past++(a,k.val)::ta
       exact resident
     have within_ := (NativeCappedBands.members band l t i ord).mpr ⟨lo,hi⟩
     have inside : Includes q x := ⟨within_.1.trans inRow.1,inRow.2.trans within_.2⟩
-    obtain ⟨ps,listed,blocked⟩ := NativeOrdinaryColdObstruction.missing P k past tail a ticket y x named due paid
+    obtain ⟨ps,listed,blocked⟩ := NativeOrdinaryColdObstruction.blocked P k past tail a ticket y x named due paid
     change out.1.items=ps.map (raw band) at listed
     rw [listed] at present
     obtain ⟨part,member,physical⟩ := List.mem_map.mp present
@@ -96,5 +96,18 @@ theorem opened (past tail : List (A×Nat)) (a : A) (ticket : past++(a,k.val)::ta
       have coord : (band).span low high order=q := NativeColdOrder.Item.cold.inj physical
       obtain ⟨c,v,_,_,owner,lt,absent⟩ := blocked low high order member (by rwa [coord])
       exact False.elim (absent (smaller c v owner lt))
+
+theorem opened (past tail : List (A×Nat)) (a : A) (ticket : past++(a,k.val)::tail=queue)
+    (i : C) (y : Fin n) (owned : atom P y=atom P (rep i)) (due : (f (jOf a)).slice.Contains (distance P y:ℝ))
+    (paid : ((st past).shared.banks.read (r).1).store.machine.key y≤(distance P y:ℝ))
+    (smaller : ∀(c : C) (v : Fin n),atom P v=atom P (rep c) → distance P v<distance P y →
+      NativeOrdinaryColdObstruction.Attained P k c v) :
+    let s := st past
+    let out := (op).tick (jOf a) (s.caches.read k) s.shared
+    out.1.opened.get i=true := by
+  apply visited P k past tail a ticket i y owned due paid
+  intro c v who less
+  obtain ⟨book,e,logged,bound⟩ := smaller c v who less
+  exact NativeOrdinaryPastOpenings.archive P k c book e logged (distance P v:ℝ) bound
 
 end UndirectedSSSP.NativeOrdinaryFundedOpenings

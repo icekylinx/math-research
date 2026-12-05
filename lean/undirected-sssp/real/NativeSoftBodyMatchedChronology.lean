@@ -143,9 +143,13 @@ theorem ordered (p : Plan σ g lo hi) (idx : Index g) (serial : Nat) (state : σ
       apply List.pairwise_append.mpr
       refine ⟨?_,?_,?_⟩
       · apply List.pairwise_map.mpr
-        exact (il li serial state).imp (fun h => left_lift c lw rw _ _ h)
+        apply (il li serial state).imp
+        intro u w h
+        exact fun {k} => @left_lift _ _ c lw rw u.path w.path (@h) k
       · apply List.pairwise_map.mpr
-        exact (ir ri (serial+a.2.length) a.1).imp (fun h => right_lift c lw rw _ _ h)
+        apply (ir ri (serial+a.2.length) a.1).imp
+        intro u w h
+        exact fun {k} => @right_lift _ _ c lw rw u.path w.path (@h) k
       · intro v av u bu
         obtain ⟨x,seen,rfl⟩ := List.mem_map.mp av
         obtain ⟨y,_,rfl⟩ := List.mem_map.mp bu

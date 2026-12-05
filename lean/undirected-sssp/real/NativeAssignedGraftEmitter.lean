@@ -1,4 +1,5 @@
 import NativeAssignedGraftChoice
+import NativeAssignedMountedOperational
 
 /-! Exterior direct and terminal writes in the actual configured layout.
 The selected old slots determine the row, while registration and callback
@@ -42,7 +43,7 @@ theorem registered (r : currentRow q D) :
     r∈kept ↔ r∈NativeCopiedRows.register (ops)
       (NativeMemoryRegistration.raw q P D delta epsilon 0).placement
       (NativeMemoryRegistration.raw q P D delta epsilon 0).permits :=
-  NativeAssignedMountedRows.rows q P D delta 0
+  NativeAssignedMountedOperational.registered q P D delta 0
     (NativeAssignedMountedRows.mounted_root (NativeMemoryGraft.prices q delta)
       (NativeGraftedClocks.run q limit delta) positive)
     delta.coe_nonneg (NativeAssignedCalibratedJobs.guard_ok N) epsilon r
@@ -83,7 +84,11 @@ theorem installed {pick : Address N→Fin K} (chosen : Chosen q limit pick) (id 
     · exact (congrArg (fun b : Handle q D => b.index.val) origin).trans address
     · exact exactTail ▸ bank
   · have addr : (⟨a.role,r.launchSlot⟩ : Handle q D)=a := by
-      rw [launch a.role how,←oldLaunch,NativeMemoryCopies.pack_parts]
+      have selected : r.launchSlot=pack (pick (base op.tail)) (lane a.slot) := launch a.role how
+      have restored : pack (pick (base op.tail)) (lane a.slot)=a.slot :=
+        (congrArg (fun i : Fin K => pack i (lane a.slot)) oldLaunch.symm).trans
+          (NativeMemoryCopies.pack_parts a.slot)
+      exact congrArg (Copy.mk a.role) (selected.trans restored)
     apply Callback.terminal a.role ((congrArg NativeRoles.Operation.dispatch sameOp).trans how) (addr ▸ liveA)
     · exact (congrArg (fun b : Handle q D => b.index.val) addr).trans address
     · exact exactTail ▸ bank

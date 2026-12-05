@@ -95,7 +95,7 @@ def native (j : Fin b) (at_ : At (plans.get j).view (plans.get j).spine physical
   let go (old : S) :=
     let r := NativeSoftBodyGrowingPool.active old.pool j
     let step := NativeSoftBodyCursorInstall.observe t.view t.spine at_ r.cursor
-    let stage := NativeSoftBodyGrowingCrossings.visit owners headers t.directory step r.state
+    let stage := NativeSoftBodyChildExpiry.visit owner owners headers t.directory step r.state
     let out := NativeSoftBodyHomeNative.run addr owner home compare src owners headers t.directory step.cursor loc.ports dispatch
       at_ stage order q j cutAt a z (before_) tab
     let served := out.2.2.2.2
@@ -107,18 +107,13 @@ def native (j : Fin b) (at_ : At (plans.get j).view (plans.get j).spine physical
   intro old good
   let r := NativeSoftBodyGrowingPool.active old.pool j
   let step := NativeSoftBodyCursorInstall.observe t.view t.spine at_ r.cursor
-  let stage := NativeSoftBodyGrowingCrossings.visit owners headers t.directory step r.state
-  have local_ := NativeSoftBodyGrowingCrossings.visited owners headers t.directory addr owner home degree (before_) step r.state
-    ⟨good.banks.locals j,good.banks.held j,good.banks.observed⟩
-  have later : NativeSoftBodyHomeCoverage.Past addr owner home registered loc.ports.root stage.bank.shared.carry := by
-    change NativeSoftBodyHomeCoverage.Past addr owner home registered loc.ports.root
-      (NativeSoftBodyGrowingCrossings.visit owners headers t.directory step r.state).bank.shared.carry
-    rw [NativeSoftBodyHomeCrossings.same]
-    exact good.past
-  have quiet : NativeSoftBodyParkedGuard.Parked stage.bank.shared.carry := by
-    change NativeSoftBodyParkedGuard.Parked (NativeSoftBodyGrowingCrossings.visit owners headers t.directory step r.state).bank.shared.carry
-    rw [NativeSoftBodyHomeCrossings.same]
-    exact good.parked
+  let stage := NativeSoftBodyChildExpiry.visit owner owners headers t.directory step r.state
+  let live := NativeSoftBodyHomeNative.lifetime addr owner home degree (before_) registered loc.ports.root
+  have stocked := NativeSoftBodyChildExpiry.visited owner owners headers t.directory addr home degree (before_) live step r.state
+    ⟨good.banks.locals j,good.banks.held j,good.banks.observed⟩ ⟨good.banks.observed,good.past,good.parked⟩
+  have local_ := stocked.1
+  have later := stocked.2.2.1
+  have quiet := stocked.2.2.2
   have served := NativeSoftBodyHomeNative.checked addr owner home degree compare src owners headers t.directory step.cursor loc.ports
     dispatch at_ stage order q empty j scoped cutAt a z (before_) local_ registered later quiet widths ordered subset narrow mono rooted cur date
   rw [←compiled] at served

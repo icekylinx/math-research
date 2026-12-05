@@ -129,7 +129,7 @@ def openRoot (compare : DecidableLE ℝ) (dir : NativeSoftBodyPositions.Director
   have step : out.1=reference := checked.1
   let words := NativeCappedFrameOwners.build view (NativeCutPatches.index tree)
   let adjust := fun x z => loc.ports.adjust ((addr).decode x) z
-  let last := NativeSoftBodyHomeArchive.save plans words out.2.1.page (roots).get j.root adjust awake out.2.1.base slab.length out.2.2
+  let last := NativeSoftBodyHomeArchive.save plans words out.2.1.page (own) (roots).get j.root adjust awake out.2.1.base slab.length out.2.2
   have goodPool : NativeSoftBodyHomePool.Good (addr) (own) (roots).get (degree) (R).tickets j.root.val
       reference.1.store.machine.body out.2.1.base := by
     rw [exactRoot]

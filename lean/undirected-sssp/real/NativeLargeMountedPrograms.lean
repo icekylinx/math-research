@@ -41,6 +41,7 @@ structure Operator (B D : Type) where
   step : Frame width→Memory→B→Memory × B × List D
   sent : Memory→Nat
   limit : Nat
+  unissued : ∀lo top,sent (initial lo top)=0
   closed : ∀f m b,sent (step f m b).1=sent m+(step f m b).2.2.length
   bounded : ∀m,sent m≤limit
 
@@ -50,6 +51,7 @@ def pack {r : Fin (4*n)} {t : Node n m} (found : (state p pos out).trees.get r=s
   let op := NativeLargeMailbox.callback p pos out found C positive clock compiled
   ⟨clock.width,NativeLargeResident.Resident p pos out found C positive clock,compiled.openAt,op,
     (fun x => x.issued),(NativeLargeExteriorRows.entries p pos out found).length,
+    (fun _ _ => rfl),
     (fun f m b => (NativeLargeMailbox.transfer p pos out found C positive clock f m b).2),
     (fun m => (NativeLargeResident.lifetime p pos out found C positive clock m).1)⟩
 

@@ -30,6 +30,13 @@ theorem purchase_bound : purchases es s limit≤67149952*n :=
   (NativeAssignedMountedAnchorWork.purchases (fees) (forest) positive epsilon).trans
     (Nat.mul_le_mul_left 67149952 (q).addresses.size_le)
 
+def routePreparation :=
+  purchases es s limit+NativeAssignedMountedAnchorWork.siteReads (fees) (forest) positive epsilon+N
+
+theorem route_preparation : routePreparation es s limit≤69144449*n :=
+  (NativeAssignedMountedAnchorWork.joins_and_sites (fees) (forest) positive epsilon).trans
+    (Nat.mul_le_mul_left 69144449 (q).addresses.size_le)
+
 def paths : ℝ :=
   ((L).jobs.map (NativeAssignedMountedAnchorWork.bill (fees) (forest) positive epsilon)).sum
 

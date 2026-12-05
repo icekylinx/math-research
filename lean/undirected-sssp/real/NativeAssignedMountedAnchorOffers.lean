@@ -1,3 +1,4 @@
+import NativePreparedSiteRoutes
 import NativePreparedQuotedProbeJournal
 import NativeAssignedMountedOfferWork
 import NativeAssignedAnchorRows
@@ -36,7 +37,7 @@ local notation "H" => Handle q D
 local notation "G" => OriginalRows.graph (HardeningPipeline.edges q.numerical)
 local notation "pts" => NativeCappedMemory.anchors q P D
 local notation "stock" => NativeMountedMixedOffers.inventory fees f eps
-local notation "base" => NativeMemoryPhysicalRoutes.quotes q P D
+local notation "base" => NativePreparedSiteRoutes.base q P D
 local notation "good" => NativeAssignedMountedRows.mounted_root fees f eps
 local notation "guard" => NativeAssignedCalibratedJobs.guard_ok N
 local notation "micro" => NativeMemoryRegistration.micro q
@@ -49,6 +50,15 @@ local notation "expanded" => NativeAssignedInertAnchors.expanded q P D ε 0 good
 local notation "batch" => NativePreparedOfferBatch.roads (base) (stock)
 local notation "model" => adjacent (base) (buckets (stock))
 local notation "slots" => fun a : H => (NativeRetimeItineraryIndex.book (registered)).get a.index
+
+def fallback := NativePreparedSiteRoutes.base q P D
+
+theorem at_site (a b : H) (same : (pts).site a=(pts).site b) :
+    (((model) a b).amount:ℝ)=|(pts).offset b-(pts).offset a| := by
+  apply le_antisymm
+  · exact (NNReal.coe_le_coe.mpr (NativeRetimeMixedService.cheaper (base) (buckets (stock)) a b)).trans_eq
+      (NativePreparedSiteRoutes.at_site q P D a b same)
+  · exact NativePreparedSiteRoutes.displacement ((model) a b)
 
 def mount := NativeAssignedGlobalSheets.mount (L).source ((cells).map (·.rows)) (batch) []
 

@@ -92,6 +92,7 @@ theorem price (fare : Handle q D→Handle q D→ℝ≥0) (i : Fin D.count)
       NativeAssignedPromotedPackets.weighted q p D δ seed inside dp large η ν np fare i k := by
   rw [←NativeAssignedPromotedPackets.exact_packet]
   unfold NativeMixedFrameBoundaries.packetCost
-  rw [tape]
+  exact congrArg (NativeAdjacentAllowance.bill fare (subtree (container (frame i.val) k)))
+    (tape q p D δ seed inside dp large η ν np i k)
 
 end UndirectedSSSP.NativeAssignedExpandedPackets
