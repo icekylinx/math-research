@@ -39,7 +39,8 @@ theorem mounted (C : Nat) (positive : 0<C) (r : R) :
   · split
     · intro f mem b
       rfl
-    · trivial
+    · intro f mem b
+      rfl
 
 def changed (r : R) (o : O) (table : Floors (4*n)) (ds : List D) :=
   if o.isSome then NativeLargeMailboxFloors.post who cost ds (table.write r none) else table

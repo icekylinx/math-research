@@ -1,4 +1,4 @@
-import NativeLargeMailbox
+import NativeLargeBaseResident
 import NativeLargeZeroGate
 
 /-! Allocate programs by the actual large-shell directory. Each recursive root owns its stored graph, permanent gate clock, and persistent local state. -/
@@ -62,15 +62,28 @@ def pack {r : Fin (4*n)} {t : Node n m} (found : (state p pos out).trees.get r=s
     (fun f m b => (NativeLargeMailbox.transfer p pos out found C positive clock f m b).2),
     (fun m => (NativeLargeResident.lifetime p pos out found C positive clock m).1)⟩
 
+def packBase {r : Fin (4*n)} {t : Node n m} (found : (state p pos out).trees.get r=some t)
+    (clock : Clock (gate p pos out found) (ceiling (graph p pos out found))) : Operator B D :=
+  let edges := graph p pos out found
+  let con := NativeLargeSubatomGraph.connected p pos out found
+  let first := (⟨0,(block p pos out found).positive⟩ : Fin (block p pos out found).size)
+  let radius := NativeLargeBaseService.spare edges con first clock.width 0
+  let engine := NativeLargeBaseResident.install p pos out found clock
+  let step := NativeLargeBaseResident.callback p pos out found clock engine
+  ⟨clock.width,by exact_mod_cast clock.positive,2*radius,NativeLargeBaseResident.Resident p pos out found clock,
+    engine.openAt,step,(fun m => m.issued),(NativeLargeExteriorRows.crossings p pos out r).length,
+    (fun _ _ => rfl),(fun f m b => NativeLargeBaseResident.counted p pos out found clock f m b),
+    (fun m => NativeLargeBaseResident.lifetime p pos out found clock m)⟩
+
 def root (k : Fin (4*n)) : Option (Operator B D) :=
   match found : (state p pos out).trees.get k with
   | none => none
   | some _ =>
+    let edges := graph p pos out found
+    let clock := gateClock (gate p pos out found) (ceiling edges) (NativeLargeServiceCaps.ceiling_pos edges)
     if NativeLocalModes.mode (block p pos out found).size j=.recursive then
-      let edges := graph p pos out found
-      let clock := gateClock (gate p pos out found) (ceiling edges) (NativeLargeServiceCaps.ceiling_pos edges)
       some (pack p pos out C positive found clock)
-    else none
+    else some (packBase p pos out found clock)
 
 def table := Vector.ofFn (root p pos out C positive)
 
@@ -81,9 +94,12 @@ theorem limit (k : Fin (4*n)) : ((table p pos out C positive).get k).elim 0 Oper
   unfold root NativeLargeExteriorRows.number
   split
   · exact le_rfl
-  · split
+  next t found =>
+    split
     · exact le_rfl
-    · exact Nat.zero_le _
+    · change (NativeLargeExteriorRows.crossings p pos out k).length≤(NativeLargeExteriorRows.entries p pos out found).length
+      rw [NativeLargeExteriorRows.count]
+      omega
 
 theorem mass : (∑k : Fin (4*n),((table p pos out C positive).get k).elim 0 Operator.limit)≤32*m+16*n :=
   (Finset.sum_le_sum (fun k _ => limit p pos out C positive k)).trans (NativeLargeExteriorRows.total p pos out)
