@@ -35,7 +35,7 @@ def stamp : {g k : Tree ℝ} → Edge g k → Path g → Option Face
 def Bounded (p : Path g) (hi : Cut ℝ) :=
   ∀ {k} (e : Edge g k) (f : Face),stamp e p=some f → f.earlier.Included hi
 
-private theorem bounded_left (c : Slice ℝ) (lw : Width l) (rw : Width r) (p : Path l)
+theorem bounded_left (c : Slice ℝ) (lw : Width l) (rw : Width r) (p : Path l)
     (small : Bounded p c.rightCut) : Bounded (.left c lw rw p) c.rightCut := by
   intro k e f eq
   cases e with
@@ -44,7 +44,7 @@ private theorem bounded_left (c : Slice ℝ) (lw : Width l) (rw : Width r) (p : 
   | left i => exact small i f eq
   | right i => simp [stamp] at eq
 
-private theorem bounded_right (c : Slice ℝ) (lw : Width l) (rw : Width r) (p : Path r)
+theorem bounded_right (c : Slice ℝ) (lw : Width l) (rw : Width r) (p : Path r)
     (small : Bounded p c.rightCut) : Bounded (.right c lw rw p) c.rightCut := by
   intro k e f eq
   cases e with
@@ -88,7 +88,7 @@ def Advances (p q : Path g) :=
   ∀ {k} (e : Edge g k) (f : Face), stamp e p=some f →
     stamp e q=some f ∨ ∀x : Site k, f.earlier.Included (q.cuts (e.embed x))
 
-private theorem left_lift (c : Slice ℝ) (lw : Width l) (rw : Width r) (p q : Path l)
+theorem left_lift (c : Slice ℝ) (lw : Width l) (rw : Width r) (p q : Path l)
     (h : Advances p q) : Advances (.left c lw rw p) (.left c lw rw q) := by
   intro k e f old
   cases e with
@@ -100,7 +100,7 @@ private theorem left_lift (c : Slice ℝ) (lw : Width l) (rw : Width r) (p q : P
     · exact .inr later
   | right e => simp [stamp] at old
 
-private theorem right_lift (c : Slice ℝ) (lw : Width l) (rw : Width r) (p q : Path r)
+theorem right_lift (c : Slice ℝ) (lw : Width l) (rw : Width r) (p q : Path r)
     (h : Advances p q) : Advances (.right c lw rw p) (.right c lw rw q) := by
   intro k e f old
   cases e with
@@ -112,7 +112,7 @@ private theorem right_lift (c : Slice ℝ) (lw : Width l) (rw : Width r) (p q : 
     · exact .inl same
     · exact .inr later
 
-private theorem across (c : Slice ℝ) (lw : Width l) (rw : Width r) (p : Path l) (q : Path r)
+theorem across (c : Slice ℝ) (lw : Width l) (rw : Width r) (p : Path l) (q : Path r)
     (bound : Bounded p c.rightCut) : Advances (.left c lw rw p) (.right c lw rw q) := by
   intro k e f old
   cases e with
