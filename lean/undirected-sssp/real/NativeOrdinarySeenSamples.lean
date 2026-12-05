@@ -32,7 +32,7 @@ local notation "G" => OriginalSSSP.Graph P.edges
 local notation "q" => NativeOrdinaryPacketService.width P r saved
 local notation "pos" => (plan).positive
 local notation "span" => NativeOrdinaryPacketService.spans P r saved i
-local notation "tree" => NativeClippedDiscovery.tree local_ q conn src 0 4 (by decide) pos
+local notation "tree" => NativeClippedDiscovery.tree local_ q conn src 0 4 (Nat.zero_lt_succ 3) pos
 local notation "clock" => (tree).erase mark
 local notation "K" => (NativeBareComponents.partition (NativeSubatomZeroNames.graph local_ conn src 0) (NativeSubatomZeroNames.zero local_ conn src 0)).1
 local notation "sample" => NativePhysicalCalendar.Sample (Fin K) (Fin K) clock
@@ -40,7 +40,7 @@ local notation "handle" => NativeSubatomBusinessRows.handle local_ conn src 0
 local notation "roads" => fun j => NativeOrdinaryPacketService.project P r i (NativeSubatomBusinessRows.issued local_ conn src 0 j)
 
 
-local notation "session" => NativeOrdinaryService.Session local_ conn src 0 4 (by decide) q pos span
+local notation "session" => NativeOrdinaryService.Session local_ conn src 0 4 (Nat.zero_lt_succ 3) q pos span
 local notation "live" => NativeOrdinaryCallbackRuntime.Live P r saved i
 
 def Covered (st : session) : Prop := ∀e∈st.state.samples,∀p,e.before.direct e.handle=some p →
@@ -53,7 +53,7 @@ theorem advance (j : Nat) (m : live) (box : NativeOrdinaryCallbackRuntime.Mail P
   let f := NativeOrdinaryExteriorHistory.frame P r saved j
   let ds := NativeOrdinaryMailbox.receive P r i box.bank box.law f.slice.lower
   let out := ((NativeOrdinaryCallbackRuntime.install P r saved i).call j m box).1.resident
-  have bound := (NativeOrdinaryArchiveReceipts.read local_ conn src 0 4 (by decide) q pos span roads m.resident f ds m.valid m.sound).1
+  have bound := (NativeOrdinaryArchiveReceipts.read local_ conn src 0 4 (Nat.zero_lt_succ 3) q pos span roads m.resident f ds m.valid m.sound).1
   change out.state.samples=NativeOrdinaryArchiveReceipts.fresh m.resident.state.samples out.state.samples++m.resident.state.samples at bound
   intro e he p read c named
   change e∈out.state.samples at he
@@ -124,13 +124,6 @@ local notation "stream" => NativeOrdinaryTicketDispatch.stream P
 local notation "prefix_" => NativeOrdinaryPublishedLabels.prefix_ P
 local notation "tasks" => NativeOrdinaryOutputAgenda.plans P
 local notation "tick_" => NativeOrdinaryOutputAgenda.visit P tasks (offsets P)
-variable (k : I)
-local notation "packet" => entry P k
-local notation "ok" => registered P k
-local notation "d" => NativeOrdinaryOutputSweep.driver P packet ok
-local notation "task" => NativeOrdinaryOutputSweep.compile P packet ok
-local notation "known" => fun m : Memo P packet ok => Covered P packet ok m.1 m.2.resident
-
 def Current (past : List (A×Nat)) := ∀key : I,Backed
   (fun m : Memo P (entry P key) (registered P key) => Covered P (entry P key) (registered P key) m.1 m.2.resident)
   ((prefix_ past).caches.read key).items
@@ -139,60 +132,59 @@ local notation "World_" => NativeOrdinaryDistributedSweep.Shared P × NativeOrdi
 local notation "Call_" => fun key : I => NativeOrdinaryWorldCalls.Call
   (NativeOrdinaryDistributedSweep.Shared P × NativeOrdinaryOriginalBook.Book P)
   (NativeOrdinaryDistributedSweep.Memo P (entry P key) (registered P key)) (entry P key).2.tail.length
-local notation "jOf" => fun (a : A) => a.val-(offsets P).get k
 
 def CoveredCallAt (j : Nat) (c : NativeOrdinaryWorldCalls.Call World_
     (NativeOrdinaryDistributedSweep.Memo P r saved) r.2.tail.length) : Prop :=
   Covered P r saved c.memo.1 (((NativeOrdinaryCallbackRuntime.install P r saved c.memo.1).call j c.memo.2 c.before.1.mail).1.resident)
 
-abbrev CoveredCall (j : Nat) := CoveredCallAt P (entry P k) (registered P k) j
+abbrev CoveredCall (k : Fin (NativeBranchPieceCalendars.rows P).length) (j : Nat) := CoveredCallAt P (entry P k) (registered P k) j
 
 def CalledAt (j : Nat) (cache : NativeOrdinaryDistributedSweep.Cache P r saved) (w : World_)
     (c : NativeOrdinaryWorldCalls.Call World_ (NativeOrdinaryDistributedSweep.Memo P r saved) r.2.tail.length) : Prop :=
   c∈NativeOrdinaryPublishedLabels.calls P r saved j cache w
 
-abbrev Called (past : List (A×Nat)) (a : A) := CalledAt P (entry P k) (registered P k)
+abbrev Called (k : Fin (NativeBranchPieceCalendars.rows P).length) (past : List (A×Nat)) (a : A) := CalledAt P (entry P k) (registered P k)
   (a.val-(offsets P).get k) ((prefix_ past).caches.read k) (prefix_ past).shared
 
 def BackedAt (j : Nat) (cache : NativeOrdinaryDistributedSweep.Cache P r saved) (w : World_) : Prop :=
   Backed (fun m : Memo P r saved => Covered P r saved m.1 m.2.resident)
     (((NativeOrdinaryOutputSweep.compile P r saved).tick j cache w).1.items)
 
-abbrev BackedTick (j : Nat) := BackedAt P (entry P k) (registered P k) j
+abbrev BackedTick (k : Fin (NativeBranchPieceCalendars.rows P).length) (j : Nat) := BackedAt P (entry P k) (registered P k) j
 
-private theorem callback (past rest : List (A×Nat)) (a : A) (whole : past++(a,k.val)::rest=stream)
+private theorem callback (k : Fin (NativeBranchPieceCalendars.rows P).length) (past rest : List (A×Nat)) (a : A) (whole : past++(a,k.val)::rest=stream)
     (old : Current P past) :
-    ∀c : Call_ k,Called P k past a c → CoveredCall P k (jOf a) c := by
+    ∀c : Call_ k,Called P k past a c → CoveredCall P k (a.val-(offsets P).get k) c := by
   let j := a.val-(offsets P).get k
   let st := prefix_ past
   let cache := st.caches.read k
-  have fresh (p : NativeColdPivot.Pivot (Fin n) (NativeBranchPieceAccess.height P packet.1) packet.2.tail.length) :
-      known ((d j).start p) := by
-    change Covered P packet ok p.index (((NativeOrdinaryOnlineService.direct (NativeOrdinaryCallbackRuntime.install P packet ok) p.index).openAt p.key).resident)
+  have fresh (p : NativeColdPivot.Pivot (Fin n) (NativeBranchPieceAccess.height P (entry P k).1) (entry P k).2.tail.length) :
+      (fun m : Memo P (entry P k) (registered P k) => Covered P (entry P k) (registered P k) m.1 m.2.resident) ((NativeOrdinaryOutputSweep.driver P (entry P k) (registered P k) j).start p) := by
+    change Covered P (entry P k) (registered P k) p.index (((NativeOrdinaryOnlineService.direct (NativeOrdinaryCallbackRuntime.install P (entry P k) (registered P k)) p.index).openAt p.key).resident)
     rw [NativeOrdinaryOnlineService.direct_at]
     intro e h;cases h
   intro c logged
-  have kept := NativeOrdinaryWorldCalls.backed (d j) known fresh cache.items
+  have kept := NativeOrdinaryWorldCalls.backed (NativeOrdinaryOutputSweep.driver P (entry P k) (registered P k) j) (fun m : Memo P (entry P k) (registered P k) => Covered P (entry P k) (registered P k) m.1 m.2.resident) fresh cache.items
     ⟨st.shared,cache.opened,[],0,0,0,0⟩ (old k) c logged
-  exact advance P packet ok c.memo.1 j c.memo.2 c.before.1.mail kept (fun x p h => ⟨past,a,k,rest,whole,c,logged,h⟩)
+  exact advance P (entry P k) (registered P k) c.memo.1 j c.memo.2 c.before.1.mail kept (fun x p h => ⟨past,a,k,rest,whole,c,logged,h⟩)
 
-private theorem tick (past rest : List (A×Nat)) (a : A) (whole : past++(a,k.val)::rest=stream) (old : Current P past) :
-    BackedTick P k (jOf a) ((prefix_ past).caches.read k) (prefix_ past).shared := by
+private theorem tick (k : Fin (NativeBranchPieceCalendars.rows P).length) (past rest : List (A×Nat)) (a : A) (whole : past++(a,k.val)::rest=stream) (old : Current P past) :
+    BackedTick P k (a.val-(offsets P).get k) ((prefix_ past).caches.read k) (prefix_ past).shared := by
   let j := a.val-(offsets P).get k
   let st := prefix_ past
   let cache := st.caches.read k
-  let start : NativeOrdinaryWorldSweep.Acc _ _ (NativeBranchPieceAccess.height P packet.1) packet.2.tail.length :=
+  let start : NativeOrdinaryWorldSweep.Acc _ _ (NativeBranchPieceAccess.height P (entry P k).1) (entry P k).2.tail.length :=
     ⟨st.shared,cache.opened,[],0,0,0,0⟩
-  let stop := NativeOrdinaryWorldSweep.sweep (d j) cache.items start
+  let stop := NativeOrdinaryWorldSweep.sweep (NativeOrdinaryOutputSweep.driver P (entry P k) (registered P k) j) cache.items start
   intro child m retained
   change NativeColdOrder.Item.hot child m∈stop.reverse.reverse at retained
-  obtain ⟨c,actual,back⟩ := source (d j) cache.items start rfl child m (List.mem_reverse.mp retained)
+  obtain ⟨c,actual,back⟩ := source (NativeOrdinaryOutputSweep.driver P (entry P k) (registered P k) j) cache.items start rfl child m (List.mem_reverse.mp retained)
   have covered := callback P k past rest a whole old c actual
-  let called := ((NativeOrdinaryCallbackRuntime.install P packet ok c.memo.1).call j c.memo.2 c.before.1.mail).1
-  let direct := NativeOrdinaryOnlineService.direct (NativeOrdinaryCallbackRuntime.install P packet ok)
+  let called := ((NativeOrdinaryCallbackRuntime.install P (entry P k) (registered P k) c.memo.1).call j c.memo.2 c.before.1.mail).1
+  let direct := NativeOrdinaryOnlineService.direct (NativeOrdinaryCallbackRuntime.install P (entry P k) (registered P k))
   let raw := ((direct c.memo.1).call j c.memo.2 c.before.1.mail).1
   have eq : raw=called := by dsimp only [raw,called,direct];rw [NativeOrdinaryOnlineService.direct_at]
-  change (if raw.resident.cache.isSome then some (⟨c.memo.1,raw⟩ : Memo P packet ok) else none)=some m at back
+  change (if raw.resident.cache.isSome then some (⟨c.memo.1,raw⟩ : Memo P (entry P k) (registered P k)) else none)=some m at back
   rw [eq] at back
   split at back
   · obtain rfl := Option.some.inj back;exact covered
@@ -230,8 +222,8 @@ theorem history (past rest : List (A×Nat)) (whole : past++rest=stream) : Curren
         exact prev key
     next => exact prev key
 
-theorem seen (past rest : List (A×Nat)) (a : A) (whole : past++(a,k.val)::rest=stream) :
-    ∀c : Call_ k,Called P k past a c → CoveredCall P k (jOf a) c :=
+theorem seen (k : Fin (NativeBranchPieceCalendars.rows P).length) (past rest : List (A×Nat)) (a : A) (whole : past++(a,k.val)::rest=stream) :
+    ∀c : Call_ k,Called P k past a c → CoveredCall P k (a.val-(offsets P).get k) c :=
   callback P k past rest a whole (history P past ((a,k.val)::rest) whole)
 
 end UndirectedSSSP.NativeOrdinarySeenSamples

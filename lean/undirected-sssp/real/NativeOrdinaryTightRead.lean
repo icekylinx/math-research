@@ -50,7 +50,7 @@ local notation "G" => OriginalSSSP.Graph P.edges
 local notation "q" => NativeOrdinaryPacketService.width P r saved
 local notation "pos" => (plan).positive
 local notation "span" => NativeOrdinaryPacketService.spans P r saved i
-local notation "tree" => NativeClippedDiscovery.tree local_ q conn start_ 0 4 (by decide) pos
+local notation "tree" => NativeClippedDiscovery.tree local_ q conn start_ 0 4 (Nat.zero_lt_succ 3) pos
 local notation "clock" => (tree).erase mark
 local notation "K" => (NativeBareComponents.partition (NativeSubatomZeroNames.graph local_ conn start_ 0) (NativeSubatomZeroNames.zero local_ conn start_ 0)).1
 local notation "sample" => NativePhysicalCalendar.Sample (Fin K) (Fin K) clock
@@ -59,7 +59,7 @@ local notation "roads" => fun j => NativeOrdinaryPacketService.project P r i (Na
 
 local notation "wire" => NativeSubatomBusinessRows.wires local_ conn start_ 0
 local notation "graph" => OriginalSSSP.Graph local_
-local notation "full" => NativeClippedDiscovery.complete local_ q conn start_ 0 4 (by decide) pos
+local notation "full" => NativeClippedDiscovery.complete local_ q conn start_ 0 4 (Nat.zero_lt_succ 3) pos
 local notation "address" => NativeOrdinaryAddresses.address tree full
 local notation "root" => fun _ : Fin K => (0:Nat)
 local notation "names" => some ∘ (tree).name mark
