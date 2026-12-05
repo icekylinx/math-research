@@ -1,5 +1,6 @@
 import NativeSoftBodyHomeService
 import NativeSoftBodyGrowingSupply
+import NativeSoftBodyChildExpiry
 import NativeSoftBodyParkedGuard
 
 /-! Run the handled donor and tagged master on the actual arrived prices,
@@ -29,13 +30,22 @@ variable (compare : DecidableLE ℝ) (src : NativeSoftBodyEulerQueries.Index) (o
 variable (headers : NativeSoftBodyWarmProgram.Page room) (dir : Directory n p.width) (cursor : WarmCursor.Cursor)
 variable (ports : Ports A T) {rows : GraphRows G pt} (dispatch : IndexedNativeCalendar.Dispatch ports rows ra rr)
 
+def lifetime (book : Book A T) (registered : List T) (root : Nat) : NativeSoftBodyChildExpiry.Context body where
+  accept := fun c => Valid addr body home degree book c ∧ Past addr body home registered root c ∧ NativeSoftBodyParkedGuard.Parked c
+  note_ := by
+    intro st ok x
+    have installed := NativeSoftBodyPending.offered body st.inbox ok.1.base.2.1 x
+    refine ⟨NativeSoftBodyGrowingDelivery.noted body addr home degree book st ok.1 x,?_,ok.2.2⟩
+    intro t listed j belongs older alive z value
+    exact (installed.2 _ j).mpr (.inr (ok.2.1 t listed j belongs older alive z value))
+
 def run (at_ : At v p physical) (s : State n p.width b) (order : TicketOrder T) (q : NativeSoftBodyReadyHeap.Heap order)
     (which : Fin b) (cuts : A→Cut ℝ) (a : A) (key : ℝ) (book : Book A T)
     (tab : Vector (List (NativeSoftBodyHomeCalendar.Event n)) b) :=
   let c := s.bank.shared.carry
   let feed := NativeSoftBodyGrowingHook.feed addr body compare src owners headers dir cursor ports at_ c.storage s (c.inbox.pending.get which)
   let poll := NativeSoftBodyGrowingPoll.drain v p physical body compare src owners dir at_ feed.state.bank
-  let after_ := NativeSoftBodyGrowingRestore.closeList owners headers dir cursor {feed.state with bank:=poll.bank} poll.closeNow
+  let after_ := NativeSoftBodyChildExpiry.closeList body owners headers dir cursor {feed.state with bank:=poll.bank} poll.closeNow
   let served := NativeSoftBodyHomeService.run addr body home order (some which) q cuts a key book dispatch tab after_.bank.shared.carry
   let bank := after_.bank
   let result := {after_ with bank:={bank with shared:={bank.shared with carry:=served.retained}}}
@@ -64,27 +74,21 @@ theorem checked (at_ : At v p physical) (s : State n p.width b) (order : TicketO
   let feed := NativeSoftBodyGrowingHook.feed addr body compare src owners headers dir cursor ports at_ c.storage s xs
   let poll := NativeSoftBodyGrowingPoll.drain v p physical body compare src owners dir at_ feed.state.bank
   let stage := {feed.state with bank:=poll.bank}
-  let close := NativeSoftBodyGrowingRestore.closeList owners headers dir cursor stage poll.closeNow
+  let close := NativeSoftBodyChildExpiry.closeList body owners headers dir cursor stage poll.closeNow
   have first := NativeSoftBodyGrowingHook.fed addr body home degree compare src owners headers dir cursor ports at_ c.storage book s
     ⟨good.held,good.carry⟩ xs
   have locals := NativeSoftBodyGrowingLocals.feed body compare src owners headers dir cursor addr ports at_ c.storage s good.locals xs
   have polls := NativeSoftBodyGrowingService.polled addr body home degree compare src owners dir at_ book feed.state.bank
     ⟨locals,first.1.1,first.1.2⟩ (3*p.width+1)
-  have final := NativeSoftBodyGrowingService.drained addr body home degree owners headers cursor book stage dir poll.closeNow polls
-  let P := fun c => Valid addr body home degree book c ∧ Past addr body home registered ports.root c ∧ NativeSoftBodyParkedGuard.Parked c
-  have keep (st : Carry n b) (ok : P st) (x : Fin n) : P (NativeSoftBodyGrowingDelivery.note body st x) := by
-    have installed := NativeSoftBodyPending.offered body st.inbox ok.1.base.2.1 x
-    refine ⟨NativeSoftBodyGrowingDelivery.noted body addr home degree book st ok.1 x,?_,ok.2.2⟩
-    intro t listed j belongs older alive z value
-    exact (installed.2 _ j).mpr (.inr (ok.2.1 t listed j belongs older alive z value))
+  let extra := lifetime addr body home degree book registered ports.root
+  let P := extra.accept
+  have keep := extra.note_
   have h₁ : P feed.state.bank.shared.carry :=
     NativeSoftBodyGrowingSupply.fed body P keep compare src owners headers dir cursor addr ports at_ c.storage s ⟨good.carry,past,parked⟩ xs
   have h₂ : P poll.bank.shared.carry :=
     NativeSoftBodyGrowingSupply.polled body P keep compare src owners dir at_ _ _ h₁
-  have h₃ : P close.bank.shared.carry := by
-    change P ((NativeSoftBodyGrowingRestore.closeList owners headers dir cursor stage poll.closeNow).bank.shared.carry)
-    rw [NativeSoftBodyGrowingSupply.closed owners headers cursor dir stage poll.closeNow]
-    exact h₂
+  obtain ⟨final,h₃⟩ := NativeSoftBodyChildExpiry.closed body owners headers dir cursor addr home degree book extra
+    stage poll.closeNow polls h₂
   have serve := NativeSoftBodyHomeService.checked addr body home degree order (some which) q cuts a key book dispatch
     empty widths ordered narrow mono registered close.bank.shared.carry final.carry h₃.2.1 scoped subset rooted cur date
   exact ⟨serve.1,⟨final.locals,final.held,serve.2.1⟩,serve.2.2.1,⟨serve.2.2.2.1.trans h₃.2.2.1,serve.2.2.2.2.1.trans h₃.2.2.2⟩,serve.2.2.2.2.2⟩
