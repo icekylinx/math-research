@@ -49,7 +49,9 @@ theorem physical (routing : NativePreparedQuotedRouting.Family q p D cfg) (e : N
       (NativePreparedQuotedService.execute q p D cfg (routing e.job e.listed) e.job e.listed e.before).1 :=
   e.executed
 
-variable (base : ∀a b : H,NativeCertificateRouter.Quote G pts a b) (offers : List (Offer G pts))
+variable (base : ∀a b : Handle q D,NativeCertificateRouter.Quote
+    (OriginalRows.graph (HardeningPipeline.edges q.numerical)) (NativeCappedMemory.anchors q p D) a b)
+  (offers : List (Offer (OriginalRows.graph (HardeningPipeline.edges q.numerical)) (NativeCappedMemory.anchors q p D)))
 local notation "route" => NativePreparedQuotedMixedProbes.family q p D cfg base offers
 local notation "meter" => count q p D cfg (route)
 local notation "debit" => NativePreparedQuotedMixedProbes.debit q p D base offers

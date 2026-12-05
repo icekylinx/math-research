@@ -45,7 +45,7 @@ private theorem foldFloor (x y : H) (floor : ℝ≥0) (stock : List O) (old : Qu
       · simpa only [NativeRetimeMixedService.compare,dite_eq_left h,dite_eq_right k] using first
     · simpa only [NativeRetimeMixedService.compare,dite_eq_right h] using first
 
-variable (base : ∀x y,Quote G pts x y) (stock : List O)
+variable (base : ∀x y : Copy n c,Quote G pts x y) (stock : List (Offer G pts))
 
 private theorem floor (x y : H) (other : x≠y) (v : ℝ≥0) (first : v≤(base x y).amount)
     (lower : ∀bid∈stock,bid.src=x → bid.dst=y → v≤bid.road.amount) :
@@ -64,7 +64,7 @@ def choose (x y : H) (saved : Option O) : Quote G pts x y :=
     | none => base x y
     | some bid => NativeRetimeMixedService.compare x y (base x y) bid
 
-variable {k : Nat} (pairs : Vector (H×H) k)
+variable {k : Nat} (pairs : Vector (Copy n c × Copy n c) k)
 def asks := pairs.map fun v => (v.1.index,v.2.index)
 def roads : (i : Fin k)→Quote G pts (pairs.get i).1 (pairs.get i).2 :=
   let bought := NativeAssignedPairMinimum.build (key (pts:=pts)) price (asks pairs) stock

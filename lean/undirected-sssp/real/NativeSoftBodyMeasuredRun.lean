@@ -29,7 +29,7 @@ variable {A T V I U : Type} [DecidableEq A] [DecidableEq T] {G : Graph V ℝ≥0
   (loc : Addressing A T full) (rows : MarkTree.Site full→PhysicalBusiness.GraphRows G point)
   (root : View A none full) (room : Nat) (table : Array (Option (Packet G pts)))
 local notation "business" => NativeObservedWaitingExecution.visitor slots loc rows
-variable (leaf : Select (business) root room ctx)
+variable (leaf : Select (NativeObservedWaitingExecution.visitor slots loc rows) root room ctx)
 local notation "callback" => NativeSoftBodyMeasuredWarm.leaf (business) root room leaf
 local notation "meter" => NativeSoftBodyMeasuredFrames.count (context ctx room)
 local notation "opened" => NativeSoftBodyMeasuredWarm.opened (ctx:=ctx) (h:=h) room

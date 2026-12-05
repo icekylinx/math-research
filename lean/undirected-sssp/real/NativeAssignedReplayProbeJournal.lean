@@ -22,7 +22,11 @@ local notation "L" => NativeAssignedGraftChoice.layout q limit
 local notation "H" => Handle q D
 local notation "G" => OriginalRows.graph (HardeningPipeline.edges q.numerical)
 local notation "pts" => NativeCappedMemory.anchors q P D
-variable (base : ∀a b : H,NativeCertificateRouter.Quote G pts a b) (offers : List (Offer G pts))
+variable (base : ∀a b : Handle q (NativeAssignedGraftChoice.forest q limit),NativeCertificateRouter.Quote
+    (OriginalRows.graph (HardeningPipeline.edges q.numerical))
+    (NativeCappedMemory.anchors q (NativeRadialCompiler.parameters q.addresses.size) (NativeAssignedGraftChoice.forest q limit)) a b)
+  (offers : List (Offer (OriginalRows.graph (HardeningPipeline.edges q.numerical))
+    (NativeCappedMemory.anchors q (NativeRadialCompiler.parameters q.addresses.size) (NativeAssignedGraftChoice.forest q limit))))
 local notation "route" => NativePreparedQuotedMixedProbes.family q P D (cfg) base offers
 variable (compare : DecidableLE ℝ)
 local notation "out" => NativeAssignedReplaySolve.execute q limit (route) compare

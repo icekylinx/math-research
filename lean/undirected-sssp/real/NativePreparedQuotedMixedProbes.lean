@@ -8,6 +8,7 @@ is supplied to the actual prepared root compiler and to its normalized
 failure meter. Each entered job pays for its own physical adjacent gaps. -/
 noncomputable section
 set_option quotPrecheck false
+set_option Elab.async false
 set_option maxHeartbeats 2000000
 namespace UndirectedSSSP.NativePreparedQuotedMixedProbes
 open scoped NNReal
@@ -25,27 +26,35 @@ local notation "L" => NativePreparedQuotedLayout.raw q p D cfg
 local notation "G" => OriginalRows.graph (HardeningPipeline.edges q.numerical)
 local notation "pts" => NativeCappedMemory.anchors q p D
 local notation "J" => NativeCopiedForest.Job q.addresses.size (2*capacity q D) D.count
-variable (base : ∀a b : H,NativeCertificateRouter.Quote G pts a b) (offers : List (Offer G pts))
+variable (base : ∀a b : Handle q D,NativeCertificateRouter.Quote
+    (OriginalRows.graph (HardeningPipeline.edges q.numerical)) (NativeCappedMemory.anchors q p D) a b)
+  (offers : List (Offer (OriginalRows.graph (HardeningPipeline.edges q.numerical)) (NativeCappedMemory.anchors q p D)))
 local notation "X" => cfg.family
 local notation "start" => (L).source
 local notation "stock" => NativeAssignedMixedRouting.build X T start base offers
 local notation "cost" => fun a b=>(adjacent base (buckets offers) a b).amount
 
 def family : NativePreparedQuotedRouting.Family q p D cfg :=
-  let shared := stock
+  let shared := NativeAssignedMixedRouting.build cfg.family (NativeRoles.table (geometry q p))
+    (NativePreparedQuotedLayout.raw q p D cfg).source base offers
   let ordinal := fun a : H => shared.slots.get a.index
   fun j _ => NativeRetimeMixedService.reader (shared.sheets.get j.root) ordinal base
 
 local notation "routing" => family q p D cfg base offers
-variable (j : J) (listed : j∈(L).jobs)
-local notation "code" => NativePreparedQuotedService.compile q p D cfg (routing j listed) j listed
+variable (j : NativeCopiedForest.Job q.addresses.size (2*capacity q D) D.count)
+  (listed : j∈(NativePreparedQuotedLayout.raw q p D cfg).jobs)
+local notation "code" => NativePreparedQuotedService.compile q p D cfg (family q p D cfg base offers j listed) j listed
 local notation "dist" => NativeAssignedMixedRouting.metric X T start base offers j.root
-local notation "fee" => fun a b => (routing j listed a b).amount
+local notation "fee" => (fun a b : Handle q D => (family q p D cfg base offers j listed a b).amount)
 local notation "names" => j.original.location.handle
 local notation "shape" => NativePreparedQuotedLayout.hierarchy q p D cfg j listed
 local notation "positive" => NativePreparedQuotedLayout.positive q p D cfg j listed
 
-theorem agrees : NativeAdjacentPhysicalPlan.Agrees fee dist j.original.tree names := by
+theorem agrees : NativeAdjacentPhysicalPlan.Agrees
+    (fun a b : Handle q D => (family q p D cfg base offers j listed a b).amount)
+    (NativeAssignedMixedRouting.metric cfg.family (NativeRoles.table (geometry q p))
+      (NativePreparedQuotedLayout.raw q p D cfg).source base offers j.root)
+    j.original.tree j.original.location.handle := by
   obtain ⟨i,_,hit⟩ := List.mem_filterMap.mp listed
   obtain ⟨stops,have_,rfl⟩ := (NativeFiberJobs.shape ..).mp hit
   exact NativeAssignedMixedRouting.agrees X T start base offers i
@@ -54,7 +63,9 @@ theorem normalized : NativeCappedGridResidency.Normal (code).depth (code).progra
   NativePreparedQuotedService.normalized_at q p D cfg (routing j listed) j listed dist
     (NativeRetimeMixedService.triangle _ _) (agrees q p D cfg base offers j listed)
 
-def debit := 70*(rank.lpack j.original.tree:ℝ)+48*NativeAdjacentAllowance.bill cost j.original.tree names
+def debit : ℝ := 70*(rank.lpack j.original.tree:ℝ)+
+  48*NativeAdjacentAllowance.bill (fun a b : Handle q D => (adjacent base (buckets offers) a b).amount)
+    j.original.tree j.original.location.handle
 
 theorem budgeted : budget (code).depth (code).program≤debit q p D base offers j := by
   let src := NativeAdjacentRetime.metric fee j.original.tree positive names
