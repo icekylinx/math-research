@@ -61,7 +61,7 @@ theorem selected (f : Frame w) (r : Range h) (bits : Vector Bool (m+1)) (s : Sta
       have right := assigned _ (forcedLeaf slots leaders d bands places f r bits s force_ contained) name cached
       exact ⟨right,cap ▸ covered _ _ right⟩
 
-private theorem updated {B : Type} (os : List (WindowExhaustion.Offer A)) (m : WindowExhaustion.Machine A B)
+theorem updated {B : Type} (os : List (WindowExhaustion.Offer A)) (m : WindowExhaustion.Machine A B)
     (old : ∀a,price a≤m.key a) (issued : ∀o∈os,price o.destination≤o.candidate) :
     ∀a,price a≤(os.foldl WindowExhaustion.update m).key a := by
   induction os generalizing m with
@@ -71,7 +71,7 @@ private theorem updated {B : Type} (os : List (WindowExhaustion.Offer A)) (m : W
     intro a
     by_cases same : a=o.destination
     · subst a
-      have cheap := issued o List.mem_cons_self
+      have cheap := issued o (List.mem_cons_self ..)
       have bound : price o.destination≤min (m.key o.destination)
         (max (m.reached o.destination) (max o.nativeFloor o.candidate)) :=
         le_min (old _) (cheap.trans ((le_max_right _ _).trans (le_max_right _ _)))
