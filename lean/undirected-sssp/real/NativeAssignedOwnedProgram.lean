@@ -94,6 +94,40 @@ private theorem lift_inj {t : ClockTree} (f : Frame t) :
 private theorem rise_inj {t u : ClockTree} (f : Frame t) (eq : u=f.tree) :
     Function.Injective (NativeAssignedPromotedOwners.rise f eq) := by cases eq; exact lift_inj f
 
+private theorem stable {t : ClockTree} (c : Container t) :
+    NativePlateauHosts.promote (NativePlateauHosts.promote c)=NativePlateauHosts.promote c := by
+  induction c with
+  | here => rfl
+  | @left l w r c ih =>
+    by_cases same : w=c.height
+    · simp only [NativePlateauHosts.promote,ite_eq_left same]
+    · simp only [NativePlateauHosts.promote,ite_eq_right same,NativePlateauHosts.retained,ih]
+  | @right l w r c ih =>
+    by_cases same : w=c.height
+    · simp only [NativePlateauHosts.promote,ite_eq_left same]
+    · simp only [NativePlateauHosts.promote,ite_eq_right same,NativePlateauHosts.retained,ih]
+
+private theorem cast_stable {trees : Nat→ClockTree} {j k : Nat} (h : j=k) (c : Container (trees j)) :
+    NativePlateauHosts.promote (h ▸ NativePlateauHosts.promote c : Container (trees k))=h ▸ NativePlateauHosts.promote c := by
+  cases h
+  exact stable c
+
+private theorem rise_stable {t u : ClockTree} (f : Frame t) (h : u=f.tree) (c : Container t) :
+    NativeAssignedPromotedOwners.rise f h (NativePlateauHosts.promote c)=
+      NativePlateauHosts.promote (NativeAssignedPromotedOwners.rise f h c) := by
+  cases h
+  exact (NativePlateauFrameHosts.promoted f c).symm
+
+theorem normalized {c : Container ((fresh).trees i.val)} {a : Handle q fresh} (on : own i.val c a) :
+    NativePlateauHosts.promote c=c := by
+  obtain ⟨_,root,atC⟩:=on
+  have frameEq := NativeAssignedPromotedOwners.fitted q P fresh δ src valid δ.coe_nonneg large i.val
+  apply rise_inj _ frameEq
+  calc
+    _ = NativePlateauHosts.promote (NativeAssignedPromotedOwners.host q P fresh δ src valid δ.coe_nonneg large i.val c) :=
+      rise_stable _ _ _
+    _ = _ := by rw [←atC];exact cast_stable root _
+
 private theorem unique {c d : Container ((fresh).trees i.val)} {a : Handle q fresh}
     (one : own i.val c a) (two : own i.val d a) : c=d := by
   obtain ⟨_,e1,h1⟩ := one
