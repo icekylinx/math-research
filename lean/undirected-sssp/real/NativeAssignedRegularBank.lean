@@ -143,9 +143,24 @@ structure Bank (c d : Nat) where
   roots : Vector Page c
   addresses : Vector (Nat×Nat) d
 
+/-- Retain the old coordinate/rank reader in the same closure as the first
+physical addresses. Reading one native source uses existing tables. -/
+structure Prepared (c d : Nat) where
+  bank : Bank c d
+  source : Fin d→Nat×Nat
+
+def sourceAddress {c d : Nat} (coordinates : Vector (Nat×Nat) d) (indices : Vector Index c)
+    (ranks : Vector (Array Nat) c) (i : Fin d) : Nat×Nat :=
+  let z:=coordinates.get i
+  (z.1,if ok : z.1<c then
+    let j : Fin c:=⟨z.1,ok⟩
+    let at_:=query (indices.get j) z.2 z.2
+    ((ranks.get j)[at_.enter]?).getD 0
+    else 0)
+
 /-- The emitted pages and final coordinate lookup share the numerical
 indices, live buckets, copied coordinates, source ranks, and winning scan. -/
-def compile : Bank D.count (8*n*slots D.count D.names) :=
+def withOrigins : Prepared D.count (8*n*slots D.count D.names) :=
   let physical := NativeAssignedRegistrationBook.build D.count D.names D.fallback
   let old := NativeAssignedRegularRegistration.directoryAt D.names D.fallback missing physical rfl
   let ranks := NativeAssignedRegularForest.indices D
@@ -153,7 +168,30 @@ def compile : Bank D.count (8*n*slots D.count D.names) :=
   let assignments := NativeAssignedRegularScan.run loc price issued
   let source := cachedRoster D missing physical
   let roots := emitPages D missing g ε factor inside ep large old ranks assignments source rfl rfl rfl
-  ⟨roots,Vector.ofFn (lookup roots old.roots ranks old.coordinates dir assignments.words)⟩
+  ⟨⟨roots,Vector.ofFn (lookup roots old.roots ranks old.coordinates dir assignments.words)⟩,
+    sourceAddress old.coordinates old.roots ranks⟩
+
+def compile : Bank D.count (8*n*slots D.count D.names) :=
+  (withOrigins D missing g ε factor inside ep large).bank
+
+theorem source_key (a : Copy n (slots D.count D.names)) (on : NativeMarkedFiberJobs.live D.count D.names a=true) :
+    (withOrigins D missing g ε factor inside ep large).source (key D.names a)=
+      original (NativeMarkedFiberJobs.location D.count D.names D.fallback a) := by
+  let i:=key (count:=D.count) D.names a
+  let z:=(book).coordinates.get i
+  have old := NativeAssignedRegularRegistration.old_key D.names D.fallback missing a
+  have home : z.1=(loc i).tree := NativeAssignedRegularForest.root_eq D missing i
+  have bound : z.1<D.count := by
+    rw [home,show loc i=NativeMarkedFiberJobs.location D.count D.names D.fallback a from old]
+    exact (NativeMarkedFiberJobs.actual_mark D.names D.count D.fallback a on).1
+  let j : Fin D.count:=⟨z.1,bound⟩
+  change sourceAddress (book).coordinates (book).roots (NativeAssignedRegularForest.indices D) i=_
+  rw [←old]
+  apply Prod.ext home
+  change (if yes : z.1<D.count then NativeAssignedRegularForest.oldRank D missing ⟨z.1,yes⟩ i else 0)=_
+  calc
+    _=NativeAssignedRegularForest.oldRank D missing j i := dite_eq_left bound
+    _=_ := NativeAssignedRegularForest.oldRank_eq D missing j i home.symm
 
 theorem cached (i : K) : ((compile D missing g ε factor inside ep large).addresses.get i)=
     coordinate D missing g ε factor inside ep large i := Vector.getElem_ofFn _
