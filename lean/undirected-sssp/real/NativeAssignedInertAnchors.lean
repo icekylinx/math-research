@@ -1,10 +1,7 @@
-import NativeAssignedPromotedJobs
+import NativeAssignedAnchorBook
 import NativeFiberNameIndex
 
-/-! Number the inert first-pass anchor of each real registered handle
-inside the very same final physical frame. Reading this auxiliary page
-alongside the actual callbacks preserves every callback and supplies an
-additional occurrence of every old anchor at its original coordinate. -/
+/-! Preserve every real callback, the site before the final adjustment, and the original site before either adjustment in one final physical frame. Both inert coordinates of every registration are bucketed in a common table. -/
 noncomputable section
 set_option quotPrecheck false
 set_option maxHeartbeats 1400000
@@ -102,7 +99,52 @@ theorem coincident (a b : Handle q D) (live : enabled q p D a=true) (on : b∈na
 def page := NativeFiberNameIndex.inverse (NativeExtremeAnchors.trees' frame) D.count (fun a => original (old a)) names
 local notation "stored" => page q p D δ seed inside dp large η ν
 
-def expanded (i : Fin D.count) (x : Site ((Y).trees i.val)) := (tag i x).orElse (fun _ => stored i x)
+local notation "atNative" => NativeAssignedFirstFixedRoots.native q p D δ seed inside dp large η ν
+local notation "entries" => NativeAssignedAnchorBook.entries q p D δ seed inside dp large η ν
+
+private theorem unique_entry (a b : Handle q D×(Nat×Nat)) (ha : a∈entries) (hb : b∈entries)
+    (same : a.2=b.2) : a=b := by
+  obtain ⟨a,x⟩:=a
+  obtain ⟨b,y⟩:=b
+  change x=y at same
+  subst y
+  obtain ⟨ra,left⟩:=(NativeAssignedAnchorBook.listed q p D δ seed inside dp large η ν a x).mp ha
+  obtain ⟨rb,right⟩:=(NativeAssignedAnchorBook.listed q p D δ seed inside dp large η ν b x).mp hb
+  have ea:=registered q p D a ra
+  have eb:=registered q p D b rb
+  refine Prod.ext ?_ rfl
+  rcases left with la|la <;> rcases right with lb|lb
+  · exact distinct q p D δ seed inside dp large η ν a b ra rb (la.symm.trans lb)
+  · exact NativeAssignedFirstFixedRoots.inert q p D δ seed inside dp large η ν a b ea eb (la.symm.trans lb)
+  · exact (NativeAssignedFirstFixedRoots.inert q p D δ seed inside dp large η ν b a eb ea (lb.symm.trans la)).symm
+  · exact NativeAssignedFirstFixedRoots.distinct q p D δ seed inside dp large η ν a b ea eb (la.symm.trans lb)
+
+def cells : Vector (Array (Option (Handle q D))) D.count :=
+  let sourceSlots:=NativeFiberNameIndex.cells (NativeExtremeAnchors.trees' frame) D.count Prod.snd entries
+  sourceSlots.map (fun row=>row.map (Option.map Prod.fst))
+
+private theorem finds (i : Fin D.count) (x : Site ((Y).trees i.val)) (a : Handle q D)
+    (member : a∈names) (either : (i.val,rank x)=original (old a) ∨ (i.val,rank x)=original (atNative a)) :
+    (((cells q p D δ seed inside dp large η ν).get i)[rank x]?).join=some a := by
+  let raw:=NativeFiberNameIndex.cells (NativeExtremeAnchors.trees' frame) D.count Prod.snd entries
+  have found:=NativeFiberNameIndex.finds (trees:=NativeExtremeAnchors.trees' frame) Prod.snd entries
+    (fun a ha b hb same=>unique_entry q p D δ seed inside dp large η ν a b ha hb same)
+    i x (a,(i.val,rank x)) ((NativeAssignedAnchorBook.listed q p D δ seed inside dp large η ν _ _).mpr ⟨member,either⟩) rfl
+  change ((raw.get i)[rank x]?).join=some (a,(i.val,rank x)) at found
+  have mapped : (cells q p D δ seed inside dp large η ν).get i=(raw.get i).map (Option.map Prod.fst) := by
+    change (raw.map (fun row=>row.map (Option.map Prod.fst)))[i.val]=(raw.get i).map (Option.map Prod.fst)
+    simp only [Vector.getElem_map] <;> rfl
+  rw [mapped,Array.getElem?_map]
+  cases eq : (raw.get i)[rank x]? with
+  | none => simp [eq] at found
+  | some slot =>
+    rw [eq] at found
+    change slot=some (a,(i.val,rank x)) at found
+    cases found
+    rfl
+
+def expanded (i : Fin D.count) (x : Site ((Y).trees i.val)) := (tag i x).orElse
+  (fun _=>(((cells q p D δ seed inside dp large η ν).get i)[rank x]?).join)
 local notation "both" => expanded q p D δ seed inside dp large η ν np
 
 theorem callback (i : Fin D.count) (x : Site ((Y).trees i.val)) (a : Handle q D) (read : tag i x=some a) :
@@ -110,10 +152,9 @@ theorem callback (i : Fin D.count) (x : Site ((Y).trees i.val)) (a : Handle q D)
 
 theorem original_at (i : Fin D.count) (x : Site ((Y).trees i.val)) (a : Handle q D) (member : a∈names)
     (atOld : original (old a)=(i.val,rank x)) : both i x=some a := by
-  have finds := NativeFiberNameIndex.finds (trees:=NativeExtremeAnchors.trees' frame) (fun a => original (old a)) names
-    (fun a ha b hb same => distinct q p D δ seed inside dp large η ν a b ha hb same) i x a member atOld
+  have found:=finds q p D δ seed inside dp large η ν np i x a member (Or.inl atOld.symm)
   cases read : tag i x with
-  | none => simpa only [expanded,read,Option.orElse_none,page] using finds
+  | none => simpa only [expanded,read,Option.orElse_none] using found
   | some b =>
     obtain ⟨_,active,_,same⟩ := (NativeFiberJobs.handle_iff Y T i x b).mp read
     cases coincident q p D δ seed inside dp large η ν b a active member (same.trans atOld.symm)
@@ -124,5 +165,28 @@ theorem all_original (a : Handle q D) (member : a∈names) :
   let i : Fin D.count := ⟨(start a).tree,NativeAssignedPromotedJobs.root_valid q p D δ seed inside dp large a
     (registered q p D a member)⟩
   exact ⟨i,(old a).site,rfl,original_at q p D δ seed inside dp large η ν np i (old a).site a member rfl⟩
+
+theorem native_at (i : Fin D.count) (x : Site ((Y).trees i.val)) (a : Handle q D) (member : a∈names)
+    (atOld : original (atNative a)=(i.val,rank x)) : both i x=some a := by
+  have found:=finds q p D δ seed inside dp large η ν np i x a member (Or.inr atOld.symm)
+  cases read : tag i x with
+  | none => simpa only [expanded,read,Option.orElse_none] using found
+  | some b =>
+    obtain ⟨_,active,_,same⟩ := (NativeFiberJobs.handle_iff Y T i x b).mp read
+    cases NativeAssignedFirstFixedRoots.moved q p D δ seed inside dp large η ν b a active (registered q p D a member)
+      (same.trans atOld.symm)
+    exact callback q p D δ seed inside dp large η ν np i x a read
+
+theorem all_native (a : Handle q D) (member : a∈names) :
+    ∃(i : Fin D.count) (x : Site ((Y).trees i.val)),original (atNative a)=(i.val,rank x) ∧ both i x=some a := by
+  have live:=(Bool.and_eq_true_iff.mp (registered q p D a member)).1
+  let b:=NativeMarkedFiberJobs.location D.count D.names D.fallback (NativeMemoryCopies.drop a)
+  have home : b.tree<D.count := (NativeMarkedFiberJobs.actual_mark D.names D.count D.fallback (NativeMemoryCopies.drop a) live).1
+  have same : (atNative a).tree=b.tree := congrArg Prod.fst (NativeAssignedFirstFixedRoots.cast_key
+    (NativeAssignedFirstFixedRoots.physical_eq q p D δ seed inside dp large).symm
+    (NativeAssignedAnchorCoordinates.embed (NativeAssignedRegularForest.frame D (NativeFiberJobs.source q seed)
+      (geometry q p) δ p.guard inside dp large) b))
+  let i : Fin D.count:=⟨(atNative a).tree,same.trans_lt home⟩
+  exact ⟨i,(atNative a).site,rfl,native_at q p D δ seed inside dp large η ν np i (atNative a).site a member rfl⟩
 
 end UndirectedSSSP.NativeAssignedInertAnchors
