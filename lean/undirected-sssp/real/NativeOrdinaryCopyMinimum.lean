@@ -3,6 +3,7 @@ import SSSP.RawRetirement
 
 /-! Recover the original answer by minimizing the actual stored direct
 prices of all four local copies. Missing prices contribute no candidate. -/
+noncomputable section
 namespace UndirectedSSSP.NativeOrdinaryCopyMinimum
 open scoped NNReal
 open LocalCopies (Phase)

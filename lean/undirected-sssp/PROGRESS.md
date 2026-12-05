@@ -35,3 +35,9 @@ Its query bound explicitly includes unsuccessful internal expansions (`failed`) 
 Each actual regular-row directory now builds one plateau payload per root. Each same-root input retains the original binary RMQ result for the existing direction, delay, and allowance tests, then reads one numerical plateau word for the physical request. The original exact binary-LCA field remains intact. The issued request is proved to come from an actual input endpoint and, on an ordered root, to name the actual flattened LCA.
 
 The added payload setup is bounded by 14 times the root leaf total, including layout construction, pass visits and comparisons, emitted list cells, and array cells. The row-loop coefficient increases from 10 to 11 to include the new read. These local bounds still have to be combined with the complete retained preprocessing ledger. Weighted boundary inventory, ordinary tight-edge chronology, donor/master integration, and the final original-input time bound remain open.
+
+## Ordinary retirement chronology
+
+The temporal modules connect the real compact-address program, clipped execution, and distributed output-agenda checkpoints. They establish the strict reverse-time barrier inequality for the actual sample archive, including resumed and retiring invocations. The remaining tight-edge argument must still connect the physical wire barrier, global-distance bounds, and the existence of a fresh observation; the chronology theorem alone does not prove final ordinary output exactness.
+
+A separate push-triggered foundation check compiles and audits the copy-minimum and flattened-LCA dependency closures for faster feedback while the full real project builds. This focused result is not a substitute for the complete registered build, representative checks, and transitive axiom audit.

@@ -1,3 +1,5 @@
+import NativeOrdinaryTemporalProgram
+import NativeOrdinaryRetirementOrder
 import NativeAssignedFlatReceipts
 import NativeSoftBodyPriceTrie
 import NativeSoftBodyPriceReport
@@ -8651,3 +8653,13 @@ import Discovery
 #print axioms UndirectedSSSP.NativeAssignedRegularPlacement.paid
 #check UndirectedSSSP.NativeAssignedRegularHooks.work
 #print axioms UndirectedSSSP.NativeAssignedRegularHooks.work
+
+/- Temporal separation of actual ordinary retirements. -/
+#check UndirectedSSSP.NativeOrdinaryTemporalProgram.layout
+#print axioms UndirectedSSSP.NativeOrdinaryTemporalProgram.layout
+#check UndirectedSSSP.NativeOrdinaryTemporalProgram.run
+#print axioms UndirectedSSSP.NativeOrdinaryTemporalProgram.run
+#check UndirectedSSSP.NativeOrdinaryRetirementOrder.executed
+#print axioms UndirectedSSSP.NativeOrdinaryRetirementOrder.executed
+#check UndirectedSSSP.NativeOrdinaryRetirementOrder.actual
+#print axioms UndirectedSSSP.NativeOrdinaryRetirementOrder.actual
