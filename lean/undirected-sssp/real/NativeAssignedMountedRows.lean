@@ -42,7 +42,10 @@ theorem rows (r : currentRow q D) :
   rw [NativeCopiedRows.register_exact,NativeCopiedRows.register_exact,
     NativeAssignedPromotedJobs.registered q p D δ seed inside dp guard η (μ) (μpos) r,
     NativeMemoryJobs.registered_price q p D δ η (μ) (μpos) seed r]
-  rfl
+  have fixed : NativeOldRegistration.permits (NativeMemoryCopies.fibers (NativeMemoryJobs.firstFibers q p D δ)) δ p.guard T r=
+      NativeOldRegistration.permits (NativeMemoryCopies.fibers (NativeMarkedFiberJobs.table D.count D.names D.fallback)) δ p.guard T r :=
+    NativeExtremeAnchors.test_exact (NativeMemoryJobs.first q p D δ) _ _ _
+  rw [fixed] <;> rfl
 
 /-- The earlier pass receives the exact original endpoints of the selected
 two-lane row and keeps its own physical clocks. -/

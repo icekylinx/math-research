@@ -34,6 +34,9 @@ jobs:
               import NativeSoftBodyMatchedTransaction
               import NativeSoftBodyAttainedPrices
               import NativeSoftBodyMemoHeaders
+          - name: placement-bills
+            targets: "+NativeAssignedIndexedExteriorDebits:olean"
+            imports: "import NativeAssignedIndexedExteriorDebits"
           - name: ordinary-retirement
             targets: "+NativeOrdinaryTightRead:olean +NativeOrdinaryAtomRetirements:olean +NativeOrdinarySeenSamples:olean"
             imports: |
@@ -87,6 +90,8 @@ jobs:
           set -euo pipefail
           mapfile -t imports < <(awk '/^import Mathlib\./ {print $2}' ./*.lean | sort -u)
           test "${#imports[@]}" -gt 0
+          # Rebuild the native cache launcher on the runner that executes it.
+          rm -f -- .lake/packages/mathlib/.lake/build/bin/cache .lake/packages/mathlib/.lake/build/bin/cache.hash .lake/packages/mathlib/.lake/build/bin/cache.trace
           lake exe cache get "${imports[@]}"
 
       - name: Compile the selected dependency closure

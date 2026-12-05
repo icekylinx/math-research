@@ -79,7 +79,7 @@ theorem posted (k : Fin (rows P).length) (x : Fin n)
     have eq : a.val-(NativeOrdinaryDistributedAgenda.offsets P).get k=j := by
       simpa [NativeOrdinaryDistributedTickets.read] using read
     obtain ⟨taken,tail,stream⟩ := List.eq_append_cons_of_mem occurs
-    exact ⟨taken,a,tail,stream.symm,eq.symm ▸ window⟩
+    exact ⟨taken,a,tail,stream.1.symm,eq.symm ▸ window⟩
   · simp [NativeOrdinaryDistributedTickets.read,same] at read
 
 variable (i : Fin (r.2.tail.length+1))
@@ -126,7 +126,8 @@ theorem transport {a b : Fin K} (leg : Leg net pts a b) :
     (distance P (point b):ℝ) ≤ (distance P (point a):ℝ)+leg.cost := by
   have move : (distance P (point b):ℝ) ≤ (distance P (point a):ℝ)+(leg.horizontal:ℝ) := by
     exact_mod_cast route P r i (a:=a) (b:=b) leg.path
-  exact move.trans (add_le_add_left (le_add_of_nonneg_right (NNReal.coe_nonneg _)) _)
+  unfold NativeClockGaps.Leg.cost
+  linarith [NNReal.coe_nonneg leg.vertical]
 
 theorem clockTransport {a b : Fin K} (leg : Leg net pts a b) :
     (pts).time (fun v => distance P (home v)) b ≤ (pts).time (fun v => distance P (home v)) a + leg.cost := by
@@ -176,10 +177,13 @@ theorem quoted (st : state_) (ds : List arrival) (z : arrival) (inside : z∈ds)
     rcases List.mem_cons.mp inside with eq | hd
     · subst d
       apply (decreases ds (enter st z.toSeed) z.target).trans
-      simp only [NativeOrdinaryService.offer, NativeColdOffers.machine, WindowExhaustion.update, if_pos rfl]
+      simp only [NativeOrdinaryService.offer, NativeColdOffers.machine, WindowExhaustion.update]
       exact min_le_right _ _
     · have later := ih (enter st d.toSeed) hd
-      simpa only [NativeOrdinaryService.offer, NativeColdOffers.machine, WindowExhaustion.update] using later
+      have reached : (enter st d.toSeed).store.machine.reached=st.store.machine.reached := by
+        simp only [NativeOrdinaryService.offer, NativeColdOffers.machine, WindowExhaustion.update]
+      rw [reached] at later
+      exact later
 
 theorem openedQuote (lo : ℝ) (ds : List arrival) (z : arrival) (inside : z∈ds)
     (exactPrice : z.price=distance P (point z.target))

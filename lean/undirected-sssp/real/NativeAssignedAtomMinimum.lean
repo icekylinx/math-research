@@ -1,0 +1,141 @@
+import NativeAssignedPairMinimum
+import NativePhysicalAtomOffers
+
+/-! Batch currency for both directions of every actual atom road. Its two
+sort directories use the physical source vertex range. The output range
+is the number of requested occurrences, even for parallel requests. -/
+noncomputable section
+set_option quotPrecheck false
+set_option maxHeartbeats 1700000
+namespace UndirectedSSSP.NativeAssignedAtomMinimum
+open scoped NNReal
+open NativeCertificateRouter (Quote)
+open NativeRetimeMixedService (Offer)
+open ExecutableFrontend (InputEdges SourceMask)
+open NativeShadowSeeds (seed back)
+open NativeVariableCenters (Prepared)
+open NativeAtomBank (Bank Entry)
+open NativeGraftedClocks (Forest)
+open NativeGraftedNames (Directory)
+open NativeMemoryGraft (Fees)
+variable {n m : Nat} {es : InputEdges n m ℝ≥0} {s : Fin n} {mask : SourceMask es s} {q : mask.Quotient}
+  {limit : Nat} {ε : ℝ≥0} {prep : Prepared q (seed q limit) (back q limit)}
+  {cap : NativeAtomCapIndex.Compiled q limit} {bank : Bank q limit prep cap ε}
+  {f : Forest bank} {d : Directory bank f} {fees : Fees q ε}
+  (out : NativeMemoryGraft.Output f d fees) (eps : 0<ε)
+local notation "D" => out.forest eps
+local notation "P" => NativeRadialCompiler.parameters q.addresses.size
+local notation "H" => NativeMemoryJobs.Handle q D
+local notation "G" => NativeSelectedPaths.graph q.numerical
+local notation "ss" => NativePlanningLegs.points q
+local notation "pts" => NativeCappedMemory.anchors q P D
+local notation "origin" => NativeMemoryCertificateOrigins.origin out eps
+local notation "on" => NativeMemoryJobs.enabled q P D
+local notation "N" => NativeGraftSourceProgram.oldCount q
+
+def reverse {A V I : Type*} {graph : OriginalOutput.Graph V ℝ≥0 I} {anchors : NativeClockGaps.Anchors A V}
+    (e : Offer graph anchors) : Offer graph anchors :=
+  ⟨e.dst,e.src,⟨e.road.amount,⟨e.road.leg.back,e.road.priced⟩⟩⟩
+
+def ports (bank : Bank q limit prep cap ε) :=
+  (bank.rows.toList.filterMap id).flatMap (NativePhysicalAtomOffers.ports eps)
+def stock (bank : Bank q limit prep cap ε) :=
+  let issued := ports eps bank
+  issued++issued.map reverse
+
+def key (e : Offer G ss) : Fin N×Fin N := (e.src,e.dst)
+def price (e : Offer G ss) := e.road.amount
+
+variable {k : Nat} (pairs : Vector (H×H) k)
+def queries := pairs.map (fun (p : H×H) => (origin p.1,origin p.2))
+local notation "keys" => queries out eps pairs
+local notation "offers" => stock eps bank
+def cache := NativeAssignedPairMinimum.build (key (q:=q)) (price (q:=q)) keys offers
+local notation "found" => cache out eps pairs
+
+theorem underlying (x y : H) (r : Offer G pts)
+    (offered : r∈NativePhysicalAtomOffers.pair out eps (NativePhysicalAtomOffers.directory eps bank) x y) :
+    ∃a∈ports eps bank,a.src=origin x ∧ a.dst=origin y ∧ a.road.amount=r.road.amount ∧
+      on x=true ∧ on y=true := by
+  unfold NativePhysicalAtomOffers.pair at offered
+  split at offered
+  next hx =>
+    split at offered
+    next hy =>
+      obtain ⟨a,inBucket,selected⟩ := List.mem_filterMap.mp offered
+      split at selected
+      next src =>
+        split at selected
+        next dst =>
+          obtain rfl := Option.some.inj selected
+          rw [NativePhysicalAtomOffers.directory,BusinessIndex.bucketed_at] at inBucket
+          exact ⟨a,(List.mem_filter.mp inBucket).1,src,dst,rfl,hx,hy⟩
+        next => contradiction
+      next => contradiction
+    next => contradiction
+  next => contradiction
+
+theorem input_volume : (offers).length=2*(ports eps bank).length := by
+  simp [stock,two_mul]
+
+theorem work :
+    NativeAssignedPairMinimum.work (key (q:=q)) (price (q:=q)) keys offers≤
+      N+N+k+9*(2*(ports eps bank).length+k) := by
+  rw [←input_volume (bank:=bank) eps]
+  exact NativeAssignedPairMinimum.bound ..
+
+private theorem receipt (i : Fin k) (bid : Offer G ss) (hit : (found).get i=some bid) :
+    bid∈offers ∧ key bid=(keys).get i := by
+  by_cases yes : ∃b∈offers,key b=(keys).get i
+  · obtain ⟨b,inStock,atKey⟩ := yes
+    obtain ⟨c,member,same,old,_⟩ := NativeAssignedPairMinimum.purchase (key (q:=q)) (price (q:=q))
+      keys offers i b inStock atKey
+    exact Option.some.inj (old.symm.trans hit) ▸ And.intro member same
+  · have empty := NativeAssignedPairMinimum.absent (key (q:=q)) (price (q:=q)) keys offers i
+      (fun a h eq => yes ⟨a,h,eq⟩)
+    change (found).get i=none at empty
+    rw [empty] at hit
+    contradiction
+
+def read : (i : Fin k)→Option (Quote G pts (pairs.get i).1 (pairs.get i).2) :=
+  let table := found
+  fun i =>
+    let p := pairs.get i
+    if hx : on p.1=true then if hy : on p.2=true then
+      match saved : table.get i with
+      | none => none
+      | some r => by
+        have here : (keys).get i=(origin p.1,origin p.2) := Vector.getElem_map ..
+        have eq := (receipt out eps pairs i r saved).2.trans here
+        exact some (NativePhysicalAtomOffers.lift out eps p.1 p.2 hx hy r (congrArg Prod.fst eq) (congrArg Prod.snd eq)).road
+    else none else none
+
+theorem read_price (i : Fin k) (left : on (pairs.get i).1=true) (right : on (pairs.get i).2=true) :
+    ((read out eps pairs i).map (fun q => q.amount))=((found).get i).map price := by
+  cases saved : (found).get i <;> simp only [read,dite_eq_left left,dite_eq_left right,saved] <;> rfl
+
+theorem bid (i : Fin k) (left : on (pairs.get i).1=true) (right : on (pairs.get i).2=true)
+    (a : Offer G ss) (listed : a∈offers) (atA : key a=(keys).get i) :
+    ∃q,read out eps pairs i=some q ∧ q.amount≤a.road.amount := by
+  obtain ⟨best,_,_,chosen,least⟩ := NativeAssignedPairMinimum.purchase (key (q:=q)) (price (q:=q))
+    keys offers i a listed atA
+  have equal := read_price out eps pairs i left right
+  change (found).get i=some best at chosen
+  rw [chosen,Option.map_some] at equal
+  obtain ⟨got,hit,num⟩ := Option.map_eq_some_iff.mp equal
+  exact ⟨got,hit,num.le.trans (least a listed atA)⟩
+
+theorem repeated {l : Nat} (others : Vector (H×H) l) (i : Fin k) (j : Fin l)
+    (same : pairs.get i=others.get j) :
+    ((read out eps pairs i).map (fun q => q.amount))=((read out eps others j).map (fun q => q.amount)) := by
+  by_cases left : on (pairs.get i).1=true
+  · by_cases right : on (pairs.get i).2=true
+    · rw [read_price out eps pairs i left right,read_price out eps others j (same ▸ left) (same ▸ right)]
+      apply NativeAssignedPairMinimum.amounts
+      simpa only [queries,Vector.getElem_map,same]
+    · have noRight : ¬on (others.get j).2=true := same ▸ right
+      simp only [read,dite_eq_left left,dite_eq_left (same ▸ left),dite_eq_right right,dite_eq_right noRight,Option.map_none]
+  · have noLeft : ¬on (others.get j).1=true := same ▸ left
+    simp only [read,dite_eq_right left,dite_eq_right noLeft,Option.map_none]
+
+end UndirectedSSSP.NativeAssignedAtomMinimum

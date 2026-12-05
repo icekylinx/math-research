@@ -44,9 +44,10 @@ theorem size (v : Nat) : (copies v).length=4*v := by
   have count (xs : List (Fin v)) : (xs.flatMap LocalCopies.copies).length=4*xs.length := by
     induction xs with
     | nil => rfl
-    | cons x xs ih => simp only [List.flatMap_cons,List.length_append,List.length_cons,ih]
-                       change 4+4*xs.length=4*(xs.length+1)
-                       omega
+    | cons x xs ih =>
+      simp only [List.flatMap_cons,List.length_append,List.length_cons,ih]
+      change 4+4*xs.length=4*(xs.length+1)
+      omega
   simpa [copies] using count (List.finRange v)
 
 def aliases := BusinessIndex.bucketed (fun c : LocalCopies.Copy V => some (handle c)) (copies V)

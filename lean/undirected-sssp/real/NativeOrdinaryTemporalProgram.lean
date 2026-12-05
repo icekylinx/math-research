@@ -174,15 +174,16 @@ theorem run (lo upper : ℝ) (xs : List (NativeClockMachine.Frame (q:ℝ) × Lis
         have early := prior b hb row List.mem_cons_self _ (inFrame a ha)
         exact early.trans_le (le_add_of_nonneg_right (ProxyCalendar.ObservedForest.barrier_nonneg
           (positiveTree widths) a.reading.address b.reading.address))
-      apply ih after_ (NativeOrdinaryService.step_valid es conn s j C pos q qp light st row.1 row.2 ready) stored
-      · rw [posted]
+      have combined : after_.state.samples.Pairwise ReverseBound := by
+        rw [posted]
         exact List.pairwise_append.mpr ⟨within, ordered, mixed⟩
-      · exact order
-      · intro x hx t ht z hz
-        rw [posted] at hx
-        rcases List.mem_append.mp hx with fresh | past
-        · exact nextTimes t ht _ z (inFrame x fresh) hz
-        · exact prior x past t (List.mem_cons_of_mem _ ht) z hz
+      refine ih after_ (NativeOrdinaryService.step_valid es conn s j C pos q qp light st row.1 row.2 ready)
+        stored combined order ?_
+      intro x hx t ht z hz
+      rw [posted] at hx
+      rcases List.mem_append.mp hx with fresh | past
+      · exact nextTimes t ht _ z (inFrame x fresh) hz
+      · exact prior x past t (List.mem_cons_of_mem _ ht) z hz
   exact loop xs _ ⟨⟨List.nodup_nil,fun _ h => by cases h⟩,rfl,rfl⟩
     (initialized es conn s j C pos q qp light lo upper) .nil times (fun _ h => by cases h)
 

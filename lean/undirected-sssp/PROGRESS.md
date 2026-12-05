@@ -51,3 +51,14 @@ The reference price trie exposes failed internal expansions explicitly. Independ
 | 10 | Compose correctness and every cost term of one implemented algorithm into the original-input running-time theorem. |
 
 A source module that exposes a residual cost or a proof premise is an intermediate obligation, not a discharge of these sections.
+
+## Shared physical purchases and exterior debits
+
+The production PhysicalOffers inventory now uses one forest-wide atom-pair batch for its sparse pairs and every restored-anchor sheet transition. Query identifiers preserve duplicate requests. Prefix offsets provide each sheet's actual pair indices; the public singleton road is a proof specification, while the production mount binds the shared batch once. The number of sparse plus sheet requests is at most twice the total Y-leaf population.
+
+The new indexed exterior debit theorem uses every actual completed-page adjacency. A receipt requests its two physical reserves and intervening finish gaps. The bound keeps both excess load above each native slot rate and actual prices of purchases without an exterior receipt explicit:
+
+    epsilon * actual_total <= 249600 * original_address_count
+                              + epsilon * (excess + missing).
+
+This is not yet a linear bound on the whole inventory. The native exterior stock has a proved linear candidate bound, but the occurrence/capacity argument, missing atom purchases, complete numeric preparation costs, and the pre-first-adjustment original anchor remain outstanding. These new sources and the changed production inventory require CI validation.

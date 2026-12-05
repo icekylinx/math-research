@@ -1,3 +1,12 @@
+import NativeAssignedMixedAnchorSheet
+import NativeAssignedPairMinimum
+import NativeAssignedAtomMinimum
+import NativeAssignedBatchRoads
+import NativeAssignedGlobalSheets
+import NativeAssignedAnchorRows
+import NativeAssignedIndexedAnchorRoads
+import NativeAssignedExteriorStockLinear
+import NativeAssignedIndexedExteriorDebits
 import NativeSoftBodyFirstProxy
 import NativeSoftBodyWarmCoverage
 import NativeSoftBodySparseOffers
@@ -8787,3 +8796,43 @@ import Discovery
 #print axioms UndirectedSSSP.NativeOrdinarySeenSamples.history
 #check UndirectedSSSP.NativeOrdinarySeenSamples.seen
 #print axioms UndirectedSSSP.NativeOrdinarySeenSamples.seen
+
+-- Shared physical-pair purchases and actual weighted exterior debits.
+#check UndirectedSSSP.NativeAssignedMixedAnchorSheet.weighted
+#print axioms UndirectedSSSP.NativeAssignedMixedAnchorSheet.weighted
+#check UndirectedSSSP.NativeAssignedPairMinimum.purchase
+#print axioms UndirectedSSSP.NativeAssignedPairMinimum.purchase
+#check UndirectedSSSP.NativeAssignedPairMinimum.bound
+#print axioms UndirectedSSSP.NativeAssignedPairMinimum.bound
+#check UndirectedSSSP.NativeAssignedAtomMinimum.bid
+#print axioms UndirectedSSSP.NativeAssignedAtomMinimum.bid
+#check UndirectedSSSP.NativeAssignedAtomMinimum.work
+#print axioms UndirectedSSSP.NativeAssignedAtomMinimum.work
+#check UndirectedSSSP.NativeAssignedBatchRoads.agrees
+#print axioms UndirectedSSSP.NativeAssignedBatchRoads.agrees
+#check UndirectedSSSP.NativeAssignedBatchRoads.stationary
+#print axioms UndirectedSSSP.NativeAssignedBatchRoads.stationary
+#check UndirectedSSSP.NativeAssignedGlobalSheets.mounted
+#print axioms UndirectedSSSP.NativeAssignedGlobalSheets.mounted
+#check UndirectedSSSP.NativeAssignedGlobalSheets.population
+#print axioms UndirectedSSSP.NativeAssignedGlobalSheets.population
+#check UndirectedSSSP.NativeAssignedGlobalSheets.prefix_work
+#print axioms UndirectedSSSP.NativeAssignedGlobalSheets.prefix_work
+#check UndirectedSSSP.NativeAssignedPhysicalOffers.expanded_offer
+#print axioms UndirectedSSSP.NativeAssignedPhysicalOffers.expanded_offer
+#check UndirectedSSSP.NativeAssignedPhysicalOffers.requests_le
+#print axioms UndirectedSSSP.NativeAssignedPhysicalOffers.requests_le
+#check UndirectedSSSP.NativeAssignedAnchorRows.actual
+#print axioms UndirectedSSSP.NativeAssignedAnchorRows.actual
+#check UndirectedSSSP.NativeAssignedAnchorRows.cost
+#print axioms UndirectedSSSP.NativeAssignedAnchorRows.cost
+#check UndirectedSSSP.NativeAssignedIndexedAnchorRoads.original
+#print axioms UndirectedSSSP.NativeAssignedIndexedAnchorRoads.original
+#check UndirectedSSSP.NativeAssignedExteriorStockLinear.input
+#print axioms UndirectedSSSP.NativeAssignedExteriorStockLinear.input
+#check UndirectedSSSP.NativeAssignedExteriorStockLinear.at_native
+#print axioms UndirectedSSSP.NativeAssignedExteriorStockLinear.at_native
+#check UndirectedSSSP.NativeAssignedIndexedExteriorDebits.accounted
+#print axioms UndirectedSSSP.NativeAssignedIndexedExteriorDebits.accounted
+#check UndirectedSSSP.NativeAssignedIndexedExteriorDebits.input
+#print axioms UndirectedSSSP.NativeAssignedIndexedExteriorDebits.input

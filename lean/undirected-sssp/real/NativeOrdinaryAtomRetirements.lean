@@ -144,7 +144,7 @@ private theorem posted : ∃past a rest,past++(a,k.val)::rest=agenda ∧ a.val-(
   by_cases same : t=k.val
   · subst t
     obtain ⟨past,rest,happened⟩ := List.eq_append_cons_of_mem at_
-    exact ⟨past,a,rest,happened.symm,by simpa [NativeOrdinaryDistributedTickets.read] using id⟩
+    exact ⟨past,a,rest,happened.1.symm,by simpa [NativeOrdinaryDistributedTickets.read] using id⟩
   · simp [NativeOrdinaryDistributedTickets.read,same] at id
 
 theorem returned : Returned P k i := by

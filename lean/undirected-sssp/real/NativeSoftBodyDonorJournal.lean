@@ -114,7 +114,7 @@ theorem delivered (hs : List (Hook n)) (inbox : NativeSoftBodyPending.Bank n b)
     NativeSoftBodyPending.volume (deliver addr owner hs inbox)≤NativeSoftBodyPending.volume inbox+(handles hs).length ∧
     ∀t j,owner (addr.slot t)=some j → addr.slot t∈handles hs → addr.slot t∈(deliver addr owner hs inbox).pending.get j := by
   obtain ⟨ok,bill,stored⟩ := NativeSoftBodyNotifications.collected addr owner ((handles hs).map addr.decode) inbox good
-  refine ⟨ok,by simpa only [List.length_map] using bill,?_⟩
+  refine ⟨ok,by simpa only [deliver,List.length_map] using bill,?_⟩
   intro t j assigned sent
   apply (stored _ _).mpr
   exact .inr ⟨⟨t,List.mem_map.mpr ⟨addr.slot t,sent,addr.decode_slot t⟩,rfl⟩,assigned⟩
