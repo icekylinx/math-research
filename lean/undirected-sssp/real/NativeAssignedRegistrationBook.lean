@@ -110,7 +110,9 @@ private theorem outside_cell (B : Book n c count)
   apply congrArg (fun test : Bool=>if x.1=y.1 then test else decide (x.1<y.1))
   calc
     _=false := dite_eq_right outside
-    _=_ := (dite_eq_right outside).symm
+    _=_ := by
+      symm
+      exact dite_eq_right outside
 
 /-- The old typed query exists only in this equality specification. -/
 theorem fee_legacy (w : ℝ) (x y : Location trees) :

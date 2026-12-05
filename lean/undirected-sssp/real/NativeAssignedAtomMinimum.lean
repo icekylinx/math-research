@@ -101,10 +101,10 @@ private theorem receipt (pairs : Vector (NativeMemoryJobs.Handle q (out.forest e
     rw [empty] at hit
     contradiction
 
-private def liftSaved (value : Option X) (route : ∀a,value=some a→Y) : Option Y :=
-  match yes : value with
-  | none => none
-  | some a => some (route a yes)
+private def liftSaved (value : Option X) (route : ∀a,value=some a→Y) : Option Y := by
+  cases value with
+  | none => exact none
+  | some a => exact some (route a rfl)
 
 private theorem liftSaved_map (value : Option X) (route : ∀a,value=some a→Y) (measure : Y→Z) (quote : X→Z)
     (same : ∀a (yes : value=some a),measure (route a yes)=quote a) :
