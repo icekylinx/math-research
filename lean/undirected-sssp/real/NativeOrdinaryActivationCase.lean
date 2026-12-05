@@ -44,17 +44,6 @@ def ClosedAt (past : List (A×Nat)) (a : A) := ∃c : Call_,
 
 def Earlier (taken : List (A×Nat)) := ∃past a later,taken=past++(a,k.val)::later ∧ ClosedAt P k i past a
 
-private theorem kept_ (j : Nat) (c : Call_) :
-    kept (d j) rate c=
-      if (((NativeOrdinaryCallbackRuntime.install P r known c.memo.1).call j c.memo.2 c.before.1.mail).1.resident.cache).isSome
-      then rate c.memo else 0 := by
-  let direct := NativeOrdinaryOnlineService.direct (NativeOrdinaryCallbackRuntime.install P r known)
-  let child := (direct c.memo.1).call j c.memo.2 c.before.1.mail
-  change ((if child.1.resident.cache.isSome then some (⟨c.memo.1,child.1⟩ : M) else none).map rate).getD 0=_
-  dsimp only [child,direct]
-  rw [NativeOrdinaryOnlineService.direct_at]
-  split <;> rfl
-
 private theorem same (past : List (A×Nat)) (a : A) (denied : ¬ClosedAt P k i past a) :
     let st := prefix_ P past
     let j := a.val-(offsets P).get k
@@ -65,7 +54,8 @@ private theorem same (past : List (A×Nat)) (a : A) (denied : ¬ClosedAt P k i p
   let xs := calls P r known j (st.caches.read k) st.shared
   let out := ((prog).tick j (st.caches.read k) st.shared).1
   have equal (c : Call_) (mem : c∈xs) : kept (d j) rate c=rate c.memo := by
-    rw [kept_]
+    change kept (d j) (fun m => unit_ m.1) c=rate c.memo
+    rw [NativeOrdinaryAtomRetirements.kept_rate]
     split
     · rfl
     next missing =>
@@ -75,12 +65,11 @@ private theorem same (past : List (A×Nat)) (a : A) (denied : ¬ClosedAt P k i p
         exact False.elim (denied ⟨c,mem,which,no⟩)
       · simp [which]
   have yes := NativeOrdinaryAtomRetirements.ledger P k i j (st.caches.read k) st.shared
-  have agree : xs.map (kept (d j) rate)=xs.map (fun c => rate c.memo) := List.map_congr_left.mpr equal
+  have agree : xs.map (kept (d j) rate)=xs.map (fun c => rate c.memo) := NativeOrdinaryAtomRetirements.map_rates xs equal
   change bill rate xs+unused unit_ out.opened=balance (st.caches.read k) ∧ pending rate out.items=(xs.map _).sum at yes
   rw [agree] at yes
   change unused unit_ out.opened+pending rate out.items=_
-  unfold bill at yes
-  omega
+  exact (congrArg (fun v => unused unit_ out.opened+v) yes.2).trans ((Nat.add_comm ..).trans yes.1)
 
 theorem conserved (past : List (A×Nat)) (none_ : ¬Earlier P k i past) :
     balance ((prefix_ P past).caches.read k)=1 := by
@@ -141,7 +130,7 @@ theorem called (past : List (A×Nat)) (a : A)
     rw [conserved P k i past early,zero,Nat.add_zero] at paid
     by_contra! empty
     have none_ : log.map (fun c => rate c.memo)=log.map (fun _ => 0) :=
-      List.map_congr_left.mpr (fun c mem => by simp [empty c mem])
+      NativeOrdinaryAtomRetirements.map_rates _ (fun c mem => by simp [empty c mem])
     change (log.map (fun c => rate c.memo)).sum=1 at paid
     rw [none_] at paid
     simp at paid

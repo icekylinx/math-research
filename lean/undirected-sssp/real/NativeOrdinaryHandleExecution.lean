@@ -1,6 +1,7 @@
 import NativeOrdinaryHandlePivot
 import NativeCappedMetricExecution
 import NativeCappedArchiveInvariant
+import NativeOrdinaryHandleTerminal
 
 /-! Induct over the installed ordinary kernel with an ambient path potential. -/
 noncomputable section
@@ -41,23 +42,21 @@ def Valid (s : State A T full h) := NativeOrdinaryHandlePivot.Lower (price) s �
 local notation "P" => Valid (pts:=pts) dist Q
 
 variable (transport : ∀{a b} (leg : NativeClockGaps.Leg G pts a b),price b≤price a+leg.cost)
-variable (handleLaw : ∀(x : Site full) {tag} (p : Parent tag) (cuts : Site full→NativeCuts.Cut ℝ)
+def LeafRule : Prop := ∀(x : Site full) {tag : Option ℝ} (p : Parent tag) (cuts : Site full→NativeCuts.Cut ℝ)
   (s : State A T full h) {mask : Index h→Prop},Bank slots s mask →
   (∀a,loc.handle x=some a → price a≤p.cap) → P s →
-  P (NativeColdObservation.visit slots loc rows x p cuts s).1)
+  P (NativeColdObservation.visit slots loc rows x p cuts s).1
+
+variable (handleLaw : LeafRule (pts:=pts) slots loc rows dist Q)
 
 include handleLaw in
 theorem handleTerminal {tree : MarkTree.Tree ℝ} (t : Terminal tree) (name : Site tree→Option A) (win : Window) (path : Path full tree)
     (links : ∀x,loc.handle (path.embed x)=name x) (s : State A T full h) {mask} (bank : Bank slots s mask)
     (cover : Cover (price) name win.2.cap) (old : P s) :
-    P (NativeCappedKernel.terminal (visitor) t win path s).1 := by
-  cases t with
-  | quiet => exact old
-  | leaf b =>
-    have bound (a : A) (named : loc.handle (path.embed (.vertex b))=some a) : price a≤win.2.cap :=
-      cover a ⟨.vertex b,(links (.vertex b)).symm.trans named⟩
-    exact handleLaw (path.embed (.vertex b)) win.2 (path.lift (fun _ => win.2.hi))
-      (fee s 1) (mask:=mask) bank bound old
+    P (NativeCappedKernel.terminal (visitor) t win path s).1 :=
+  NativeOrdinaryHandleTerminal.run slots (visitor) (Valid (h:=h) (pts:=pts) dist Q) (price) loc.handle
+    (fun x {_} command cuts st mask bank bound old => handleLaw x command cuts (fee st 1) (mask:=mask) bank bound old)
+    t name win path links s mask bank cover old
 
 def Answer (k : Nat) {t} (p : Program G pts h k t) (name : Site t → Option A) (zone : Range h) (mask : Index h → Prop)
     (out : State A T full h × Option (Saved k p)) :=

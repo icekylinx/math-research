@@ -173,7 +173,8 @@ private theorem tick (k : Fin (NativeBranchPieceCalendars.rows P).length) (past 
   let j := a.val-(offsets P).get k
   let st := prefix_ past
   let cache := st.caches.read k
-  let start : NativeOrdinaryWorldSweep.Acc _ _ (NativeBranchPieceAccess.height P (entry P k).1) (entry P k).2.tail.length :=
+  let start : NativeOrdinaryWorldSweep.Acc (NativeOrdinaryDistributedSweep.Shared P × NativeOrdinaryOriginalBook.Book P)
+      (NativeOrdinaryDistributedSweep.Memo P (entry P k) (registered P k)) (NativeBranchPieceAccess.height P (entry P k).1) (entry P k).2.tail.length :=
     ⟨st.shared,cache.opened,[],0,0,0,0⟩
   let stop := NativeOrdinaryWorldSweep.sweep (NativeOrdinaryOutputSweep.driver P (entry P k) (registered P k) j) cache.items start
   intro child m retained
