@@ -4,6 +4,8 @@ This branch targets Theorem 1.1 of the undirected SSSP manuscript: deterministic
 
 ## Verification evidence
 
+- At revision 95a18c74c61a924b67c3f70509981002f6d74e42, placement-catalogues completed 4,742 build jobs and audited 33,108 public constants and their transitive dependencies. This checks the actual painted and atom-origin catalogue bills; the independent placement-directory and exterior-bill closures are still under repair.
+
 - At revision 5321f138a0fb4a95e31305c39317ddecb3722d7e, the separated configured-propagation job completed its 4,945-job build and audited 33,813 public constants and their transitive dependencies. This includes configured passive selection, execution, and completion. The mounted instance is checked independently and remains pending its dependency fixes.
 
 - At revision 7034d70212755784e588e87f15f0baffdda22241, the configured-propagation closure completed 5,200 build jobs and audited 36,056 public constants with their transitive dependencies. This covers the eight restored configured modules and the mounted-service wrapper at that revision. Later additions and changed dependencies require their own check.
@@ -241,3 +243,33 @@ prices, follows selected physical leaves, closes active occurrences,
 and stores the final page. The subsequent multi-body integration and
 cross-root work bound remain outstanding. No global time bound is inferred
 from these local service statements.
+
+## Configured high paths and a shared growing agenda
+
+Twenty-seven additional roots are registered as candidates for fresh compilation.
+Shared physical scopes, active observer substitution and ready-short charges
+now feed the assigned mounted layout. The direct first hop and subsequent
+high hop use that layout's observations and retired receipts, retaining the
+same numbered choices only for logical row and band facts. High-path suffixes
+and the outer shortest-path induction still require this configured instance.
+
+The growing agenda now constructs real per-body templates from named callback
+sites and same-root prepaid tickets, shares the actual raw carry across one
+capped-kernel traversal, and closes all body's open sessions before the root
+page is stored. Per-body rejected prices and forward queues are retained.
+This is a correctness candidate for the actual agenda; cross-root residual
+consumption, generation guards, and the cost of global-sized per-body vectors
+are not yet discharged.
+
+The third-anchor preparation bill measures its two rank scans, physical lane
+trees, scatter writes and overlays. The proposed 1,196,420 times input-size
+bound is only this additional table stage after regular-bank and tree
+compilation. It does not charge all preparation stages. The indexed-journal
+seam lemmas retain actual packet locations and bound physical container
+crossings. A source crossing now costs at most two inverse heights plus an
+explicit escaped term; the proof locates both escaped endpoints outside the
+container's physical image. That residual still needs the certificate-walk
+charge before the exterior bound is closed.
+
+Remaining sections: §6.2, §7.1, §7.6, §8, §§9.2–9.4, and §10. The final
+same-execution correctness and O(m + n log^(4) n) theorem remain open.

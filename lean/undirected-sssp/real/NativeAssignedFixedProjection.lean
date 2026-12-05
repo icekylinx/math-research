@@ -81,7 +81,8 @@ theorem parsed {t : ClockTree} (f : Frame t) (off : Nat) (acc : List Nat) :
     refine ⟨?_,?_,?_,?_⟩
     · rw [two.1,(counted last.tree).1,startR,startL]
       simp only [Frame.tree,rank.lpack];omega
-    · simp only [listed,Function.comp_def,left,right,List.reverse_append,List.append_assoc,two.2.1,one.2.1]
+    · rw [two.2.1,one.2.1]
+      simp only [listed,Function.comp_def,left,right,List.reverse_append,List.append_assoc]
     · have firstSize:=(counted first.tree).2
       have lastSize:=(counted last.tree).2
       have lowSize:=one.2.2.1

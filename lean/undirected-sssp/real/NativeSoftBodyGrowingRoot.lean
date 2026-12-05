@@ -66,10 +66,11 @@ variable (view : NativeColdGeometry.View A none full)
 variable (inverse : ∀x a,loc.handle x=some a → loc.address a=x)
 variable (directory : Array Nat) (prepared : directory=NativeCappedFrameOwners.build view (NativeCutPatches.index full))
 variable (compare : DecidableLE ℝ) (groups : NativeSoftBodyFusedRoster.Directory n p.width)
-variable (focus : Fin b) (wires : Vector (Option (Entry v p loc)) (2^h))
+variable (focus : Fin b) (lookup : (a : A)→Option {e : Entry v p loc // e.handle=a})
+variable (wires : Vector (Option (Entry v p loc)) (2^h))
 
 include ordered widths empty assigned narrow mono rooted in
-def select :
+def selectWith :
     NativeSoftBodyWarmProgram.Select (visitor slots loc family) view (NativeClockBlueprint.size full)
       (context addr owner home degree p.width) := by
   intro bit tag leaf win id parent pos fit space within s headers
@@ -119,7 +120,7 @@ def select :
         | some which =>
           by_cases belongs : which=focus
           ·
-            cases resident : read v p loc slots wires a with
+            cases resident : lookup a with
             | none => exact wrap fallback
             | some entry =>
               let c : NativeSoftBodyFusedOccurrence.Cursor view :=
@@ -132,6 +133,13 @@ def select :
                 directory headers groups (w x) here x a z cuts cutAt priced state which (order x) (pages x)
                 (empty x) scope (widths x) (ordered x) (narrow x) mono rooted)
           · exact wrap fallback
+
+include ordered widths empty assigned narrow mono rooted in
+def select :
+    NativeSoftBodyWarmProgram.Select (visitor slots loc family) view (NativeClockBlueprint.size full)
+      (context addr owner home degree p.width) :=
+  selectWith v p addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono rooted
+    w src ordinal ranked view inverse directory prepared compare groups focus (read v p loc slots wires)
 
 include ordered widths empty assigned narrow mono rooted in
 def root (table : Array (Option (NativeColdBuild.Packet G pts))) (code : NativeColdBuild.Prepared G pts h full)

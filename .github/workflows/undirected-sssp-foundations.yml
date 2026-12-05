@@ -36,10 +36,11 @@ jobs:
               import NativeSoftBodyMemoHeaders
               import NativeSoftBodyHeaderPrefix
           - name: placement-bills
-            targets: "+NativeAssignedIndexedExteriorDebits:olean +NativeAssignedNativeZero:olean"
+            targets: "+NativeAssignedIndexedExteriorDebits:olean +NativeAssignedNativeZero:olean +NativeAssignedEscapingLoads:olean"
             imports: |
               import NativeAssignedIndexedExteriorDebits
               import NativeAssignedNativeZero
+              import NativeAssignedEscapingLoads
           - name: ordinary-retirement
             targets: "+NativeOrdinaryTightRead:olean +NativeOrdinaryAtomRetirements:olean +NativeOrdinarySeenSamples:olean"
             imports: |
@@ -59,13 +60,15 @@ jobs:
               import NativePreparedQuotedFirstReceipt
               import NativePreparedQuotedCompleted
           - name: mounted-propagation
-            targets: "+NativeAssignedMountedLowClocks:olean +NativeAssignedMountedPassivePayments:olean +NativeAssignedMountedGateReceipts:olean +NativeAssignedGraftEntryPayment:olean +NativeAssignedGraftActiveServices:olean"
+            targets: "+NativeAssignedMountedLowClocks:olean +NativeAssignedMountedPassivePayments:olean +NativeAssignedMountedGateReceipts:olean +NativeAssignedGraftEntryPayment:olean +NativeAssignedGraftActiveServices:olean +NativeAssignedGraftFirstHop:olean +NativeAssignedGraftHighHop:olean"
             imports: |
               import NativeAssignedMountedLowClocks
               import NativeAssignedMountedPassivePayments
               import NativeAssignedMountedGateReceipts
               import NativeAssignedGraftEntryPayment
               import NativeAssignedGraftActiveServices
+              import NativeAssignedGraftFirstHop
+              import NativeAssignedGraftHighHop
           - name: ordinary-lifetimes
             targets: "+NativeLargeZeroGate:olean +NativeOrdinaryGroupMeter:olean +NativeOrdinaryLifetimeLedger:olean +NativeOrdinaryVisitCharges:olean +NativeOrdinaryGroupLiveBill:olean +NativeOrdinaryOriginalOutput:olean"
             imports: |
@@ -84,13 +87,14 @@ jobs:
               import NativeSoftBodySurvivorErase
               import NativeSoftBodyGrowingTransaction
           - name: placement-directory
-            targets: "+NativeAssignedDyadicMass:olean +NativeAssignedRegistrationBook:olean +NativeAssignedFirstDirectoryCost:olean +NativeAssignedAnchorBook:olean +NativeAssignedAnchorRows:olean"
+            targets: "+NativeAssignedDyadicMass:olean +NativeAssignedRegistrationBook:olean +NativeAssignedFirstDirectoryCost:olean +NativeAssignedAnchorBook:olean +NativeAssignedAnchorRows:olean +NativeAssignedAnchorTableWork:olean"
             imports: |
               import NativeAssignedDyadicMass
               import NativeAssignedRegistrationBook
               import NativeAssignedFirstDirectoryCost
               import NativeAssignedAnchorBook
               import NativeAssignedAnchorRows
+              import NativeAssignedAnchorTableWork
           - name: ordinary-correctness
             targets: "+NativeOrdinaryTimelyRuns:olean +NativeOrdinaryArchiveCopies:olean +NativeOrdinaryLaunchSeeds:olean +NativeOrdinaryScopedCalls:olean +NativeOrdinaryOutputWork:olean +NativeOrdinaryArchivedReceipts:olean"
             imports: |
@@ -106,11 +110,12 @@ jobs:
               import NativeAssignedAtomClassOrigins
               import NativeAssignedPaintedBudget
           - name: growing-service
-            targets: "+NativeSoftBodyGrowingService:olean +NativeSoftBodyGrowingRegistration:olean +NativeSoftBodyGrowingExecution:olean"
+            targets: "+NativeSoftBodyGrowingService:olean +NativeSoftBodyGrowingRegistration:olean +NativeSoftBodyGrowingExecution:olean +NativeSoftBodyGrowingAgenda:olean"
             imports: |
               import NativeSoftBodyGrowingService
               import NativeSoftBodyGrowingRegistration
               import NativeSoftBodyGrowingExecution
+              import NativeSoftBodyGrowingAgenda
     defaults:
       run:
         shell: bash
