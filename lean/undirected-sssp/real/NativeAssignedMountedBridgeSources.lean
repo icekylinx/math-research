@@ -93,7 +93,7 @@ theorem stationary (i : Fin f.roots.size) (e) (listed : e∈edges ((Y).trees i.v
   rw [same] at le
   exact le_antisymm (le.trans_eq (NativeCertificateMetricLaws.self _ _ _ _)) bot_le
 
-private def owes (a b : H) := key a≠key b ∧
+def owes (a b : H) := key a≠key b ∧
   ((NativeCappedMemory.anchors q P D).site a≠(NativeCappedMemory.anchors q P D).site b ∨
    (NativeCappedMemory.anchors q P D).offset a≠(NativeCappedMemory.anchors q P D).offset b)
 

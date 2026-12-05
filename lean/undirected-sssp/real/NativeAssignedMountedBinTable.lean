@@ -68,8 +68,11 @@ def Book.read (book : Book A count) (a : A) : Nat×Nat :=
 def pages := Vector.ofFn fun i : Fin f.roots.size => table (ordinary i) ((D).trees i.val)
 
 def build : Book (NativeMemoryJobs.Handle q (NativeMountedCopyMemory.forest fees f eps)) f.roots.size :=
-  let reg := registers
-  ⟨pages fees f eps,fun a => reg.source (addr a)⟩
+  let physical := NativeAssignedRegistrationBook.build (D).count (D).names (D).fallback
+  let coordinates := Vector.ofFn fun i : Fin (8*N*NativeMarkedFiberJobs.slots (D).count (D).names) =>
+    physical.point (NativeCopiedRows.Copy.decode missing i.val)
+  let source := NativeAssignedRegularBank.sourceAddress coordinates physical.roots (NativeAssignedRegularForest.indices D)
+  ⟨pages fees f eps,fun a => source (addr a)⟩
 
 theorem division (i : Fin f.roots.size) : Division (ordinary i) ((D).trees i.val) := by
   rw [NativeAssignedMountedSeamUnits.root fees f eps i]

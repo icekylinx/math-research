@@ -49,18 +49,28 @@ theorem floor (start bid : Quote G pts x y) : (choose start bid).amount=min star
   · simp [choose,less,min_eq_right less.le]
   · simp [choose,less,min_eq_left (le_of_not_gt less)]
 
-def read (S : Sheet G old) (i j : Fin (S.length+1)) (x y : A) : Quote G pts x y :=
+def readWithTime (S : Sheet G old) (i j : Fin (S.length+1)) (x y : A) : Quote G pts x y×Nat :=
   let original := base x y
   if left : view x=prior (S.labels.get i) then
     if right : view y=prior (S.labels.get j) then
-      choose original (granted S i j x y ((actual x).symm.trans (left.trans (source _)))
-        ((actual y).symm.trans (right.trans (source _))))
-    else original
-  else original
+      (choose original (granted S i j x y ((actual x).symm.trans (left.trans (source _)))
+        ((actual y).symm.trans (right.trans (source _)))),2)
+    else (original,0)
+  else (original,0)
+
+def read (S : Sheet G old) (i j : Fin (S.length+1)) (x y : A) : Quote G pts x y :=
+  (readWithTime view actual prior source base S i j x y).1
+
+theorem reads (S : Sheet G old) (i j : Fin (S.length+1)) (x y : A) :
+    (readWithTime view actual prior source base S i j x y).2≤2 := by
+  unfold readWithTime
+  split
+  · split <;> decide
+  · decide
 
 theorem cheaper (S : Sheet G old) (i j : Fin (S.length+1)) (x y : A) :
     (read view actual prior source base S i j x y).amount≤(base x y).amount := by
-  unfold read
+  unfold read readWithTime
   split
   · split
     · rw [floor];exact min_le_left .. 
@@ -70,7 +80,7 @@ theorem cheaper (S : Sheet G old) (i j : Fin (S.length+1)) (x y : A) :
 theorem bought (S : Sheet G old) (i j : Fin (S.length+1)) (x y : A)
     (left : view x=prior (S.labels.get i)) (right : view y=prior (S.labels.get j)) :
     (read view actual prior source base S i j x y).amount≤interval S i j := by
-  unfold read
+  unfold read readWithTime
   rw [dite_eq_left left,dite_eq_left right,floor]
   exact min_le_right .. 
 
@@ -80,19 +90,31 @@ structure Index (G : Graph V ℝ≥0 J) (points : Anchors B V) (roots : Nat) whe
 def position (S : Sheet G old) (rank : Nat) : Fin (S.length+1) :=
   ⟨min (rank+1) S.length,Nat.lt_succ_of_le (min_le_right ..)⟩
 
-def run (I : Index G old roots) (address : A→Nat×Nat) (x y : A) : Quote G pts x y :=
+def runWithTime (I : Index G old roots) (address : A→Nat×Nat) (x y : A) : Quote G pts x y×Nat :=
   let a := address x
   let b := address y
   if a.1=b.1 then
     if valid : a.1<roots then
       let S := I.sheets.get ⟨a.1,valid⟩
-      read view actual prior source base S (position S a.2) (position S b.2) x y
-    else base x y
-  else base x y
+      readWithTime view actual prior source base S (position S a.2) (position S b.2) x y
+    else (base x y,0)
+  else (base x y,0)
+
+def run (I : Index G old roots) (address : A→Nat×Nat) (x y : A) : Quote G pts x y :=
+  (runWithTime view actual prior source base I address x y).1
+
+theorem times (I : Index G old roots) (address : A→Nat×Nat) (x y : A) :
+    (runWithTime view actual prior source base I address x y).2≤2 := by
+  unfold runWithTime
+  split
+  · split
+    · exact reads ..
+    · decide
+  · decide
 
 theorem bounded (I : Index G old roots) (address : A→Nat×Nat) (x y : A) :
     (run view actual prior source base I address x y).amount≤(base x y).amount := by
-  unfold run
+  unfold run runWithTime
   split
   · split
     · exact cheaper .. 
@@ -103,8 +125,8 @@ theorem atRoot (I : Index G old roots) (address : A→Nat×Nat) (x y : A) (r : F
     (first : address x=(r.val,a)) (last : address y=(r.val,b)) :
     run view actual prior source base I address x y=
       read view actual prior source base (I.sheets.get r) (position (I.sheets.get r) a) (position (I.sheets.get r) b) x y := by
-  unfold run
+  unfold run runWithTime
   rw [first,last]
-  simp only [ite_true,dite_eq_left r.isLt]
+  simp only [ite_true,dite_eq_left r.isLt] <;> rfl
 
 end UndirectedSSSP.NativeAssignedPrefixPurchase

@@ -62,12 +62,19 @@ def sheets : NativeAssignedPrefixPurchase.Index G (points q) f.roots.size :=
 def view {b : Nat} (rows : NativeRoles.Table q.addresses.size b) (v : Vertex q) :=
   coord rows (⟨role q v,0⟩ : Copy q.addresses.size 1)
 
-def paths : (a b : H)→Quote G current a b :=
+def inspect : (a b : H)→Quote G current a b×Nat :=
   let owners := houses
   let installed := sheets f eps
   let rows := NativeRoles.table geometry
-  NativeAssignedPrefixPurchase.run (coord rows) (fun _ => rfl) (view (q:=q) rows) (fun _ => rfl)
+  NativeAssignedPrefixPurchase.runWithTime (coord rows) (fun _ => rfl) (view (q:=q) rows) (fun _ => rfl)
     (lower) installed owners.read
+
+def paths : (a b : H)→Quote G current a b :=
+  let quoted := inspect fees f eps
+  fun a b => (quoted a b).1
+
+theorem time_reads (a b : H) : (inspect fees f eps a b).2≤2 :=
+  NativeAssignedPrefixPurchase.times .. 
 
 theorem cheaper (a b : H) : (paths fees f eps a b).amount≤((lower) a b).amount :=
   NativeAssignedPrefixPurchase.bounded .. 
