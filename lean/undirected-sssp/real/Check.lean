@@ -1,3 +1,43 @@
+import NativeAssignedAtomClassCatalogue
+import NativeAssignedAtomClassOrigins
+import NativeAssignedAtomDirectoryBudget
+import NativeAssignedAtomReceipts
+import NativeAssignedInnerClassRows
+import NativeAssignedPaintedBudget
+import NativeAssignedPaintedGates
+import NativeAssignedStableForks
+import NativeOrdinaryArchiveCopies
+import NativeOrdinaryArchiveDeposits
+import NativeOrdinaryBandOwners
+import NativeOrdinaryFenceHistory
+import NativeOrdinaryFenceInitialization
+import NativeOrdinaryHandleExecution
+import NativeOrdinaryHandleGeometry
+import NativeOrdinaryHandlePivot
+import NativeOrdinaryLaunchSeeds
+import NativeOrdinaryOuterLaunch
+import NativeOrdinaryOutputWork
+import NativeOrdinaryPacketFences
+import NativeOrdinaryQueryReceipts
+import NativeOrdinaryQueryRegions
+import NativeOrdinaryRepresentedBanks
+import NativeOrdinaryRetiredArchive
+import NativeOrdinaryScalarArchive
+import NativeOrdinaryScalarOffers
+import NativeOrdinaryScopedCalls
+import NativeOrdinaryScopedSweep
+import NativeOrdinarySlotOwners
+import NativeOrdinaryTimelyCalls
+import NativeOrdinaryTimelyRuns
+import NativeSoftBodyCountedMaster
+import NativeSoftBodyGrowingAt
+import NativeSoftBodyGrowingHook
+import NativeSoftBodyGrowingInput
+import NativeSoftBodyGrowingLocals
+import NativeSoftBodyGrowingPoll
+import NativeSoftBodyGrowingRegistration
+import NativeSoftBodyGrowingRestore
+import NativeSoftBodyGrowingService
 import NativeAssignedMountedTerminals
 import NativeAssignedMountedGateReceipts
 import NativePreparedQuotedSelection
@@ -9020,3 +9060,32 @@ import Discovery
 #print axioms UndirectedSSSP.NativeAssignedMountedGateReceipts.high
 #check UndirectedSSSP.NativeAssignedMountedGateReceipts.late
 #print axioms UndirectedSSSP.NativeAssignedMountedGateReceipts.late
+
+#check UndirectedSSSP.NativeOrdinaryTimelyRuns.executed
+#print axioms UndirectedSSSP.NativeOrdinaryTimelyRuns.executed
+#check UndirectedSSSP.NativeOrdinaryArchiveCopies.present
+#print axioms UndirectedSSSP.NativeOrdinaryArchiveCopies.present
+#check UndirectedSSSP.NativeOrdinaryArchiveCopies.retained
+#print axioms UndirectedSSSP.NativeOrdinaryArchiveCopies.retained
+#check UndirectedSSSP.NativeOrdinaryLaunchSeeds.seed
+#print axioms UndirectedSSSP.NativeOrdinaryLaunchSeeds.seed
+#check UndirectedSSSP.NativeOrdinaryScopedCalls.scanned_
+#print axioms UndirectedSSSP.NativeOrdinaryScopedCalls.scanned_
+#check UndirectedSSSP.NativeOrdinaryScopedCalls.swept_
+#print axioms UndirectedSSSP.NativeOrdinaryScopedCalls.swept_
+#check UndirectedSSSP.NativeOrdinaryOutputWork.output
+#print axioms UndirectedSSSP.NativeOrdinaryOutputWork.output
+#check UndirectedSSSP.NativeAssignedAtomClassOrigins.selected
+#print axioms UndirectedSSSP.NativeAssignedAtomClassOrigins.selected
+#check UndirectedSSSP.NativeAssignedAtomClassOrigins.distinct
+#print axioms UndirectedSSSP.NativeAssignedAtomClassOrigins.distinct
+#check UndirectedSSSP.NativeAssignedPaintedBudget.input
+#print axioms UndirectedSSSP.NativeAssignedPaintedBudget.input
+#check UndirectedSSSP.NativeSoftBodyGrowingService.initial
+#print axioms UndirectedSSSP.NativeSoftBodyGrowingService.initial
+#check UndirectedSSSP.NativeSoftBodyGrowingService.checked
+#print axioms UndirectedSSSP.NativeSoftBodyGrowingService.checked
+#check UndirectedSSSP.NativeSoftBodyGrowingRegistration.registered
+#print axioms UndirectedSSSP.NativeSoftBodyGrowingRegistration.registered
+#check UndirectedSSSP.NativeSoftBodyGrowingRegistration.selected
+#print axioms UndirectedSSSP.NativeSoftBodyGrowingRegistration.selected

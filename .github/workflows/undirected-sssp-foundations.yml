@@ -85,6 +85,24 @@ jobs:
               import NativeAssignedDyadicMass
               import NativeAssignedRegistrationBook
               import NativeAssignedFirstDirectoryCost
+          - name: ordinary-correctness
+            targets: "+NativeOrdinaryTimelyRuns:olean +NativeOrdinaryArchiveCopies:olean +NativeOrdinaryLaunchSeeds:olean +NativeOrdinaryScopedCalls:olean +NativeOrdinaryOutputWork:olean"
+            imports: |
+              import NativeOrdinaryTimelyRuns
+              import NativeOrdinaryArchiveCopies
+              import NativeOrdinaryLaunchSeeds
+              import NativeOrdinaryScopedCalls
+              import NativeOrdinaryOutputWork
+          - name: placement-catalogues
+            targets: "+NativeAssignedAtomClassOrigins:olean +NativeAssignedPaintedBudget:olean"
+            imports: |
+              import NativeAssignedAtomClassOrigins
+              import NativeAssignedPaintedBudget
+          - name: growing-service
+            targets: "+NativeSoftBodyGrowingService:olean +NativeSoftBodyGrowingRegistration:olean"
+            imports: |
+              import NativeSoftBodyGrowingService
+              import NativeSoftBodyGrowingRegistration
     defaults:
       run:
         shell: bash

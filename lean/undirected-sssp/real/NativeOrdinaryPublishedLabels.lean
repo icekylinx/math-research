@@ -34,7 +34,7 @@ def calls (r : NativeBranchPieceCalendars.Packet P) (saved : r∈rows P) (j : Na
   NativeOrdinaryWorldCalls.sweep (d r saved j) cache.items ⟨w,cache.opened,[],0,0,0,0⟩
 
 def Seen (x : Fin n) (p : ℝ≥0) : Prop :=
-  ∃taken a (k : I) tail,taken++(a,k.val)::tail=queue ∧
+  ∃ (taken : List (A×Nat)) (a : A) (k : I) (tail : List (A×Nat)),taken++(a,k.val)::tail=queue ∧
     let r := entry P k
     let j := a.val-(offsets P).get k
     let st := prefix_ P taken

@@ -162,3 +162,28 @@ together with the configured archive's metric lower bound. High receipts
 pay the fixed small movement margin; late receipts use the genuine host
 arm and passive debt bound. Both are now in the mounted foundation job.
 The outer exterior-entry and shortest-path induction are still open.
+
+## Recovered execution and charging dependency closures
+
+Forty additional candidate modules are registered in the same default library,
+Check.lean, and the public axiom audit. Three focused jobs build the full
+closures for ordinary correctness, placement catalogues, and growing service.
+These are newly reconstructed sources and await fresh CI.
+
+The ordinary closure follows the actual kernel, archive deposits, output
+agenda, and bank fences. Query winners are located in the current block
+meeting the request; the proof does not assume that an arbitrary request
+contains every slot in that block. Launch seeds and retiring observations
+still have to close the outer shortest-path induction.
+
+The placement closure preserves catalogue occurrences and their serials.
+Normalized positive-height installed hosts are traced to their source forks;
+the selected inner receipt records the actual host path. The painted and
+inner catalogue bounds remain components of the whole-input charge: the
+existing indexed exterior excess/missing terms are not declared discharged.
+
+The growing-service closure uses shared ownership and position tables,
+counts the actual master inspection, and restores temporary sessions.
+Unplaced arrivals retain their original new price. The final scheduler must
+consume or preserve them and connect physical events to the same evolving
+service state; this is not yet an end-to-end running-time theorem.

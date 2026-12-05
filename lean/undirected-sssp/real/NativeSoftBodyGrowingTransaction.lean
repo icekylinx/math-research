@@ -56,21 +56,28 @@ theorem offered (book : Book A T) (s : Shared n m b) (good : Valid addr body hom
   let w := {s with checks:=s.checks+1}
   let test := NativeSoftBodyLiveTransfer.Test.admits compare src slots frame
   have ready : Valid addr body home degree book w.carry := good
-  unfold NativeSoftBodyGrowingDelivery.offer
-  split
-  · exact ⟨held,good⟩
-  · split
-    · split
-      · exact ⟨NativeSoftBodyGrowingLifecycle.lowered bin cursor held x v,
+  let route := s.owners.routes.get x
+  by_cases skip : (route.ready || route.owner != t.parent)=true
+  · simpa only [NativeSoftBodyGrowingDelivery.offer,show ((s.owners.routes.get x).ready ||
+      (s.owners.routes.get x).owner != t.parent)=true from skip,if_true] using And.intro held ready
+  · have take_ : ¬((s.owners.routes.get x).ready || (s.owners.routes.get x).owner != t.parent)=true := skip
+    cases cell : s.owners.position.get x with
+    | some j =>
+      by_cases same : j=group
+      · simp only [NativeSoftBodyGrowingDelivery.offer,if_neg take_,cell,if_pos same]
+        exact ⟨NativeSoftBodyGrowingLifecycle.lowered bin cursor held x v,
           NativeSoftBodyGrowingDelivery.received body addr home degree book w ready t test _⟩
-      · exact ⟨held,good⟩
-    · split
-      · rename_i fresh
-        have admissible := NativeSoftBodyGrowingLifecycle.arrived bin cursor held x v fresh.2
-        split
-        · exact ⟨admissible,NativeSoftBodyGrowingDelivery.received body addr home degree book w ready t test _⟩
-        · exact ⟨admissible,good⟩
-      · exact ⟨held,good⟩
+      · simpa only [NativeSoftBodyGrowingDelivery.offer,if_neg take_,cell,if_neg same] using And.intro held ready
+    | none =>
+      by_cases fresh : (s.owners.routes.get x).remaining.head?=some t.region ∧ cursor.session.opened.donor.key.get x=none
+      · have admissible := NativeSoftBodyGrowingLifecycle.arrived bin cursor held x v fresh.2
+        cases report : (NativeSoftBodyGrowingLifecycle.arrive cursor x v).move with
+        | none => simpa only [NativeSoftBodyGrowingDelivery.offer,if_neg take_,cell,if_pos fresh,report] using
+            And.intro admissible ready
+        | some receipt =>
+          simp only [NativeSoftBodyGrowingDelivery.offer,if_neg take_,cell,if_pos fresh,report]
+          exact ⟨admissible,NativeSoftBodyGrowingDelivery.received body addr home degree book w ready t test (some receipt)⟩
+      · simpa only [NativeSoftBodyGrowingDelivery.offer,if_neg take_,cell,if_neg fresh] using And.intro held ready
 
 variable {G : Graph V ℝ≥0 I} {pt : T→V} {ports : Ports A T} {rows : GraphRows G pt}
 variable (dispatch : IndexedNativeCalendar.Dispatch ports rows ra rr)
