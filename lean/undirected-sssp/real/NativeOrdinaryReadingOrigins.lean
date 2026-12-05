@@ -89,12 +89,22 @@ def Current (past : List (A×Nat)) := ∀key : I,Backed
   (fun m : Memo P (entry P key) (registered P key) => Covered P key m.1 m.2.resident)
   ((prefix_ past).caches.read key).items
 
+local notation "World_" => NativeOrdinaryDistributedSweep.Shared P × NativeOrdinaryOriginalBook.Book P
+local notation "Call_" => NativeOrdinaryWorldCalls.Call World_ (Memo P packet ok) packet.2.tail.length
+local notation "jOf" => fun (a : A) => a.val-(offsets P).get k
+
+def CoveredCall (j : Nat) (c : Call_) : Prop :=
+  Covered P k c.memo.1 (((NativeOrdinaryCallbackRuntime.install P packet ok c.memo.1).call j c.memo.2 c.before.1.mail).1.resident)
+
+def Called (past : List (A×Nat)) (a : A) (c : Call_) : Prop :=
+  c∈NativeOrdinaryPublishedLabels.calls P packet ok (jOf a) ((prefix_ past).caches.read k) (prefix_ past).shared
+
+def BackedTick (j : Nat) (cache : NativeOrdinaryDistributedSweep.Cache P packet ok) (w : World_) : Prop :=
+  Backed known (((task).tick j cache w).1.items)
+
 private theorem callback (past rest : List (A×Nat)) (a : A) (whole : past++(a,k.val)::rest=stream)
     (old : Current P past) :
-    let j := a.val-(offsets P).get k
-    let st := prefix_ past
-    ∀c∈NativeOrdinaryPublishedLabels.calls P packet ok j (st.caches.read k) st.shared,
-      Covered P k c.memo.1 (((NativeOrdinaryCallbackRuntime.install P packet ok c.memo.1).call j c.memo.2 c.before.1.mail).1.resident) := by
+    ∀c : Call_,Called P k past a c → CoveredCall P k (jOf a) c := by
   let j := a.val-(offsets P).get k
   let st := prefix_ past
   let cache := st.caches.read k
@@ -109,9 +119,7 @@ private theorem callback (past rest : List (A×Nat)) (a : A) (whole : past++(a,k
   exact advance P k c.memo.1 j c.memo.2 c.before.1.mail kept (fun z hz => ⟨past,a,rest,whole,c,logged,rfl,z,hz,HEq.rfl⟩)
 
 private theorem tick (past rest : List (A×Nat)) (a : A) (whole : past++(a,k.val)::rest=stream) (old : Current P past) :
-    let j := a.val-(offsets P).get k
-    let st := prefix_ past
-    Backed known (((task).tick j (st.caches.read k) st.shared).1.items) := by
+    BackedTick P k (jOf a) ((prefix_ past).caches.read k) (prefix_ past).shared := by
   let j := a.val-(offsets P).get k
   let st := prefix_ past
   let cache := st.caches.read k
@@ -165,10 +173,7 @@ theorem history (past rest : List (A×Nat)) (whole : past++rest=stream) : Curren
     next => exact prev key
 
 theorem seen (past rest : List (A×Nat)) (a : A) (whole : past++(a,k.val)::rest=stream) :
-    let j := a.val-(offsets P).get k
-    let st := prefix_ past
-    ∀c∈NativeOrdinaryPublishedLabels.calls P packet ok j (st.caches.read k) st.shared,
-      Covered P k c.memo.1 (((NativeOrdinaryCallbackRuntime.install P packet ok c.memo.1).call j c.memo.2 c.before.1.mail).1.resident) :=
+    ∀c : Call_,Called P k past a c → CoveredCall P k (jOf a) c :=
   callback P k past rest a whole (history P past ((a,k.val)::rest) whole)
 
 theorem archive (book : NativeOrdinaryRetiredArchive.Archive P k i) : Covered P k i book.resident := by
