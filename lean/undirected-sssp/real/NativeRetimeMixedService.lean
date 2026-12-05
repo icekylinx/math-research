@@ -56,23 +56,22 @@ theorem cheaper {p : Anchors (Copy n c) V} (base : ∀x y,Quote G p x y) (rows :
   · exact bot_le
   · exact one _ _
 
-/-- A literal head/tail match bounds the purchased adjacent fare,
-even when a different cheaper path is ultimately chosen. -/
-theorem purchased {p : Anchors (Copy n c) V} (base : ∀x y,Quote G p x y) (xs : List (Offer G p))
-    (r : Offer G p) (issued : r∈xs) :
-    (adjacent base (buckets xs) r.src r.dst).amount≤r.road.amount := by
+/-- A matching stored offer bounds the winner of a sequential price scan. -/
+theorem fold_purchased [DecidableEq A] (xs : List (Offer G pts)) (r : Offer G pts)
+    (issued : r∈xs) (initial : Quote G pts r.src r.dst) :
+    (xs.foldl (compare r.src r.dst) initial).amount≤r.road.amount := by
   let a := r.src
   let b := r.dst
-  have falls (tail : List (Offer G p)) (old : Quote G p a b) :
+  have falls (tail : List (Offer G pts)) (old : Quote G pts a b) :
       (tail.foldl (compare a b) old).amount≤old.amount := by
     induction tail generalizing old with
     | nil => rfl
     | cons x xs ih => exact (ih _).trans (decreases a b old x)
-  have wins (old : Quote G p a b) : (compare a b old r).amount≤r.road.amount := by
+  have wins (old : Quote G pts a b) : (compare a b old r).amount≤r.road.amount := by
     by_cases cheap : r.road.amount<old.amount
     · simp [a,b,compare,castQuote,cheap]
     · simpa [a,b,compare,castQuote,cheap] using le_of_not_gt cheap
-  have best (tail : List (Offer G p)) (old : Quote G p a b) (mem : r∈tail) :
+  have best (tail : List (Offer G pts)) (old : Quote G pts a b) (mem : r∈tail) :
       (tail.foldl (compare a b) old).amount≤r.road.amount := by
     induction tail generalizing old with
     | nil => contradiction
@@ -80,10 +79,17 @@ theorem purchased {p : Anchors (Copy n c) V} (base : ∀x y,Quote G p x y) (xs :
       rcases List.mem_cons.mp mem with rfl|later
       · exact (falls tail _).trans (wins old)
       · exact ih _ later
+  exact best xs initial issued
+
+/-- A literal head/tail match bounds the purchased adjacent fare,
+even when a different cheaper path is ultimately chosen. -/
+theorem purchased {p : Anchors (Copy n c) V} (base : ∀x y,Quote G p x y) (xs : List (Offer G p))
+    (r : Offer G p) (issued : r∈xs) :
+    (adjacent base (buckets xs) r.src r.dst).amount≤r.road.amount := by
   unfold adjacent
   split
   · exact bot_le
-  · apply best
+  · apply fold_purchased
     rw [buckets,BusinessIndex.bucketed_at]
     exact List.mem_filter.mpr ⟨issued,by simp⟩
 

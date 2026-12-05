@@ -123,7 +123,7 @@ theorem volume (f : Forest bank) :
     (f.roots.toList.flatMap fun r => (NativeOrdinaryGraftedService.emit r).map Prod.fst).length≤4*(8*q.addresses.size)*4 := by
   simpa only [Fintype.card_prod,Fintype.card_fin] using (forest f).length_le_card
 
-private theorem binRow (r : Root bank) (t : NativeOrdinaryGraftedMetric.Tape r)
+theorem binRow (r : Root bank) (t : NativeOrdinaryGraftedMetric.Tape r)
     (x : Site (NativeOrdinaryGraftedService.mounted r)) (port : Vertex q × Fin 4)
     (hit : port∈t.bins.get ⟨rank x,OrderedCuts.rank_lt _⟩) :
     (port,rank x)∈NativeOrdinaryGraftedService.emit r := by

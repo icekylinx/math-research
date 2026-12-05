@@ -1,3 +1,5 @@
+import NativeSoftBodyPacketAncestry
+import NativeSoftBodyPacketRanges
 import NativeSoftBodyFusedFrames
 import NativeCappedProgramRanges
 import NativeCappedPhysicalOrigins
@@ -79,17 +81,33 @@ def TerminalAt : {t : Tree} → Terminal t → View A tag t → Nat → Prop
   | _,.quiet _,_,_ => True
   | _,.leaf b,v,id => ∃rank a,v=.real b id rank a
 
-def Bridge (v : View A tag t) (head : Head A u) (route : Route w t u) (id parent : Nat) : Prop :=
-  ∀(full : Tree) (f : Frame w) (p : Position full t) (data : Array Face) (q : NativeCutPatches.Path u),
+structure Bridge (v : View A tag t) (head : Head A u) (route : Route w t u) (id parent : Nat) : Prop where
+  frames : ∀(full : Tree) (f : Frame w) (p : Position full t) (data : Array Face) (q : NativeCutPatches.Path u),
     data[id]?=some (fromCell f.slice) → Live data (head.view (p:=some w)) q id →
     ∃path,Live data v path parent ∧ (down f route p).frame.wrap q=p.frame.wrap path
+  ancestry : ∀x,NativeSoftBodyPacketAncestry.signs v (NativeCappedShape.embed route x)=
+    ((id,w)::(NativeSoftBodyPacketAncestry.signs (head.view (p:=some w)) x).1,
+      (NativeSoftBodyPacketAncestry.signs (head.view (p:=some w)) x).2)
+
+def unit : Tree → Option ℝ
+  | .vertex _ => none
+  | .join _ w _ => some w
+
+structure Layout (room id : Nat) {t : Tree} (g : Group G pts h (Program G pts h k) t)
+    (v : View A tag t) (nested : Prop) : Prop where
+  space : id<room
+  children : nested
+  bounds : ∀i,childId table id i.val+size (g.target i)≤id+size t
+  disjoint : ∀(i j : Fin (g.count+1)),i<j → childId table id i.val+size (g.target i)≤childId table id j.val
+  width : unit t=some g.width
+  head : ∀x : MarkTree.Site t,(id,g.width)∈(NativeSoftBodyPacketAncestry.signs v x).1
 
 def Matches (room : Nat) : (k : Nat) → {t : Tree} → Program G pts h k t → {tag : Option ℝ} → View A tag t → Nat → Nat → Prop
   | 0,_,t,_,v,id,_ => id<room ∧ TerminalAt t v id
   | _+1,_,.inl t,_,v,id,_ => id<room ∧ TerminalAt t v id
-  | k+1,_,.inr g,_,v,id,parent => id<room ∧ ∀i,∃head : Head A (g.target i),
+  | k+1,_,.inr g,_,v,id,parent => Layout table room id g v (∀i,∃head : Head A (g.target i),
       childId table id i.val=head.id ∧ id<head.id ∧ Bridge v head (g.route i) id parent ∧
-      Matches room k (g.child i) (head.view (p:=some g.width)) head.id id
+      Matches room k (g.child i) (head.view (p:=some g.width)) head.id id)
 
 variable (bank : Bank h)
 theorem node {read : Nat→Option A} {reserve : Nat→ℝ} (k : Nat) {t : Tree} (head : Head A t) (scope : Range h)
@@ -141,33 +159,66 @@ theorem node {read : Nat→Option A} {reserve : Nat→ℝ} (k : Nat) {t : Tree} 
             | some edges =>
               rw [gaps,done_] at compiled
               obtain rfl := Option.some.inj compiled
-              refine ⟨by simp only [size] at high;omega,?_⟩
-              intro i
-              have found := NativeCappedBuilderReadback.get f ord edges done_ i
-              have ordAt : ord.get i=i := Vector.getElem_ofFn i.isLt
-              rw [ordAt] at found
-              have mem : xs.get i∈children left right := by
-                rw [child,←show xs.toList=hd::tail from by simp [xs]]
-                exact Vector.mem_toList_iff.mpr (Vector.getElem_mem i.isLt)
-              cases sub : NativeColdBuild.range? scope first i with
-              | none => simp [f,sub] at found
-              | some part =>
-                cases ok : NativeColdBuild.node table bank k (xs.get i).head part with
-                | none => simp [f,sub,ok] at found
-                | some below =>
-                  have eq : (⟨(xs.get i).tree,(xs.get i).route,below,part⟩ : Edge G pts h k w t)=edges.get i := by
-                    simpa [f,sub,ok] using found
-                  change ∃hd : Head A (edges.get i).target, childId table id i.val=hd.id ∧ id<hd.id ∧
-                    Bridge _ hd (edges.get i).route id parent ∧ Matches table room k (edges.get i).cell (hd.view (p:=some w)) hd.id id
-                  rw [←eq]
-                  let c := xs.get i
-                  have num := (childId_eq table _ paths gaps i).trans (Vector.getElem_map ..)
-                  have past := child_after left right valid.2.2.2.2.1 valid.2.2.2.2.2 c mem
-                  obtain ⟨cid,below_ok,limit⟩ := NativeCappedPhysicalOrigins.direct left right valid.2.2.2.2.1 valid.2.2.2.2.2 c mem
-                  have named := NativeCappedPhysicalOrigins.id_eq c.head below_ok
-                  exact ⟨c.head,num,past,fun _ frame stack data q now live =>
-                    NativeSoftBodyFusedFrames.selected frame stack left right id parent band pos rad data now c mem q live,
-                    named.symm ▸ ih c.head part below_ok (limit.trans high) id ok⟩
+              have targets (i : Fin (tail.length+1)) : (edges.get i).target=(xs.get i).tree := by
+                have found := NativeCappedBuilderReadback.get f ord edges done_ i
+                have ordAt : ord.get i=i := Vector.getElem_ofFn i.isLt
+                rw [ordAt] at found
+                cases sub : NativeColdBuild.range? scope first i with
+                | none => simp [f,sub] at found
+                | some part =>
+                  cases ok : NativeColdBuild.node table bank k (xs.get i).head part with
+                  | none => simp [f,sub,ok] at found
+                  | some below =>
+                    have eq : (⟨(xs.get i).tree,(xs.get i).route,below,part⟩ : Edge G pts h k w t)=edges.get i := by
+                      simpa [f,sub,ok] using found
+                    exact congrArg Edge.target eq.symm
+              have range := NativeSoftBodyPacketRanges.direct left right valid.2.2.2.2.1 valid.2.2.2.2.2
+              have listEq : children left right=xs.toList := by simp [xs,child]
+              rw [listEq] at range
+              have ids (i : Fin (tail.length+1)) : childId table id i.val=(xs.get i).head.id :=
+                (childId_eq table _ paths gaps i).trans (Vector.getElem_map ..)
+              refine ⟨by simp only [size] at high;omega,?_,?_,?_,rfl,?_⟩
+              · intro i
+                have found := NativeCappedBuilderReadback.get f ord edges done_ i
+                have ordAt : ord.get i=i := Vector.getElem_ofFn i.isLt
+                rw [ordAt] at found
+                have mem : xs.get i∈children left right := by
+                  rw [child,←show xs.toList=hd::tail from by simp [xs]]
+                  exact Vector.mem_toList_iff.mpr (Vector.getElem_mem i.isLt)
+                cases sub : NativeColdBuild.range? scope first i with
+                | none => simp [f,sub] at found
+                | some part =>
+                  cases ok : NativeColdBuild.node table bank k (xs.get i).head part with
+                  | none => simp [f,sub,ok] at found
+                  | some below =>
+                    have eq : (⟨(xs.get i).tree,(xs.get i).route,below,part⟩ : Edge G pts h k w t)=edges.get i := by
+                      simpa [f,sub,ok] using found
+                    change ∃hd : Head A (edges.get i).target, childId table id i.val=hd.id ∧ id<hd.id ∧
+                      Bridge _ hd (edges.get i).route id parent ∧ Matches table room k (edges.get i).cell (hd.view (p:=some w)) hd.id id
+                    rw [←eq]
+                    let c := xs.get i
+                    have num := (childId_eq table _ paths gaps i).trans (Vector.getElem_map ..)
+                    have past := child_after left right valid.2.2.2.2.1 valid.2.2.2.2.2 c mem
+                    obtain ⟨cid,below_ok,limit⟩ := NativeCappedPhysicalOrigins.direct left right valid.2.2.2.2.1 valid.2.2.2.2.2 c mem
+                    have named := NativeCappedPhysicalOrigins.id_eq c.head below_ok
+                    exact ⟨c.head,num,past,⟨fun _ frame stack data q now live =>
+                      NativeSoftBodyFusedFrames.selected frame stack left right id parent band pos rad data now c mem q live,
+                      NativeSoftBodyPacketAncestry.direct left right id pos rad band c mem⟩,
+                      named.symm ▸ ih c.head part below_ok (limit.trans high) id ok⟩
+              · intro i
+                change childId table id i.val+size (edges.get i).target≤id+size t
+                rw [targets,ids]
+                exact (range.bounds _ (Vector.mem_toList_iff.mpr (Vector.getElem_mem i.isLt))).2
+              · intro i j order
+                change childId table id i.val+size (edges.get i).target≤childId table id j.val
+                rw [targets,ids,ids]
+                have ord := List.pairwise_iff_getElem.mp range.ordered i.val j.val
+                  (by simp) (by simp) order
+                change NativeSoftBodyPacketRanges.Before (xs.get i) (xs.get j)
+                have I : xs.toList[i.val]'(by simp)=xs.get i := Vector.getElem_toList _
+                have J : xs.toList[j.val]'(by simp)=xs.get j := Vector.getElem_toList _
+                rwa [I,J] at ord
+              · intro x;cases x <;> exact List.mem_cons_self
 
 theorem fromView {read : Nat→Option A} {reserve : Nat→ℝ} (k : Nat) {t : Tree} (v : View A none t)
     (good : Valid read reserve 0 0 v) {prog : Program G pts h k t}

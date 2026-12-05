@@ -531,16 +531,23 @@ The pinned Lean 4.36.0 checkpoint passes the core build (64 jobs), real build (7
 - [NativeOrdinaryCallbackRuntime.resumed](real/NativeOrdinaryCallbackRuntime.lean) identifies the saved local continuation after receipt delivery. [NativeOrdinaryDistributedAgenda.run](real/NativeOrdinaryDistributedAgenda.lean) executes the distributed ordinary ticket agenda.
 - [NativeRetainedQuotedAgenda.priority_bound](real/NativeRetainedQuotedAgenda.lean) charges bounded replay and retirements for the actual retained run. Its `row_bound` charges writes to the registered row inventory. [NativeSoftBodyWarmChronology.recorded](real/NativeSoftBodyWarmChronology.lean) identifies the normalized readings of an executed root.
 
+## Forest-wide charges and mounted delivery
+
+- [NativeAssignedCombinedLedger.input](real/NativeAssignedCombinedLedger.lean) bounds the sum of recursive credit in the assigned mixed forest by its leaf volume, the weighted outer and atom inventories, and the remaining purchases.
+- [NativeMountedMemoryWriters](real/NativeMountedMemoryWriters.lean) retains original operation records for mounted short and reset moves. [NativeMountedMemoryService](real/NativeMountedMemoryService.lean) gives the resulting execution's physical soundness, receipt history, and bounds on archive work and registered rows.
+- [NativeOrdinaryDistributedProbeLedger.openings](real/NativeOrdinaryDistributedProbeLedger.lean) bounds positive child openings by the vertex count. [NativeOrdinaryDistributedDeliveries.issued](real/NativeOrdinaryDistributedDeliveries.lean) bounds exterior deposits by eight times the original edge count.
+- [NativeSoftBodyPacketAtlas.checked](real/NativeSoftBodyPacketAtlas.lean) locates compiled packet IDs through the proof trace. [NativeSoftBodyGridStream.checked](real/NativeSoftBodyGridStream.lean) verifies the inherited grids for recorded calls, and [NativeSoftBodyScopedBoundary.lift](real/NativeSoftBodyScopedBoundary.lean) transports an observed boundary through the selected child route.
+
 ## Theorem 1.1
 
 The capped, scoped, normalized, quoted and retained mixed `solve_checked` results prove original-input output-checker correctness on their actual executions. The required `O(m + n log^(4) n)` general time bound remains open. The remaining manuscript obligations are:
 
 | Section | Remaining connection |
 | --- | --- |
-| §6.2 | Compose the ordinary ticket agenda, exterior continuation work, and recursive probe bounds for the full physical run. |
+| §6.2 | Bound the total recursive probes in the ordinary ticket agenda and combine them with its opening and exterior deposit bounds. |
 | §7.1 | Connect the installed numerical first adjustment to the retained mixed end-to-end run and bound the complete preparation pass. |
 | §7.6 | Complete the aggregate preprocessing and dispatch charges for the final ordinary and large-mode hierarchy. |
-| §§9.2–9.4 | Sum the assigned/promoted packet and connecting-join bills across roots and close the large-cohort revisit charge for the retained run. |
+| §§9.2–9.4 | Bound the weighted inventory and residual purchases across roots and close the large-cohort revisit charge for the retained run. |
 | §10 | Compose the same implementation's preparation, ordinary/large execution, probe, priority, archive and recovery bounds into the four-iterated-logarithmic total. |
 
 The all-depth failed-probe inequality already uses actual generated physical income; its remaining global term is the sum of actual weighted adjacent bills. Positive source-host coverage and per-host promoted tick counts are proved, but their combination across every final physical stage remains open. The four Prim passes, body completion, radial SCCs and inter-root archive maintenance already have measured bounds.

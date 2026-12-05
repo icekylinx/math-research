@@ -95,6 +95,12 @@ private theorem unique : ((rows P).flatMap (fun r => r.2.sites.map (atom P))).No
     have same := u.1.symm.trans ((congrArg (representative P) (eq.trans ey.symm)).trans v.1)
     exact ne (u.2.1.symm.trans (same ▸ v.2.1))
 
+theorem children : ((rows P).flatMap (fun r => r.2.sites)).length≤n := by
+  have disjoint : ((rows P).flatMap (fun r => r.2.sites)).Nodup := by
+    apply List.Nodup.of_map (atom P)
+    simpa only [List.map_flatMap] using unique P
+  simpa only [Fintype.card_fin] using disjoint.length_le_card
+
 theorem volume : ((rows P).map (expense P)).sum≤8*m := by
   let collect := fun r : Packet P => r.2.sites.map (atom P)
   have part (r : Packet P) : expense P r≤4*((collect r).map (mass P)).sum := by

@@ -39,30 +39,38 @@ theorem read (r : Root bank) (fees : Fees q ε) (t : NativeOrdinaryGraftedMetric
   simp only [cells,NativeColdLeaves.emitted,List.append_nil,List.getElem?_toArray]
   rw [List.getElem?_eq_getElem (by rw [NativeColdLeaves.size];exact OrderedCuts.rank_lt u),NativeColdLeaves.reads]
 
-def piece (r : Root bank) (fees : Fees q ε) (eps : 0<ε) (actual : r.raw∈NativeBufferedForest.run q limit)
-    (t : NativeOrdinaryGraftedMetric.Tape r) : Piece q where
-  tree := NativeMountedCopyFibers.tree fees t
-  ports := cells r fees t
-  size := by simp [cells,NativeColdLeaves.emitted,NativeColdLeaves.size]
-  shape := NativeMountedCopyFibers.hierarchy fees t
-  good := NativeMountedCopyFibers.widths fees t eps actual
-
 def Piece.mark (p : Piece q) (key : Nat) := p.ports[key]?.join
 def empty (q : mask.Quotient) : Piece q :=
   ⟨.vertex false,#[none],rfl,trivial,trivial⟩
 
 variable (fees : Fees q ε) (f : Forest bank) (eps : 0<ε)
+local notation "tape" => NativeMountedExteriorInstall.install f eps
+local notation "payment" => NativeMountedCopyCalendar.payment fees f eps
+
+def piece (r : Root bank) (actual : r.raw∈NativeBufferedForest.run q limit) : Piece q where
+  tree := NativeMountedCopyCalendar.tree fees f eps r actual
+  ports := cells r fees (tape r)
+  size := by rw [NativeRetimePayment.size (payment r actual)];simp [cells,NativeColdLeaves.emitted,NativeColdLeaves.size]
+  shape := NativeMountedCopyCalendar.hierarchy fees f eps r actual
+  good := NativeMountedCopyCalendar.positive fees f eps r actual
+
+theorem placed (r : Root bank) (actual : r.raw∈NativeBufferedForest.run q limit) (x : Site (NativeMountedCopyFibers.tree fees (tape r))) :
+    (piece fees f eps r actual).mark (rank (NativeMountedCopyCalendar.normalize fees f eps r actual x))=
+      NativeMountedCopyFibers.named fees (tape r) x := by
+  rw [NativeMountedCopyCalendar.normalize,NativeRetimePayment.ordinal]
+  exact congrArg Option.join (read r fees (tape r) x)
 
 def pieces : Vector (Piece q) f.roots.size :=
-  let tapes := NativeMountedExteriorInstall.install f eps
-  Vector.ofFn fun i => piece f.roots[i] fees eps (f.member i) (tapes f.roots[i])
+  Vector.ofFn fun i => piece fees f eps f.roots[i] (f.member i)
 
 def atRoot (data : Vector (Piece q) count) (i : Nat) := data.toArray[i]?.getD (empty q)
 
 def sourceId (port : Option (Vertex q × Fin 4)) : Fin (sourceCount q+1) :=
   (port.map (fun d => (NativeShadowGroups.embed q d.1).castSucc)).getD (Fin.last (sourceCount q))
 
-def buildFrom (data : Vector (Piece q) count) (limit : Nat) (ε : ℝ≥0) : NativeMemoryJobs.Forest q.addresses.size :=
+def buildFrom (data : Vector (Piece q) count) (limit : Nat) (ε : ℝ≥0)
+    (order : List (Fin (sourceCount q+1))) (complete : order.Perm (List.finRange (sourceCount q+1))) :
+    NativeMemoryJobs.Forest q.addresses.size :=
   let roots := atRoot data
   let trees := fun i => (roots i).tree
   let names : NativeMarkedFiberJobs.Anchors q.addresses.size trees := fun i u => ((roots i).mark (rank u)).map (fun d => role q d.1)
@@ -83,13 +91,13 @@ def buildFrom (data : Vector (Piece q) count) (limit : Nat) (ε : ℝ≥0) : Nat
     sourceNumbered := fun _ _ => rfl
     sourceCopies := NativeOldSourceCache.reader count names fallback original
     sourceCopied := NativeOldSourceCache.actual count names fallback original
-    preorder := NativeMemoryGraft.physicalOrder q limit
-    complete := NativeMemoryGraft.physicalOrder_perm q limit }
+    preorder := order
+    complete := complete }
 
-def forest := buildFrom (pieces fees f eps) limit ε
+def forest := buildFrom (pieces fees f eps) limit ε (NativeGraftSourceSchedule.order bank) (NativeGraftSourceSchedule.complete bank)
 
 theorem root (i : Fin f.roots.size) : atRoot (pieces fees f eps) i.val=
-    piece f.roots[i] fees eps (f.member i) (NativeMountedExteriorInstall.install f eps f.roots[i]) := by
+    piece fees f eps f.roots[i] (f.member i) := by
   change (pieces fees f eps).toArray[i.val]?.getD _=_
   rw [Array.getElem?_eq_getElem (by simpa using i.isLt)]
   exact Vector.getElem_ofFn i.isLt

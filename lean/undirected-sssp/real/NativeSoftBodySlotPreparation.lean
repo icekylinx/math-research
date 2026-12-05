@@ -93,6 +93,7 @@ structure Machine (G : Graph V ℝ≥0 I) (pts : Anchors A V) (h : Nat) (t : Clo
   view : NativeColdGeometry.View A none t
   code : NativeColdBuild.Prepared G pts h t
   source : NativeSoftBodyActiveFrames.Source t
+  numbered : ∃read reserve, NativeColdRegistration.Valid read reserve 0 0 view
   consistent : NativeSoftBodyFusedProgram.Matches table (NativeClockBlueprint.size t) code.depth code.program view 0 0
 
 def machine (fallback : A) (roads : ∀a b,Leg G pts a b) (spare : Nat→ℝ≥0) (reserve : Nat→ℝ)
@@ -112,7 +113,7 @@ def machine (fallback : A) (roads : ∀a b,Leg G pts a b) (spare : Nat→ℝ≥0
     change (do let p ← result; pure (⟨geom.nextNode,bank.leaders,p⟩ : NativeColdBuild.Prepared G pts h t))=some code
     rw [←Option.some_get present]
     rfl
-  exact ⟨table,geom.view,code,NativeSoftBodyActiveFrames.source t,NativeSoftBodyFusedProgram.build table reserve names t pos stored⟩
+  exact ⟨table,geom.view,code,NativeSoftBodyActiveFrames.source t,⟨lookup,reserve,NativeColdRegistration.registered ..⟩,NativeSoftBodyFusedProgram.build table reserve names t pos stored⟩
 
 theorem machine_code (fallback : A) (roads : ∀a b,Leg G pts a b) (spare : Nat→ℝ≥0) (reserve : Nat→ℝ)
     (names : Vector (Option A) (2^h)) (t : ClockTree) (pos : CompleteNativeGrid.PositiveWidths t)

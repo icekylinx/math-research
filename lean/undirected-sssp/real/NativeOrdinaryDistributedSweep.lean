@@ -18,10 +18,11 @@ variable {n m h : Nat} (P : Input n m h)
 structure Shared where
   mail : Mail P
   banks : Banks P
+  delivered : Nat := 0
 
 def boot : Shared P :=
   let seeds := NativeOrdinaryZeroIngress.initial P
-  ⟨seeds.1,seeds.2⟩
+  ⟨seeds.1,seeds.2,0⟩
 
 variable (r : Packet P) (saved : r∈rows P)
 local notation "C" => Fin (r.2.tail.length+1)
@@ -39,7 +40,7 @@ structure PacketCode (Memory World : Type) where
   fresh : Memory
   tick : Nat→Memory→World→Memory × World
 
-def compile : PacketCode (Cache P r saved) S :=
+def driver : Nat→NativeOrdinaryWorldSweep.Driver A S M H r.2.tail.length :=
   let p := plan
   let roster := NativeOrdinaryOnlineService.direct (NativeOrdinaryCallbackRuntime.install P r saved)
   let push := NativeOrdinaryWorldBanks.offer P
@@ -48,14 +49,19 @@ def compile : PacketCode (Cache P r saved) S :=
     let out := (roster mem.1).call j mem.2 s.mail
     let changed := out.2.2.foldl (fun banks d => push d banks) s.banks
     let keep := if out.1.resident.cache.isSome then some (⟨mem.1,out.1⟩ : M) else none
-    (⟨out.2.1,changed⟩,keep)
-  let tick := fun (j : Nat) (old : Cache P r saved) (s : S) =>
+    (⟨out.2.1,changed,s.delivered+out.2.2.length⟩,keep)
+  fun j =>
     let f := NativeBranchPieceScan.cell p ((j:ℝ)*p.width)
     let probe := fun range tags (z : S) =>
       let out := NativeColdForce.step p.slots #[] p.gaps p.child f range tags (z.banks.read r.1)
       ({z with banks:=z.banks.write r.1 out.physical},out.opened,out.pivot)
-    let driver : NativeOrdinaryWorldSweep.Driver A S M H r.2.tail.length := ⟨p.child,probe,start,call j⟩
-    let done_ := NativeOrdinaryWorldSweep.sweep driver old.items ⟨s,old.opened,[],0,0,0,0⟩
+    ⟨p.child,probe,start,call j⟩
+
+def compile : PacketCode (Cache P r saved) S :=
+  let p := plan
+  let configured := driver P r saved
+  let tick := fun (j : Nat) (old : Cache P r saved) (s : S) =>
+    let done_ := NativeOrdinaryWorldSweep.sweep (configured j) old.items ⟨s,old.opened,[],0,0,0,0⟩
     let kept := done_.reverse.reverse
     let result : Cache P r saved := ⟨done_.opened,kept,old.probes+done_.probes,old.starts+done_.starts,old.visits+done_.served⟩
     let bins := done_.state.banks

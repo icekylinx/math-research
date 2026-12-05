@@ -49,7 +49,7 @@ def child {root : View A none full} {v : View A tag t} {head : Head A u} (c : Cu
   have write := NativeSoftBodyFusedFrames.put_exact c.buf id (fromCell f.slice) (by simpa only [c.space] using space)
   refine ⟨down f route c.pos,next,(Array.size_setIfInBounds ..).trans c.space,?_⟩
   intro data q unchanged live
-  obtain ⟨path,valid,wrap⟩ := edge full f c.pos data q ((unchanged id later).trans write.2.1) live
+  obtain ⟨path,valid,wrap⟩ := edge.frames full f c.pos data q ((unchanged id later).trans write.2.1) live
   rw [wrap]
   exact c.aligned data path (fun j lt => (unchanged j (lt.trans later)).trans (write.2.2 j (Nat.ne_of_lt lt))) valid
 

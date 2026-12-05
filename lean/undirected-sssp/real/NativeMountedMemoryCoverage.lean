@@ -61,8 +61,8 @@ theorem mode (v : Vertex q) :
   have tag : mark ((T) root) physical=some (v,0) :=
     (NativeMountedCopyFibers.original fees ((T) root) bin k).2.trans (congrArg some atK)
   let test := fun out : Piece q => ∃u : Site out.tree,out.mark (rank u)=some (v,0)
-  have issued : test (piece root fees eps (f.member i) ((T) root)) :=
-    ⟨physical,(congrArg Option.join (NativeMountedCopyMemory.read root fees ((T) root) physical)).trans tag⟩
+  have issued : test (piece fees f eps root (f.member i)) :=
+    ⟨_,(NativeMountedCopyMemory.placed fees f eps root (f.member i) physical).trans tag⟩
   obtain ⟨x,named⟩ := (congrArg test (NativeMountedCopyMemory.root fees f eps i)).mpr issued
   refine ⟨i,x,?_,?_⟩
   · change ((roots i.val).mark (rank x)).map _=_
@@ -104,10 +104,12 @@ theorem route (i : Fin f.roots.size) {u v : Vertex q × Fin 4}
     Nonempty (Routed fees f eps op) := by
   let test := fun out : Piece q => ∃x y : Site out.tree,out.mark (rank x)=some u ∧ out.mark (rank y)=some v ∧
     permits (op.fee ε P (NativeRoles.table G)) x y
-  have reflect (x : Site (raw ((T) f.roots[i]))) : (piece f.roots[i] fees eps (f.member i) ((T) f.roots[i])).mark (rank x)=mark ((T) f.roots[i]) x :=
-    congrArg Option.join (NativeMountedCopyMemory.read f.roots[i] fees ((T) f.roots[i]) x)
-  have issued : test (piece f.roots[i] fees eps (f.member i) ((T) f.roots[i])) :=
-    ⟨moved.from_,moved.target,(reflect _).trans moved.left,(reflect _).trans moved.right,moved.paid⟩
+  let norm := NativeMountedCopyCalendar.normalize fees f eps f.roots[i] (f.member i)
+  have reflect (x : Site (raw ((T) f.roots[i]))) :
+      (piece fees f eps f.roots[i] (f.member i)).mark (rank (norm x))=mark ((T) f.roots[i]) x :=
+    NativeMountedCopyMemory.placed fees f eps f.roots[i] (f.member i) x
+  have issued : test (piece fees f eps f.roots[i] (f.member i)) :=
+    ⟨norm moved.from_,norm moved.target,(reflect _).trans moved.left,(reflect _).trans moved.right,moved.normalized⟩
   obtain ⟨x,y,lx,ry,ok⟩ := (congrArg test (NativeMountedCopyMemory.root fees f eps i)).mpr issued
   have a : (D).names i.val x=some op.tail := by
     change ((roots i.val).mark (rank x)).map _=_

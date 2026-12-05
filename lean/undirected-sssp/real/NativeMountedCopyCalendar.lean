@@ -120,6 +120,11 @@ theorem paid {fee : ℝ} {x y : Site prior} (holds : OrderedCuts.permits fee x y
 
 theorem positive : CompleteNativeGrid.PositiveWidths clock := NativeAdjacentPhysicalPlan.widths calc prior widths layout names
 
+theorem hierarchy : OrderedCuts.Hierarchy clock :=
+  (NativeScaleClocks.geometry 2 none _
+    (NativeScaleMass.safe 2 (by decide) _ (NativeAdjacentPhysicalPlan.ordered calc prior widths layout names))
+    NativePhysicalRetime.flag).2.1
+
 local notation "h" => NativeColdLeaves.width prior
 local notation "slots" => NativeColdLeaves.names prior names
 local notation "good" => NativeMountedCopyCalendar.positive fees f eps r actual

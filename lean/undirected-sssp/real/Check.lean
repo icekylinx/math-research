@@ -1,3 +1,12 @@
+import NativeAssignedCombinedLedger
+import NativeAssignedOuterStock
+import NativeMountedMemoryService
+import NativeMountedMemoryWriters
+import NativeOrdinaryDistributedDeliveries
+import NativeOrdinaryDistributedProbeLedger
+import NativeSoftBodyGridStream
+import NativeSoftBodyPacketAtlas
+import NativeSoftBodyScopedBoundary
 import NativeAssignedMixedProgram
 import NativeAssignedRegularBank
 import NativeAssignedRegularExecution
@@ -8311,3 +8320,36 @@ import Discovery
 
 #check UndirectedSSSP.NativeSoftBodyWarmPoll.physical
 #print axioms UndirectedSSSP.NativeSoftBodyWarmPoll.physical
+
+#check UndirectedSSSP.NativeAssignedCombinedLedger.input
+#print axioms UndirectedSSSP.NativeAssignedCombinedLedger.input
+
+#check UndirectedSSSP.NativeAssignedOuterStock.funded
+#print axioms UndirectedSSSP.NativeAssignedOuterStock.funded
+
+#check UndirectedSSSP.NativeMountedMemoryService.archive_work
+#print axioms UndirectedSSSP.NativeMountedMemoryService.archive_work
+
+#check UndirectedSSSP.NativeMountedMemoryService.registered_rows
+#print axioms UndirectedSSSP.NativeMountedMemoryService.registered_rows
+
+#check UndirectedSSSP.NativeMountedMemoryWriters.short
+#print axioms UndirectedSSSP.NativeMountedMemoryWriters.short
+
+#check UndirectedSSSP.NativeMountedMemoryWriters.reset
+#print axioms UndirectedSSSP.NativeMountedMemoryWriters.reset
+
+#check UndirectedSSSP.NativeOrdinaryDistributedProbeLedger.openings
+#print axioms UndirectedSSSP.NativeOrdinaryDistributedProbeLedger.openings
+
+#check UndirectedSSSP.NativeOrdinaryDistributedDeliveries.issued
+#print axioms UndirectedSSSP.NativeOrdinaryDistributedDeliveries.issued
+
+#check UndirectedSSSP.NativeSoftBodyGridStream.checked
+#print axioms UndirectedSSSP.NativeSoftBodyGridStream.checked
+
+#check UndirectedSSSP.NativeSoftBodyPacketAtlas.checked
+#print axioms UndirectedSSSP.NativeSoftBodyPacketAtlas.checked
+
+#check UndirectedSSSP.NativeSoftBodyScopedBoundary.lift
+#print axioms UndirectedSSSP.NativeSoftBodyScopedBoundary.lift

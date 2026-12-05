@@ -81,6 +81,26 @@ theorem present (x y : H) (hx : on x=true) (hy : on y=true)
   simp only [dite_eq_left hx,dite_eq_left hy]
   exact List.mem_filterMap.mpr ⟨r,inTable,by simp only [dite_eq_left left,dite_eq_left right]⟩
 
+theorem origin (x y : H) (r : Offer G pts) (obtained : r∈pair out eps (directory eps bank) x y) :
+    ∃ (e : Entry q limit prep cap ε),some e∈bank.rows.toList ∧
+      ∃ b∈ports eps e,b.road.amount=r.road.amount ∧ r.src=x ∧ r.dst=y := by
+  unfold pair at obtained
+  split at obtained
+  · split at obtained
+    · obtain ⟨b,found,ok⟩ := List.mem_filterMap.mp obtained
+      split at ok
+      · split at ok
+        · obtain rfl := Option.some.inj ok
+          rw [directory,BusinessIndex.bucketed_at] at found
+          obtain ⟨e,listed,kept⟩ := List.mem_flatMap.mp (List.mem_filter.mp found).1
+          obtain ⟨op,saved,actual⟩ := List.mem_filterMap.mp listed
+          change op=some e at actual
+          exact ⟨e,actual ▸ saved,b,kept,rfl,rfl,rfl⟩
+        · contradiction
+      · contradiction
+    · contradiction
+  · contradiction
+
 variable (δ η : ℝ)
 local notation "F" => NativeMemoryJobs.family q P D δ η (NativeMemoryRegistration.micro q) (NativeMemoryRegistration.micro_positive q)
 local notation "T" => NativeRoles.table (NativeGroupedSolve.geometry q P)
