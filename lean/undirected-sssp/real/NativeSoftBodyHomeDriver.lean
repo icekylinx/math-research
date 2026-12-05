@@ -75,13 +75,12 @@ include empty widths ordered narrow mono subset rooted date compiled priced in
 def plain (body : Option (Fin b)) (scoped : Scope addr owner order body) :
     Action (ctx) (log s) log (callback) := by
   let go (old : S) :=
-    let out := NativeSoftBodyHomeService.run addr owner home order body q cutAt a z (before_) dispatch tab old.pool.current
+    let out := NativeSoftBodyCurrentInbox.run addr owner home order body q cutAt a z (before_) dispatch old.pool.current
     (⟨out.tx.book,out.tx.offers,NativeSoftBodyHomePool.raw old out.retained out.rowReads out.journalReads⟩ : Receipt (S) A T)
   apply act addr owner home degree registered slots loc plans x a z cuts cutAt priced s go
   intro old good
-  have served := NativeSoftBodyHomeService.checked addr owner home degree order body q cutAt a z (before_) dispatch empty widths
-    ordered narrow mono registered old.pool.current good.banks.observed good.past scoped subset rooted cur date
-  rw [←compiled] at served
+  have served := NativeSoftBodyCurrentInbox.checked addr owner home degree order body q cutAt a z (before_) dispatch empty widths
+    ordered narrow mono registered old.pool.current good.banks.observed good.past scoped subset rooted
   exact ⟨served.1,NativeSoftBodyHomePool.raw_valid addr owner home degree registered loc.ports.root old _ _ _ (before_) _ good
     served.2.1 served.2.2.1 ⟨served.2.2.2.1.trans good.parked.1,served.2.2.2.2.1.trans good.parked.2⟩⟩
 

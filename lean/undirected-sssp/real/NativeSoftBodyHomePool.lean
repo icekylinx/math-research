@@ -28,7 +28,7 @@ variable (home : Fin n→Nat) (degree : T→Nat) (registered : List T) (root : N
 
 structure Good (book : Book A T) (s : State n width) : Prop where
   banks : Ready addr owner home degree book s.pool
-  past : Past addr owner home registered root s.pool.current
+  past : Past addr owner home registered (root+1) s.pool.current
   parked : NativeSoftBodyParkedGuard.Parked s.pool.current
 
 def context (width : Fin b→Nat) : Context (Log A T g) (State n width) :=
@@ -40,7 +40,7 @@ def install (j : Fin b) (s : State n width) (r : Resident n (width j) b) (reads 
 theorem installed (j : Fin b) (s : State n width) (r : Resident n (width j) b) (reads journal : Nat)
     (book after_ : Book A T) (old : Good addr owner home degree registered root book s)
     (fresh : NativeSoftBodyGrowingService.Good addr owner home degree after_ r.state.bank)
-    (pending : Past addr owner home registered root r.state.bank.shared.carry)
+    (pending : Past addr owner home registered (root+1) r.state.bank.shared.carry)
     (parked : NativeSoftBodyParkedGuard.Parked r.state.bank.shared.carry) :
     Good addr owner home degree registered root after_ (install j s r reads journal) := by
   refine ⟨⟨fresh.carry,?_,?_⟩,pending,parked⟩
@@ -60,7 +60,7 @@ def raw (s : State n width) (c : Carry n b) (reads journal : Nat) : State n widt
 
 theorem raw_valid (s : State n width) (c : Carry n b) (reads journal : Nat) (book after_ : Book A T)
     (old : Good addr owner home degree registered root book s) (valid : Valid addr owner home degree after_ c)
-    (past : Past addr owner home registered root c) (parked : NativeSoftBodyParkedGuard.Parked c) :
+    (past : Past addr owner home registered (root+1) c) (parked : NativeSoftBodyParkedGuard.Parked c) :
     Good addr owner home degree registered root after_ (raw s c reads journal) :=
   ⟨⟨valid,old.banks.locals,old.banks.held⟩,past,parked⟩
 

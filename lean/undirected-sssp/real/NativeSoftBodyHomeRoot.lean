@@ -100,7 +100,7 @@ def run (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (carry : Car
 include ordered widths empty assigned narrow mono rooted subset date compiled in
 theorem actual (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (carry : Carry n b)
     (ok : Valid addr owner home degree s.store.machine.body carry)
-    (past : NativeSoftBodyHomeCoverage.Past addr owner home roster loc.ports.root carry)
+    (past : NativeSoftBodyHomeCoverage.Past addr owner home roster (loc.ports.root+1) carry)
     (quiet : NativeSoftBodyParkedGuard.Parked carry) :
     let out := run addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono rooted w
       src ordinal ranked view inverse compare plans roster subset cur date tab compiled packets program verified lo hi s carry
@@ -123,7 +123,7 @@ theorem actual (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (carr
 include ordered widths empty assigned narrow mono rooted subset date compiled in
 theorem counted (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (carry : Carry n b)
     (ok : Valid addr owner home degree s.store.machine.body carry)
-    (past : NativeSoftBodyHomeCoverage.Past addr owner home roster loc.ports.root carry)
+    (past : NativeSoftBodyHomeCoverage.Past addr owner home roster (loc.ports.root+1) carry)
     (quiet : NativeSoftBodyParkedGuard.Parked carry) :
     let out := run addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono rooted w
       src ordinal ranked view inverse compare plans roster subset cur date tab compiled packets program verified lo hi s carry
