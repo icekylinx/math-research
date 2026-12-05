@@ -37,13 +37,15 @@ theorem name (u : Fin n) (piece : NativeBranchPieces.piece P u=r.1) :
   let raw := ((contents P).get r.1).toArray
   have small : pos.val<raw.size := by simpa [raw] using pos.isLt
   change (Vector.ofFn (fun i : Fin (2^H) => raw[i.val]?)).get (NativeSplitRuns.handle pos)=_
-  rw [Vector.getElem_ofFn]
-  change raw[pos.val]?=some u
-  rw [getElem?_pos raw pos.val small]
-  apply congrArg some
-  change ((contents P).get r.1).get (indices P r.1 u)=u
-  rw [←piece]
-  exact NativeBranchPieceBanks.address P u
+  calc
+    _ = raw[(NativeSplitRuns.handle pos).val]? := Vector.getElem_ofFn (NativeSplitRuns.handle pos).isLt
+    _ = some u := by
+      change raw[pos.val]?=some u
+      rw [getElem?_pos raw pos.val small]
+      apply congrArg some
+      change ((contents P).get r.1).get (indices P r.1 u)=u
+      rw [←piece]
+      exact NativeBranchPieceBanks.address P u
 
 theorem entrance (i : C) :
     ∃u,(plan).slots.names.get (((plan).child.bounds.get i).first)=some u ∧
@@ -95,8 +97,8 @@ theorem responds (j : Nat) (final_ : NativeColdForce.finalCell (NativeOrdinaryEx
     (s : NativeOrdinaryWorldBanks.Physical P r.1) (unused : ∀a,s.store.machine.finished a=false)
     (off : bits.get i=false) :
     let f := NativeOrdinaryExteriorHistory.frame P r ok j
-    (NativeColdForce.step (plan).slots #[] (plan).gaps (plan).child f (band.span i l ordered) bits s).pivot.isSome := by
-  let range := band.span i l ordered
+    (NativeColdForce.step (plan).slots #[] (plan).gaps (plan).child f ((band).span i l ordered) bits s).pivot.isSome := by
+  let range := (band).span i l ordered
   obtain ⟨u,named,cached⟩ := entrance P k i
   let f := NativeOrdinaryExteriorHistory.frame P r ok j
   have indexed := NativeOrdinaryPieceGeometry.indexed P r ok i

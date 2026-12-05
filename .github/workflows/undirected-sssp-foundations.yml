@@ -47,12 +47,15 @@ jobs:
               import NativeOrdinaryAtomRetirements
               import NativeOrdinarySeenSamples
           - name: prepared-propagation
-            targets: "+NativePreparedQuotedStrictReads:olean +NativePreparedQuotedPurchase:olean +NativePreparedQuotedSourceObservation:olean +NativeAssignedMountedLowClocks:olean"
+            targets: "+NativePreparedQuotedStrictReads:olean +NativePreparedQuotedPurchase:olean +NativePreparedQuotedSourceObservation:olean +NativeAssignedMountedLowClocks:olean +NativePreparedQuotedWriters:olean +NativePreparedQuotedGate:olean +NativePreparedQuotedFirstReceipt:olean"
             imports: |
               import NativePreparedQuotedStrictReads
               import NativePreparedQuotedPurchase
               import NativePreparedQuotedSourceObservation
               import NativeAssignedMountedLowClocks
+              import NativePreparedQuotedWriters
+              import NativePreparedQuotedGate
+              import NativePreparedQuotedFirstReceipt
           - name: ordinary-lifetimes
             targets: "+NativeLargeZeroGate:olean +NativeOrdinaryGroupMeter:olean +NativeOrdinaryLifetimeLedger:olean +NativeOrdinaryVisitCharges:olean +NativeOrdinaryGroupLiveBill:olean +NativeOrdinaryOriginalOutput:olean"
             imports: |

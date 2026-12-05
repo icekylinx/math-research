@@ -4,6 +4,8 @@ This branch targets Theorem 1.1 of the undirected SSSP manuscript: deterministic
 
 ## Verification evidence
 
+- At revision 7034d70212755784e588e87f15f0baffdda22241, the configured-propagation closure completed 5,200 build jobs and audited 36,056 public constants with their transitive dependencies. This covers the eight restored configured modules and the mounted-service wrapper at that revision. Later additions and changed dependencies require their own check.
+
 - At revision b779a007a47cdff00146e55d0df7f0d60ee28fde, the real project completed all 8,034 build jobs and Check.lean. Its full audit then stopped because the explicitly imported core umbrella SSSP.olean had not been built. The workflow now builds that module before auditing; this fixes the missing artifact without narrowing the audit.
 - At revision ff6dcefa0126ee210ad1ef05c25142af60dd8187, the focused CopyMinimum build and transitive audit passed, checking 1,051 public constants.
 - At revision 2b1b1387302a12b5ee86096a102872ca9d28a2b2, the focused flattened-LCA build and transitive audit passed, including the actual Euler payload and regular-row receipt interface.
@@ -118,3 +120,14 @@ the mounted records, and the low wake uses the actual registered batch
 and its accepted clock test. The high/passive propagation and final
 exact-output theorem remain outstanding. All reconstructed sources above
 require successful fresh CI before they are counted as verified.
+
+## Configured passive ports and first reads
+
+The next configured layer reads passive ticket roots, adjustments, and
+coordinates from the same family used by the agenda. Equal addresses
+imply equal original coordinates; the first-receipt proof requires their
+separation explicitly. This avoids assuming that virtual passive tickets
+belong to the real callback directory. The configured writer, sufficient
+gate, and first-eligible raw-read statements are registered and included
+in the configured foundation job. Their mounted geometric and passive
+path instances remain to be connected.

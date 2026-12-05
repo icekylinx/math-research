@@ -98,7 +98,7 @@ theorem padded (t : MarkTree.Tree ℝ) (loc : NativePhysicalCalendar.Addressing 
     out.scanned+out.written≤4*OrderedCuts.rank.lpack t := by
   have pos (g : MarkTree.Tree ℝ) : 0<OrderedCuts.rank.lpack g := by
     induction g with
-    | vertex => decide
+    | vertex => exact (by decide : 0<1)
     | join l w r il ir => simp only [OrderedCuts.rank.lpack];omega
   obtain ⟨scans,writes⟩ := cost (NativeColdLeaves.handles t loc inverse) table
   have room := Nat.log2_self_le (pos t).ne'

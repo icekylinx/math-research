@@ -1,3 +1,7 @@
+import NativePreparedQuotedPayments
+import NativePreparedQuotedWriters
+import NativePreparedQuotedGate
+import NativePreparedQuotedFirstReceipt
 import NativeLargeZeroGate
 import NativeOrdinaryGroupCalls
 import NativeOrdinaryGroupLifetime
@@ -8971,3 +8975,18 @@ import Discovery
 #print axioms UndirectedSSSP.NativeAssignedMountedObservations.chosen_source
 #check UndirectedSSSP.NativeAssignedMountedLowClocks.low
 #print axioms UndirectedSSSP.NativeAssignedMountedLowClocks.low
+
+#check UndirectedSSSP.NativePreparedQuotedPayments.address_original
+#print axioms UndirectedSSSP.NativePreparedQuotedPayments.address_original
+#check UndirectedSSSP.NativePreparedQuotedPayments.predecessor
+#print axioms UndirectedSSSP.NativePreparedQuotedPayments.predecessor
+#check UndirectedSSSP.NativePreparedQuotedWriters.actual
+#print axioms UndirectedSSSP.NativePreparedQuotedWriters.actual
+#check UndirectedSSSP.NativePreparedQuotedWriters.ready
+#print axioms UndirectedSSSP.NativePreparedQuotedWriters.ready
+#check UndirectedSSSP.NativePreparedQuotedGate.lower
+#print axioms UndirectedSSSP.NativePreparedQuotedGate.lower
+#check UndirectedSSSP.NativePreparedQuotedGate.admits_at
+#print axioms UndirectedSSSP.NativePreparedQuotedGate.admits_at
+#check UndirectedSSSP.NativePreparedQuotedFirstReceipt.first
+#print axioms UndirectedSSSP.NativePreparedQuotedFirstReceipt.first
