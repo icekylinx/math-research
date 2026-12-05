@@ -131,7 +131,15 @@ theorem accepted (ep : 0≤ε) (wake : NativeRoles.Wake n) (generated : wake∈N
       rw [NativeAssignedRegistrationBook.point_exact,NativeAssignedRegistrationBook.point_exact,
         NativeAssignedRegistrationBook.fee_exact count A fallback _ _ _ (NativeMarkedFiberJobs.actual_mark A count fallback x onX).1]
       exact old
-    simp only [cached,row,dite_eq_left ax,ite_eq_left ay,dite_eq_left paid]
+    let got := some (make A fallback missing g ε ep wake generated i j onX old)
+    let fits := B.fee (NativeDelays.hook ε (NativeRoles.table g) wake).barrier (B.point x) (B.point y)=true
+    let inner := dite fits (fun _=>got) (fun _=>none)
+    let middle := ite (B.live y=true) inner none
+    change dite (B.live x=true) (fun _=>middle) (fun _=>none)=got
+    calc
+      _=middle := dite_eq_left ax
+      _=inner := ite_eq_left ay
+      _=got := dite_eq_left paid
 
 theorem input_count (ep : 0≤ε) :
     (inputs A fallback missing g ε ep).length≤n*(slots count A)^2 := by
