@@ -36,7 +36,7 @@ def split : {g : MarkTree.Tree ℝ}→Group g→Nat
 private theorem positive (g : MarkTree.Tree ℝ) : 0<leaves g :=
   (Nat.zero_le _).trans_lt (ordinal_lt (MarkTree.root g))
 
-theorem bounds (a : Group g) : 0<split a ∧ split a<leaves g := by
+theorem bounds (a : NativeGroupCuts.Group g) : 0<split a ∧ split a<leaves g := by
   induction a with
   | @first l r w | @last l r w =>
     have lpos := positive l
@@ -84,7 +84,9 @@ private theorem complete (v : View g) (idx : Index g) (pos : Nat) (head : Option
       · change emit v a (pos+1) head (emit u b (pos+extent lw+2) (some here) tail)=_ 
         rw [left_.1,right_.1]
         exact List.append_assoc _ _ _ |>.symm
-      · simp only [rows,List.length_append,left_.2.1,right_.2.1,View.tree,leaves]
+      · change (rows v a (pos+1) head ++ right).length=leaves v.tree+leaves u.tree
+        rw [List.length_append,left_.2.1]
+        exact congrArg (leaves v.tree+·) right_.2.1
       · change (rows v a (pos+1) head++right)[0]?=some head
         rw [List.getElem?_append_left (by rw [left_.2.1];exact positive _)]
         exact left_.2.2

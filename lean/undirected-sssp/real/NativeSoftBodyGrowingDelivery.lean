@@ -96,7 +96,8 @@ theorem received {T A : Type} [DecidableEq T] (addr : IndexedPassiveRetirement.A
     Valid addr body home degree book (receive body s t test receipt).carry := by
   cases receipt with
   | none => exact ok
-  | some pair => exact dispatch_carry body (Valid addr body home degree book) (noted body addr home degree book)
+  | some pair =>
+    exact dispatch_carry body (Valid addr body home degree book) (noted body addr home degree book)
       s ok t pair.1 pair.2 (test pair.1 pair.2)
 
 def opening (s : Shared n m b) (bin : Bin n ℝ) (cut : NativeCuts.Cut ℝ)
