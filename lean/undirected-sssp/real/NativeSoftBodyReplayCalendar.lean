@@ -187,6 +187,16 @@ theorem walked {A T : Type} [DecidableEq T] (addr : Addressing T n) (owner : Fin
       s.calendar.inspected+(walk owner fuel (tick owner s)).calendar.cursor
     omega
 
+theorem bounded (owner : Fin n→Option (Fin b)) (fuel : Nat) (s : State n b r)
+    (ok : s.calendar.cursor≤r) : (walk owner fuel s).calendar.cursor≤r := by
+  induction fuel generalizing s with
+  | zero => exact ok
+  | succ fuel ih =>
+    apply ih
+    by_cases room : s.calendar.cursor<r
+    · simpa only [tick,room,↓reduceDIte] using Nat.succ_le_of_lt room
+    · simpa only [tick,room,↓reduceDIte] using ok
+
 theorem cursor_after (owner : Fin n→Option (Fin b)) (fuel : Nat) (s : State n b r)
     (inside : s.calendar.cursor+fuel≤r) : (walk owner fuel s).calendar.cursor=s.calendar.cursor+fuel := by
   induction fuel generalizing s with
