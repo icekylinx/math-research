@@ -48,17 +48,17 @@ private theorem walked (k : Nat) (t : Outer q) (p : Option NativeGroupRosters.Pa
   | join l e r il ir =>
     simp only [walk,ir,il,Option.map_some,NativeHeightRosters.owner_height,raw,NativeHeightRosters.shared_height]
     by_cases shared : p.map Prod.snd=some e.height
-    · simp [shared,live];ring
+    · simp [shared,live] <;> ring
     · by_cases qualify : 0<e.height ∧ e.height%2=k
-      · simp [shared,qualify,ratio,live];ring
-      · simp [shared,qualify,ratio,live];ring
+      · simp [shared,qualify,ratio,live] <;> ring
+      · simp [shared,qualify,ratio,live] <;> ring
 
 private theorem inventory (k : Nat) (ts : List (Outer q)) (start : Nat) (tail : List (Entry O J)) :
     ((NativeForestCatalog.run ts start tail).entries.map (ratio b k)).sum=
       (ts.map (fun t=>raw b k t none)).sum+(tail.map (ratio b k)).sum := by
   induction ts generalizing start tail with
   | nil => simp [NativeForestCatalog.run]
-  | cons t ts ih => simp only [NativeForestCatalog.run,ih,walked,List.map_cons,List.sum_cons,Option.map_none];ring
+  | cons t ts ih => simp only [NativeForestCatalog.run,ih,walked,List.map_cons,List.sum_cons,Option.map_none] <;> ring
 
 private theorem blank_bill {N : Nat} (t : NativeAssignedPaintedGates.RealTree N) (k : Nat) (p : Option Nat) :
     bill NativeAssignedPaintedGates.fee price k (blank t) p=0 := by
@@ -90,8 +90,7 @@ theorem painted (k : Nat) (t : Outer q) (ord : t.Ordered) (p : Option Nat) :
     · have mass := (NativeAssignedPaintedGates.mass (paint b (.join l e r))).trans
         (congrArg weight (NativeAssignedPaintedGates.exact_tree b (.join l e r)))
       rw [paint,if_neg zero] at mass ⊢
-      rw [raw,bill,mass,il ord.1,ir ord.2.1]
-      rfl
+      rw [raw,bill,mass,il ord.1,ir ord.2.1] <;> rfl
 
 theorem parity (eps : 0<ε) (k : Nat) :
     ((cat).entries.map (ratio b k)).sum≤4*(129*(q.addresses.size:ℝ)) := by

@@ -84,7 +84,7 @@ theorem exact_tree (t : Outer q) : physical (paint b t)=source t := by
     · simp only [paint,NativeGraftCombinedForest.tree,if_pos free,erase_blank]
     · simp only [paint,NativeGraftCombinedForest.tree,if_neg free]
       change Tree.join (physical (paint b l)) _ (physical (paint b r))=_
-      rw [il,ir];rfl
+      rw [il,ir] <;> rfl
 
 theorem widths (t : Outer q) (a : Gate K) (held : a∈(paint b t).links) :
     a.height=0 ∨ ∃e∈t.links,a.height=e.height ∧ a.id.2=width e.height := by
@@ -181,7 +181,7 @@ theorem parity (eps : 0<ε) (t : Outer q) (listed : t∈roots) (k : Nat) :
     rcases widths b t a atA with free|⟨e,atE,same,_⟩
     · rw [free];exact Nat.zero_le _
     · obtain ⟨raw,_,_,height⟩ := NativeOuterMetric.numbered q limit r t stored e atE
-      rw [same];exact height ▸ Nat.le_of_lt_succ raw.height.isLt
+      rw [same,height];exact Nat.le_of_lt_succ raw.height.isLt
   · exact funded b eps t listed
   · exact fun a _=>NNReal.coe_nonneg _
 

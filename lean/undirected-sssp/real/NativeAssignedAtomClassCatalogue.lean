@@ -107,7 +107,7 @@ theorem unique (t : Input n) (T : Clock) (p : Option ℝ) :
       let Y := (rows r R (some h.height)).map (fun a=>path a.node)
       have hx : (X.map (false :: ·)).Nodup := (il L (some h.height)).map (fun _ _ eq=>List.cons.inj eq |>.2)
       have hy : (Y.map (true :: ·)).Nodup := (ir R (some h.height)).map (fun _ _ eq=>List.cons.inj eq |>.2)
-      have both := List.nodup_append.mpr ⟨hx,hy,apart X Y⟩
+      have both := List.nodup_append'.mpr ⟨hx,hy,apart X Y⟩
       have before : (((rows l L (some h.height)).map (Entry.before (r:=r) (e:=e))).map (fun a=>path a.node))=
           X.map (false :: ·) := by simp only [X,List.map_map,Function.comp_def,Entry.before,path]
       have after : (((rows r R (some h.height)).map (Entry.after (l:=l) (e:=e))).map (fun a=>path a.node))=
