@@ -83,6 +83,13 @@ theorem extra_count : (more).length≤physicalSize := by
   rw [count]
   exact List.sum_le_sum (fun i _ => each i)
 
+theorem offer_count : (available).length≤3527296*N := by
+  have inventory : (available).length=(stock).length+(more).length := List.length_append ..
+  have initial := NativeMountedOfferVolume.handles f eps fees
+  have extra := extra_count fees f eps η
+  have sizes := NativeAssignedMountedPopulation.family fees f eps η
+  omega
+
 def work :=
   let xs := NativeAssignedGlobalSheets.full (L).source ((cells).map (·.rows)) []
   NativeAssignedPairMinimum.work (NativePreparedOfferBatch.key (pts:=pts)) NativePreparedOfferBatch.price
