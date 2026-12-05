@@ -1,4 +1,5 @@
 import NativeAssignedAnchorCoordinates
+import NativePlateauFrameHosts
 
 /-! The physical image of an original subtree after the two assignments.
 Every occupant of this image has its source in the original subtree;
@@ -15,19 +16,10 @@ open NativeLaneAnchors (tree point)
 open MarkTree (Site)
 open AffordablePlacement (Container)
 
-def framed : {t : ClockTree}→(f : Frame t)→Container t→Container f.tree
-  | _,_,.here => .here
-  | _,.fork _ _ _ l _,.left c => .right (.left (.left (framed l c)))
-  | _,.fork _ _ _ _ r,.right c => .right (.left (.right (framed r c)))
+abbrev framed {t : ClockTree} (f : Frame t) (c : Container t) := NativePlateauFrameHosts.lift f c
 
-theorem height {t : ClockTree} (f : Frame t) (c : Container t) : (framed f c).height=c.height := by
-  induction f with
-  | leaf => cases c;rfl
-  | fork w first last l r il ir =>
-    cases c with
-    | here => rfl
-    | left c => exact il c
-    | right c => exact ir c
+theorem height {t : ClockTree} (f : Frame t) (c : Container t) : (framed f c).height=c.height :=
+  NativePlateauFrameHosts.price f c
 
 theorem resident {t : ClockTree} (f : Frame t) (c : Container t) (p : Position t) :
     (framed f c).Holds (site f p)→c.Holds (anchor p) := by
