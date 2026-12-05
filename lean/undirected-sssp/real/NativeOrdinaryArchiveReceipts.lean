@@ -106,6 +106,11 @@ private theorem gathered {X Key : Type} [DecidableEq Key] (key : X→Key) (previ
 def fresh {A T : Type} {t : MarkTree.Tree ℝ} [DecidableEq A] (before after_ : List (NativePhysicalCalendar.Sample A T t)) :=
   gather NativePhysicalCalendar.Sample.handle before after_
 
+theorem prepended {A T : Type} {t : MarkTree.Tree ℝ} [DecidableEq A]
+    (old batch : List (NativePhysicalCalendar.Sample A T t))
+    (unique : ((batch++old).map NativePhysicalCalendar.Sample.handle).Nodup) :
+    fresh old (batch++old)=batch := gathered _ _ _ unique
+
 include roads in
 theorem read (st : session) (f : NativeClockMachine.Frame (q:ℝ)) (xs : List (Receipt A source place))
     (valid : Ready es conn s j C pos q qp light st) (prior : attained st.state.store.machine.body.physical.direct) :
