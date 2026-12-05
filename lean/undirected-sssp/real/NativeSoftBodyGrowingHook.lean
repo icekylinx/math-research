@@ -106,6 +106,7 @@ theorem fed (at_ : At v p physical) (raw : Storage n ℝ≥0) (book : Book A T) 
       · exact congrArg (·+1) reads
       · change (edit.unplaced.toList++_).length≤xs.length+1
         rw [List.length_append]
+        change edit.unplaced.toList.length+(feed addr body compare src owners headers dir cursor ports at_ raw edit.state xs).unplaced.length≤xs.length+1
         omega
 
 variable {G : Graph V ℝ≥0 I} {pt : T→V} {rows : GraphRows G pt}
