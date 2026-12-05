@@ -47,10 +47,14 @@ def key (e : Offer G ss) : Fin N×Fin N := (e.src,e.dst)
 def price (e : Offer G ss) := e.road.amount
 
 variable {k : Nat} (pairs : Vector (H×H) k)
-def queries := pairs.map (fun (p : H×H) => (origin p.1,origin p.2))
+def queries (pairs : Vector (NativeMemoryJobs.Handle q (out.forest eps) × NativeMemoryJobs.Handle q (out.forest eps)) k) :
+    Vector (Fin (NativeGraftSourceProgram.oldCount q) × Fin (NativeGraftSourceProgram.oldCount q)) k :=
+  pairs.map fun p => (NativeMemoryCertificateOrigins.origin out eps p.1,NativeMemoryCertificateOrigins.origin out eps p.2)
 local notation "keys" => queries out eps pairs
 local notation "offers" => stock eps bank
-def cache := NativeAssignedPairMinimum.build (key (q:=q)) (price (q:=q)) keys offers
+def cache (pairs : Vector (NativeMemoryJobs.Handle q (out.forest eps) × NativeMemoryJobs.Handle q (out.forest eps)) k) :
+    Vector (Option (Offer G ss)) k :=
+  NativeAssignedPairMinimum.build (key (q:=q)) (price (q:=q)) (queries out eps pairs) (stock eps bank)
 local notation "found" => cache out eps pairs
 
 theorem underlying (x y : H) (r : Offer G pts)
@@ -81,8 +85,8 @@ theorem input_volume : (offers).length=2*(ports eps bank).length := by
 theorem work :
     NativeAssignedPairMinimum.work (key (q:=q)) (price (q:=q)) keys offers≤
       N+N+k+9*(2*(ports eps bank).length+k) := by
-  rw [←input_volume (bank:=bank) eps]
-  exact NativeAssignedPairMinimum.bound ..
+  exact (NativeAssignedPairMinimum.bound (key (q:=q)) (price (q:=q)) keys offers).trans_eq
+    (congrArg (fun len : Nat => N+N+k+9*(len+k)) (input_volume (bank:=bank) eps))
 
 private theorem receipt (i : Fin k) (bid : Offer G ss) (hit : (found).get i=some bid) :
     bid∈offers ∧ key bid=(keys).get i := by

@@ -21,20 +21,27 @@ private theorem old_point {t : ClockTree} (f : Frame t) (p : Position t) (x : Si
     (eq : site f p=site f (fixed x)) : anchor p=x := by
   induction f with
   | leaf => cases x;cases p <;> first | rfl | (rename_i x;cases x;rfl)
-  | fork _ _ _ _ _ il ir =>
+  | @fork l r w first last L R il ir =>
+    let fr := Frame.fork w first last L R
+    have leftSite (p : Position l) :
+        site fr (.left p)=Site.right (Site.left (Site.left (site L p))) := by cases p <;> rfl
+    have rightSite (p : Position r) :
+        site fr (.right p)=Site.right (Site.left (Site.right (site R p))) := by cases p <;> rfl
     cases x with
     | left x =>
       cases p with
       | first z | last z | right z => cases eq
       | left z =>
-        exact congrArg Site.left (il _ x (by
-          simpa only [site,fixed,Site.left.injEq,Site.right.injEq] using eq))
+        have localEq : site fr (.left z)=site fr (.left (fixed x)) := eq
+        rw [leftSite,leftSite,Site.right.injEq,Site.left.injEq,Site.left.injEq] at localEq
+        exact congrArg Site.left (il _ x localEq)
     | right x =>
       cases p with
       | first z | last z | left z => cases eq
       | right z =>
-        exact congrArg Site.right (ir _ x (by
-          simpa only [site,fixed,Site.left.injEq,Site.right.injEq] using eq))
+        have localEq : site fr (.right z)=site fr (.right (fixed x)) := eq
+        rw [rightSite,rightSite,Site.right.injEq,Site.left.injEq,Site.right.injEq] at localEq
+        exact congrArg Site.right (ir _ x localEq)
 
 private theorem common {T : Nat→ClockTree} (ν : ℝ) (frames : ∀i,Frame (NativeLaneAnchors.tree ν (T i)))
     (a b : Location T) (lo hi : Fin 16) (p : Position (NativeLaneAnchors.tree ν (T a.tree)))
