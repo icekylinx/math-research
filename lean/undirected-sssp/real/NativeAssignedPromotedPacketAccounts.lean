@@ -143,7 +143,7 @@ private theorem free (positive : 0<c.height)
     (NativeAssignedPromotedHostDebits.seat out eps C cp δ η i pkt a ra).1
     (NativeAssignedPromotedHostDebits.seat out eps C cp δ η i pkt b rb).1 (all a ra) (all b rb)
 
-private theorem covered (positive : 0<c.height) {r : Fin (NativeGraftCombinedNames.Count q)} {t : Shape q}
+theorem covered (positive : 0<c.height) {r : Fin (NativeGraftCombinedNames.Count q)} {t : Shape q}
     (registered : (state).trees.get r=some t) (u : Node t)
     (inside : ∀p∈group,∀a∈rows p,old q (origin (copy a))∈u.tree.leaves) :
     ((group).map cost).sum≤4*(u.tree.links.map (fun e => (e.id:ℝ))).sum/c.height := by
