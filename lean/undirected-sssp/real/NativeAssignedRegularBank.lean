@@ -120,7 +120,7 @@ def pages : Vector Page D.count :=
   emitPages D missing g ε factor inside ep large old ranks assignments source rfl rfl rfl
 
 theorem page_at (root : Fin D.count) : (pages D missing g ε factor inside ep large).get root=page (make root) := by
-  unfold pages
+  dsimp only [pages]
   rw [cachedRoster_eq]
   exact Vector.getElem_ofFn _
 

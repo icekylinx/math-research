@@ -46,7 +46,7 @@ private theorem saved (rate : ℝ) (positive : 0≤rate) (t : Outer q) (T : cloc
     simp only [NativeGraftCombinedPockets.build,hit] at real prices aligned ⊢
     have cap := NativeAssignedDyadicMass.root rate positive (shape e) real prices T aligned space
     simpa only [NativeInnerScaleSlots.save,hit,List.map_cons,List.sum_cons,charge] using
-      add_le_add_right cap (tail.map charge).sum
+      add_le_add cap (le_refl (tail.map charge).sum)
 
 private theorem scanned (rate : ℝ) (positive : 0≤rate) (t : Outer q) (T : clock) (tail : List row)
     (real : (source t).Ordered) (prices : ∀e∈(source t).links,(e.id:ℝ)≤rate*e.height)
@@ -119,10 +119,10 @@ theorem input (C : Nat) (cp : 0<C) (eps : 0<ε) :
     have bound := (NativeRadialCompiler.referenceGraph q).reference.index.size_le
     unfold NativeGraftCombinedNames.Count NativeGraftSourceProgram.oldCount
     omega
-  have size : (((roots.map source).flatMap Tree.links).length:ℝ)≤129*(q.addresses.size:ℝ) := by
-    have v := NativeSubatomScaleSource.volume (roots.map source)
-    change ((roots.map source).flatMap Tree.leaves).length+_=K at available
-    exact_mod_cast (show ((roots.map source).flatMap Tree.links).length≤129*q.addresses.size by omega)
+  have size : ((((roots).map source).flatMap Tree.links).length:ℝ)≤129*(q.addresses.size:ℝ) := by
+    have v := NativeSubatomScaleSource.volume ((roots).map source)
+    change (((roots).map source).flatMap Tree.leaves).length+_=K at available
+    exact_mod_cast (show (((roots).map source).flatMap Tree.links).length≤129*q.addresses.size by omega)
   have bound := (sum roots (fun _ h=>h)).trans (mul_le_mul_of_nonneg_left size (by positivity))
   have cooled := mul_le_mul_of_nonneg_left bound small.le
   change (ε:ℝ)*total b C cp≤(ε:ℝ)*(4*rate*(129*(q.addresses.size:ℝ))) at cooled
