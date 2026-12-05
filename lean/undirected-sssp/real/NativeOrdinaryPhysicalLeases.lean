@@ -52,7 +52,7 @@ local notation "events" => NativeOrdinaryDistributedCalls.calls P r saved
 def empty (h k : Nat) (M : Type) : NativeCappedFenceSweep.Needs h k M := ⟨fun _ _ => [],fun _ _ => True⟩
 local notation "need" => empty H k M
 local notation "within_" => Inside (plan).range.first.val ((plan).range.last.val+1)
-local notation "scope_" => area (plan).child (M:=M)
+local notation "scope_" => fun (item : Item M H k) => area (plan).child item
 
 def Leases (old : Cache P r saved) (w : Shared P) := ∃mask,
   Bank (plan).slots (view P r w) mask ∧

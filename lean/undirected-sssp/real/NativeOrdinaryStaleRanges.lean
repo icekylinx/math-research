@@ -63,7 +63,7 @@ local notation "jOf" => fun (a : A) => a.val-(offsets P).get k
 def Older (j : Nat) := ∃(book : NativeOrdinaryRetiredArchive.Archive P k i) (e : sample),
   e∈book.resident.state.samples ∧ e.reading.event.key<(j:ℝ)*(plan).width
 
-private theorem cold {A M : Type} {k : Nat} {owns : Fin (k+1)→A→Prop} {ok : NativeCappedSpatial.MemoOK A M k}
+theorem cold {A M : Type} {k : Nat} {owns : Fin (k+1)→A→Prop} {ok : NativeCappedSpatial.MemoOK A M k}
     {flags : Vector Bool (k+1)} {fin : A→Bool} {parts : List (Piece M k)}
     (form : ∀v,NativeCappedCheckpoint.Form owns ok v (read parts v) (flags.get v) fin)
     {l h v : Fin (k+1)} {ord : l.val≤h.val} (listed : Piece.cold l h ord∈parts)

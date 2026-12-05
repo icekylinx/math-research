@@ -47,16 +47,8 @@ local notation "queue" => NativeOrdinaryTicketDispatch.stream P
 
 local notation "wires" => NativeSubatomBusinessRows.wires local_ conn src 0
 local notation "graph" => OriginalSSSP.Graph local_
-local notation "root" => fun _ : Fin K => (0:Nat)
-local notation "source_" => handle (LocalCopies.native src .inward)
-local notation "address" => NativeOrdinaryAddresses.address tree all_
-local notation "names" => some ∘ (tree).name mark
-local notation "ports" => NativeOrdinaryWriters.ports root 0 source_
-local notation "loc" => (⟨ports,names,address⟩ : NativePhysicalCalendar.Addressing (Fin K) (Fin K) clock)
-local notation "business" => NativeOrdinaryWriters.writers graph (pts).site wires root
 local notation "dist" => NativeBranchDispatch.distance P
 local notation "Book" => NativeOrdinaryRetiredArchive.Archive P k i
-local notation "records" => NativeOrdinaryTightRead.Records (ambient:=G) (src:=P.source) (point:=point) graph (pts).site wires root dist names
 
 open NativeSubatomBusinessRows (Travel)
 open NativeOrdinaryWireDeadlines (Due)

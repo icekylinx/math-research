@@ -56,8 +56,10 @@ theorem listed (tag : K) (c : Copy (part).size) (a : Arc n m) :
   · rintro ⟨written,named⟩
     obtain ⟨dart,external,at_⟩ := List.mem_flatMap.mp written
     obtain ⟨copy,inside,eq⟩ := List.mem_map.mp at_
-    obtain rfl := congrArg Prod.snd eq
-    obtain rfl := congrArg Prod.fst eq
+    have dartEq : dart=a := congrArg Prod.snd eq
+    have copyEq : copy=c := congrArg Prod.fst eq
+    subst dart
+    subst copy
     obtain ⟨physical,src,dst⟩ := (routed p pos out r a).mp external
     exact ⟨physical,src,dst,(LocalCopies.copies_mem _ _).mp inside,Option.some.inj named⟩
   · rintro ⟨physical,src,dst,site,tagged⟩
