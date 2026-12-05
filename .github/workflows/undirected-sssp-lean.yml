@@ -80,6 +80,8 @@ jobs:
         run: |
           set -euo pipefail
           lake build 2>&1 | tee "${RUNNER_TEMP}/undirected-sssp-${{ matrix.name }}/build.log"
+          # Audit.lean imports the core library umbrella as well as its used modules.
+          lake build +SSSP:olean 2>&1 | tee -a "${RUNNER_TEMP}/undirected-sssp-${{ matrix.name }}/build.log"
 
       - name: Check representative declarations
         run: |

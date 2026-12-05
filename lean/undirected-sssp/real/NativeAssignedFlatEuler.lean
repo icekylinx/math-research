@@ -20,7 +20,7 @@ private def wordAt : {t : ClockTree} → Layout t → Nat → Nat → Word
 
 private theorem wordAt_exact (t : ClockTree) (b e : Nat) :
     wordAt (prepare t) b e=name b e (.here : Container t) := by
-  cases t <;> simp [wordAt,prepare,name,front,rear,owner,Container.height,unit,Nat.add_assoc]
+  cases t <;> simp [wordAt,prepare,name,front,rear,owner,Container.height,unit,span,Nat.add_assoc]
 
 structure Pass where
   words : List Word
@@ -48,7 +48,7 @@ private def tape : (t : ClockTree) → (Container t→Word) → List Word
 private theorem count (t : ClockTree) (tag : Container t→Word) : (tape t tag).length=size t := by
   induction t with
   | vertex => rfl
-  | join l w r il ir => simp only [tape,List.length_cons,List.length_append,List.length_singleton,il,ir,size];omega
+  | join l w r il ir => simp only [tape,List.length_cons,List.length_append,List.length_nil,il,ir,size];omega
 
 private theorem owner_lt (c : Container t) : owner c<size t := by
   induction c with
@@ -63,26 +63,39 @@ private theorem tape_read (c : Container t) (tag : Container t→Word) :
     cases t with
     | vertex => rfl
     | join l w r =>
-      simp only [tape,owner,List.getElem?_cons_succ,List.getElem?_append_right (by rw [count]),
-        count,Nat.sub_self,List.getElem?_cons_zero]
-  | left c ih =>
-    simp only [tape,owner,Nat.add_comm 1,List.getElem?_cons_succ,
-      List.getElem?_append_left (by rw [count];exact owner_lt c)]
-    exact ih _
+      have width := count l (tag ∘ Container.left)
+      have skip : (tape l (tag ∘ Container.left)).length ≤ size l := width.le
+      simp only [tape,owner,List.getElem?_cons_succ]
+      simp only [List.getElem?_append_right skip,width,Nat.sub_self,List.getElem?_cons_zero]
+  | @left l w r c ih =>
+    have width := count l (tag ∘ Container.left)
+    have inside : owner c < (tape l (tag ∘ Container.left)).length := by
+      rw [width]
+      exact owner_lt c
+    simp only [tape,owner,Nat.add_comm 1,List.getElem?_cons_succ]
+    rw [List.getElem?_append_left inside]
+    exact ih (tag ∘ Container.left)
   | @right l w r c ih =>
+    have width := count l (tag ∘ Container.left)
+    have skip : (tape l (tag ∘ Container.left)).length ≤ size l+(owner c+1) := by omega
+    have inside : owner c < (tape r (tag ∘ Container.right)).length := by
+      rw [count r (tag ∘ Container.right)]
+      exact owner_lt c
     simp only [tape,owner,show size l+2+owner c=(size l+(owner c+1))+1 by omega,
-      List.getElem?_cons_succ,List.getElem?_append_right (by rw [count];omega),count,Nat.add_sub_cancel_left]
-    exact ih _
+      List.getElem?_cons_succ]
+    rw [List.getElem?_append_right skip,width,Nat.add_sub_cancel_left]
+    simp only [List.getElem?_cons_succ,List.getElem?_append_left inside]
+    exact ih (tag ∘ Container.right)
 
 private theorem emitted (t : ClockTree) (b e : Nat) (roof : Option Word) (tail : List Word) :
     (run (prepare t) b e roof tail).words=tape t (fun c => select c b e roof)++tail := by
   induction t generalizing b e roof tail with
-  | vertex m => simp [run,prepare,wordAt,tape,select,name,front,rear,owner,Container.height,unit]
+  | vertex m => simp [run,prepare,wordAt,tape,select,name,front,rear,owner,Container.height,unit,span]
   | join l w r il ir =>
     have root := wordAt_exact (.join l w r) b e
-    simp only [prepare] at root
+    simp only [prepare,NativeSoftBodyEulerWords.interval_exact,NativeSoftBodyEulerWords.tour_exact] at root
     simp only [prepare,run,NativeSoftBodyEulerWords.interval_exact,NativeSoftBodyEulerWords.tour_exact,
-      il,ir,tape,select,root,Function.comp_def,List.cons_append,List.append_assoc,List.singleton_append]
+      il,ir,tape,select,root,Function.comp_def,List.cons_append,List.append_assoc,List.singleton_append,List.nil_append]
 
 theorem comparisons (t : ClockTree) (b e : Nat) (roof : Option Word) (tail : List Word) :
     (run (prepare t) b e roof tail).comparisons≤NativeClockBlueprint.size t := by
@@ -93,7 +106,7 @@ theorem comparisons (t : ClockTree) (b e : Nat) (roof : Option Word) (tail : Lis
     let high := run (prepare r) (b+interval (prepare l)+2) (e+tour (prepare l)+2) (some head) (head::tail)
     have forLeft := il (b+1) (e+1) (some head) (head::high.words)
     have forRight := ir (b+interval (prepare l)+2) (e+tour (prepare l)+2) (some head) (head::tail)
-    have own : test roof≤1 := by cases roof <;> decide
+    have own : test roof≤1 := by cases roof <;> simp [test]
     change test roof + (run (prepare l) (b+1) (e+1) (some head) (head::high.words)).comparisons +
       high.comparisons≤1+NativeClockBlueprint.size l+NativeClockBlueprint.size r
     exact add_le_add (add_le_add own forLeft) forRight
