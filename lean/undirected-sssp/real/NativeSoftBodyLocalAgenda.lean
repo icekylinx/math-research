@@ -268,4 +268,24 @@ theorem actual_cells (compare : DecidableLE ℝ) :
   rw [show out.carry.samples=(out.opened.map (receipt)).reverse from matched_samples q p D cfg routing compare] at result
   simpa only [List.map_reverse,List.map_map,List.sum_reverse,Function.comp_def] using result
 
+theorem no_row_scan (compare : DecidableLE ℝ) :
+    (run q p D cfg routing compare).carry.rowReads=0 :=
+  (run q p D cfg routing compare).valid.noRowScan
+
+theorem failed_journal (compare : DecidableLE ℝ) :
+    let out := run q p D cfg routing compare
+    (out.carry.failedByRoot.map Prod.snd).sum=out.carry.failed ∧ out.carry.failedByRoot.length=out.carry.launched := by
+  let out := run q p D cfg routing compare
+  constructor
+  · simpa only [NativeSoftBodyLocalArchive.State.failedByRoot,List.map_map,Function.comp_def] using out.valid.probes
+  · simpa only [NativeSoftBodyLocalArchive.State.failedByRoot,List.length_map] using out.valid.launched
+
+theorem matched_probes (compare : DecidableLE ℝ) :
+    let out := run q p D cfg routing compare
+    out.carry.failedByRoot=(out.opened.map (fun e => (e.job.root.val,NativePreparedQuotedProbeJournal.count q p D cfg routing e))).reverse := by
+  let out := run q p D cfg routing compare
+  unfold NativeSoftBodyLocalArchive.State.failedByRoot
+  rw [show out.carry.samples=(out.opened.map (receipt)).reverse from matched_samples q p D cfg routing compare]
+  simp only [List.map_reverse,List.map_map,Function.comp_def]
+
 end UndirectedSSSP.NativeSoftBodyLocalAgenda

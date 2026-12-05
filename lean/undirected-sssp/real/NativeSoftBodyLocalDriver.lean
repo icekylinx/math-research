@@ -72,7 +72,7 @@ def plain (body : Option (Fin b)) (scoped : Scope addr owner order body) :
     Action (ctx) (log s) log (callback) := by
   let go (pool : S) :=
     let served := NativeSoftBodyCurrentInbox.run addr owner home order body q cutAt a z (before_) dispatch pool.current
-    (⟨served.tx.book,served.tx.offers,NativeSoftBodyLocalPool.raw pool served.retained served.journalReads⟩ : Receipt (S) A T)
+    (⟨served.tx.book,served.tx.offers,NativeSoftBodyLocalPool.raw pool served.retained served.rowReads served.journalReads rfl⟩ : Receipt (S) A T)
   apply act addr owner home degree registered slots loc plans x a z cuts cutAt priced s go
   intro pool good
   have served := NativeSoftBodyCurrentInbox.checked addr owner home degree order body q cutAt a z (before_) dispatch empty widths
@@ -92,7 +92,7 @@ def native (j : Fin b) (at_ : At (plans.get j).plan.view (plans.get j).plan.spin
   let go (pool : S) :=
     let out := enter pool
     let served := NativeSoftBodyCurrentInbox.run addr owner home order (some j) q cutAt a z (before_) dispatch out.2
-    let next := NativeSoftBodyLocalPool.record pool j out.1 served.retained served.journalReads
+    let next := NativeSoftBodyLocalPool.record pool j out.1 served.retained served.rowReads served.journalReads rfl
     (⟨served.tx.book,served.tx.offers,next⟩ : Receipt (S) A T)
   apply act addr owner home degree registered slots loc plans x a z cuts cutAt priced s go
   intro pool good

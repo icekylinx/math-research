@@ -71,9 +71,11 @@ structure Pool (n : Nat) (sizes : Fin b→Nat × Nat) where
   journalReads : Nat
   lookups : Nat
   writes : Nat
+  rowReads : Nat
+  noRowScan : rowReads=0
 
 def start (plans : Vector (Body n g) b) (depths : Vector (List Nat) b) (s : Carry n b) : Pool n (dimensions plans) :=
-  ⟨Rows.build _ (fun j => NativeSoftBodyLocalVisit.initial (plans.get j) (depths.get j) s),s,0,0,0⟩
+  ⟨Rows.build _ (fun j => NativeSoftBodyLocalVisit.initial (plans.get j) (depths.get j) s),s,0,0,0,0,rfl⟩
 
 variable {A T : Type} [DecidableEq T] (addr : Addressing T n) (owner : Fin n→Option (Fin b)) (home : Fin n→Nat)
 variable (degree : T→Nat) (registered : List T) (root : Nat)
@@ -92,10 +94,10 @@ theorem noted (book : Book A T) (s : Carry n b) (ok : Good addr owner home degre
     ⟨ok.valid,ok.current,ok.parked⟩ x
   exact ⟨kept.1,kept.2.1,kept.2.2⟩
 
-def raw (s : Pool n sizes) (c : Carry n b) (journal : Nat) :=
-  {s with current:=c,journalReads:=s.journalReads+journal,lookups:=s.lookups+1}
+def raw (s : Pool n sizes) (c : Carry n b) (reads journal : Nat) (zero : reads=0) : Pool n sizes :=
+  ⟨s.rows,c,s.journalReads+journal,s.lookups+1,s.writes,s.rowReads+reads,by rw [s.noRowScan,zero]⟩
 
-def record (s : Pool n sizes) (j : Fin b) (q : AtSize n (sizes j)) (c : Carry n b) (journal : Nat) : Pool n sizes :=
-  ⟨s.rows.set j q,c,s.journalReads+journal,s.lookups+1,s.writes+1⟩
+def record (s : Pool n sizes) (j : Fin b) (q : AtSize n (sizes j)) (c : Carry n b) (reads journal : Nat) (zero : reads=0) : Pool n sizes :=
+  ⟨s.rows.set j q,c,s.journalReads+journal,s.lookups+1,s.writes+1,s.rowReads+reads,by rw [s.noRowScan,zero]⟩
 
 end UndirectedSSSP.NativeSoftBodyLocalPool

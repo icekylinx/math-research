@@ -38,10 +38,15 @@ structure State (n b r : Nat) where
   samples : List Sample
   numbers : Index n
   mailboxWrites : Nat
+  rowReads : Nat
+
+def State.failedByRoot (s : State n b r) := s.samples.map (fun c => (c.root,c.failed))
+
+def State.templateCells (s : State n b r) := s.numbers.writes
 
 def fromRows (tab : Vector (List (NativeSoftBodyHomeCalendar.Event n)) r) (raw : Carry n b) : State n b r :=
   ⟨NativeSoftBodyReplayRuntime.initial r raw,⟨(List.finRange r).map tab.get,0,0⟩,0,0,0,0,NativeSoftBodyHomeMeter.zero,
-    0,[],NativeSoftBodyLocalNumbers.initial n,0⟩
+    0,[],NativeSoftBodyLocalNumbers.initial n,0,0⟩
 
 def initial (addr : Addressing T n) (home : Fin n→Nat) (r : Nat) (roster : List T) (raw : Carry n b) : State n b r :=
   fromRows (NativeSoftBodyHomeDirectory.table addr home r roster) raw
@@ -59,11 +64,12 @@ structure Ready (book : Book A T) (s : State n b r) : Prop where
   cells : (s.samples.map Sample.cells).sum=s.numbers.writes
   probes : (s.samples.map Sample.failed).sum=s.failed
   launched : s.samples.length=s.launched
+  noRowScan : s.rowReads=0
   charge : s.cursor.delivered+NativeSoftBodyHomeCalendar.mass s.cursor.rest≤2*roster.length
 
 theorem start (r : Nat) (book : Book A T) (c : Carry n b) (good : Valid addr owner home degree book c) (quiet : NativeSoftBodyParkedGuard.Parked c) :
     Ready addr owner home degree roster book (initial addr home r roster c) := by
-  refine ⟨good,NativeSoftBodyReplayRuntime.blank home c,?_,rfl,by decide,?_,quiet,rfl,rfl,rfl,?_⟩
+  refine ⟨good,NativeSoftBodyReplayRuntime.blank home c,?_,rfl,by decide,?_,quiet,rfl,rfl,rfl,rfl,?_⟩
   · intro t ht j owns less
     change home (addr.slot t)<0 at less
     omega
@@ -120,7 +126,7 @@ theorem wokeAt (cur : Fin r) (s : State n b r) (book : Book A T) (good : Ready a
   have rr : next.1.reads=cur.val+1 := by dsimp only [fuel] at length';omega
   refine ⟨?_,rr⟩
   have supplied : Past addr owner home roster next.1.reads next.2 := by rw [rr];exact past
-  refine ⟨advanced.1,⟨init.2.early,init.2.mass,init.2.charged,init.2.bucketReads,init.2.bound⟩,supplied,?_,rr.le,spent.trans total,?_,good.cells,good.probes,good.launched,advanced.2.1.le.trans good.charge⟩
+  refine ⟨advanced.1,⟨init.2.early,init.2.mass,init.2.charged,init.2.bucketReads,init.2.bound⟩,supplied,?_,rr.le,spent.trans total,?_,good.cells,good.probes,good.launched,good.noRowScan,advanced.2.1.le.trans good.charge⟩
   · change next.1.rest=(NativeSoftBodyHomeCalendar.arrange addr home r roster).drop next.1.reads
     rw [show next.1.rest=s.cursor.rest.drop fuel from advanced.2.2.2,good.rows,List.drop_drop,rr]
     congr 1
@@ -148,7 +154,8 @@ def save (cur : Fin r) (adjust : Fin n→ℝ≥0→ℝ) (s : State n b r) (index
     failed := s.failed+misses
     samples := ⟨cur.val,misses,final.ticketCells⟩::s.samples
     numbers := index
-    mailboxWrites := s.mailboxWrites+final.reports}
+    mailboxWrites := s.mailboxWrites+final.reports
+    rowReads := s.rowReads+pool.rowReads}
 
 theorem saved (cur : Fin r) (adjust : Fin n→ℝ≥0→ℝ) (s : State n b r)
     (atDate : s.last=cur.val) (index : Index n) (writes : index.writes=s.numbers.writes+NativeSoftBodyLocalFinish.cells plans)
@@ -163,7 +170,7 @@ theorem saved (cur : Fin r) (adjust : Fin n→ℝ≥0→ℝ) (s : State n b r)
   have closed := NativeSoftBodyLocalFinish.good owner owners page plans pool addr home degree roster cur.val after_ s.measured good
   have retained := NativeSoftBodyFrontierTransaction.retained addr owner home degree final.current closed.valid page well history
   have paid := NativeSoftBodyReplayRuntime.closed home cur adjust s.replay ready.replay archive
-  refine ⟨retained,paid,?_,ready.rows,ready.next,ready.shape,closed.parked,?_,?_,?_,ready.charge⟩
+  refine ⟨retained,paid,?_,ready.rows,ready.next,ready.shape,closed.parked,?_,?_,?_,?_,ready.charge⟩
   · intro t present j owns earlier alive z written
     have limit := ready.next
     rw [atDate] at limit
@@ -173,5 +180,7 @@ theorem saved (cur : Fin r) (adjust : Fin n→ℝ≥0→ℝ) (s : State n b r)
   · change misses+(s.samples.map Sample.failed).sum=s.failed+misses
     rw [ready.probes,Nat.add_comm]
   · exact congrArg (·+1) ready.launched
+  · change s.rowReads+pool.rowReads=0
+    rw [ready.noRowScan,pool.noRowScan]
 
 end UndirectedSSSP.NativeSoftBodyLocalArchive
