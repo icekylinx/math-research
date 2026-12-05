@@ -106,7 +106,7 @@ theorem same (compare : DecidableLE ℝ) :
     out.opened=reference.opened ∧ out.book=reference.book := by
   let out := NativeSoftBodyReplayAgenda.run q p D cfg routing compare
   let ref := NativePreparedQuotedAgenda.run q p D cfg routing compare
-  apply unique (NativePreparedQuotedAgenda.spec q p D cfg routing) (L).seeds _ _ (converted q p D cfg routing out.trace) reference.trace rfl rfl
+  apply unique (NativePreparedQuotedAgenda.spec q p D cfg routing) (L).seeds _ _ (converted q p D cfg routing out.trace) ref.trace rfl rfl
   · intro e
     change GraphForest.rootEnabled (L).seeds e.before e.job.root.val=true
     simpa only [e.job.named] using e.active
