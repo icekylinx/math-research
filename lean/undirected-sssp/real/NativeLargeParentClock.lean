@@ -17,15 +17,16 @@ structure Visit (o : Option (Operator B D)) where
   setup : Nat
   probes : Nat
 
+def requests (op : Operator B D) (it : NativeClockMachine.Visit op.width) : Visit (some op) :=
+  let frames := match it.saved with
+    | none => []
+    | some saved => it.frames.map (fun f => (f,saved.first,saved.cap))
+  ⟨it.saved,frames,it.tested,it.setup,it.probes⟩
+
 def plan {tag : Option ℝ} (parent : Parent tag) (cursor : Option Memo) (minimum : Unit→Option ℝ) :
     (o : Option (Operator B D)) → Visit o
   | none => ⟨none,[],0,0,0⟩
-  | some op =>
-    let it := NativeClockMachine.enter op.width op.positive op.span parent cursor minimum
-    let frames := match it.saved with
-      | none => []
-      | some saved => it.frames.map (fun f => (f,saved.first,saved.cap))
-    ⟨it.saved,frames,it.tested,it.setup,it.probes⟩
+  | some op => requests op (NativeClockMachine.enter op.width op.positive op.span parent cursor minimum)
 
 theorem persistent {tag : Option ℝ} (parent : Parent tag) (previous : Memo)
     (minimum : Unit→Option ℝ) (op : Operator B D) :
