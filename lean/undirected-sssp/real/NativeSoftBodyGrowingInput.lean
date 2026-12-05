@@ -105,7 +105,7 @@ private theorem awake_base (owners : Array Nat) (headers : NativeSoftBodyWarmPro
     (awake owners headers row s i v).base=s.base ∧ (awake owners headers row s i v).active=s.active := by
   cases slot : s.master.store.slots.get i <;> cases h : NativeSoftBodyFusedIntake.read owners headers row <;>
     cases low : NativeWarmInstall.minimum (s.base.get i) <;> by_cases pos : 0<row.width <;>
-    simp only [awake,slot,h,low,pos,ite_true,ite_false] <;> exact ⟨rfl,rfl⟩
+    simp only [awake,slot,h,low,pos,ite_true,ite_false] <;> constructor <;> first | rfl | trivial
 
 def Held (s : Bank n m b) : Prop :=
   ∀ i active,s.active.get i=some active → NativeSoftBodyGrowingLifecycle.Valid (s.base.get i) active.local_
@@ -125,8 +125,8 @@ theorem positioned_fields (owners : Array Nat) (headers : NativeSoftBodyWarmProg
   · by_cases warm : (d.rows.get i).depth≤cursor.previous
     · simpa only [positioned,assigned,warm,ite_true] using awake_base owners headers (d.rows.get i) bank i v
     · cases low : NativeWarmInstall.minimum (bank.base.get i) <;>
-        simp only [positioned,assigned,warm,ite_true,ite_false,low] <;> exact ⟨rfl,rfl⟩
-  · simp only [positioned,assigned,ite_false];exact ⟨rfl,rfl⟩
+        simp only [positioned,assigned,warm,ite_true,ite_false,low] <;> constructor <;> first | rfl | trivial
+  · simp only [positioned,assigned,ite_false] <;> constructor <;> first | rfl | trivial
 
 theorem park_away (s : Bank n m b) (i j : Fin m) (x : Fin n) (v : ℝ) (apart : j≠i) :
     (park s i x v).base.get j=s.base.get j := by
@@ -137,7 +137,7 @@ theorem park_away (s : Bank n m b) (i j : Fin m) (x : Fin n) (v : ℝ) (apart : 
         (⟨s.base,s.shared.owners.position⟩ : NativeDonorBank.Bank n m ℝ) s.shared.owners.routes i x=true from ok,
         NativeDonorBank.attach,read_set,ite_eq_right apart]
     · simp only [park,unused,ite_true,NativeDonorBank.attach,show ¬NativeDonorBank.allowed
-        (⟨s.base,s.shared.owners.position⟩ : NativeDonorBank.Bank n m ℝ) s.shared.owners.routes i x=true from ok,ite_false]
+        (⟨s.base,s.shared.owners.position⟩ : NativeDonorBank.Bank n m ℝ) s.shared.owners.routes i x=true from ok,Bool.false_eq_true,ite_false]
   · simp [park,unused]
 
 theorem resting_held (owners : Array Nat) (headers : NativeSoftBodyWarmProgram.Page room)
@@ -191,8 +191,10 @@ theorem suspended (at_ : At v p physical) (s : State n p.width b) (x : Fin n) (p
     let out := offer body compare src owners headers dir cursor at_ s x price
     out.state.bank.master=s.bank.master ∧ out.state.cold=s.cold ∧
       ∃ next,out.state.bank.active.get i=some next ∧ next.target=active.target := by
-  simp only [offer,chosen,live]
-  refine ⟨rfl,rfl,_,?_,rfl⟩
-  exact (read_set _ i i _).trans (ite_eq_left rfl)
+  let out := NativeSoftBodyGrowingDelivery.offer body s.bank.shared active.target i active.local_ x price
+    compare src dir.donor.slots (NativeSoftBodyGrowingAt.frame owners at_)
+  let next : Session n := ⟨active.target,out.1⟩
+  simp only [offer,chosen,live,read_set,ite_true,true_and]
+  exact ⟨next,rfl,rfl⟩
 
 end UndirectedSSSP.NativeSoftBodyGrowingInput

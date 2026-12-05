@@ -83,7 +83,16 @@ theorem registered [DecidableEq A] (slots : Handles A h) (i : Fin (2^h)) (a : A)
     ∃ e,read v p loc slots (build v p loc slots) a=some e ∧ e.1.localSite=x := by
   have observed : project v (loc.address a)=some x := by rw [←belongs];exact lifted v x
   let witness : Entry v p loc := ⟨a,x,NativeSoftBodyFusedOccurrence.wire v p x,belongs⟩
-  have chosen : one v p loc a=some witness := by simp [one,observed,witness]
+  have chosen : one v p loc a=some witness := by
+    unfold one
+    split
+    · rename_i miss
+      rw [observed] at miss
+      contradiction
+    · rename_i y hit
+      have eq : x=y := Option.some.inj (observed.symm.trans hit)
+      subst y
+      rfl
   have cell : (build v p loc slots).get (slots.position a)=some witness := by
     rw [slots.inverse i a named]
     change (slots.names.map (fun name => name.bind (one v p loc)))[i.val]=some witness
