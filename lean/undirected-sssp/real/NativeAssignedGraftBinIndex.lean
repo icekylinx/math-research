@@ -84,7 +84,7 @@ theorem parsed {t u : ClockTree} (d : Division t u) (k : Nat) (acc : List Nat) :
     have ok := copies t k acc
     dsimp only [walk,rows,rank.lpack]
     simp only [List.reverse_replicate]
-    exact ⟨rfl,ok.1,by omega⟩
+    exact ⟨by first | rfl | trivial,ok.1,by omega⟩
   | @fork l r L R w h _ _ il ir =>
     let a := walk l L k acc
     let b := walk r R a.next a.words
@@ -123,7 +123,7 @@ theorem injected (t : ClockTree) (inside : Site t→ClockTree) (a : Site t) (z :
   induction t generalizing k with
   | vertex b =>
     cases a
-    simp only [graft,inject,rows,rank,Nat.add_zero]
+    change (List.replicate (rank.lpack (inside (.vertex b))) k)[rank z]?=some (k+0)
     simp [OrderedCuts.rank_lt z]
   | join l w r il ir =>
     cases a with
@@ -139,8 +139,7 @@ theorem injected (t : ClockTree) (inside : Site t→ClockTree) (a : Site t) (z :
     | right x =>
       let fillL := fun j : Site l => inside (.left j)
       let fillR := fun j : Site r => inside (.right j)
-      change (rows l (cap w (graft l fillL)) k++rows r (cap w (graft r fillR)) (k+rank.lpack l))
-        [rank.lpack (cap w (graft l fillL))+rank (capSite w (inject fillR x z))]?=some (k+(rank.lpack l+rank x))
+      change (rows l (cap w (graft l fillL)) k++rows r (cap w (graft r fillR)) (k+rank.lpack l))[rank.lpack (cap w (graft l fillL))+rank (capSite w (inject fillR x z))]?=some (k+(rank.lpack l+rank x))
       have compared : (rows l (cap w (graft l fillL)) k).length≤rank.lpack (cap w (graft l fillL))+rank (capSite w (inject fillR x z)) := by rw [size];omega
       rw [List.getElem?_append_right compared,size,Nat.add_sub_cancel_left,capped,NativeGraftRanks.cap_rank,ir fillR x z]
       rw [Nat.add_assoc]

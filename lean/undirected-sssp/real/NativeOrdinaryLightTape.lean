@@ -31,8 +31,8 @@ theorem numbered {es : Edges n m} (base : Fin m) {x y q} (path : Tape es x y q) 
       (∀t<N,Uses es (v t) (id t) (v (t+1))) ∧
       NativeSubatomBusinessRows.weight es (LocalWords.slice id 0 N)=q := by
   induction path with
-  | nil x => exact ⟨0,fun _ => x,fun _ => base,rfl,rfl,by intro t lt;omega,rfl⟩
-  | @snoc x u y p before edge row ih =>
+  | nil => exact ⟨0,fun _ => x,fun _ => base,rfl,rfl,by intro t lt;omega,rfl⟩
+  | @snoc u y p before edge row ih =>
     obtain ⟨N,v,id,first,last,used,total⟩ := ih
     let vs (t : Nat) := if t≤N then v t else y
     let ids (t : Nat) := if t<N then id t else edge
@@ -77,12 +77,12 @@ theorem compile (a : Atom P) {x y q} (p : NativeOrdinaryLightSuffix.Light P x y 
     Tape (graph a) (idx a x) (idx a y) q := by
   induction p with
   | nil => exact .nil _
-  | @snoc x u v w prev id edge kept ih =>
+  | @snoc u v w prev id edge kept ih =>
     have left := (NativeOrdinaryLightSuffix.Light.owner P prev).symm.trans start
     have right := ((NativeBareComponents.connected P.edges (flags P) u v).mpr
       (.cons ⟨id,edge,kept⟩ (.nil _))).symm.trans left
     obtain ⟨j,row,price⟩ := edge_at P a edge kept left right
     rw [←price]
-    exact .snoc (by first | exact ih start | exact ih) j row
+    exact .snoc ih j row
 
 end UndirectedSSSP.NativeOrdinaryLightTape

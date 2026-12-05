@@ -4,6 +4,8 @@ This branch targets Theorem 1.1 of the undirected SSSP manuscript: deterministic
 
 ## Verification evidence
 
+- Revision f27585bbe447bcb294195377d5f1299b3176bf78 compiled the corrected three-anchor rows and physical site routes, but its new shared auxiliary-sweep implementation stopped most downstream jobs before their targets were checked. The immediate follow-up repairs the dependent dispatch equations and scan equalities, the new bin-index syntax/transports, and the light-tape induction alternatives. Final ordinary output and the mounted chain are still pending their own successful checks.
+
 - At revision eed7c26786beb86a5eb3efbd9bddcd3e1e942ae1, the abstract-forest MountedOperational module compiled, followed by GraftActiveCharge (2.6 s) and GraftEmitter (8.3 s). PreparedQuotedBankSize and AssignedMountedResources also compiled. These are module-level observations from failed larger jobs: the full propagation chain still stopped in three subsequent concrete-instance elaborations. This batch factors the short-move and exterior-payment conclusions at the same abstract physical forest, and fixes the two reported RunCounts proof errors. It does not claim the whole algorithm or its total cost is verified.
 
 - At revision fe6513efa26d8c66f7c4876ee07e64cfd749124f, prepared-propagation completed 4,946 jobs and audited 33,822 public constants and their transitive dependencies, including the actual configured callback uniqueness and total-population proof. The independent light-addresses job completed 4,313 jobs and audited 31,494 public constants, including the native light-prefix address table. These successes do not certify the entire input-facing algorithm; its upstream measured execution and placement closures still required the new repairs below.
