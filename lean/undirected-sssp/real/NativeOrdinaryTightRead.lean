@@ -43,28 +43,28 @@ local notation "home" => NativeBranchAtomPrograms.site P child
 local notation "plan" => NativeBranchPieceScan.compile P r saved
 local notation "local_" => input P child
 local notation "conn" => connected P child
-local notation "src" => start P child
-local notation "pts" => NativeSubatomPositiveRoutes.anchors local_ conn src 0
-local notation "point" => home ∘ (pts).site
+local notation "start_" => start P child
+local notation "pts" => NativeSubatomPositiveRoutes.anchors local_ conn start_ 0
+local notation "siteAt_" => home ∘ (pts).site
 local notation "G" => OriginalSSSP.Graph P.edges
 local notation "q" => NativeOrdinaryPacketService.width P r saved
 local notation "pos" => (plan).positive
 local notation "span" => NativeOrdinaryPacketService.spans P r saved i
-local notation "tree" => NativeClippedDiscovery.tree local_ q conn src 0 4 (by decide) pos
+local notation "tree" => NativeClippedDiscovery.tree local_ q conn start_ 0 4 (by decide) pos
 local notation "clock" => (tree).erase mark
-local notation "K" => (NativeBareComponents.partition (NativeSubatomZeroNames.graph local_ conn src 0) (NativeSubatomZeroNames.zero local_ conn src 0)).1
+local notation "K" => (NativeBareComponents.partition (NativeSubatomZeroNames.graph local_ conn start_ 0) (NativeSubatomZeroNames.zero local_ conn start_ 0)).1
 local notation "sample" => NativePhysicalCalendar.Sample (Fin K) (Fin K) clock
-local notation "handle" => NativeSubatomBusinessRows.handle local_ conn src 0
-local notation "roads" => fun j => NativeOrdinaryPacketService.project P r i (NativeSubatomBusinessRows.issued local_ conn src 0 j)
+local notation "handle" => NativeSubatomBusinessRows.handle local_ conn start_ 0
+local notation "roads" => fun j => NativeOrdinaryPacketService.project P r i (NativeSubatomBusinessRows.issued local_ conn start_ 0 j)
 
-local notation "wire" => NativeSubatomBusinessRows.wires local_ conn src 0
+local notation "wire" => NativeSubatomBusinessRows.wires local_ conn start_ 0
 local notation "graph" => OriginalSSSP.Graph local_
-local notation "full" => NativeClippedDiscovery.complete local_ q conn src 0 4 (by decide) pos
+local notation "full" => NativeClippedDiscovery.complete local_ q conn start_ 0 4 (by decide) pos
 local notation "address" => NativeOrdinaryAddresses.address tree full
 local notation "root" => fun _ : Fin K => (0:Nat)
 local notation "names" => some ∘ (tree).name mark
 local notation "dist" => NativeBranchDispatch.distance P
-local notation "records" => Records (ambient:=G) (src:=P.source) (point:=point)
+local notation "records" => Records (ambient:=G) (src:=P.source) (point:=siteAt_)
   graph (pts).site wire root dist names
 local notation "barrier" => ProxyCalendar.ObservedForest.barrier
 local notation "reverse" => NativeOrdinaryTemporalProgram.ReverseBound
@@ -84,7 +84,7 @@ private theorem ordered {X : Type} {R S : X → X → Prop} {xs : List X} (one :
       · exact .inr ⟨a _ past,b _ past⟩
       · exact ih aa bb past rest
 
-private theorem written (j : Fin (NativeSubatomProgram.rows local_ conn src 0).length) (f : ProxyCalendar.Fire)
+private theorem written (j : Fin (NativeSubatomProgram.rows local_ conn start_ 0).length) (f : ProxyCalendar.Fire)
     (snapshot : PhysicalBusiness.Body (Fin K)) (z : ℝ≥0) (address_ : f.address=((wire).get j).tail.val)
     (price : snapshot.direct ((wire).get j).tail=some z) :
     DirectReceipts.Written (NativeOrdinaryWriters.writers graph (pts).site wire root)
@@ -100,12 +100,12 @@ private theorem written (j : Fin (NativeSubatomProgram.rows local_ conn src 0).l
 
 theorem received (b : ClosedPhysicalRoot.Book (Fin K) (Fin K)) (ss : List sample)
     (hist : records b ss) (time : ss.Pairwise reverse)
-    (j : Fin (NativeSubatomProgram.rows local_ conn src 0).length) (tail head : sample) (logged : tail∈ss) (seen : head∈ss)
+    (j : Fin (NativeSubatomProgram.rows local_ conn start_ 0).length) (tail head : sample) (logged : tail∈ss) (seen : head∈ss)
     (from_ : tail.handle=((wire).get j).tail) (to_ : head.handle=((wire).get j).head)
-    (tight : dist (point tail.handle)+((wire).get j).weight=dist (point head.handle))
-    (priced : tail.before.direct tail.handle=some (dist (point tail.handle)))
-    (early : tail.reading.event.key≤(dist (point tail.handle):ℝ)) :
-    head.before.direct head.handle=some (dist (point head.handle)) := by
+    (tight : dist (siteAt_ tail.handle)+((wire).get j).weight=dist (siteAt_ head.handle))
+    (priced : tail.before.direct tail.handle=some (dist (siteAt_ tail.handle)))
+    (early : tail.reading.event.key≤(dist (siteAt_ tail.handle):ℝ)) :
+    head.before.direct head.handle=some (dist (siteAt_ head.handle)) := by
   by_cases same : tail=head
   · subst head
     exact priced
@@ -122,11 +122,11 @@ theorem received (b : ClosedPhysicalRoot.Book (Fin K) (Fin K)) (ss : List sample
   obtain bad|good := ordered time hist.order logged seen same
   · have paid := NativeOrdinaryHandlePrices.paid P r saved i j
     rw [←from_,←to_,addrA,addrB] at paid
-    have equal : (dist (point tail.handle):ℝ)+(((wire).get j).weight:ℝ)=(dist (point head.handle):ℝ) := by exact_mod_cast tight
+    have equal : (dist (siteAt_ tail.handle):ℝ)+(((wire).get j).weight:ℝ)=(dist (siteAt_ head.handle):ℝ) := by exact_mod_cast tight
     have late := lt_of_lt_of_le bad.1 (add_le_add early paid)
     exact False.elim ((not_lt_of_ge lowerB) (late.trans_eq equal))
   · have addressed : tail.reading.event.address=((wire).get j).tail.val := idA.trans (congrArg Fin.val from_)
-    have original : tail.snapshot.direct ((wire).get j).tail=some (dist (point tail.handle)) := by
+    have original : tail.snapshot.direct ((wire).get j).tail=some (dist (siteAt_ tail.handle)) := by
       rw [←from_,←snapA]
       exact priced
     have note := written P r i j tail.reading.event tail.snapshot _ addressed original
@@ -139,9 +139,9 @@ theorem received (b : ClosedPhysicalRoot.Book (Fin K) (Fin K)) (ss : List sample
 
 theorem published (old ss : List sample) (head : sample)
     (fresh : head∈NativeOrdinaryArchiveReceipts.fresh old ss)
-    (price : head.before.direct head.handle=some (dist (point head.handle)))
+    (price : head.before.direct head.handle=some (dist (siteAt_ head.handle)))
     (c : LocalCopies.Copy V) (alias_ : handle c=head.handle) :
-    (home c.site,dist (point head.handle))∈NativeOrdinaryOriginalReadings.prepare P r saved i old ss :=
+    (home c.site,dist (siteAt_ head.handle))∈NativeOrdinaryOriginalReadings.prepare P r saved i old ss :=
   (NativeOrdinaryOriginalReadings.issued P r saved i old ss _ _).mpr ⟨head,fresh,price,c,alias_,rfl⟩
 
 end UndirectedSSSP.NativeOrdinaryTightRead

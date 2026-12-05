@@ -107,7 +107,8 @@ theorem ordinal (past rest : List (A×Nat)) (a : A) (k : I) (whole : past++(a,k.
   rw [List.getElem?_append_right le_rfl,Nat.sub_self] at at_
   have end_ : seen.length<(List.range n).length := by simpa using inRange
   have same : j=seen.length := Option.some.inj (at_.trans (by simp [List.getElem?_eq_getElem end_]))
-  exact ⟨same.symm,same.symm ▸ inRange⟩
+  change seen.length=j ∧ j<n
+  exact ⟨same.symm,(by rw [same];exact inRange)⟩
 
 def Current (past : List (A×Nat)) (st : Runtime P) := ∀k : I,
   Backed (Eligible P (entry P k) (registered P k) (past.filterMap (read_ k)).length) (st.caches.read k).items
@@ -161,15 +162,20 @@ theorem actual (past rest : List (A×Nat)) (whole : past++rest=queue) : Current 
     have at_ := next P past rest a t before (exec_ past) (ih ((a,t)::rest) before)
     simpa only [NativeOrdinaryDistributedHistory.execute,List.foldl_append,List.foldl_cons,List.foldl_nil] using at_
 
+local notation "OutCall" => fun k : I => NativeOrdinaryWorldCalls.Call
+  (NativeOrdinaryDistributedSweep.Shared P × NativeOrdinaryOriginalBook.Book P)
+  (NativeOrdinaryDistributedSweep.Memo P (entry P k) (registered P k)) (entry P k).2.tail.length
+
+def Completed (k : I) (j : Nat) (c : OutCall k) : Prop :=
+  let done_ := ((NativeOrdinaryCallbackRuntime.install P (entry P k) (registered P k) c.memo.1).call
+    j c.memo.2 c.before.1.mail).1.resident
+  (done_.cache=none → ∀ h,∃o∈done_.state.samples,o.handle=h) ∧
+    (j=NativeBranchPayments.count (NativeBranchCalendarGeometry.ofInput P) (horizon P (entry P k))-1 → done_.cache=none)
+
 theorem retired (taken rest : List (A×Nat)) (a : A) (k : I) (whole : taken++(a,k.val)::rest=queue) :
-    let packet := entry P k
-    let j := a.val-(offsets P).get k
-    let st := NativeOrdinaryPublishedLabels.prefix_ P taken
-    ∀c∈NativeOrdinaryPublishedLabels.calls P packet (registered P k) j (st.caches.read k) st.shared,
-      let done_ := ((NativeOrdinaryCallbackRuntime.install P packet (registered P k) c.memo.1).call
-        j c.memo.2 c.before.1.mail).1.resident
-      (done_.cache=none → ∀ h,∃o∈done_.state.samples,o.handle=h) ∧
-      (j=NativeBranchPayments.count (NativeBranchCalendarGeometry.ofInput P) (horizon P packet)-1 → done_.cache=none) := by
+    ∀c : OutCall k,c∈NativeOrdinaryPublishedLabels.calls P (entry P k) (registered P k) (a.val-(offsets P).get k)
+      ((NativeOrdinaryPublishedLabels.prefix_ P taken).caches.read k) (NativeOrdinaryPublishedLabels.prefix_ P taken).shared →
+      Completed P k (a.val-(offsets P).get k) c := by
   let packet := entry P k
   let j := a.val-(offsets P).get k
   let st := NativeOrdinaryPublishedLabels.prefix_ P taken
