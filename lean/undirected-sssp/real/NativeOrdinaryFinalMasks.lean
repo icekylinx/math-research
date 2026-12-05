@@ -96,7 +96,9 @@ theorem opened (past : List (A×Nat)) (a : A) (last : a.val-(offsets P).get k=ti
   change end_.reverse.reverse=parts.map (raw band) at held
   have warm (i l : Fin (packet.2.tail.length+1)) (cmp : i.val≤l.val) (mem : Piece.cold i l cmp∈parts) : False := by
     let span := (NativeOrdinaryPieceGeometry.bands P packet ok).span i l cmp
-    have listed : Item.cold span∈end_.reverse.reverse := held.symm ▸ List.mem_map_of_mem (raw band) mem
+    have listed : Item.cold span∈end_.reverse.reverse := by
+      rw [held]
+      exact List.mem_map.mpr ⟨_,mem,rfl⟩
     obtain ⟨world,bits,valid,miss,mono⟩ := calls.cold span (List.mem_reverse.mp listed)
     have unused : bits.get i=false := by
       cases eq : bits.get i with
