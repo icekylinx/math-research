@@ -224,6 +224,12 @@ private theorem stored (i : Fin f.roots.size) :
   rw [Array.getElem?_eq_getElem (by exact rootsSize.symm ▸ i.isLt)] at read
   simp only [trees,Array.getElem?_eq_getElem bound,Option.getD_some,Array.getElem_zipWith,Option.some.inj read]
 
+theorem root_clock (i : Fin f.roots.size) :
+    ∃t∈tagged,erase t=(f.roots[i]).raw ∧
+      trees out C cp i.val=clock b (NativeMemoryGraft.install fees (NativeGraftedNames.book f.roots[i])) cache atoms t :=
+  ⟨_,by rw [List.getElem_toArray];exact List.getElem_mem _,
+    by simpa only [Fin.getElem_fin] using tag (f:=f) i,stored C cp out i⟩
+
 theorem fits (eps : 0<ε) (i : Nat) :
     Fits ((out.forest eps).trees i) (trees out C cp i) := by
   by_cases used : i<f.roots.size

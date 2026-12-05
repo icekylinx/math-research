@@ -117,29 +117,37 @@ private theorem service (down : Down admit) (narrow : ∀t,(order.positions t).l
 
 /-- One linear term for finite candidates, row writes and pops, and one
 logarithmic term per popped ticket. Internal decreases never pay that term. -/
-theorem work (down : Down admit) (narrow : ∀t,(order.positions t).length≤1) (q : Heap order)
+theorem work_ready (down : Down admit) (narrow : ∀t,(order.positions t).length≤1) (q : Heap order)
     (empty : Empty order q) (rows : T→List (T×ℝ≥0)) (store : Storage n ℝ≥0) (xs : List T)
-    (found : NativeSoftBodyFrontier.Frontier addr order store xs) :
+    (found : NativeSoftBodyFrontier.ReadyFrontier addr order admit store xs) :
     let out := close addr order admit q rows store xs
     out.meter.work≤32*(xs.length+out.pops+out.writes)+257*(order.entries.size.log2+1)*out.pops := by
   let s := NativeSoftBodyHeapClosure.start addr order admit q store xs
   let out := close addr order admit q rows store xs
   have start := finite_rotations order (fun _ => none) (price addr admit store) ⟨q,0,0,0⟩ empty
     (fun _ _ h=>by contradiction) narrow xs
-  have ready := NativeSoftBodyHeapClosure.started addr order admit q empty store xs found
+  have ready := NativeSoftBodyHeapClosure.started_ready addr order admit q empty store xs found
   obtain ⟨tests,pops⟩ := service addr order admit down narrow rows order.entries.size s ready.1
   change s.meter.rebuilds=0 ∧ s.meter.positions≤0+xs.length at start
   change out.meter.positions+0+0≤s.meter.positions+out.pops+out.writes at tests
   change out.meter.rebuilds+0≤s.meter.rebuilds+out.pops at pops
   have bound : out.meter.rebuilds≤out.pops := by omega
   have log_ := Nat.mul_le_mul_left (257*(order.entries.size.log2+1)) bound
-  have bill := (NativeSoftBodyHeapClosure.actual addr order admit q empty rows store xs found).2.2
+  have bill := (NativeSoftBodyHeapClosure.actual_ready addr order admit q empty rows store xs found).2.2
   change out.meter.work+workPotential out.meter.heap.forest+31*0+257*(order.entries.size.log2+1)*0≤
     0+workPotential q.forest+31*out.meter.positions+257*(order.entries.size.log2+1)*out.meter.rebuilds+
       (xs.length+out.pops+out.writes) at bill
   rw [NativeSoftBodyHeapClosure.empty_credit order q empty] at bill
   change out.meter.work≤32*(xs.length+out.pops+out.writes)+257*(order.entries.size.log2+1)*out.pops
   omega
+
+theorem work (down : Down admit) (narrow : ∀t,(order.positions t).length≤1) (q : Heap order)
+    (empty : Empty order q) (rows : T→List (T×ℝ≥0)) (store : Storage n ℝ≥0) (xs : List T)
+    (found : NativeSoftBodyFrontier.Frontier addr order store xs) :
+    let out := close addr order admit q rows store xs
+    out.meter.work≤32*(xs.length+out.pops+out.writes)+257*(order.entries.size.log2+1)*out.pops :=
+  work_ready addr order admit down narrow q empty rows store xs
+    (NativeSoftBodyFrontier.ready_of_finite addr order admit store xs found)
 
 local instance : NativeCuts.Clock ℝ := ProxyCalendar.realClock
 

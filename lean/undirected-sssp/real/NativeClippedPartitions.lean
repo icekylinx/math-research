@@ -206,6 +206,56 @@ theorem classes (k : Nat) (bound : k≤b) (x y) :
   obtain ⟨u,occurs,rfl⟩ := List.mem_map.mp mem
   exact ordered unit q k none u (NativeSubatomClockSpacing.spaced es conn s j C pos u occurs) ordinal
 
+private theorem mapped {n : Nat} {I W : Type} (f : W→Nat) {t : Tree n I W} {x y} {a}
+    (d : NativeScaleDivergence.Diverges x y t a) :
+    NativeScaleDivergence.Diverges x y (lift f t) ⟨a.tail,a.head,a.id,f a.height⟩ := by
+  induction d with
+  | left _ ih => exact .left ih
+  | right _ ih => exact .right ih
+  | across l r => exact .across ((NativeSubatomMeetingCuts.leaves f _).symm ▸ l) ((NativeSubatomMeetingCuts.leaves f _).symm ▸ r)
+  | back r l => exact .back ((NativeSubatomMeetingCuts.leaves f _).symm ▸ r) ((NativeSubatomMeetingCuts.leaves f _).symm ▸ l)
+
+private theorem common {A B : Type} (tape : List A) (names : A→List B) (clean : (tape.flatMap names).Nodup)
+    {a z : A} (left : a∈tape) (right : z∈tape) {x : B} (hx : x∈names a) (hz : x∈names z) : a=z := by
+  obtain ⟨i,hi⟩ := List.mem_iff_get.mp left
+  obtain ⟨j,hj⟩ := List.mem_iff_get.mp right
+  have apart := (List.nodup_flatMap.mp clean).2
+  rcases lt_trichotomy i j with less|eq|more
+  · have pair := apart.rel_get_of_lt less
+    rw [hi,hj] at pair
+    exact (List.disjoint_left.mp pair hx hz).elim
+  · exact hi.symm.trans (eq ▸ hj)
+  · have pair := apart.rel_get_of_lt more
+    rw [hi,hj] at pair
+    exact (List.disjoint_left.mp pair hz hx).elim
+
+/-- A real strict cap and a finite ordinal bound are both tested at the
+unique old divergence, including when the two endpoint leaves live far
+from the original incident edge. -/
+theorem atDivergence (k : Nat) (bound : k≤b) {t} (listed : t∈ts) {x y a}
+    (d : NativeScaleDivergence.Diverges x y t a) :
+    NativeMergeHierarchy.Class (NativeIntegerRouting.state src) (·<k) x y ↔ a.height.val<k ∧ unit a.height<q := by
+  let f := grade unit q k
+  have full := NativeSubatomClockRouting.partition es conn s j C pos
+  have clean := full.nodup_iff.mpr (List.nodup_finRange _)
+  have ord : (lift f t).Ordered := by
+    have order := NativeSubatomClockRouting.ordered es conn s j C pos t listed
+    obtain ⟨u,mem,rfl⟩ := List.mem_map.mp listed
+    exact ordered unit q k none u (NativeSubatomClockSpacing.spaced es conn s j C pos u mem) order
+  have good : (lift f t).leaves.Nodup := (NativeSubatomMeetingCuts.leaves f _).symm ▸ (List.nodup_flatMap.mp clean).1 t listed
+  rw [classes es q conn s j C pos k bound]
+  constructor
+  · rintro ⟨u,mem,c⟩
+    obtain rfl := common ts Tree.leaves clean listed mem (NativeSubatomMeetingCuts.ends d).1 (Tree.cut_inside _ _ c).1
+    have converted : (lift f t).Cut (·<1) x y := by
+      rw [NativeSubatomMeetingCuts.cut]
+      simpa [f,grade] using c
+    have read := (NativeSubatomMeetingCuts.divergence (mapped f d) ord good (·<1) (fun a p => a.trans_lt p)).mp converted
+    change f a.height<1 at read
+    simpa [f,grade] using read
+  · intro allowed
+    exact ⟨t,listed,d.cut _ allowed⟩
+
 /-- Each child of a clipped finite bucket or of its cap is the
 same set of sites as one strict class in the old integer directory. -/
 theorem original (k : Nat) (bound : k≤b) (x) :

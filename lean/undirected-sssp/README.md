@@ -10,7 +10,7 @@ The core package uses Lean 4.36.0 and Std. The `real/` package uses Lean 4.36.0 
 
 [`NativeRetainedMixedSolve.solve_checked`](real/NativeRetainedMixedSolve.lean) proves original-input output-checker correctness for a normalized, body-selected forest with retained raw and pending banks and actual mixed physical itineraries. [`NativeRetainedQuotedSolve.solve_checked`](real/NativeRetainedQuotedSolve.lean) provides the corresponding result for any prepared family of certified original-graph quotes. The retained executor preserves the exact ordered opened records and final book of the proved chronological execution.
 
-The all-depth failed-probe bound is now charged to the actual generated physical programs and their actual adjacent quote/unit bills. The global weighted bill, complete ordinary/large service execution, first-adjustment numerical placement, sparse warm-owner dispatch and their shared preparation ledger remain open. Consequently Theorem 1.1's `O(m + n log^(4) n)` time bound is still open; correctness of the returned original-edge output is already proved.
+The retained quoted runner prepares its root jobs and split slots from one numbered handle stream. The all-depth failed-probe bound uses the actual generated physical programs and a partition of their adjacent quote/unit bills into physical packets and connecting joins. The local service, assigned-LCA builder, and warm traversal now have additional correctness and work bounds listed in [MODULES.md](MODULES.md). Theorem 1.1's `O(m + n log^(4) n)` time bound still requires the global weighted bill, the production first adjustment, and the combined execution ledger.
 
 ## Build and audit
 

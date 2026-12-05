@@ -1,3 +1,5 @@
+import NativeSoftBodyRootTapes
+import NativeSoftBodySlotPreparation
 import NativeQuotedForestAgenda
 import NativeQuotedRootCalendar
 import NativeSoftBodyHandleOffsets
@@ -35,18 +37,60 @@ local notation "force_" => fun (a : H) => NativeCalibratedWindows.roleForce (geo
 
 local notation "addr" => NativeCopiedForest.addressing (L).source
 local notation "own" => fun i => owner (T) ((addr).decode i)
-local notation "agrees" => fun carry book => NativeSoftBodyFrontierTransaction.Valid (addr) (own) book carry
+local notation "agrees" => fun carry book => NativeSoftBodyFrontierTransaction.Valid (addr) (own) (roots).get book carry
+
+structure Ready where
+  job : J
+  listed : job∈(L).jobs
+  force : H→ℝ
+  force_eq : force=(force_)
+  writer : IndexedNativeCalendar.Dispatch job.original.location.ports (R) (extent) (R).batches.length
+
+private def schedule : NativeCappedRootAgenda.Spec H H (Ready q p D δ ε slot) J E D.count :=
+  ⟨(·.job),(·.root),(·.job),(·.before),(·.after),fun book => PhysicalBusiness.Sound G q.source Copy.site book.physical ∧ DirectReceipts.History (R) book⟩
+
+private def packedJobs (words : Vector (List (NativeSoftBodySlotTape.Word H)) D.count)
+    (built : words=NativeSoftBodySlotTape.bank q p D δ ε) :
+    List (Ready q p D δ ε slot) :=
+  let shared := NativeCopiedForest.prepare (L).source (T) (L).placement (R)
+  let geom := geometry q p
+  let upper := NativeCopiedCalibration.upper (NativeGroupedSolve.prepared q p)
+  let force := fun (a : H) => NativeCalibratedWindows.roleForce geom upper a.role
+  let js := NativeSoftBodyRootTapes.jobs q p D δ ε slot words built
+  js.attach.map fun (j : {job : J // job∈js}) =>
+    have listed : j.val∈(L).jobs := NativeSoftBodyRootTapes.listed q p D δ ε slot words built ▸ j.property
+    ⟨j.1,listed,force,rfl,NativeCopiedForest.writer shared j.1.original.location.ports ((L).templates j.1 listed)⟩
+
+private theorem packed_jobs (words : Vector (List (NativeSoftBodySlotTape.Word H)) D.count)
+    (built : words=NativeSoftBodySlotTape.bank q p D δ ε) :
+    (packedJobs q p D δ ε slot words built).map (·.job)=(L).jobs := by
+  unfold packedJobs
+  simp only [List.map_map]
+  exact (List.attach_map_subtype_val _).trans (NativeSoftBodyRootTapes.listed q p D δ ε slot words built)
+
+private theorem booked {xs start receipts last} (traced : NativeCappedRootAgenda.Trace
+    (schedule q p D δ ε slot routing) (L).seeds xs start receipts last) :
+    NativeCappedRootAgenda.Trace (spec q p D δ ε slot routing) (L).seeds xs start receipts last := by
+  induction traced with
+  | nil => exact .nil _
+  | skip j cold _ ih => exact .skip j cold ih
+  | step e _ ih => exact .step e ih
 
 def openRoot (compare : DecidableLE ℝ) (index : NativeSoftBodyBusiness.Index (R) (owner (T))) (bankEq : index=bank q p D δ ε slot)
     (dir : NativeSoftBodyPositions.Directory (addr) index) (offsets : Vector (Option (Nat×Nat)) (extent))
-    (packed : offsets=NativeSoftBodyHandleOffsets.bank q p D δ ε (NativeMemoryRegistration.micro q) (addr)) :
-    NativeCappedObserverAgenda.Open (spec q p D δ ε slot routing) (L).seeds (agrees) (roots) := by
+    (packed : offsets=NativeSoftBodyHandleOffsets.bank q p D δ ε (NativeMemoryRegistration.micro q) (addr))
+    (words : Vector (List (NativeSoftBodySlotTape.Word H)) D.count) (decoded : words=NativeSoftBodySlotTape.bank q p D δ ε) :
+    NativeCappedObserverAgenda.Open (schedule q p D δ ε slot routing) (L).seeds (agrees) (roots) := by
   intro pr book idx carry valid storage enabled good
   let j := pr.job
   let loc := NativeQuotedMemoryService.location q p D δ ε slot (routing j pr.listed) j pr.listed
   let τ := NativeQuotedMemoryService.tree q p D δ ε slot (routing j pr.listed) j pr.listed
   let family := NativeSoftBodyBusiness.atSite loc (R) index (owner (T))
-  let slots := NativeColdMount.slots q p D δ ε slot j pr.listed
+  let refSlots := NativeColdMount.slots q p D δ ε slot j pr.listed
+  let slots := NativeSoftBodySlotTape.slots q p D δ ε slot (addr) offsets words packed decoded j pr.listed
+  have same : slots.names=refSlots.names := NativeSoftBodySlotTape.slot_names q p D δ ε slot (addr) offsets words packed decoded j pr.listed
+  let machine := NativeSoftBodySlotPreparation.atJob q p D δ ε slot (routing j pr.listed) j pr.listed slots.names same
+  let code := machine.val.code
   let which := fun x => (loc.handle x).bind (owner (T))
   let orders := fun x => dir.menu (which x)
   have correct (x : MarkTree.Site τ) : (orders x).entries.toList=(family x).tickets := dir.menu_entries (which x)
@@ -62,6 +106,14 @@ def openRoot (compare : DecidableLE ℝ) (index : NativeSoftBodyBusiness.Index (
     obtain ⟨sites,live,equal⟩ := (NativeFiberJobs.shape ..).mp hit
     rw [equal]
     exact NativeCopiedRows.adjust_order _ _ t le
+  have rooted (t : H) : (roots).get ((addr).slot t)≤loc.ports.ticketRoot t := by
+    change (roots).get t.index≤j.original.location.ports.ticketRoot t
+    rw [NativeCopiedForest.rootTable_read]
+    have listed : j∈(L).jobs := pr.listed
+    obtain ⟨i,_,hit⟩ := List.mem_filterMap.mp listed
+    obtain ⟨sites,live,equal⟩ := (NativeFiberJobs.shape ..).mp hit
+    rw [equal]
+    exact le_rfl
   let page := fun x => (dir.page (which x)).val
   have fresh (x : MarkTree.Site τ) : NativeSoftBodyHeapClosure.Empty (orders x) (page x) := (dir.page (which x)).property
   let dispatch := fun x => NativeSoftBodyIndexedRoots.writer (rows:=(R)) (family:=family x) rfl pr.writer
@@ -70,28 +122,26 @@ def openRoot (compare : DecidableLE ℝ) (index : NativeSoftBodyBusiness.Index (
   let key := IndexedRootForest.quoted compare (roots) idx cached book
   let win := ArchiveRoot.extrema cached.handles key
   let start := NativeColdPhysical.mount slots (NativePhysicalCalendar.initial (tree:=τ) book key win.1)
-  let out := NativeCappedKernel.begin slots pr.code.leaders vis pr.code.program win.1 ⟨win.2,true⟩ start
+  let out := NativeCappedKernel.begin slots code.leaders vis code.program win.1 ⟨win.2,true⟩ start
   let fit := NativeQuotedMemoryService.payment q p D δ ε slot (routing j pr.listed) j pr.listed
-  let cuts := NativeSoftBodyActiveFrames.source τ
+  let cuts := machine.val.source
   let ordinal (a : H) := NativeSoftBodyHandleOffsets.read offsets ((addr).slot a) j.root.val (fun _ => OrderedCuts.rank (j.original.location.address a))
   have ranked (a : H) : ordinal a=OrderedCuts.rank (loc.address a) := by
     rw [NativeQuotedMemoryService.ordinal]
     exact NativeSoftBodyHandleOffsets.read_job q p D δ ε slot (addr) offsets packed j pr.listed a _ rfl
-  let table := NativeQuotedMemoryService.packets q p D δ ε slot (routing j pr.listed) j pr.listed
-  let reserve := NativePhysicalReserveTable.reserve (fun a b => (routing j pr.listed a b).leg) j.original.tree j.original.location.handle
-  let widths := NativeQuotedMemoryService.widths q p D δ ε slot (routing j pr.listed) j pr.listed
-  let rendering := (NativeColdGeometry.build reserve (NativeColdGeometry.read slots.names) none 0 0 τ widths).view
-  have made : NativeColdBuild.build table reserve slots.names τ widths=some pr.code := by
-    rw [pr.code_eq]
-    exact (Option.some_get (NativeQuotedMemoryService.prepares q p D δ ε slot (routing j pr.listed) j pr.listed)).symm
-  have regs := NativeSoftBodyFusedProgram.build table reserve slots.names τ widths made
-  let act := NativeSoftBodyCarryLeaf.fusedRoot (addr) (own) slots loc family which orders correct page fresh assigned narrow mono dispatch cuts ordinal ranked rendering
-    (NativeQuotedRootCalendar.inverse q p D δ ε slot (routing j pr.listed) j pr.listed) table pr.code regs win.1 ⟨win.2,true⟩ start
+  let table := machine.val.table
+  let rendering := machine.val.view
+  have regs : NativeSoftBodyFusedProgram.Matches table (NativeClockBlueprint.size τ) code.depth code.program rendering 0 0 :=
+    machine.val.consistent
+  let act := NativeSoftBodyCarryLeaf.fusedRoot (addr) (own) (roots).get slots loc family which orders correct page fresh assigned narrow mono rooted dispatch cuts ordinal ranked rendering
+    (NativeQuotedRootCalendar.inverse q p D δ ε slot (routing j pr.listed) j pr.listed) table code regs win.1 ⟨win.2,true⟩ start
   let concrete := act.eval carry
-  have step : concrete.1=out ∧ NativeSoftBodyFrontierTransaction.Valid (addr) (own) out.1.store.machine.body concrete.2 :=
+  have step : concrete.1=out ∧ NativeSoftBodyFrontierTransaction.Valid (addr) (own) (roots).get out.1.store.machine.body concrete.2 :=
     act.correct carry storage trivial
   let state := NativeRetimeProjection.state fit concrete.1.1
-  have changed : vis=NativeQuotedMemoryService.visitor q p D δ ε slot (routing j pr.listed) j pr.listed := by subst index;rfl
+  have changed : vis=NativeQuotedMemoryService.visitor q p D δ ε slot (routing j pr.listed) j pr.listed := by
+    subst index
+    exact NativeSoftBodySlotProgram.visitor slots refSlots same loc family
   let rad := NativePhysicalReserveTable.reserve (fun a b => (routing j pr.listed a b).leg) j.original.tree j.original.location.handle
   let task := NativeCappedMemoryForest.task q p D δ ε slot j pr.listed rad
   have prices : key=task.quote book := by
@@ -103,27 +153,34 @@ def openRoot (compare : DecidableLE ℝ) (index : NativeSoftBodyBusiness.Index (
     dsimp only [state]
     rw [step.1]
     dsimp only [out,start,win]
-    rw [changed,prices,pr.code_eq]
+    rw [changed,prices,show code=_ from machine.property,NativeSoftBodySlotProgram.mount slots refSlots same]
+    unfold NativeCappedKernel.begin
+    rw [NativeSoftBodySlotProgram.run slots refSlots same]
     rfl
   let e : E := ⟨j,pr.listed,book,state,result,j.named ▸ enabled,good.1,good.2⟩
   refine ⟨e,concrete.2,rfl,rfl,e.segment.1,?_,e.records.1.sound,e.effects.reads.1⟩
-  change NativeSoftBodyFrontierTransaction.Valid (addr) (own) concrete.1.1.store.machine.body concrete.2
+  change NativeSoftBodyFrontierTransaction.Valid (addr) (own) (roots).get concrete.1.1.store.machine.body concrete.2
   rw [step.1];exact step.2
 
 def run (compare : DecidableLE ℝ) :
     NativeSoftBodyRetainedAgenda.Outcome (spec q p D δ ε slot routing) (L).seeds (agrees) (L).jobs (GraphForest.initial (A:=H) (L).source) := by
   let book := GraphForest.initial (A:=H) (L).source
-  let prepared := jobs q p D δ ε slot routing
+  let stream := NativeSoftBodyHandleOffsets.stream q p D δ ε (NativeMemoryRegistration.micro q)
+  let words := NativeSoftBodySlotTape.partition D.count (fun a : H => a.role.role.real) stream
+  let prepared := packedJobs q p D δ ε slot words rfl
   let index := NativeArchiveIndex.empty D.count (extent)
   let bodies := bank q p D δ ε slot
   let dir := NativeSoftBodyPositions.prepare (addr) bodies
-  let offsets := NativeSoftBodyHandleOffsets.bank q p D δ ε (NativeMemoryRegistration.micro q) (addr)
+  let offsets := NativeMergePointers.scatter (stream.map (fun (a,w) => ((addr).slot a,w)))
   let start := NativeSoftBodyFrontierTransaction.start (b:=(geometry q p).bodyCount) (addr) book
-  let out := NativeSoftBodyRetainedAgenda.run (spec q p D δ ε slot routing) (L).seeds (agrees) (roots) compare
-    (openRoot q p D δ ε slot routing compare bodies rfl dir offsets rfl) prepared book index start
-    ⟨NativeArchiveIndex.empty_agrees _,fun _ no => by cases no⟩ (NativeSoftBodyFrontierTransaction.initial (addr) (own) book (fun _ => rfl)) (fun _ no => by cases no)
+  let out := NativeSoftBodyRetainedAgenda.run (schedule q p D δ ε slot routing) (L).seeds (agrees) (roots) compare
+    (openRoot q p D δ ε slot routing compare bodies rfl dir offsets rfl words rfl) prepared book index start
+    ⟨NativeArchiveIndex.empty_agrees _,fun _ no => by cases no⟩ (NativeSoftBodyFrontierTransaction.initial (addr) (own) (roots).get book (fun _ => rfl)) (fun _ no => by cases no)
     ⟨PhysicalBusiness.initial_sound _ _ _ (L).source rfl,(fun _ no => by cases no),(fun _ no => by cases no),(fun _ no => by cases no)⟩
-  exact jobs_exact q p D δ ε slot routing ▸ out
+  have history := booked q p D δ ε slot routing out.trace
+  have eq : prepared.map (schedule q p D δ ε slot routing).job=(L).jobs := packed_jobs q p D δ ε slot words rfl
+  exact ⟨⟨out.book,out.opened,out.checks,out.serialChecks,out.writes,eq ▸ history,eq ▸ out.tested,
+    out.examined,out.growth,out.final_valid⟩,out.carry,out.valid⟩
 
 private theorem entries (x y : E) (job : x.job=y.job) (prior : x.before=y.before) : x=y := by
   cases x with
