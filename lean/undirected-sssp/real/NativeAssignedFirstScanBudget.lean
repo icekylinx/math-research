@@ -1,0 +1,163 @@
+import NativeAssignedRegularBank
+import NativeAssignedTreeVolume
+import NativeMemoryNumericalSetup
+
+/-! Counts permission tests before filtering, including parallel operations
+and repeated wakes, on the first calibrated adjustment. The row scanner,
+per-root numerical index, payload cache, and emitted physical pages are the
+ones used by the assigned regular builder. -/
+noncomputable section
+set_option quotPrecheck false
+set_option maxHeartbeats 1600000
+namespace UndirectedSSSP.NativeAssignedFirstScanBudget
+open scoped NNReal
+open NativeCopiedRows (Placement Registered)
+open NativeRoles (Address Edges Operation)
+open NativeMarkedFiberJobs (slots)
+open NativeAssignedRegularRegistration (layout whereAt allowance direction directory)
+open NativeMemoryJobs (capacity)
+open OrderedCuts (rank)
+open ExecutableFrontend (InputEdges SourceMask)
+
+def probes {edges : Edges n m} (ops : List (Operation edges)) (where_ : Placement n c) :=
+  ops.zipIdx.flatMap fun row => NativeCopiedRows.physicalCandidates where_ row.1 row.2
+
+theorem registered {edges : Edges n m} (ops : List (Operation edges)) (where_ : Placement n c)
+    (permits : Registered edges c → Bool) :
+    NativeCopiedRows.register ops where_ permits=(probes ops where_).filter permits := by
+  simp only [NativeCopiedRows.register,probes,List.filter_flatMap]
+
+private theorem flat (xs : List α) (f : α→List β) (k : Nat) (each : ∀x∈xs,(f x).length≤k) :
+    (xs.flatMap f).length≤xs.length*k := by
+  induction xs with
+  | nil => simp
+  | cons x xs ih =>
+    simp only [List.flatMap_cons,List.length_append,List.length_cons,Nat.succ_mul]
+    have first := each x (by simp)
+    have rest := ih (fun y hy => each y (List.mem_cons_of_mem x hy))
+    omega
+
+theorem tested {edges : Edges n m} (ops : List (Operation edges)) (where_ : Placement n c)
+    (small : c≤32) : (probes ops where_).length≤(ops).length*32768 := by
+  have live (a : Address n) : (NativeCopiedRows.liveSlots where_ a).length≤32 := by
+    apply Nat.le_trans _ small
+    simpa only [NativeCopiedRows.liveSlots,List.length_finRange] using
+      List.length_filter_le (fun i : Fin c => where_.live ⟨a,i⟩) (List.finRange c)
+  unfold probes
+  apply Nat.le_trans (flat _ _ 32768 ?_) (by rw [List.length_zipIdx])
+  intro row _
+  rw [NativeCopiedRows.physicalCandidates_count]
+  have last : (match row.1.dispatch with | .direct _ | .passive => 1 | .terminal _ | .ready => c)≤32 := by
+    cases row.1.dispatch <;> first | exact small | decide
+  exact Nat.mul_le_mul (Nat.mul_le_mul (live _) (live _)) last
+
+variable {n m : Nat} {s : Fin n} {es : InputEdges n m ℝ≥0} {mask : SourceMask es s}
+  (q : mask.Quotient) (limit : Nat) (ε : ℝ≥0) (eps : 0<ε) (C : Nat) (cp : 0<C) (δ : ℝ≥0)
+local notation "F" => NativeGraftedClocks.run q limit ε
+local notation "out" => NativeMemoryGraft.compile F (NativeGraftedNames.build F) (NativeMemoryGraft.prices q ε)
+local notation "old" => NativeMemoryGraft.run q limit ε eps
+local notation "D" => NativePreplacementGraft.build C cp out eps
+local notation "P" => NativeRadialCompiler.parameters q.addresses.size
+local notation "G" => NativeGroupedSolve.geometry q P
+local notation "A" => (D).names
+local notation "Z" => NativeFiberJobs.source q (0 : Fin (capacity q D))
+local notation "T" => NativeRoles.table G
+local notation "ops" => NativeRoles.operations (HardeningPipeline.edges q.numerical) T (P).guard
+local notation "good" => NativeAssignedCalibratedJobs.roots out eps C cp
+local notation "large" => NativeAssignedCalibratedJobs.guard_ok q.addresses.size
+local notation "ent" => directory A (D).fallback Z
+local notation "rows" => NativeAssignedRegularHooks.allInputs A (D).fallback Z G (δ : ℝ) (P).guard good δ.coe_nonneg large
+
+def permissionTests :=
+  (probes ops (layout (count:=(D).count) A)).length+
+    (NativeAssignedRegularHooks.candidates (count:=(D).count) A G).length
+
+/-- Both endpoint live-slot filters run over the full finite slot range once
+per operation. All repeated operation occurrences participate. -/
+def liveReads := (ops).length*(2*capacity q D)
+
+def scan :=
+  NativeAssignedRegularRows.work (whereAt A (D).fallback Z) (allowance A Z T δ) (direction A Z) ent rows
+
+def pages :=
+  let cached := NativeAssignedRegularBank.pages D Z G (δ : ℝ) (P).guard good δ.coe_nonneg large
+  ((List.finRange (D).count).map fun i =>
+    let page := (cached.get i).output
+    page.visits+page.reads+page.nodes).sum
+
+def indexSetup := NativeMemoryNumericalSetup.work (NativeMemoryNumericalSetup.bank (D).count (D).trees)
+
+theorem index_read (i : Fin (D).count) :
+    ((NativeMemoryNumericalSetup.bank (D).count (D).trees).get i).index=(ent).roots.get i := by
+  rw [NativeMemoryNumericalSetup.row,NativeNumericalIndexCost.exact,(ent).roots_exact]
+
+def measured :=
+  permissionTests q limit ε eps C cp+liveReads q limit ε eps C cp+
+    scan q limit ε eps C cp δ+pages q limit ε eps C cp δ+
+    NativeAssignedRegularRows.payloadSetup (D).trees (D).count+indexSetup q limit ε eps C cp
+
+theorem population :
+    NativeMemoryCallbackVolume.population D≤324*q.addresses.size := by
+  have eqPop : NativeMemoryCallbackVolume.population D=NativeMemoryCallbackVolume.population old := by
+    apply congrArg List.sum
+    apply List.map_congr_left
+    intro i _
+    have h := congrArg List.length (NativeForestRetime.leaves_at (NativePreplacementGraft.fits C cp out eps i))
+    change rank.lpack (NativePreplacementGraft.trees out C cp i)=rank.lpack (((out).forest eps).trees i)
+    simpa only [NativeMemoryTreeVolume.leaf_length,List.length_map] using h
+  rw [eqPop]
+  exact NativeMemoryCallbackVolume.actual q limit ε eps
+
+theorem actual : measured q limit ε eps C cp δ≤112064*q.addresses.size+25169920*q.packed.size := by
+  let N := q.addresses.size
+  let M := q.packed.size
+  let c := capacity q D
+  have cap : c≤32 := (NativePreplacementGraft.capacity_kept C cp out eps).le.trans
+    (NativeMemoryCapacity.run_capacity q limit ε eps)
+  have span : ((List.finRange (D).count).map (fun i => rank.lpack ((D).trees i.val))).sum=
+      NativeMemoryCallbackVolume.population D := by
+    unfold NativeMemoryCallbackVolume.population
+    rw [←NativeGraftInventory.range_indices]
+    simp only [List.map_map,Function.comp_def]
+  have stock := population q limit ε eps C cp
+  have opsCount : (ops).length≤64*M := NativeRoles.operations_size (edges:=HardeningPipeline.edges q.numerical) T (P).guard
+  have localTest := tested ops (layout (count:=(D).count) A) cap
+  have opTest := localTest.trans (Nat.mul_le_mul_right 32768 opsCount)
+  have wakes := NativeRoles.wakes_size T
+  have pairs : (NativeAssignedRegularHooks.candidates (count:=(D).count) A G).length=
+      (NativeRoles.wakes T).length*c*c := by
+    change ((((NativeRoles.wakes T).attach ×ˢ List.finRange c) ×ˢ List.finRange c)).length=_
+    rw [List.length_product,List.length_product,List.length_attach,List.length_finRange]
+  have hookTest : (NativeAssignedRegularHooks.candidates (count:=(D).count) A G).length≤N*1024 := by
+    rw [pairs,Nat.mul_assoc]
+    exact Nat.mul_le_mul wakes (Nat.mul_le_mul cap cap)
+  have tests : permissionTests q limit ε eps C cp≤(64*M)*32768+N*1024 := Nat.add_le_add opTest hookTest
+  have reads : liveReads q limit ε eps C cp≤(64*M)*64 := Nat.mul_le_mul opsCount (Nat.mul_le_mul_left 2 cap)
+  have rowsCharge := NativeAssignedRegularHooks.work A (D).fallback Z G (δ : ℝ) (P).guard good δ.coe_nonneg large
+  change scan q limit ε eps C cp δ≤8*N*c+11*(64*M*c^3+N*c^2) at rowsCharge
+  have sq : c^2≤1024 := by simpa only [pow_two] using Nat.mul_le_mul cap cap
+  have cube : c^3≤32768 := by exact (show c^2*c≤32768 from Nat.mul_le_mul sq cap)
+  have scanLimit := rowsCharge.trans (Nat.add_le_add (Nat.mul_le_mul_left (8*N) cap)
+    (Nat.mul_le_mul_left 11 (Nat.add_le_add (Nat.mul_le_mul_left (64*M) cube) (Nat.mul_le_mul_left N sq))))
+  have pagesCharge := NativeAssignedRegularBank.builder_work D Z G (δ : ℝ) (P).guard good δ.coe_nonneg large
+  change pages q limit ε eps C cp δ≤10*_+4*(8*N*c) at pagesCharge
+  rw [span] at pagesCharge
+  have pageLimit := pagesCharge.trans (Nat.add_le_add (Nat.mul_le_mul_left 10 stock)
+    (Nat.mul_le_mul_left 4 (Nat.mul_le_mul_left (8*N) cap)))
+  have payload := NativeAssignedRegularRows.setup_bound (D).trees (D).count
+  rw [span] at payload
+  have payloadLimit := payload.trans (Nat.mul_le_mul_left 14 stock)
+  have indexLimit : indexSetup q limit ε eps C cp≤280*(324*N) :=
+    (NativeMemoryNumericalSetup.bound _ _).trans (Nat.mul_le_mul_left 280 stock)
+  change measured q limit ε eps C cp δ≤112064*N+25169920*M
+  unfold measured
+  change NativeMemoryCallbackVolume.population D≤324*N at stock
+  change _≤10*(324*N)+4*(8*N*32) at pageLimit
+  change _≤14*(324*N) at payloadLimit
+  omega
+
+theorem input : measured q limit ε eps C cp δ≤112064*n+25169920*m :=
+  (actual q limit ε eps C cp δ).trans (Nat.add_le_add
+    (Nat.mul_le_mul_left _ q.addresses.size_le) (Nat.mul_le_mul_left _ q.packed.size_le))
+
+end UndirectedSSSP.NativeAssignedFirstScanBudget
