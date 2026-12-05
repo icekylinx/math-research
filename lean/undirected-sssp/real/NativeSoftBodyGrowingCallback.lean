@@ -61,7 +61,7 @@ def apply (at_ : At v p physical) (x : Site g) (a : A) (z : ℝ) (cuts : Site g�
   let tx := out.2.2.2.2
   let bank : Resident n p.width b :=
     ⟨out.1,step.cursor,out.2.1::r.deferred,r.rawReads+out.2.2.1,r.polls+out.2.2.2.1,
-      r.seeks+step.probes,r.crossings+step.visit.entering.length+step.visit.leaving.length⟩
+      r.seeks+step.probes,r.crossings+(step.visit.limit-step.visit.previous)+(step.visit.previous-step.visit.limit)⟩
   (pack slots loc a x cuts z s (tx.book,tx.offers),bank)
 
 theorem deferred (at_ : At v p physical) (x : Site g) (a : A) (z : ℝ) (cuts : Site g→Cut ℝ)

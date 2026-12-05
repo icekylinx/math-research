@@ -30,6 +30,7 @@ theorem saved (j : Fin room) (c : Call) (bank : Page room) (current : Publishes 
   obtain ⟨id,parentId,span,tag,w,p,prior,v,generated⟩ := c
   obtain ⟨rfl,rfl,made⟩ := current
   obtain ⟨m,hit⟩ := Option.isSome_iff_exists.mp made
+  change v.saved=some m at hit
   change ((NativeSoftBodyWarmProgram.write j.val p none v bank).headers.get j).isSome=true
   cases old : bank.headers.get j with
   | some priorHeader =>
@@ -72,7 +73,7 @@ theorem visible (j : Fin room) (xs : List Call) (bank : Page room) (before : His
         exact ⟨a,List.mem_cons_of_mem _ mem,born⟩
     · rintro ⟨a,mem,born⟩
       rcases List.mem_cons.mp mem with rfl|past
-      · exact saved j c bank born
+      · exact saved j _ bank born
       · obtain ⟨h,held⟩ := Option.isSome_iff_exists.mp (ih.mpr ⟨a,past,born⟩)
         have keep := NativeSoftBodyWarmProgram.permanent c.id c.parent c.prior c.visit bank j h held
         change ((NativeSoftBodyWarmProgram.write c.id c.parent c.prior c.visit bank).headers.get j).isSome=true
@@ -92,7 +93,7 @@ variable (root : View A none full) (room : Nat)
 /-- The callback's own page is inspected before its Action runs. The
 recorded history supplied by the real warm-program context also works
 for an unsuccessful read. -/
-theorem selected (leaf : Select business root room ctx) {leafView : View A tag (.vertex bit)}
+theorem selected (leaf : Select business root room ctx) {id parent : Nat} {leafView : View A tag (.vertex bit)}
     (win : Window) (c : NativeSoftBodyFusedTraversal.Cursor root leafView id parent room)
     (fit : NativeSoftBodyFusedProgram.TerminalAt (.leaf bit) leafView id) (space : id<room)
     (within : NativeSoftBodyObservedPath.Packed c.pos win.2) (s : State A T full h)
@@ -113,7 +114,7 @@ private theorem truncate {M C : Type} {start finish : Slot M} (pre rest : List (
       obtain ⟨s,path⟩ := ih tail
       exact ⟨s,.next legal path⟩
 
-theorem prefix (k : Nat) {t} (p : Program G pts h k t) (pre rest : List (NativeSoftBodyPacketDescent.Call k p T full))
+theorem «prefix» (k : Nat) {t} (p : Program G pts h k t) (pre rest : List (NativeSoftBodyPacketDescent.Call k p T full))
     (stream : NativeSoftBodyPacketDescent.Stream slots leaders business k p (pre++rest)) :
     NativeSoftBodyPacketDescent.Stream slots leaders business k p pre := by
   obtain ⟨⟨last,steps⟩,real⟩ := stream
@@ -127,7 +128,7 @@ theorem priorSave (k : Nat) {t} (p : Program G pts h k t)
     ∃a∈pre,previous k p a.input=none ∧ published k p a.call.window a.input a.call.before=some z := by
   have full : NativeSoftBodyPacketDescent.Stream slots leaders business k p ((pre++[now])++after_) := by
     simpa only [List.append_assoc,List.singleton_append] using stream
-  have past := prefix slots leaders business k p (pre++[now]) after_ full
+  have past := «prefix» slots leaders business k p (pre++[now]) after_ full
   have issued := NativeSoftBodyPacketLifetime.resumed k p now.call.window now.input now.call.before fromMemo
   obtain ⟨a,mem,cold,first⟩ := NativeSoftBodyColdBirth.opened slots leaders business k p (pre++[now]) past z
     ⟨now,List.mem_append_right _ List.mem_cons_self,issued⟩
@@ -159,11 +160,13 @@ private theorem units (v : View A tag t) (x : Site t) (i : Nat) (w : ℝ)
     cases x with
     | left x =>
       rcases List.mem_cons.mp listed with eq|below
-      · exact (congrArg Prod.snd eq).symm ▸ pos
+      · have same : w=u := congrArg Prod.snd eq
+        exact same.symm ▸ pos
       · exact il x below
     | right x =>
       rcases List.mem_cons.mp listed with eq|below
-      · exact (congrArg Prod.snd eq).symm ▸ pos
+      · have same : w=u := congrArg Prod.snd eq
+        exact same.symm ▸ pos
       · exact ir x below
   | share u id band a b il ir =>
     cases x with
