@@ -62,6 +62,7 @@ private theorem model_h (v : Fin q.addresses.size) :
 
 variable (compare : DecidableLE ℝ)
 
+include routing in
 theorem high (ep : 0≤η) (ec : η≤1/65536) (v : Fin q.addresses.size) (j : Fin (G).bodyCount) (owner : (G).owner.get v=some j)
     (high : (NativeSoftBudgets.classifier G (label q)).low v=false) (c r : Role)
     (roles : (c=.receipt ∧ r=.sentinel) ∨ (c=.earlyClone ∧ r=.early))
@@ -105,6 +106,7 @@ theorem high (ep : 0≤η) (ec : η≤1/65536) (v : Fin q.addresses.size) (j : F
     rw [radius]
     exact key.2.trans upper
 
+include routing in
 theorem late (ep : 0≤η) (v : Fin q.addresses.size) (j : Fin (G).bodyCount) (owner : (G).owner.get v=some j)
     (u z : Fin (2*capacity q D)) (slot : NativeMemoryCopies.old u=NativeMemoryCopies.old z)
     (listed : handle q D v .lateClone u∈roster q par D) (active : handle q D v .late z∈roster q par D)

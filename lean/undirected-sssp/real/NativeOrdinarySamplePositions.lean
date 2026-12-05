@@ -70,7 +70,7 @@ theorem run (opening cap : ℝ) (xs : List (NativeClockMachine.Frame (q:ℝ) × 
       rw [same] at mem
       rcases List.mem_append.mp mem with next|past
       · obtain ⟨reading,where_,eq⟩ := placed x next
-        refine ⟨_,_,?_⟩
+        refine ⟨row.1.slice.lower,row.1.slice.rightCut,?_⟩
         rw [eq]
         exact where_
       · exact old x past

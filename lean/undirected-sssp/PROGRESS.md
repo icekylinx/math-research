@@ -273,3 +273,49 @@ charge before the exterior bound is closed.
 
 Remaining sections: §6.2, §7.1, §7.6, §8, §§9.2–9.4, and §10. The final
 same-execution correctness and O(m + n log^(4) n) theorem remain open.
+
+## Assigned outputs, replay projection, and exact source-host receipts
+
+Fifty more candidate roots are registered in this batch. The assigned
+mounted propagation chain now reaches NativeAssignedGraftSolve.solve_checked:
+its proposed proof covers hard and soft exterior arrivals, high-path
+continuations, terminal exits, global shortest-path induction, and recovery
+of original-input output arrays. It still requires fresh compilation.
+
+NativeSoftBodyReplayProjection.same compares the actual opened entries
+and final physical book of the replaying executor with the configured
+reference agenda. NativeAssignedReplaySolve reads the replaying executor
+itself and uses that equality to connect its output checker. Its limited
+replay ledger counts delivered, still-queued, posted and inspected items;
+it is not the complete running-time bound. The surviving same-root guard,
+all callback work, and the configuration matching the calibrated inventory
+remain part of the final composition obligation.
+
+The ordinary candidates follow tight wires and light-edge paths using real
+retiring sample positions, global-distance transport and mailbox histories.
+The actual mailbox trace locates acceptance between the producing callback
+and a specified receiver. The remaining cold-start blocker contradiction
+and exact DueAnswers induction are still open. Six concrete compiler fixes
+from revision 95a18 are included; its lifetime closure passed again.
+
+The actual expanded packet tape agrees with the original callback tape
+inside each front/rear packet. Zero-height old-leaf packets have zero
+repeat-callback cost. Positive packets are grouped by their source hosts,
+with explicit per-host entries and traversal prices. Zone receipts identify
+actual normalized physical forks and give an injective assignment into the
+already measured atom catalogue. The remaining bridge and cross-host
+aggregation must remove the explicit exterior residuals.
+
+The mounted 95a18 build now checks Scopes, Short, Rear, Terminals,
+PassivePrice, AliasMotion, ExteriorMotion, Service, Observations and
+LowClocks. It failed at PassivePayments, GateReceipts and the logical
+numbered-choice bridge. This batch repairs the explicit adjusted-price
+equality, retained routing parameters and typed original-row construction;
+it also splits the geometry closure from full propagation for focused
+compiler feedback. None of these repairs is claimed verified before CI.
+
+Remaining sections: §6.2, §7.1, §7.6, §8, §§9.2–9.4, and §10. The proof
+of one complete implemented execution with O(m + n log^(4) n) cost is
+still outstanding.
+
+The subsequent `c1d3108` mounted-propagation job also compiled `NativeAssignedMountedActiveObserver`, `NativeAssignedMountedSharedScope`, `NativeAssignedMountedActiveShort`, and `NativeAssignedMountedProxyCharge`. It failed at the same three prerequisites repaired in this checkpoint; this is not a successful full-chain check.

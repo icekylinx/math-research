@@ -16,7 +16,7 @@ open NativeOrdinaryService (Receipt)
 open NativeOrdinaryDistributedAgenda (entry registered offsets)
 local instance : NativeCuts.Clock ℝ := ProxyCalendar.realClock
 set_option quotPrecheck false
-set_option maxHeartbeats 900000
+set_option maxHeartbeats 1600000
 variable {n m h : Nat} (P : Input n m h) (r : Packet P) (saved : r∈rows P)
 local notation "plan" => NativeBranchPieceScan.compile P r saved
 local notation "frame" => NativeOrdinaryExteriorHistory.frame P r saved
@@ -50,8 +50,15 @@ theorem executed (opening : ℝ) (events : List (Nat × List Rec))
   have sorted : (events.map row).Pairwise (fun a b => Earlier a.1 b.1) := by
     rw [List.pairwise_map] at order ⊢
     exact order.imp (fun h => earlier P r saved h)
-  unfold NativeOrdinaryPacketService.execute NativeOrdinaryService.run NativeOrdinaryService.eraseReceipts
-  simp only [List.map_map, Function.comp_def]
+  let posted := fun v : Nat × List Rec => (frame v.1,v.2)
+  let feed := fun v : NativeClockMachine.Frame (q:ℝ) × List Rec => (v.1,v.2.map Receipt.toSeed)
+  have frames (xs : List (Nat × List Rec)) : (xs.map posted).map feed=xs.map row := by
+    induction xs with
+    | nil => rfl
+    | cons a xs ih => exact congrArg (List.cons (row a)) ih
+  change (NativeOrdinaryService.runRows local_ conn src 0 4 (by decide) q pos light opening (plan).cap
+    ((events.map posted).map feed)).state.samples.Pairwise ReverseBound
+  rw [frames]
   exact NativeOrdinaryTemporalProgram.run local_ conn src 0 4 (by decide) q pos light opening (plan).cap (events.map row) sorted
 
 local notation "I" => Fin (rows P).length
@@ -74,12 +81,17 @@ theorem «prefix» (taken : List (A×Nat)) : lift (prefix_ taken)=NativeOrdinary
   unfold NativeOrdinaryPublishedLabels.prefix_ NativeOrdinaryDistributedHistory.execute
   rw [go,NativeOrdinaryOutputAgenda.initial_eq]
 
+local notation "Call_" => fun k : I => NativeOrdinaryWorldCalls.Call
+  (NativeOrdinaryDistributedSweep.Shared P × NativeOrdinaryOriginalBook.Book P)
+  (NativeOrdinaryDistributedSweep.Memo P (entry P k) (registered P k)) (entry P k).2.tail.length
+
+def SortedCall (k : I) (j : Nat) (c : Call_ k) : Prop :=
+  (((NativeOrdinaryCallbackRuntime.install P (entry P k) (registered P k) c.memo.1).call j c.memo.2 c.before.1.mail).1.resident.state.samples).Pairwise ReverseBound
+
 theorem actual (taken rest : List (A×Nat)) (a : A) (k : I) (occurred : taken++(a,k.val)::rest=queue) :
-    let packet := entry P k
-    let j := a.val-(offsets P).get k
-    let st := prefix_ taken
-    ∀ c∈NativeOrdinaryPublishedLabels.calls P packet (registered P k) j (st.caches.read k) st.shared,
-      (((NativeOrdinaryCallbackRuntime.install P packet (registered P k) c.memo.1).call j c.memo.2 c.before.1.mail).1.resident.state.samples).Pairwise ReverseBound := by
+    ∀ (c : Call_ k),c∈NativeOrdinaryPublishedLabels.calls P (entry P k) (registered P k)
+      (a.val-(offsets P).get k) ((prefix_ taken).caches.read k) (prefix_ taken).shared →
+      SortedCall P k (a.val-(offsets P).get k) c := by
   let packet := entry P k
   let j := a.val-(offsets P).get k
   let st := prefix_ taken

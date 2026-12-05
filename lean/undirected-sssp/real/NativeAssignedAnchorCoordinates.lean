@@ -35,7 +35,8 @@ theorem direct {old : Nat→ClockTree} (f : ∀i,Frame (old i)) (roots : Nat) (x
   let i : Fin roots:=⟨x.tree,ok⟩
   have atI : (field old (NativeExtremeAnchors.trees' f) roots).get i=build (old x.tree) (f x.tree).tree :=
     Vector.getElem_ofFn _
-  apply Prod.ext rfl
+  refine Prod.ext ?_ ?_
+  · rfl
   change (if h : x.tree<roots then read ((field old (NativeExtremeAnchors.trees' f) roots).get ⟨x.tree,h⟩) (rank x.site) else 0)=_
   calc
     _=read ((field old (NativeExtremeAnchors.trees' f) roots).get i) (rank x.site) := dite_eq_left ok
@@ -92,7 +93,7 @@ theorem setup_work {old : Nat→ClockTree} (L : ∀i,Frame (old i)) (ν : ℝ)
   have a:=NativeAssignedFixedProjection.work (L i.val)
   have b:=NativeAssignedFixedProjection.work (R i.val)
   rw [NativeLaneAnchors.leaves] at b
-  dsimp only at a b ⊢
+  dsimp only [NativeExtremeAnchors.trees'] at a b ⊢
   omega
 
 end UndirectedSSSP.NativeAssignedAnchorCoordinates

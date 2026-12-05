@@ -51,10 +51,7 @@ theorem fixed_at {t : ClockTree} (f : Frame t) (c : Container t) (x : Site t) :
                  | left x => exact Iff.rfl
                  | right x => exact ir c x
 
-def laned (ν : ℝ) : {t : ClockTree}→Container t→Container (tree ν t)
-  | _,.here => .here
-  | .join _ w _,.left c => .left (laned (min ν w) c)
-  | .join _ w _,.right c => .right (laned (min ν w) c)
+abbrev laned (ν : ℝ) {t : ClockTree} (c : Container t) := NativePromotedMemoryPlan.laneNode ν c
 
 theorem lane_height (ν : ℝ) {t : ClockTree} (c : Container t) (positive : 0<c.height) :
     (laned ν c).height=c.height := by

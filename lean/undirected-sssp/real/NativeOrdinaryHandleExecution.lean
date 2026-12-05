@@ -42,30 +42,29 @@ def Valid (s : State A T full h) := NativeOrdinaryHandlePivot.Lower (price) s �
 local notation "P" => Valid (pts:=pts) dist Q
 
 variable (transport : ∀{a b} (leg : NativeClockGaps.Leg G pts a b),price b≤price a+leg.cost)
-variable (leaf : ∀(x : Site full) {tag} (p : Parent tag) (cuts : Site full→NativeCuts.Cut ℝ)
+variable (handleLaw : ∀(x : Site full) {tag} (p : Parent tag) (cuts : Site full→NativeCuts.Cut ℝ)
   (s : State A T full h) {mask : Index h→Prop},Bank slots s mask →
   (∀a,loc.handle x=some a → price a≤p.cap) → P s →
   P (NativeColdObservation.visit slots loc rows x p cuts s).1)
 
-include leaf in
-private theorem terminal {tree : MarkTree.Tree ℝ} (t : Terminal tree) (name : Site tree→Option A) (win : Window) (path : Path full tree)
+include handleLaw in
+theorem handleTerminal {tree : MarkTree.Tree ℝ} (t : Terminal tree) (name : Site tree→Option A) (win : Window) (path : Path full tree)
     (links : ∀x,loc.handle (path.embed x)=name x) (s : State A T full h) {mask} (bank : Bank slots s mask)
     (cover : Cover (price) name win.2.cap) (old : P s) :
     P (NativeCappedKernel.terminal (visitor) t win path s).1 := by
   cases t with
   | quiet => exact old
   | leaf b =>
-    let x := path.embed (.vertex b)
-    have inRange : ∀a,loc.handle x=some a → price a≤win.2.cap :=
-      fun a named => cover a ⟨.vertex b,(links (.vertex b)).symm.trans named⟩
-    exact leaf x win.2 (path.lift (fun _ => win.2.hi)) (fee s 1) (mask:=mask) bank inRange old
+    apply handleLaw (path.embed (.vertex b)) win.2 (path.lift (fun _ => win.2.hi)) (fee s 1) (mask:=mask) bank _ old
+    intro a named
+    exact cover a ⟨.vertex b,(links (.vertex b)).symm.trans named⟩
 
 def Answer (k : Nat) {t} (p : Program G pts h k t) (name : Site t → Option A) (zone : Range h) (mask : Index h → Prop)
     (out : State A T full h × Option (Saved k p)) :=
   P out.1 ∧ ∃next,Bank slots out.1 next ∧ Protect zone.first.val (zone.last.val+1) mask next ∧
     ∀mem,out.2=some mem → (data (price) k p name mem).Current zone next
 
-include leaf transport in
+include handleLaw transport in
 theorem run (k : Nat) {t} (p : Program G pts h k t) (zone : Range h) (name : Site t → Option A)
     (shape : Shape slots leaders k p name) (layout : Layout slots k p name) (road : Licensed k p name) (fits : Matches k p zone)
     (win : Window) (path : Path full t) (links : ∀x,loc.handle (path.embed x)=name x)
@@ -74,13 +73,13 @@ theorem run (k : Nat) {t} (p : Program G pts h k t) (zone : Range h) (name : Sit
     Answer slots dist Q k p name zone mask (NativeCappedKernel.run slots leaders (visitor) k p win path mem s) := by
   induction k generalizing t zone win s mask with
   | zero =>
-    exact ⟨terminal (pts:=pts) slots loc rows dist Q leaf p name win path links s bank cover old,mask,
+    exact ⟨handleTerminal (pts:=pts) slots loc rows dist Q handleLaw p name win path links s bank cover old,mask,
       NativeCappedFenceExecution.terminal slots _ (NativeCappedFenceExecution.physical slots loc rows) p win path s bank,
       fun _ _ live => live,fun _ _ => ⟨trivial,by simp [data]⟩⟩
   | succ k ih =>
     cases p with
     | inl p =>
-      exact ⟨terminal (pts:=pts) slots loc rows dist Q leaf p name win path links s bank cover old,mask,
+      exact ⟨handleTerminal (pts:=pts) slots loc rows dist Q handleLaw p name win path links s bank cover old,mask,
         NativeCappedFenceExecution.terminal slots _ (NativeCappedFenceExecution.physical slots loc rows) p win path s bank,
         fun _ _ live => live,fun _ _ => ⟨trivial,by simp [data]⟩⟩
     | inr g =>

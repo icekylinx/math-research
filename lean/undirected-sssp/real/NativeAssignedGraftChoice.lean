@@ -47,8 +47,30 @@ theorem common : ∃pick : Address N→Fin K,pick ⟨q.source,.hard⟩=0 ∧ Cho
 private theorem tracked {r : NativeRoles.Role} (virtual : r.real=false) : tracks r=true := by
   cases r <;> simp_all [NativeRoles.Role.real,tracks]
 
+private theorem movement (d : NativeMemoryJobs.Forest N) (shape : ∀i,OrderedCuts.Hierarchy (d.trees i))
+    (r : NativeMemoryOperating.currentRow q d)
+    (kept : r∈NativeCopiedRows.register (ops)
+      (NativeMemoryRegistration.raw q P d delta epsilon 0).placement
+      (NativeMemoryRegistration.raw q P d delta epsilon 0).permits) :
+    NativeOldRegistration.test
+      (max (NativeDelays.operation delta (P).guard T r.op).work
+        (max (2*epsilon*NativeBodyMemory.radius G r.tail.site) (2*epsilon*NativeBodyMemory.radius G r.head.site)))
+      (NativeMemoryJobs.clock q P d delta epsilon (NativeMemoryRegistration.micro q) r.tail)
+      (NativeMemoryJobs.clock q P d delta epsilon (NativeMemoryRegistration.micro q) r.head)=true ∧
+    (NativeMemoryTargets.direction r.tail.role.role=none →
+      NativeMemoryTargets.direction r.head.role.role=some false →
+      NativeOldRegistration.test (NativeDelays.operation delta (P).guard T r.op).work
+        (NativeMemoryJobs.clock q P d delta epsilon (NativeMemoryRegistration.micro q) r.tail)
+        (NativeMemoryJobs.clock q P d delta epsilon (NativeMemoryRegistration.micro q) r.head)=true) :=
+  ⟨NativeMemoryOperating.edge q P d delta epsilon delta.coe_nonneg (by norm_num [epsilon])
+      (NativeAssignedCalibratedJobs.guard_ok N) shape 0 r kept,
+    NativeMemoryOperating.frozen_edge q P d delta epsilon delta.coe_nonneg
+      (NativeAssignedCalibratedJobs.guard_ok N) shape 0 r kept⟩
+
 private theorem old_rows {pick : Address N→Fin K} (chosen : Chosen q limit pick) :
     NativeGraftExteriorRows.Issued q (.mounted limit) pick := by
+  dsimp only [NativeGraftExteriorRows.Issued,NativeGraftRegistration.variant,
+    NativeGraftWords.forest,NativeMountedCopyMemory.run]
   intro id op selected reached v legal launch
   obtain ⟨route,left,right,_⟩ := chosen.2 (.original id op) selected reached
   change route.left=pick (base (base op.tail)) at left
@@ -59,22 +81,18 @@ private theorem old_rows {pick : Address N→Fin K} (chosen : Chosen q limit pic
     unfold NativeMountedMemoryDispatch.original
     rw [left,right]
     rfl
-  obtain ⟨a,b,stored,tail,head,frozenA,frozenB⟩ :=
-    NativeMountedMemoryDispatch.variant (fees) (f) positive 0 epsilon selected.1 route v legal launch
+  have registered := NativeMountedMemoryDispatch.registered (fees) (f) positive 0 selected.1 route
+  have initial : oldRow∈NativeCopiedRows.register (ops)
+      (NativeMemoryRegistration.prior q P D delta 0).placement
+      (NativeMemoryRegistration.prior q P D delta 0).permits := by
+    simpa only [equal,forest,NativeGraftWords.forest,NativeMountedCopyMemory.run] using registered
+  obtain ⟨a,b,kept,tail,head,frozenA,frozenB⟩ :=
+    NativeMemoryLaunch.installed q P D delta epsilon 0 oldRow initial v legal launch
   let r := row oldRow a b (NativeMemoryLaunch.lane op.dispatch a launch)
-  have kept : r∈NativeCopiedRows.register (ops) (raw).placement (raw).permits := by
-    simpa only [r,equal] using stored
-  have leftBand : tracks op.tail.role=true → read M r.tail=some v.band.tail := by
-    simpa only [r,equal] using tail
-  have rightBand : tracks op.head.role=true → read M r.head=some v.band.head := by
-    simpa only [r,equal] using head
-  refine ⟨a,b,NativeMemoryLaunch.lane op.dispatch a launch,kept,leftBand,rightBand,frozenA,frozenB,?_,?_,?_,?_⟩
+  have moves := movement q D (NativeGraftWords.all_shapes q (.mounted limit) delta positive) r kept
+  refine ⟨a,b,NativeMemoryLaunch.lane op.dispatch a launch,kept,tail,head,frozenA,frozenB,?_,?_,moves.1,moves.2⟩
   · intro how;rw [how];rfl
   · intro dest how;rw [how];rfl
-  · exact NativeMemoryOperating.edge q P D delta epsilon delta.coe_nonneg (by norm_num [epsilon])
-      (by norm_num [NativeRadialCompiler.parameters]) (NativeGraftWords.all_shapes q (.mounted limit) delta positive) 0 r kept
-  · exact NativeMemoryOperating.frozen_edge q P D delta epsilon delta.coe_nonneg
-      (by norm_num [NativeRadialCompiler.parameters]) (NativeGraftWords.all_shapes q (.mounted limit) delta positive) 0 r kept
 
 theorem legacy {pick : Address N→Fin K} (chosen : Chosen q limit pick) :
     NativeGraftLowClocks.Chosen q (.mounted limit) pick := by
@@ -91,6 +109,7 @@ theorem legacy {pick : Address N→Fin K} (chosen : Chosen q limit pick) :
     change route.left=pick ⟨w.host,.hard⟩ at left
     change route.right=pick ⟨w.guest,.late⟩ at right
     have old := NativeMountedMemoryDispatch.host (fees) (f) positive 0 epsilon w selected.1 route
+    dsimp only [NativeGraftRegistration.hook,NativeGraftWords.forest,NativeMountedCopyMemory.run]
     simpa only [left,right] using old
 
 theorem live {pick : Address N→Fin K} (chosen : Chosen q limit pick) (a : Address N) :

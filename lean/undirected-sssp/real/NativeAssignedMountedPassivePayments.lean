@@ -52,13 +52,17 @@ theorem paid (dc : δ≤1/786432) (ec : η≤1/65536) (gap : 12*δ≤η)
     rw [enabled.tight] at price
     obtain ⟨nonnegative,clock⟩ := price
     refine ⟨_,nonnegative,clock,?_⟩
-    apply le_of_eq
-    ring
+    change NativeCopiedRows.adjust T (bottom M) r.tail (label q r.tail.site) +
+        (NativeCopiedRows.adjust T (bottom M) r.head (label q r.head.site) -
+          NativeCopiedRows.adjust T (bottom M) r.tail (label q r.tail.site)) ≤
+      NativeCopiedRows.adjust T (bottom M) r.head (label q r.head.site)
+    exact le_of_eq (by ring)
 
 variable (routing : NativePreparedQuotedRouting.Family q p D (cfg)) (compare : DecidableLE ℝ)
 local notation "O" => NativePreparedQuotedObservations.Seen q p D (cfg) routing compare
 local notation "result" => NativePreparedQuotedAgenda.run q p D (cfg) routing compare
 
+include routing in
 theorem completed (dc : δ≤1/786432) (ec : η≤1/65536) (gap : 12*δ≤η)
     {a : H} (x : O a) (t : H) (declared : t∈(R).tickets)
     (written : DirectReceipts.Written R x.record t .receipt (label q t.site))

@@ -43,7 +43,7 @@ local notation "owner" => fun (i : C) x => atom P x=atom P ((kids).get i)
 theorem cap (x : Fin n) (i : C) (which : owner i x) : cost x<(plan).cap := by
   apply NativeOrdinaryHandlePrices.cap P r ok
   let rep := (kids).get i
-  have listed : rep∈(r).2.sites := List.get_mem _ ⟨i.val,i.isLt⟩
+  have listed : rep∈(r).2.sites := List.get_mem (r).2.sites (⟨i.val,i.isLt⟩ : Fin (r).2.sites.length)
   exact List.mem_flatMap.mpr ⟨rep,listed,(NativeBareComponents.group_at ..).mpr which⟩
 
 private theorem force_at (j : Nat) (request : NativeColdIntervals.Range H)
