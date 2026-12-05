@@ -131,3 +131,19 @@ belong to the real callback directory. The configured writer, sufficient
 gate, and first-eligible raw-read statements are registered and included
 in the configured foundation job. Their mounted geometric and passive
 path instances remain to be connected.
+
+## Actual promoted passive predecessor prices
+
+The configured passive selection now contains the actual tight registered
+rows and their chosen memory bands. Its body-local execution theorem uses
+the configured body index and archive. The assigned/promoted instance
+derives every predecessor payment from NativeAssignedMountedPassivePrice
+and the selected row's real band transition, then feeds those payments
+into the same agenda's completion theorem. The seed's first-write payment
+remains an explicit exterior-obligation boundary; this is not yet the
+final shortest-path induction.
+
+The full build additionally exposed three let-expression reductions in
+mounted motion and two original-reading-budget elaborations. Their
+source repairs are included, along with the remaining focused fixes.
+These additions await fresh Lean compilation and public-axiom audit.

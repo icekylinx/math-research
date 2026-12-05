@@ -53,6 +53,7 @@ theorem initial_eq : erase P (initial P (plans P))=oldinit := by
     have a : (plans P).read k=NativeOrdinaryOutputSweep.compile P (entry P k) (registered P k) := NativeOrdinaryWorldBanks.prepared _ k
     have b : (oldplan).read k=NativeOrdinaryDistributedSweep.compile P (entry P k) (registered P k) := NativeOrdinaryWorldBanks.prepared _ k
     simp only [a,b]
+    rfl
   exact congrArg (fun make => (⟨NativeOrdinaryDistributedSweep.boot P,pages make⟩ : NativeOrdinaryDistributedAgenda.Runtime P)) eq
 
 theorem visit_eq (a : A) (slot : Nat) (s : Runtime P) :

@@ -33,8 +33,11 @@ theorem lowered (queue : Queue m ℝ) (good : NativeWarmMaster.Valid queue) (i :
     cases key : queue.key.get i with
     | none => simp [lower,NativeWarmMaster.assign,key]
     | some w => simp [lower,NativeWarmMaster.assign,key,min_le_right]
-  exact ⟨cost.1,by simpa only [show (NativeWarmMaster.assign m queue i (some ((queue.key.get i).elim v (min v)))).rebuild=false from cheap,
-    Bool.false_eq_true,ite_false,Nat.add_zero] using cost.2.2,cost.2.1⟩
+  have paid := cost.2.2
+  change (lower queue i v).work+workPotential (lower queue i v).queue.forest≤
+    workPotential queue.forest+30+(if (lower queue i v).rebuild then 257*(m.log2+1) else 0) at paid
+  rw [cheap] at paid
+  exact ⟨cost.1,by simpa only [Bool.false_eq_true,ite_false,Nat.add_zero] using paid,cost.2.1⟩
 
 structure Routed (n m : Nat) where
   cold : Queue m ℝ
@@ -62,7 +65,7 @@ theorem routed (dir : Directory n m) (cur : WarmCursor.Cursor) (s : State n m) (
       next.heapWork+workPotential next.cold.forest≤workPotential q.forest+30 := by
   unfold route
   split
-  · exact ⟨good,by decide,by simp⟩
+  · exact ⟨good,(by decide : 1≤3),by simp⟩
   · split
     · split <;> exact ⟨good,le_rfl,by simp⟩
     · split
@@ -104,7 +107,7 @@ theorem measured (xs : List (Offer n)) (s : State n m) (q : Queue m ℝ)
     have cov := NativeSoftBodyWarmCoverage.offered owners headers dir cur s ok covered v.ticket v.price
     obtain ⟨cq,tags,price⟩ := routed dir cur one.state q cold v.ticket
     obtain ⟨final,complete,live,bill,forwarded,reads,heap⟩ := ih one.state next.cold valid cov cq
-    have oneForward : next.forward.toList.length≤1 := by cases next.forward <;> decide
+    have oneForward : next.forward.toList.length≤1 := by cases next.forward <;> first | exact (by decide : 0≤1) | exact (by decide : 1≤1)
     change tail.forward.length≤xs.length at forwarded
     change tail.dispatchChecks≤7*xs.length at reads
     change one.checks≤4 at scanned
@@ -141,7 +144,7 @@ theorem located (s : State n m) (q : Queue m ℝ) (ok : NativeWarmMaster.Valid q
       | some v =>
         refine Or.inr ⟨i,pos,Or.inr ⟨Nat.lt_of_not_ge warm,?_⟩⟩
         have cell := (lowered q ok i v).2.2 i
-        simp only [route,pos,if_neg warm,least,cell,if_pos rfl,Option.isSome_some]
+        simp only [route,pos,if_neg warm,least,cell,if_pos rfl,ite_true,Option.isSome_some]
 
 /-- A proof-only trace follows the same processed prefix as the runtime
 fold. It remembers the time of acceptance even if the ticket later moves. -/
@@ -200,8 +203,11 @@ theorem active (xs : List (Offer n)) (s : Suspended n m) :
     have bound : one.2.1.toList.length+one.2.2.toList.length≤1 := by
       unfold one NativeSoftBodyFirstProxy.suspended
       split
-      · cases (NativeSoftBodyMatchedDonor.offer s.target s.pending v).2 <;> decide
-      · decide
+      · change (NativeSoftBodyMatchedDonor.offer s.target s.pending v).2.toList.length+0≤1
+        cases (NativeSoftBodyMatchedDonor.offer s.target s.pending v).2 <;>
+          first | exact (by decide : 0≤1) | exact (by decide : 1≤1)
+      · exact (by decide : 0+1≤1)
+    change rest.checks=vs.length at checks
     refine ⟨held.trans (NativeSoftBodyFirstProxy.active s v),by change 1+rest.checks=vs.length+1;omega,?_⟩
     change (one.2.2.toList++rest.forward).length+(one.2.1.toList++rest.moved).length≤vs.length+1
     rw [List.length_append,List.length_append]
@@ -249,7 +255,9 @@ theorem charged (inbox : NativeSoftBodyPending.Bank n b) (body : Fin b) (store :
   change out.dispatchChecks≤7*xs.length at branches
   change out.coldWork+workPotential out.cold.forest≤workPotential q.forest+30*xs.length at heap
   change out.bill.work+out.dispatchChecks+out.coldWork+(inbox.pending.get body).length+NativeSoftBodyFusedDonor.potential out.warm+
-    workPotential out.cold.forest+771*out.bill.restored+1294*NativeBodyDonors.treeCharge s.world≤_
+    workPotential out.cold.forest+771*out.bill.restored+1294*NativeBodyDonors.treeCharge s.world≤
+    NativeSoftBodyFusedDonor.potential s+workPotential q.forest+out.bill.allow m+
+      1294*NativeBodyDonors.treeCharge out.warm.world+38*(inbox.pending.get body).length
   omega
 
 end UndirectedSSSP.NativeSoftBodySparseOffers

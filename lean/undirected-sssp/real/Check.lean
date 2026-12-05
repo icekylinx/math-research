@@ -1,3 +1,7 @@
+import NativePreparedQuotedSelection
+import NativePreparedQuotedPassiveRun
+import NativePreparedQuotedCompleted
+import NativeAssignedMountedPassivePayments
 import NativePreparedQuotedPayments
 import NativePreparedQuotedWriters
 import NativePreparedQuotedGate
@@ -8990,3 +8994,16 @@ import Discovery
 #print axioms UndirectedSSSP.NativePreparedQuotedGate.admits_at
 #check UndirectedSSSP.NativePreparedQuotedFirstReceipt.first
 #print axioms UndirectedSSSP.NativePreparedQuotedFirstReceipt.first
+
+#check UndirectedSSSP.NativePreparedQuotedSelection.closure
+#print axioms UndirectedSSSP.NativePreparedQuotedSelection.closure
+#check UndirectedSSSP.NativePreparedQuotedPassiveRun.forest
+#print axioms UndirectedSSSP.NativePreparedQuotedPassiveRun.forest
+#check UndirectedSSSP.NativePreparedQuotedCompleted.completed
+#print axioms UndirectedSSSP.NativePreparedQuotedCompleted.completed
+#check UndirectedSSSP.NativeAssignedMountedPassivePayments.separate
+#print axioms UndirectedSSSP.NativeAssignedMountedPassivePayments.separate
+#check UndirectedSSSP.NativeAssignedMountedPassivePayments.paid
+#print axioms UndirectedSSSP.NativeAssignedMountedPassivePayments.paid
+#check UndirectedSSSP.NativeAssignedMountedPassivePayments.completed
+#print axioms UndirectedSSSP.NativeAssignedMountedPassivePayments.completed

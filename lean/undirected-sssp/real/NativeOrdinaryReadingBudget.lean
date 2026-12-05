@@ -60,8 +60,8 @@ theorem atMost (archive : List sample) (unique : (archive.map NativePhysicalCale
 theorem batch (old next : List sample)
     (ordered : next=NativeOrdinaryArchiveReceipts.fresh old next++old) :
     (publish old next).length+potential P r saved i old≤potential P r saved i next := by
-  let visit := fun (z : sample) => match z.before.direct z.handle with
-    | none => [] | some p => ((table).get z.handle).map (fun c => (home c.site,p))
+  let visit (z : sample) : List (Fin n×ℝ≥0) := match z.before.direct z.handle with
+    | none => [] | some p => ((table).get z.handle).map (fun (c : LocalCopies.Copy V) => (home c.site,p))
   have cost (zs : List sample) : (zs.flatMap visit).length≤potential P r saved i zs := by
     induction zs with
     | nil => simp [potential]
@@ -70,6 +70,7 @@ theorem batch (old next : List sample)
         dsimp only [visit];split <;> simp
       change (visit z++zs.flatMap visit).length≤((table).get z.handle).length+potential P r saved i zs
       rw [List.length_append];exact Nat.add_le_add one ih
+  change ((NativeOrdinaryArchiveReceipts.fresh old next).flatMap visit).length+potential P r saved i old≤potential P r saved i next
   calc _ ≤ potential P r saved i (NativeOrdinaryArchiveReceipts.fresh old next)+potential P r saved i old :=
             Nat.add_le_add_right (cost _) _
        _ = potential P r saved i next := by

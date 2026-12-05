@@ -76,6 +76,15 @@ private theorem local_eq (t : ClockTree) (w : ℝ) (x y : Site t) :
   rw [NativeClockQueries.localFee,NativeClockLCA.query_correct] at old
   exact old
 
+private theorem bounded_cell (B : Book n c count) (w : ℝ) (i k l : Nat) (bound : i<count) :
+    B.fee w (i,k) (i,l)=
+      (if k≤l then true else decide ((query (B.roots.get ⟨i,bound⟩) k l).unit≤w)) := by
+  calc
+    _=(if valid : i<count then
+      (if k≤l then true else decide ((query (B.roots.get ⟨i,valid⟩) k l).unit≤w)) else false) :=
+      ite_eq_left (show i=i from rfl)
+    _=_ := dite_eq_left bound
+
 theorem fee_exact (w : ℝ) (x y : Location trees) (bounded : x.tree<count) :
     (build count A fallback).fee w (encode x) (encode y)=NativeOldRegistration.test w x y := by
   obtain ⟨i,x⟩ := x
@@ -83,15 +92,25 @@ theorem fee_exact (w : ℝ) (x y : Location trees) (bounded : x.tree<count) :
   change i<count at bounded
   by_cases same : i=j
   · subst j
-    simp only [Book.fee,encode,NativeOldRegistration.test,ite_true,dite_true]
-    split
-    swap
-    · contradiction
-    change (if offset x≤offset y then true else decide ((query
-      ((NativeAssignedRegularRows.bank trees count).get ⟨i,bounded⟩) (offset x) (offset y)).unit≤w))=_
-    rw [NativeAssignedRegularRows.bank_read]
-    exact local_eq _ _ _ _
+    calc
+      _=_ := bounded_cell (count:=count) (build count A fallback) w i (offset x) (offset y) bounded
+      _=NativeOldRegistration.localTest w x y := by
+        change (if offset x≤offset y then true else decide ((query
+          ((NativeAssignedRegularRows.bank trees count).get ⟨i,bounded⟩) (offset x) (offset y)).unit≤w))=_
+        rw [NativeAssignedRegularRows.bank_read]
+        exact local_eq _ _ _ _
+      _=_ := by simp only [NativeOldRegistration.test,dite_true] <;> rfl
   · simp [Book.fee,encode,NativeOldRegistration.test,same] <;> rfl
+
+private theorem outside_cell (B : Book n c count)
+    (roots : NativeClockQueries.Bank (fun i : Fin count => trees i.val)) (w : ℝ) (x y : Nat×Nat)
+    (outside : ¬x.1<count) :
+    B.fee w x y=NativeClockQueries.forestFee roots w x y := by
+  unfold Book.fee NativeClockQueries.forestFee
+  apply congrArg (fun test : Bool=>if x.1=y.1 then test else decide (x.1<y.1))
+  calc
+    _=false := dite_eq_right outside
+    _=_ := (dite_eq_right outside).symm
 
 /-- The old typed query exists only in this equality specification. -/
 theorem fee_legacy (w : ℝ) (x y : Location trees) :
@@ -99,11 +118,7 @@ theorem fee_legacy (w : ℝ) (x y : Location trees) :
       NativeClockQueries.forestFee (NativeClockQueries.makeBank (fun i : Fin count => trees i.val)) w (encode x) (encode y) := by
   by_cases root : x.tree<count
   · exact (fee_exact count A fallback w x y root).trans (NativeClockQueries.forestFee_exact count w x y root).symm
-  · simp only [Book.fee,NativeClockQueries.forestFee,encode]
-    by_cases same : x.tree=y.tree
-    · simp only [if_pos same]
-      split <;> first | contradiction | rfl | (split <;> first | contradiction | rfl)
-    · simp only [if_neg same] <;> rfl
+  · exact outside_cell (count:=count) _ _ _ _ _ root
 
 theorem permits_legacy {edges : Edges n m} (δ : ℝ) (factor : ℝ≥0) (cache : Table n b) (row : Registered edges (slots count A)) :
     (build count A fallback).permits δ factor cache row=

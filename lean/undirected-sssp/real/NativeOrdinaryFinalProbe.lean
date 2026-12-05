@@ -102,7 +102,9 @@ theorem responds (j : Nat) (final_ : NativeColdForce.finalCell (NativeOrdinaryEx
   obtain ⟨u,named,cached⟩ := entrance P k i
   let f := NativeOrdinaryExteriorHistory.frame P r ok j
   have indexed := NativeOrdinaryPieceGeometry.indexed P r ok i
-  have first : range.first=((plan).child.bounds.get i).first := congrArg NativeColdIntervals.Range.first indexed.symm
+  have first : range.first=((plan).child.bounds.get i).first := by
+    change ((band).row i).first=_
+    exact congrArg NativeColdIntervals.Range.first indexed.symm
   have head : NativeColdForce.head ((plan).child.bounds.get 0).first ((#[] : Array (NativeSplitBlocks.Index H))[(plan).child.sentinel]?.getD range.first) range=range.first := by
     simp [NativeColdForce.head]
   apply NativeColdForceLaw.responds (plan).slots #[] (plan).gaps (plan).child f final_ range bits s u i

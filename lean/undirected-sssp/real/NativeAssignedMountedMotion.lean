@@ -4,6 +4,7 @@ import NativeAssignedMountedRows
 senders, including the exact working fee for a genuine host wake. -/
 noncomputable section
 set_option quotPrecheck false
+set_option Elab.async false
 set_option maxHeartbeats 2200000
 namespace UndirectedSSSP.NativeAssignedMountedMotion
 open scoped NNReal
@@ -96,6 +97,7 @@ private theorem base_amount (ep : 0≤η) (a : Handle q D) :
   apply le_trans _ budget.2
   rw [NativeMemorySparsePlan.position]
   unfold NativeMemoryPlan.plan
+  dsimp only
   split
   · exact NativeEndpointMotion.target_height _ _ _ _ _ budget.1
   · exact (NativeEndpointMotion.fixed_height _).le.trans budget.1
@@ -112,6 +114,7 @@ theorem stationary (a : Handle q D) (dir : direction a.role.role=none) :
     dsimp only [base]
     rw [NativeMemorySparsePlan.position]
     unfold NativeMemoryPlan.plan
+    dsimp only
     split
     · rw [dir];exact NativeEndpointMotion.target_fixed ..
     · rfl
@@ -126,6 +129,7 @@ theorem rear (a : Handle q D) (dir : direction a.role.role=some false) :
     dsimp only [base]
     rw [NativeMemorySparsePlan.position]
     unfold NativeMemoryPlan.plan
+    dsimp only
     split
     · rw [dir];exact NativeEndpointMotion.target_rear ..
     · exact Or.inl rfl

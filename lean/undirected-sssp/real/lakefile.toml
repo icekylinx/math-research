@@ -2084,4 +2084,8 @@ roots = [
   "NativePreparedQuotedWriters",
   "NativePreparedQuotedGate",
   "NativePreparedQuotedFirstReceipt",
+  "NativePreparedQuotedSelection",
+  "NativePreparedQuotedPassiveRun",
+  "NativePreparedQuotedCompleted",
+  "NativeAssignedMountedPassivePayments",
 ]
