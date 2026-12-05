@@ -33,6 +33,15 @@ structure Good (book : Book A T) (bank : Bank n m b) : Prop where
   held : Held bank
   carry : Valid addr body home degree book bank.shared.carry
 
+theorem initial (book : Book A T) (empty : ∀t,book.physical.bank.raw t=none)
+    (tree : MarkTree.Tree ℝ) (ticket : Fin n→MarkTree.Site tree) (base m : Nat) :
+    Good addr body home degree book
+      (NativeSoftBodyGrowingAt.start tree ticket base m (NativeSoftBodyFrontierTransaction.start addr book)) := by
+  let carry := NativeSoftBodyFrontierTransaction.start (b:=b) addr book
+  have words := NativeSoftBodyGrowingAt.started tree ticket base m carry
+  exact ⟨words.1,NativeSoftBodyGrowingInput.initialHeld tree ticket base m carry,
+    NativeSoftBodyFrontierTransaction.initial addr body home degree book empty⟩
+
 theorem applied (a : At v p physical) (book : Book A T) (s : Bank n p.width b) (ok : Good addr body home degree book s)
     (answer : NativeWarmHook.Decision p.width) :
     Good addr body home degree book (perform body compare src owners dir a s answer) := by
