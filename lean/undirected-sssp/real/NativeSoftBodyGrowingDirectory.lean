@@ -116,10 +116,24 @@ theorem counted (xs : List (Option (Record plans loc))) (bank : Vector (List Nat
 structure Prepared where
   page : Vector (Option (Record plans loc)) (2^h)
   rosters : Vector (List Nat) b
+  routes : Vector (List NativeSoftBodyLightDirectory.Edge) (2^h)
+
+def routeFor : Option (Record plans loc)→List NativeSoftBodyLightDirectory.Edge
+  | none => []
+  | some r => (plans.get r.owner).light[NativePassiveDeltas.ordinal r.entry.localSite]?.getD []
 
 def prepare : Prepared (h:=h) plans loc :=
   let page := names plans loc body slots
-  ⟨page,page.toList.foldl (bucket plans loc) (Vector.replicate b [])⟩
+  ⟨page,page.toList.foldl (bucket plans loc) (Vector.replicate b []),page.map (routeFor plans loc)⟩
+
+theorem route_read (a : A) (r : Record plans loc)
+    (stored : (names plans loc body slots).get (slots.position a)=some r) :
+    (prepare plans loc body slots).routes.get (slots.position a)=
+      (plans.get r.owner).light[NativePassiveDeltas.ordinal r.entry.localSite]?.getD [] := by
+  change ((names plans loc body slots).map (routeFor plans loc)).get (slots.position a)=_
+  rw [show ((names plans loc body slots).map (routeFor plans loc)).get (slots.position a)=
+      routeFor plans loc ((names plans loc body slots).get (slots.position a)) from Vector.getElem_map ..,stored]
+  rfl
 
 theorem roster (j : Fin b) :
     ((prepare plans loc body slots).rosters.get j).reverse=

@@ -65,15 +65,22 @@ structure Visit where
   edge : Edge
   face : Option Face
 
+def observe (edges : List Edge) (index : Array (Option Band)) (get : Nat→Option Face) :=
+  edges.map fun e=> (⟨e,word index get e.separator⟩ : Visit)
+
 def read (page : Array (List Edge)) (index : Array (Option Band)) (get : Nat→Option Face) (local_ : Nat) :=
-  (page[local_]?.getD []).map fun e=> (⟨e,word index get e.separator⟩ : Visit)
+  observe (page[local_]?.getD []) index get
 
 theorem visits (idx : Index g) (x : Site g) (index : Array (Option Band)) (get : Nat→Option Face) :
     (read (NativeSoftBodyLightAddresses.prepare idx 0) index get (ordinal x)).length≤(leaves g).log2 := by
-  simpa only [read,List.length_map] using NativeSoftBodyLightAddresses.depth idx 0 x
+  simpa only [read,observe,List.length_map] using NativeSoftBodyLightAddresses.depth idx 0 x
 
 variable {v : NativeVirtualTree.View g} {p : NativeWarmPaths.Spine v.tree}
 variable {physical : NativeColdGeometry.View A none g}
+
+def onFrame (edges : List Edge) (index : Array (Option Band)) (owners : Array Nat) (a : At v p physical) :=
+  let frames := (NativeSoftBodyFusedTraversal.terminal a.slot a.window.hi).frames
+  observe edges index (NativeCappedFrameQuery.word owners frames)
 
 def current (page : Array (List Edge)) (index : Array (Option Band)) (owners : Array Nat) (a : At v p physical) :=
   let frames := (NativeSoftBodyFusedTraversal.terminal a.slot a.window.hi).frames

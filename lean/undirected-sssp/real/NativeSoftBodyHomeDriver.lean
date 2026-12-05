@@ -90,13 +90,13 @@ variable (headers : NativeSoftBodyWarmProgram.Page room) {physical : NativeColdG
 
 include empty widths ordered narrow mono subset rooted date compiled priced in
 def native (j : Fin b) (at_ : At (plans.get j).view (plans.get j).spine physical)
-    (scoped : Scope addr owner order (some j)) :
+    (edges : List NativeSoftBodyLightDirectory.Edge) (scoped : Scope addr owner order (some j)) :
     Action (ctx) (log s) log (callback) := by
   let t := plans.get j
   let go (old : S) :=
     let r := NativeSoftBodyGrowingPool.active old.pool j
     let step := NativeSoftBodyCursorInstall.observe t.view t.spine at_ r.cursor
-    let itinerary := NativeSoftBodyChildItinerary.current t.light t.bands owners at_
+    let itinerary := NativeSoftBodyChildItinerary.onFrame edges t.bands owners at_
     let stamped := NativeSoftBodyChildStack.observe owner owners headers t.directory r.cursor compare itinerary at_.address.exit r.state
     let stage := NativeSoftBodyChildExpiry.visit owner owners headers t.directory step stamped
     let out := NativeSoftBodyHomeNative.run addr owner home compare src owners headers t.directory step.cursor loc.ports dispatch
@@ -110,7 +110,7 @@ def native (j : Fin b) (at_ : At (plans.get j).view (plans.get j).spine physical
   intro old good
   let r := NativeSoftBodyGrowingPool.active old.pool j
   let step := NativeSoftBodyCursorInstall.observe t.view t.spine at_ r.cursor
-  let itinerary := NativeSoftBodyChildItinerary.current t.light t.bands owners at_
+  let itinerary := NativeSoftBodyChildItinerary.onFrame edges t.bands owners at_
   let stamped := NativeSoftBodyChildStack.observe owner owners headers t.directory r.cursor compare itinerary at_.address.exit r.state
   let stage := NativeSoftBodyChildExpiry.visit owner owners headers t.directory step stamped
   let live := NativeSoftBodyHomeNative.lifetime addr owner home degree (before_) registered loc.ports.root

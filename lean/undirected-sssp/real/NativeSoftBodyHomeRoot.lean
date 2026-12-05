@@ -72,7 +72,7 @@ def driver (registered : Prepared (h:=h) plans loc) (owners : Array Nat) :
       have scoped : Scope addr owner (order x) (some j) := by simpa only [chosen] using assigned x
       exact NativeSoftBodyHomeDriver.native addr owner home degree roster slots loc plans (w x) (order x) (pages x)
         (empty x) (widths x) (ordered x) (narrow x) mono (subset x) rooted cur date tab compiled x a z cuts cutAt priced s
-        compare src.index owners headers j at_ scoped
+        compare src.index owners headers j at_ (registered.routes.get (slots.position a)) scoped
 
 variable (packets : Array (Option (NativeColdBuild.Packet G pts))) (program : NativeColdBuild.Prepared G pts h full)
 variable (verified : NativeSoftBodyFusedProgram.Matches packets (NativeClockBlueprint.size full) program.depth program.program view 0 0)
