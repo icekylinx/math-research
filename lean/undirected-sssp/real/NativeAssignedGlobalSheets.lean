@@ -87,6 +87,7 @@ private theorem headAt (i : Fin extra.length) : (full seed pages extra).get (hea
   let v:=full seed pages extra
   let j:=headID seed pages extra i
   have hit : v[j.val]?=some (extra.get i) := by
+    rw [←Vector.getElem?_toArray]
     change (extra++(all).flatten).toArray[i.val]?=some (extra.get i)
     rw [List.getElem?_toArray,List.getElem?_append_left i.isLt,List.getElem?_eq_getElem i.isLt] <;> rfl
   exact Option.some.inj ((saved v j).symm.trans hit)
@@ -95,6 +96,7 @@ private theorem tailAt (i : Fin (all).flatten.length) : (full seed pages extra).
   let v:=full seed pages extra
   let j:=tailID seed pages extra i
   have hit : v[j.val]?=(pool)[i.val]? := by
+    simp only [←Vector.getElem?_toArray]
     change (extra++(all).flatten).toArray[extra.length+i.val]?=(all).flatten.toArray[i.val]?
     simp only [List.getElem?_toArray]
     rw [List.getElem?_append_right (Nat.le_add_right _ _),Nat.add_sub_cancel_left]

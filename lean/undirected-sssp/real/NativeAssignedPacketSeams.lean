@@ -40,7 +40,7 @@ private theorem runs {t : ClockTree} (c : Container t) (label : Site t→Option 
   classical
   induction c with
   | @here t =>
-    have yes : bit (Container.here (tree:=t))=fun _=>true := by funext x;simp [bit,Container.Holds]
+    have yes : bit (Container.here (tree:=t))=fun _=>true := by funext x;exact decide_eq_true trivial
     rw [yes]
     obtain ⟨k,eq⟩ := mono_tape (NativeOldFibers.leaves t) label true
     exact ⟨0,k,0,by simpa [tape] using eq⟩
@@ -49,7 +49,7 @@ private theorem runs {t : ClockTree} (c : Container t) (label : Site t→Option 
     have hit : bit (Container.left (r:=U) (w:=w) c) ∘ Site.left=bit c := by
       funext x;simp [Function.comp_def,bit,Container.Holds]
     have miss : bit (Container.left (r:=U) (w:=w) c) ∘ Site.right=fun _=>false := by
-      funext x;simp [Function.comp_def,bit,Container.Holds]
+      funext x;exact decide_eq_false (fun h=>h)
     obtain ⟨k,extra⟩ := mono_tape (NativeOldFibers.leaves U) (label ∘ Site.right) false
     refine ⟨a,b,d+k,?_⟩
     rw [join_tape,hit,miss,old]
@@ -59,7 +59,7 @@ private theorem runs {t : ClockTree} (c : Container t) (label : Site t→Option 
   | @right T w U c ih =>
     obtain ⟨a,b,d,old⟩ := ih (label ∘ Site.right)
     have miss : bit (Container.right (l:=T) (w:=w) c) ∘ Site.left=fun _=>false := by
-      funext x;simp [Function.comp_def,bit,Container.Holds]
+      funext x;exact decide_eq_false (fun h=>h)
     have hit : bit (Container.right (l:=T) (w:=w) c) ∘ Site.right=bit c := by
       funext x;simp [Function.comp_def,bit,Container.Holds]
     obtain ⟨k,extra⟩ := mono_tape (NativeOldFibers.leaves T) (label ∘ Site.left) false
@@ -71,7 +71,7 @@ private theorem runs {t : ClockTree} (c : Container t) (label : Site t→Option 
 
 private def walk (p : Bool) : List Bool→Nat
   | []=>0
-  | x::xs=>(if p!=x then 1 else 0)+walk x xs
+  | x::xs=>(if p != x then 1 else 0)+walk x xs
 
 private theorem constant (b : Bool) (n : Nat) (tail : List Bool) :
     walk b (List.replicate n b++tail)=walk b tail := by
@@ -87,7 +87,7 @@ private theorem middle (l m r : Nat) :
   cases m <;> cases r <;> simp [List.replicate_succ,walk,constant,idle]
 
 private theorem tail_count {X : Type} (f : X→Bool) (x : X) (xs : List X) :
-    (((x::xs).zip xs).countP (fun a=>f a.1!=f a.2))=walk (f x) (xs.map f) := by
+    (((x::xs).zip xs).countP (fun a=>f a.1 != f a.2))=walk (f x) (xs.map f) := by
   induction xs generalizing x with
   | nil => rfl
   | cons y ys ih =>
@@ -95,7 +95,7 @@ private theorem tail_count {X : Type} (f : X→Bool) (x : X) (xs : List X) :
     rw [ih] <;> split <;> omega
 
 private theorem zip_bound {X : Type} (f : X→Bool) (xs : List X) :
-    (xs.zip xs.tail).countP (fun a=>f a.1!=f a.2)≤walk false (xs.map f) := by
+    (xs.zip xs.tail).countP (fun a=>f a.1 != f a.2)≤walk false (xs.map f) := by
   cases xs with
   | nil => exact Nat.le_refl _
   | cons x xs =>
@@ -105,7 +105,7 @@ private theorem zip_bound {X : Type} (f : X→Bool) (xs : List X) :
     omega
 
 theorem dated_crossings {t : ClockTree} (c : Container t) (label : Site t→Option A) :
-    (edges t (dated label)).countP (fun e=>bit c e.2.1.1!=bit c e.2.2.1)≤2 := by
+    (edges t (dated label)).countP (fun e=>bit c e.2.1.1 != bit c e.2.2.1)≤2 := by
   let f := fun a : Site t×A=>bit c a.1
   let ls := names t (dated label)
   have count {Y : Type} (xs : List (ℝ×Y×Y)) (g : Y×Y→Bool) :
@@ -121,8 +121,8 @@ theorem dated_crossings {t : ClockTree} (c : Container t) (label : Site t→Opti
     cases h : label x <;> simp [dated,h,f]
   obtain ⟨l,m,r,eq⟩ := runs c label
   calc
-    _=(ls.zip ls.tail).countP (fun e=>f e.1!=f e.2) := by
-      rw [count (edges t (dated label)) (fun e=>f e.1!=f e.2),NativeAdjacentBoundaries.partition]
+    _=(ls.zip ls.tail).countP (fun e=>f e.1 != f e.2) := by
+      rw [count (edges t (dated label)) (fun e=>f e.1 != f e.2),NativeAdjacentBoundaries.partition]
     _≤walk false (ls.map f) := zip_bound f ls
     _≤2 := by rw [read,eq];exact middle _ _ _
 
