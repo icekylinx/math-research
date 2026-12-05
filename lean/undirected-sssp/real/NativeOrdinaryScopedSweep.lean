@@ -33,7 +33,7 @@ theorem warm (i : Fin (k+1)) (m : M) (s : Acc S M h k) (licensed : prior m) (old
     Ready area later ok (hot d i m s) := by
   obtain ⟨valid,next⟩ := visit i m s.state licensed old.1
   refine ⟨valid,?_⟩
-  unfold hot
+  change Items area later (match (d.visit i m s.state).2 with | none => s.reverse | some v => .hot i v::s.reverse)
   cases kept : (d.visit i m s.state).2 with
   | none => exact old.2
   | some z => exact add area later (x:=.hot i z) (next z kept) old.2
