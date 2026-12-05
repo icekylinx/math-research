@@ -2,6 +2,7 @@ import NativeOrdinaryTimelyCalls
 import NativeOrdinaryResumeExhaustion
 import NativeOrdinaryIngressFrontier
 import NativeOrdinaryWireRegistration
+import NativeOrdinaryLiteralReceipts
 import NativeCappedMemoryDeadlines
 
 /-! A real resumed call enforces scalar receipt deadlines at its actual clipped frontier. -/
@@ -76,13 +77,14 @@ local notation "physical" => NativeColdPhysical.physical
 
 def Bounded (opening floor : ℝ) (st : Session) :=
   history opening (physical st.state) ∧ (∀a,above a floor st.state) ∧
+    NativeActivePropagation.LiteralOffers business loc (physical st.state) ∧
     ∃mask,NativeCappedFenceSweep.Bank slot st.state mask ∧ ∀mem,st.cache=some mem→(memory mem).Current zone mask
 
 theorem opened (j : Nat) (z : ℝ) (covered : (frame j).slice.Contains z) :
     Bounded P r saved i z (frame j).slice.lower (begin_ z (plan).cap) := by
   have inside := (NativeBranchPieceScan.contains plan _ _).mp covered
   refine ⟨⟨⟨fun _ => rfl,fun _ h => by cases h⟩,fun _ h => by cases h,fun _ h => by cases h⟩,
-    fun _ _ => covered.1.trans inside.2.2,fun _ => False,(NativeColdPhysical.first slot _).2,?_⟩
+    fun _ _ => covered.1.trans inside.2.2,(fun _ h => by cases h),fun _ => False,(NativeColdPhysical.first slot _).2,?_⟩
   intro mem present
   obtain rfl := Option.some.inj present
   exact NativeCappedFenceCache.initial _ _ _ (NativeOrdinaryTimelyCalls.fits P r saved i) z (NativeCappedRoots.whole _)
@@ -92,7 +94,7 @@ theorem eligible (j : Nat) (within : j<ticks) (st : Session) (xs : List Rec) (op
     (current : NativeOrdinaryResumeExhaustion.Eligible P r saved i j st)
     (before : Bounded P r saved i opening (frame j).slice.lower st) :
     Bounded P r saved i opening (frame j).slice.rightCut.endpoint (step_ st (frame j) (xs.map Receipt.toSeed)) := by
-  obtain ⟨old,front,mask,bank,fenced⟩ := before
+  obtain ⟨old,front,literal,mask,bank,fenced⟩ := before
   obtain ⟨_,cache,present,request⟩ := current
   let zs := xs.map Receipt.toSeed
   let live := zs.foldl (NativeOrdinaryService.offer slot) st.state
@@ -122,28 +124,32 @@ theorem eligible (j : Nat) (within : j<ticks) (st : Session) (xs : List Rec) (op
     rw [present]
     change (job.eval st.counts).1=_
     rw [(job.correct st.counts balance trivial).1,NativeCappedKernel.physical]
-  let property := fun s : S => history opening (physical s)
+  let property := fun s : S => history opening (physical s) ∧ NativeActivePropagation.LiteralOffers business loc (physical s)
   have inv : ∀x a,names x=some a→addr a=x := by
     intro x a at_
     obtain rfl := Option.some.inj at_
     exact NativeOrdinaryAddresses.inverse tree all_ x
   have law : NativeCappedFrontierDispatch.Business slot names addr callback property :=
     ⟨NativeCappedVisitor.physical slot loc business,NativeCappedFenceExecution.physical slot loc business,
-      NativeCappedFrontierFloor.physical slot loc business,inv,NativeCappedTimelyReceipt.shrink loc opening,
-      fun x _ cmd cuts s old floor => NativeCappedTimelyReceipt.leaf loc opening business
-        (NativeOrdinaryWireRegistration.registered graph (pts).site wires root 0 source_)
-        (NativeOrdinaryWireRegistration.injective root 0 source_) slot x cmd cuts s old floor⟩
+      NativeCappedFrontierFloor.physical slot loc business,inv,
+      fun drops old => ⟨NativeCappedTimelyReceipt.shrink loc opening drops old.1,
+        NativeOrdinaryLiteralReceipts.shrink business loc drops old.2⟩,
+      fun x _ cmd cuts s old floor => by
+        have progress := NativeCappedTimelyReceipt.leaf loc opening business
+          (NativeOrdinaryWireRegistration.registered graph (pts).site wires root 0 source_)
+          (NativeOrdinaryWireRegistration.injective root 0 source_) slot x cmd cuts s old.1 floor
+        exact ⟨⟨progress.1,NativeOrdinaryLiteralReceipts.leaf business loc slot x cmd cuts s old.2⟩,progress.2⟩⟩
   have room := (NativeOrdinaryExteriorHistory.bounds P r saved j within).2.1
   have yes : NativeCappedChildService.Request slot (code).leaders (code).depth (code).program names shape
       (parent j) cache live.store.machine.finished := fed.2.symm ▸ request
   have back := NativeCappedFrontierExecution.run slot (code).leaders names addr callback property law
     (code).depth (code).program zone names shape (NativeOrdinaryTemporalProgram.layout local_ conn src 0 4 (by decide) q pos span)
     (NativeOrdinaryTimelyCalls.fits P r saved i) window origin (fun _ => rfl) (fun _ _ => rfl) cache live
-    mask stored (fenced cache present) room yes (fun a _ => init.2 a) init.1
+    mask stored (fenced cache present) room yes (fun a _ => init.2 a) ⟨init.1,NativeOrdinaryLiteralReceipts.seeded business loc slot st.state zs literal⟩
   have spatial := NativeCappedFenceExecution.run slot (code).leaders callback (NativeCappedFenceExecution.physical slot loc business)
     (code).depth (code).program zone (NativeOrdinaryTimelyCalls.fits P r saved i) window origin cache live mask stored (fenced cache present)
   rw [←actual] at back spatial
   obtain ⟨next,bank',_,fences'⟩ := spatial
-  exact ⟨back.1,fun a => back.2 a ⟨addr a,congrArg some (NativeClippedRowPayments.named tree all_ a)⟩,next,bank',fences'⟩
+  exact ⟨back.1.1,fun a => back.2 a ⟨addr a,congrArg some (NativeClippedRowPayments.named tree all_ a)⟩,back.1.2,next,bank',fences'⟩
 
 end UndirectedSSSP.NativeOrdinaryReceiptBarrier
