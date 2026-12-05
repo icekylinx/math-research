@@ -45,7 +45,7 @@ local notation "key" => fun a : H => old q (NativeAssignedMountedOrigins.origin 
 local notation "initial" => (NativeMemoryJobs.roster q P D).filter (fun a => a.role.role.real)
 local notation "actual" => (NativeMemoryJobs.physicalRoster q P D).filter (fun a => a.role.role.real)
 local notation "select_" => NativeAssignedPromotedRoster.selected q P D ε 0 good ε.coe_nonneg guard η micro
-local notation "base" => NativeMemoryPhysicalRoutes.quotes q P D
+local notation "base" => NativePreparedSiteRoutes.base q P D
 local notation "stock" => NativeMountedMixedOffers.inventory fees f eps
 local notation "price" => fun a b : H => (adjacent (base) (buckets (stock)) a b).amount
 local notation "metric" => NativeGraftCombinedMetric.query bank eps
@@ -82,7 +82,8 @@ theorem stream (t : Shape q) (u : Node t) (covers : ∀a∈visits,key a∈u.tree
 theorem price_le {r} {t : Shape q} (saved : (state).trees.get r=some t) (a b : H)
     (onA : NativeMemoryJobs.enabled q P D a=true) (onB : NativeMemoryJobs.enabled q P D b=true)
     (inA : key a∈t.leaves) (inB : key b∈t.leaves) : price a b≤(metric) (key a) (key b) := by
-  apply (NativeRetimeMixedService.cheaper (base) (buckets (stock)) a b).trans_eq
+  apply ((NativeRetimeMixedService.cheaper (base) (buckets (stock)) a b).trans
+    (NativePreparedSiteRoutes.cheaper q P D a b)).trans_eq
   change (NativeGraftPhysicalRouter.run q P D (NativeMemoryPhysicalRoutes.fallback q P D) limit ε a b).amount=_
   rw [NativeGraftPhysicalRouter.installed _ _ _ _ limit ε eps]
   exact NativeGraftPhysicalRouter.select q P D bank eps _ a b

@@ -32,7 +32,7 @@ local notation "H" => Handle q D
 local notation "G" => OriginalRows.graph (HardeningPipeline.edges q.numerical)
 local notation "pts" => NativeCappedMemory.anchors q P D
 local notation "stock" => NativeMountedMixedOffers.inventory fees f eps
-local notation "base" => NativeMemoryPhysicalRoutes.quotes q P D
+local notation "base" => NativePreparedSiteRoutes.base q P D
 local notation "good" => NativeAssignedMountedRows.mounted_root fees f eps
 local notation "guard" => NativeAssignedCalibratedJobs.guard_ok N
 local notation "micro" => NativeMemoryRegistration.micro q
@@ -112,6 +112,26 @@ theorem purchases : work fees f eps η≤67149952*N := by
   rw [Nat.zero_add,quantity] at first
   rw [inventory] at last
   apply (Nat.add_le_add first last).trans
+  omega
+
+/-- At most two endpoint row reads per quoted request. The third list is
+the issued sparse prefix stock, whose reader has a physical fallback. -/
+def siteReads :=
+  2*((NativeAssignedGlobalSheets.lines (L).source ((cells).map (·.rows))).flatten.length+
+    (NativeAssignedGlobalSheets.lines (L).source (registered)).flatten.length+(more).length)
+
+theorem site_reads : siteReads fees f eps η≤1994496*N := by
+  have one := expanded_size fees f eps η
+  have two := NativePreparedBatchRouting.requests q P D (cfg)
+  have three := extra_count fees f eps η
+  have bound := NativeAssignedMountedPopulation.family fees f eps η
+  change (NativeAssignedGlobalSheets.lines (L).source (registered)).flatten.length=physicalSize at two
+  unfold siteReads
+  omega
+
+theorem joins_and_sites : work fees f eps η+siteReads fees f eps η+N≤69144449*N := by
+  have joins := purchases fees f eps η
+  have reads := site_reads fees f eps η
   omega
 
 def bill (j : NativeCopiedForest.Job N (2*capacity q D) (D).count) : ℝ :=
