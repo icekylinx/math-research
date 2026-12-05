@@ -15,6 +15,7 @@ theorem changed (enter : Bool) (i : Fin m) (s : State n m b) :
     (change owners headers dir cursor enter i s).bank.shared=s.bank.shared := by
   let counted := {s with bank:={s.bank with work:=s.bank.work+2}}
   let detached := {counted with bank:=edit counted.bank ⟨i,.detach⟩}
+  have detached_eq : detached.bank.shared=s.bank.shared := rfl
   cases enter with
   | true =>
     cases held : s.bank.active.get i with
@@ -26,10 +27,10 @@ theorem changed (enter : Bool) (i : Fin m) (s : State n m b) :
     cases held : s.bank.active.get i with
     | none =>
       simpa only [change,Bool.false_eq_true,ite_false,held] using
-        (NativeSoftBodyGrowingRestore.fields owners headers dir cursor detached i).2.2
+        ((NativeSoftBodyGrowingRestore.fields owners headers dir cursor detached i).2.2.trans detached_eq)
     | some a =>
       simpa only [change,Bool.false_eq_true,ite_false,held] using
-        (NativeSoftBodyGrowingRestore.closed owners headers dir cursor detached i).2.1
+        ((NativeSoftBodyGrowingRestore.closed owners headers dir cursor detached i).2.1.trans detached_eq)
 
 theorem walked (enter : Bool) (s : State n m b) (xs : List Nat) :
     (xs.foldl (cross owners headers dir cursor enter) s).bank.shared=s.bank.shared := by

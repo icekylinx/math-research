@@ -24,6 +24,7 @@ include noted in
 theorem deliver (s : Shared n m b) (t : Target) (v : Vote n) (ok : P s.carry) :
     P (NativeSoftBodyGrowingDelivery.deliver owner s t v).carry := by
   unfold NativeSoftBodyGrowingDelivery.deliver
+  dsimp only
   split
   · exact noted _ ok _
   · exact ok
@@ -39,7 +40,7 @@ include noted in
 theorem opening (s : Shared n m b) (bin : Bin n ℝ) (cut : Cut ℝ) (region : NativeOwnerLedger.Interval)
     (test : Fin n→ℝ→Bool) (ok : P s.carry) : P (NativeSoftBodyGrowingDelivery.opening owner s bin cut region test).2.2.carry := by
   let t := (NativeSoftBodyInterleavedOwners.reserve s.owners bin.parent region).1
-  let action := fun w x => NativeSoftBodyGrowingDelivery.deliver owner w t (x,(bin.donor.key.get x).any (test x))
+  let action := fun (w : Shared n m b) (x : Fin n) => NativeSoftBodyGrowingDelivery.deliver owner w t (x,(bin.donor.key.get x).any (test x))
   have iter (xs : List (Fin n)) (w : Shared n m b) (ready : P w.carry) : P (xs.foldl action w).carry := by
     induction xs generalizing w with
     | nil => exact ready
@@ -124,7 +125,7 @@ theorem polled (at_ : At v p physical) (fuel : Nat) (s : Bank n p.width b) (ok :
         (NativeSoftBodyGrowingAt.decision src owners at_ dir s.master)=true from yes,ite_true] using
         ih _ (action owner P noted compare src owners dir at_ s ok choice)
     · simpa only [NativeSoftBodyGrowingPoll.loop,show ¬NativeSoftBodyMasterDrain.enabled s.master.store
-        (NativeSoftBodyGrowingAt.decision src owners at_ dir s.master)=true from yes,ite_false] using ok
+        (NativeSoftBodyGrowingAt.decision src owners at_ dir s.master)=true from yes,Bool.false_eq_true,ite_false] using ok
 
 theorem closed (d : Directory n m) (s : State n m b) (xs : List (Fin m)) :
     (NativeSoftBodyGrowingRestore.closeList owners headers d cursor s xs).bank.shared=s.bank.shared := by

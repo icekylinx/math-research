@@ -5,6 +5,7 @@ Pass the true order of the original jobs into each opening. A skipped root
 performs only the usual indexed enabled check. -/
 
 noncomputable section
+set_option maxRecDepth 32768
 set_option maxHeartbeats 1700000
 namespace UndirectedSSSP.NativeSoftBodyHomeOrdered
 open ClosedPhysicalRoot (Book)
