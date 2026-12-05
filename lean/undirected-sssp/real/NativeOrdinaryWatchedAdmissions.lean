@@ -82,7 +82,8 @@ local notation "task_" => NativeOrdinaryCallbackRuntime.install P r saved i
 local notation "valid" => NativeOrdinaryTimelyRuns.Valid P r saved i
 local notation "road" => fun j => NativeOrdinaryPacketService.project P r i (NativeSubatomBusinessRows.issued local_ conn src 0 j)
 
-def Watch (y : Fin n) (st : Session) := NativeOrdinaryWatchedPrice.Holds (inward y) (dist y) 0 st.state
+def Watch (y : Fin n) (st : Session) := NativeOrdinaryWatchedPrice.Holds (inward y) (dist y) 0 st.state ∧
+  ∀a,st.state.store.machine.reached a≤(dist y:ℝ)
 
 theorem first (j : Nat) (within : j<ticks) (live_ : Live) (box : Box) (letter : NativeOrdinaryMailbox.Deposit P)
     (own : atom P letter.head=child) (tight : letter.price=dist letter.head)
@@ -122,7 +123,8 @@ theorem first (j : Nat) (within : j<ticks) (live_ : Live) (box : Box) (letter : 
   rw [tight] at result
   unfold Watch
   rw [NativeOrdinaryCallbackRuntime.resumed]
-  exact result
+  have after_ := NativeOrdinaryReceiptBarrier.eligible P r saved i j within live_.resident xs opening paid live_.valid eligible bounded
+  exact ⟨result,fun a => (after_.1.pending.1 a).le.trans cheap⟩
 
 theorem retain (j : Nat) (within : j<ticks) (live_ : Live) (box : Box) (y : Fin n)
     (watch : Watch P r saved i y live_.resident)
@@ -135,8 +137,10 @@ theorem retain (j : Nat) (within : j<ticks) (live_ : Live) (box : Box) (y : Fin 
     exact le_rfl
   unfold Watch
   rw [NativeOrdinaryCallbackRuntime.resumed]
-  exact NativeOrdinaryWatchedCalls.resumed P r saved i j within live_.resident xs opening paid live_.valid eligible bounded
-    (inward y) (dist y) 0 watch
+  have cheap : opening≤(dist y:ℝ) := (bounded.1.pending.1 (inward y)).symm.le.trans (watch.2 _)
+  have after_ := NativeOrdinaryReceiptBarrier.eligible P r saved i j within live_.resident xs opening paid live_.valid eligible bounded
+  exact ⟨NativeOrdinaryWatchedCalls.resumed P r saved i j within live_.resident xs opening paid live_.valid eligible bounded
+    (inward y) (dist y) 0 watch.1,fun a => (after_.1.pending.1 a).le.trans cheap⟩
 
 theorem recorded (j : Nat) (within : j<ticks) (live_ : Live) (box : Box) (y : Fin n)
     (own : atom P y=child) (due : (frame j).slice.Contains (dist y:ℝ))
@@ -160,7 +164,7 @@ theorem recorded (j : Nat) (within : j<ticks) (live_ : Live) (box : Box) (y : Fi
   unfold Watch at watch
   rw [NativeOrdinaryCallbackRuntime.resumed] at watch
   have protected_ : NativeOrdinaryWatchedPrice.Holds target (dist (point target)) 0 out.state := by
-    rw [price];exact watch
+    rw [price];exact watch.1
   obtain ⟨e,logged,who,_,direct⟩ := NativeOrdinaryDueCell.found P r saved i opening _ out target
     (NativeOrdinaryDueCell.endpoint P r saved i j target localDue) limit protected_ marked cert
   have suffix_ := (NativeOrdinaryArchiveReceipts.read local_ conn src 0 4 (by decide) q pos span road
