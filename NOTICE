@@ -1,8 +1,11 @@
 Math Research
 
-Published papers and accompanying Hexagon source files under preprints/
-retain the authorship and CC BY 4.0 terms shown on their publication records.
-https://creativecommons.org/licenses/by/4.0/
+Throughout this repository, papers and accompanying source files retain
+the licenses and attribution stated in their publication records or
+distributed with the work. For editions marked CC BY 4.0, the terms are
+available at https://creativecommons.org/licenses/by/4.0/.
 
-The repository’s original material outside preprints/ uses the Apache
-License, Version 2.0. Individual artifacts can carry their own notices.
+Original repository material, including verification code, documentation
+and citation indexes, is licensed under the Apache License, Version 2.0
+(see LICENSE), unless the work carries a separate license. Third-party
+material retains its own licenses and attribution notices.
