@@ -59,8 +59,8 @@ theorem delivered (s : Shared n m b) (t : Target) (v : Vote n) :
     next.owners=move s.owners t v ∧ next.checks=s.checks+1 ∧
     (if (next.owners.routes.get v.1).ready then next.carry=note body s.carry v.1 ∧ next.forward=s.forward
      else next.forward=v.1::s.forward ∧ next.carry=s.carry) := by
-  unfold deliver
-  split <;> rename_i branch <;> simp [branch]
+  by_cases branch : ((move s.owners t v).routes.get v.1).ready = true <;>
+    simp [deliver,branch]
 
 theorem received {T A : Type} [DecidableEq T] (addr : IndexedPassiveRetirement.Addressing T n)
     (home : Fin n → Nat) (degree : T → Nat) (book : Book A T) (s : Shared n m b)
@@ -71,10 +71,9 @@ theorem received {T A : Type} [DecidableEq T] (addr : IndexedPassiveRetirement.A
   | none => exact ok
   | some pair =>
     obtain ⟨x,v⟩ := pair
-    unfold receive deliver
-    split
-    · exact noted body addr home degree book s.carry ok x
-    · exact ok
+    by_cases branch : ((move s.owners t (x,test x v)).routes.get x).ready = true
+    · simpa only [receive,deliver,branch,if_true] using noted body addr home degree book s.carry ok x
+    · simpa only [receive,deliver,if_neg branch] using ok
 
 def opening (s : Shared n m b) (bin : Bin n ℝ) (cut : NativeCuts.Cut ℝ)
     (region : NativeOwnerLedger.Interval) (test : Fin n→ℝ→Bool) :=
@@ -102,7 +101,7 @@ def offer (s : Shared n m b) (t : Target) (group : Fin m)
   let test := NativeSoftBodyLiveTransfer.Test.admits compare src slots frame
   let w := {s with checks:=s.checks+1}
   let route := s.owners.routes.get x
-  if route.ready || route.owner!=t.parent then (cursor,w,some (x,v))
+  if route.ready || route.owner != t.parent then (cursor,w,some (x,v))
   else match s.owners.position.get x with
     | some i => if i=group then
         let out := lower body w t cursor x v test
