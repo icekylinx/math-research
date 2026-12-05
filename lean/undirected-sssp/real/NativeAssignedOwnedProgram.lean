@@ -118,30 +118,31 @@ private theorem isolated {A : Type*} [DecidableEq A] (xs : Finset A)
   · intro hh
     exact False.elim (hh hw)
 
-theorem partition :
-    ((packets lanes).map cost).sum=∑ c∈allOwners, ((group c).map cost).sum := by
+theorem partitionWith (feeAt : Packet lanes→ℝ) (vanishes : ∀p, cost p=0 → feeAt p=0) :
+    ((packets lanes).map feeAt).sum=∑ c∈allOwners, ((group c).map feeAt).sum := by
   classical
   let xs := (packets lanes).toFinset
   have row (p : Packet lanes) (listedP : p∈xs) :
-      cost p = ∑ c∈allOwners, if p∈group c then cost p else 0 := by
-    by_cases free : cost p=0
+      feeAt p = ∑ c∈allOwners, if p∈group c then feeAt p else 0 := by
+    by_cases free : feeAt p=0
     · simp [free]
+    have billed : cost p≠0 := fun z=>free (vanishes p z)
     have occupied : ∃a, a∈rows p := by
       by_contra! empty
-      exact free (NativeAssignedPromotedHostDebits.zero_price out eps C cp δ η i p offers
+      exact billed (NativeAssignedPromotedHostDebits.zero_price out eps C cp δ η i p offers
         (fun a h => False.elim (empty a h)))
-    obtain ⟨c,fee,_,all,_⟩ := (NativeAssignedPromotedHostDebits.settled out eps C cp δ η i p offers).resolve_left free
+    obtain ⟨c,fee,_,all,_⟩ := (NativeAssignedPromotedHostDebits.settled out eps C cp δ η i p offers).resolve_left billed
     have pos : 0<c.height := fee ▸ NativeMixedPacketCharges.host_pos p
       (NativeLaneAnchors.positive _ np ((first).widths i))
     have holds : p∈group c := by
       obtain ⟨a,on⟩ := occupied
       exact List.mem_filter.mpr ⟨List.mem_toFinset.mp listedP,decide_eq_true ⟨a,on,all a on⟩⟩
-    exact isolated allOwners (fun d => p∈group d) (cost p) c ((in_owners c).mpr pos) holds
+    exact isolated allOwners (fun d => p∈group d) (feeAt p) c ((in_owners c).mpr pos) holds
       (fun d _ h => by
         obtain ⟨a,on,owns⟩ := of_decide_eq_true (List.mem_filter.mp h).2
         exact unique out eps C cp δ η i owns (all a on))
   have localSum (c : Container ((fresh).trees i.val)) :
-      (∑ p∈xs,if p∈group c then cost p else 0)=((group c).map cost).sum := by
+      (∑ p∈xs,if p∈group c then feeAt p else 0)=((group c).map feeAt).sum := by
     rw [←Finset.sum_filter]
     have eq : xs.filter (·∈group c)=(group c).toFinset := by
       ext p
@@ -149,9 +150,13 @@ theorem partition :
       exact ⟨And.right,fun h => ⟨List.mem_toFinset.mpr (List.mem_filter.mp h).1,h⟩⟩
     rw [eq,List.sum_toFinset _ (NativeAssignedPromotedPacketAccounts.unique out eps C cp δ η i c)]
   calc
-    _ = ∑ p∈xs, cost p := (List.sum_toFinset _ (NativeAssignedPromotedPacketAccounts.listed_once lanes)).symm
-    _ = ∑ p∈xs, ∑ c∈allOwners, if p∈group c then cost p else 0 := Finset.sum_congr rfl row
+    _ = ∑ p∈xs, feeAt p := (List.sum_toFinset _ (NativeAssignedPromotedPacketAccounts.listed_once lanes)).symm
+    _ = ∑ p∈xs, ∑ c∈allOwners, if p∈group c then feeAt p else 0 := Finset.sum_congr rfl row
     _ = _ := by rw [Finset.sum_comm]; exact Finset.sum_congr rfl (fun c _ => localSum c)
+
+theorem partition :
+    ((packets lanes).map cost).sum=∑ c∈allOwners, ((group c).map cost).sum :=
+  partitionWith out eps C cp δ η i offers cost (fun _ h => h)
 
 theorem program :
     let code := NativeAssignedMixedProgram.compile out eps C cp δ η offers i
