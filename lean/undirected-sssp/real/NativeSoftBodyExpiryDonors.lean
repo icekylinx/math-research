@@ -29,7 +29,7 @@ private theorem move (accept : ℝ → Bool) (s : Opened n ℝ) (x : Fin n) (k :
         | false => simp [HeapDonorOccurrence.offer,marked,key,lower,ok] at hit
         | true =>
           have eq : (x,k)=v := by simpa [HeapDonorOccurrence.offer,marked,key,lower,ok] using hit
-          exact ⟨eq.symm,ok⟩
+          exact ⟨eq.symm,rfl⟩
       · simp [HeapDonorOccurrence.offer,marked,key,lower] at hit
 
 private theorem journal (accept : ℝ → Bool) (s : Opened n ℝ) (xs : List (Fin n × ℝ))

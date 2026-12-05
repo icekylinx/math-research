@@ -89,7 +89,7 @@ theorem measured (t : Trie n d) (tail : List (Hit n)) :
     (out.emit tail).length=out.reported+tail.length ∧ out.checks≤1+2*(d*out.reported+out.failed) := by
   induction t generalizing tail with
   | nil => simp [visit,stop]
-  | leaf y => simp only [visit];split <;> simp [stop]
+  | leaf y => simp only [visit];split <;> simp [stop,Nat.add_comm]
   | @fork height box l r il ir =>
     by_cases ready : feasible compare root owner cut box=true
     · let left := visit compare root owner cut l
@@ -102,9 +102,14 @@ theorem measured (t : Trie n d) (tail : List (Hit n)) :
       change right.checks≤1+2*(height*right.reported+right.failed) at billR
       simp only [visit,ready,ite_true]
       change (left.emit (right.emit tail)).length=left.reported+right.reported+tail.length ∧
-        1+left.checks+right.checks≤1+2*((height+1)*(left.reported+right.reported)+(left.failed+right.failed+_))
-      rw [Nat.succ_mul height,Nat.mul_add height]
-      split <;> omega
+        1+left.checks+right.checks≤1+2*((height+1)*(left.reported+right.reported)+
+          (left.failed+right.failed+(if left.reported+right.reported=0 then 1 else 0)))
+      constructor
+      · rw [lenL,lenR,Nat.add_assoc]
+      · rw [Nat.succ_mul height,Nat.mul_add height]
+        by_cases empty : left.reported+right.reported=0
+        · rw [ite_eq_left empty];omega
+        · rw [ite_eq_right empty];omega
     · simp [visit,ready,stop]
 
 end UndirectedSSSP.NativeSoftBodyPriceReport

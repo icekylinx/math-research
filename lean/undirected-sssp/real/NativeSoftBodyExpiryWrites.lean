@@ -30,7 +30,8 @@ theorem write (s : Storage n ℝ≥0) (v : T) (p : ℝ≥0) : Bounds addr s (s.w
   change RawRetirement.Covers (RawRetirement.write (s.view addr).raw v p t) u
   by_cases same : t=v
   · subst t
-    simpa only [RawRetirement.write,if_pos rfl] using RawRetirement.improved_old p h
+    rw [RawRetirement.write,ite_eq_left rfl]
+    exact RawRetirement.improved_old p h
   · simpa only [RawRetirement.write,ite_eq_right same] using h
 
 theorem mark (s : Storage n ℝ≥0) (v : T) (p : ℝ≥0) : Bounds addr s (s.mark addr v p) := by
@@ -88,19 +89,24 @@ private theorem row (p : ℝ≥0) (front : Fire→Cut ℝ) {source : T}
 
 private theorem send (f : Fire) (snap : Body T) (front : Fire→Cut ℝ) (s : Delivery T n)
     (batch : Batch G pt) : Bounds addr s.storage (NativePassiveDeltas.send addr f snap front s batch).storage := by
-  unfold NativePassiveDeltas.send
-  split
-  · exact refl addr _
-  · apply fold addr (fun x : Delivery T n => x.storage)
-    exact fun x part => row addr _ front part x
+  cases hit : PhysicalBusiness.source batch f snap s.physical.1 with
+  | none => simpa only [NativePassiveDeltas.send,hit] using refl addr s.storage
+  | some pair =>
+    obtain ⟨z,flags⟩ := pair
+    let running : Delivery T n := {s with physical:=({s.physical.1 with spent:=flags},s.physical.2)}
+    simpa only [NativePassiveDeltas.send,hit] using
+      fold addr (fun x : Delivery T n => x.storage) (fun x part => NativePassiveDeltas.row addr z front part x)
+        (fun x part => row addr z front part x) batch.rows running
 
 theorem delivered {ports : ClosedPhysicalRoot.Ports A T} {rows : GraphRows G pt}
     (dispatch : IndexedNativeCalendar.Dispatch ports rows a r) (handle : A) (f : Fire)
     (snap : Body T) (front : Fire→Cut ℝ) (s : Storage n ℝ≥0) :
     Bounds addr s (NativePassiveDeltas.deliver addr dispatch handle f snap front s).storage := by
-  unfold NativePassiveDeltas.deliver
-  apply fold addr (fun x : Delivery T n => x.storage)
-  exact fun x batch => send addr f snap front x batch.1
+  let selected := IndexedNativeCalendar.pick dispatch.table (dispatch.physical handle) (dispatch.ready handle)
+  let initial : Delivery T n := ⟨(snap,[]),s,[]⟩
+  exact fold addr (fun x : Delivery T n => x.storage)
+    (fun x (batch : Batch G pt × Nat) => NativePassiveDeltas.send addr f snap front x batch.1)
+    (fun x batch => send addr f snap front x batch.1) selected initial
 
 theorem transact {ports : ClosedPhysicalRoot.Ports A T} {rows : GraphRows G pt}
     (owner : Fin n→Option (Fin b)) (home : Fin n→Nat)
