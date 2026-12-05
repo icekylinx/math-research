@@ -103,7 +103,6 @@ theorem dispatched (owner : Fin n→Option (Fin b)) (s : Shared n m b) (t : Targ
   · exact .inl rfl
   · split
     · exact .inl (congrArg (fun c => c.rack.moves) same)
-    · change Progress s.children (NativeSoftBodyChildInbox.place old.children t x z) x z
-      rw [same];exact placed s.children t x z
+    · exact placed s.children t x z
 
 end UndirectedSSSP.NativeSoftBodyMoveProgress

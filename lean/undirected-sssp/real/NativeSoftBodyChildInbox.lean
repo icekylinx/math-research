@@ -29,10 +29,14 @@ structure State (n : Nat) where
   stampReads : Nat
   changed : Nat
   rack : NativeSoftBodyChildCells.Rack n
+  position : Vector (Option Nat) n
+  rootTip : Nat
 
 def initial (idx : NativeCutPatches.Index g) (ticket : Fin n→Site g) (base : Nat) : State n :=
-  let table := NativeSoftBodyLightAddresses.prepare idx base
-  ⟨Vector.ofFn (fun x=>table[NativePassiveDeltas.ordinal (ticket x)]?.getD []),#[[]],[],0,0,[],none,0,0,NativeSoftBodyChildCells.initial n (NativePassiveDeltas.leaves g) base⟩
+  let layout := NativeSoftBodyLightDirectory.build idx base
+  let table := (NativeSoftBodyLightAddresses.emit layout ⟨base,0,[]⟩ []).toArray
+  ⟨Vector.ofFn (fun x=>table[NativePassiveDeltas.ordinal (ticket x)]?.getD []),#[[]],[],0,0,[],none,0,0,NativeSoftBodyChildCells.initial n (NativePassiveDeltas.leaves g) base,
+    Vector.replicate n none,NativeSoftBodyLightDirectory.tip layout⟩
 
 def reserve (s : State n) : State n := {s with queues:=s.queues.push [],rack:=NativeSoftBodyChildCells.reserve s.rack}
 
@@ -46,6 +50,7 @@ def place (s : State n) (t : Target) (x : Fin n) (z : ℝ) : State n :=
       let item : Item n := ⟨x,z,e.child,tail.head?.map Edge.separator⟩
       {s with
         paths := set s.paths x tail
+        position := set s.position x (some (NativeSoftBodyChildCells.slot item.spine item.next))
         queues := s.queues.setIfInBounds t.child (item::batch)
         checks := s.checks+1
         written := s.written+1

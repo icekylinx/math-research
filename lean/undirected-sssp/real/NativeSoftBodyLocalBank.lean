@@ -1,3 +1,4 @@
+import NativeSoftBodyOwnerOffers
 import NativeSoftBodyLocalTemplates
 import NativeSoftBodyChildStack
 import NativeSoftBodyChildFinish
@@ -77,7 +78,7 @@ def feed (cur : WarmCursor.Cursor) (raw : Storage n ℝ≥0) (s : State row.glob
         let out := feed cur raw s tail
         {out with residual:=(x,z)::out.residual,reads:=out.reads+1}
       | some k =>
-        let one_ := NativeSoftBodyGrowingInput.offer one compare src owners headers row.plan.directory cur p s k z
+        let one_ := NativeSoftBodyOwnerOffers.offer one compare src owners headers row.plan.directory cur p s k z
         let after_ := feed cur raw one_.state tail
         let left := one_.unplaced.map (fun item => (row.global[item.1.val],item.2))
         ⟨after_.state,left.toList++after_.residual,after_.reads+1⟩
