@@ -128,13 +128,20 @@ def crossing (i : Fin f.roots.size) := by
   exact (edges ((Y).trees i.val) (page i)).filter
     (fun e => decide (owes fees f eps e.2.1 e.2.2))
 
+theorem waived (i : Fin f.roots.size) (e) (seen : e∈edges ((Y).trees i.val) (page i))
+    (excluded : e∉crossing fees f eps η i) : price e.2.1 e.2.2=0 := by
+  classical
+  apply free fees f eps η i e seen
+  intro due
+  exact excluded (List.mem_filter.mpr ⟨seen,decide_eq_true due⟩)
+
 theorem outlay (i : Fin f.roots.size) :
     NativeAssignedAnchorShortcuts.cost price ((Y).trees i.val) (page i)≤
       ((crossing fees f eps η i).map (fun e => (allowance fees f eps e.2.1 e.2.2)/e.1.toNNReal)).sum := by
   classical
   let xs := edges ((Y).trees i.val) (page i)
   let actual := fun e : ℝ×H×H => price e.2.1 e.2.2/e.1.toNNReal
-  let quoted := fun e : ℝ×H×H => ((metric) (key e.2.1) (key e.2.2))/e.1.toNNReal
+  let quoted := fun e : ℝ×H×H => allowance fees f eps e.2.1 e.2.2/e.1.toNNReal
   let differs := fun e : ℝ×H×H => decide (owes fees f eps e.2.1 e.2.2)
   have bound (ys : List (ℝ×H×H)) (sub : ys⊆xs) : (ys.map actual).sum≤((ys.filter differs).map quoted).sum := by
     induction ys with
