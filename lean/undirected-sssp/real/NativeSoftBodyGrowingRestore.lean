@@ -44,7 +44,7 @@ def closeOne (owners : Array Nat) (headers : NativeSoftBodyWarmProgram.Page room
       work:=s.bank.work+2+out.2}
     restored owners headers d cursor {s with bank:=bank} i
 
-private theorem fields (owners : Array Nat) (headers : NativeSoftBodyWarmProgram.Page room)
+theorem fields (owners : Array Nat) (headers : NativeSoftBodyWarmProgram.Page room)
     (d : Directory n m) (cursor : WarmCursor.Cursor) (s : State n m b) (i : Fin m) :
     let out := restored owners headers d cursor s i
     out.bank.base=s.bank.base ∧ out.bank.active=s.bank.active ∧ out.bank.shared=s.bank.shared := by
