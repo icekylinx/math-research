@@ -6,6 +6,12 @@ The core package uses Lean 4.36.0 and Std. The `real/` package uses Lean 4.36.0 
 
 [`NativeCopiedRounds.solve`](real/NativeCopiedRounds.lean) constructs a verified schedule for every input and executes it through the indexed, copy-addressed forest. Its unit block makes every positive-quotient vertex hard. For a quotient of size `h`, the measured executor opens `h(h+1)` singleton roots and fires exactly one callback in each. For `e` positive quotient edges, the physical register keeps exactly `2e(h+1)²` forward rows. The resulting tree uses original edge IDs. [`NativeReference.solve_checked`](real/NativeReference.lean) gives the earlier single-root solver. Theorem 1.1 requires a grouped scheduler with four-iterated-logarithmic vertex work.
 
+## Current grouped execution
+
+[`NativeRetainedMixedSolve.solve_checked`](real/NativeRetainedMixedSolve.lean) proves original-input output-checker correctness for a normalized, body-selected forest with retained raw and pending banks and actual mixed physical itineraries. [`NativeRetainedQuotedSolve.solve_checked`](real/NativeRetainedQuotedSolve.lean) provides the corresponding result for any prepared family of certified original-graph quotes. The retained executor preserves the exact ordered opened records and final book of the proved chronological execution.
+
+The all-depth failed-probe bound is now charged to the actual generated physical programs and their actual adjacent quote/unit bills. The global weighted bill, complete ordinary/large service execution, first-adjustment numerical placement, sparse warm-owner dispatch and their shared preparation ledger remain open. Consequently Theorem 1.1's `O(m + n log^(4) n)` time bound is still open; correctness of the returned original-edge output is already proved.
+
 ## Build and audit
 
 Run from this directory with the pinned Lean toolchain available through Elan or on `PATH`.

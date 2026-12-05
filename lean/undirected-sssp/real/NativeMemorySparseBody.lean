@@ -1,4 +1,5 @@
 import NativeMemorySparseReference
+import NativeMemoryRetainedIndex
 
 /-! Compile one occupied body/root roster into a shared sparse cache.
 The real adjacent-LCA pass uses the supplied prepared root index and
@@ -29,7 +30,7 @@ def build (idx : NativeClockLCA.Index g) (ready : idx=NativeClockLCA.prepare g) 
     (rows : List (A×Site g)) : Body g :=
   let sorted := sortAnchors rows
   let nodes := candidates idx sorted.1
-  let cache := NativeMemorySparseIndex.build times nodes
+  let cache := NativeMemoryRetainedIndex.build times nodes
   have same : nodes=nodeRoster lca (sorted.1.map Anchor.site) := by
     rw [show nodes=candidates idx sorted.1 from rfl,ready,NativeClockQueries.candidates_eq]
   ⟨times,sorted.1.map Anchor.site,NativeClockQueries.sortAnchors_dfs rows,

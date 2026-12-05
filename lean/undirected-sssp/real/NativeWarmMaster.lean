@@ -19,7 +19,7 @@ open NativeWarmResidency (Entry)
 
 variable {n : Nat}
 
-structure Valid (q : Queue n Key) : Prop where
+structure Valid {W : Type*} [LinearOrder W] (q : Queue n W) : Prop where
   heap : Invariant q
   degrees : Certified q.forest
 
@@ -68,12 +68,14 @@ theorem poll_some {q : Queue n Key} (good : Valid q) {p : Position} {x : Site n}
       exact ⟨rfl,k,ky,pass⟩
     · simp [poll,hm,ky,pass] at found
 
-structure Change (n : Nat) where
-  queue : Queue n Key
+structure Change (n : Nat) (W : Type := Key) where
+  queue : Queue n W
   work : Nat
   rebuild : Bool
 
-def assign (P : Nat) (q : Queue n Key) (x : Site n) (newKey : Option Key) : Change n :=
+variable {W : Type} [LinearOrder W]
+
+def assign (P : Nat) (q : Queue n W) (x : Site n) (newKey : Option W) : Change n W :=
   match q.key.get x,newKey with
   | none,none => ⟨q,1,false⟩
   | none,some u => ⟨insert q x u,1,false⟩
@@ -96,13 +98,13 @@ private theorem read_write (keys : Vector A n) (x y : Site n) (v : A) :
   · rw [ite_eq_right eq]
     exact Vector.getElem_set_ne x.isLt y.isLt (fun h => eq (Fin.ext h.symm))
 
-private theorem absent {q : Queue n Key} (good : Valid q) {x : Site n} (empty : q.key.get x=none) :
+private theorem absent {q : Queue n W} (good : Valid q) {x : Site n} (empty : q.key.get x=none) :
     q.forest.live.get x=false := by
   cases h : q.forest.live.get x with
   | false => rfl
   | true => obtain ⟨k,seen⟩ := (good.heap.keyLive x).mp h; simp [empty] at seen
 
-private theorem insert_ok {q : Queue n Key} (good : Valid q) (x : Site n) (k : Key)
+private theorem insert_ok {q : Queue n W} (good : Valid q) (x : Site n) (k : W)
     (fresh : q.forest.live.get x=false) :
     Valid (insert q x k) ∧ (∀ y, (insert q x k).key.get y = if y=x then some k else q.key.get y) ∧
     workPotential (insert q x k).forest = workPotential q.forest+7 := by
@@ -112,7 +114,7 @@ private theorem insert_ok {q : Queue n Key} (good : Valid q) (x : Site n) (k : K
   rw [insertRoot_credit _ _ fresh]
   omega
 
-private theorem remove_ok {q : Queue n Key} (good : Valid q) (x : Site n) (on : q.forest.live.get x=true)
+private theorem remove_ok {q : Queue n W} (good : Valid q) (x : Site n) (on : q.forest.live.get x=true)
     (P : Nat) (bound : (liveSet q.forest).card ≤ P) :
     let done := HeapBatchErase.erase (bucketCapacity P) q [x]
     Valid done.queue ∧ (∀ y, done.queue.key.get y=if y=x then none else q.key.get y) ∧
@@ -124,8 +126,8 @@ private theorem remove_ok {q : Queue n Key} (good : Valid q) (x : Site n) (on : 
 
 /-- The physical rebuild flag distinguishes exactly the logarithmic updates. Its
 other updates have a constant bound independent of ownership and occupancy. -/
-theorem assign_spec {q : Queue n Key} (good : Valid q) (P : Nat) (bound : (liveSet q.forest).card ≤ P)
-    (x : Site n) (newKey : Option Key) :
+theorem assign_spec {q : Queue n W} (good : Valid q) (P : Nat) (bound : (liveSet q.forest).card ≤ P)
+    (x : Site n) (newKey : Option W) :
     let done := assign P q x newKey
     Valid done.queue ∧ (∀ y, done.queue.key.get y=if y=x then newKey else q.key.get y) ∧
     done.work + workPotential done.queue.forest ≤ workPotential q.forest + 30 +

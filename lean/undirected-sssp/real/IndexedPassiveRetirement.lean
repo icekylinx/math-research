@@ -330,7 +330,7 @@ def Storage.mark (addr : Addressing T n) (store : Storage n D) (t : T) (value : 
 
 variable [DecidableEq T]
 
-private theorem Storage.write_view (addr : Addressing T n) (store : Storage n D) (t : T) (value : D) :
+theorem Storage.write_view (addr : Addressing T n) (store : Storage n D) (t : T) (value : D) :
     (store.write addr t value).view addr =
       ⟨RawRetirement.write (store.view addr).raw t value,(store.view addr).done⟩ := by
   simp only [Storage.view,RawRetirement.Bank.mk.injEq]
@@ -345,7 +345,7 @@ private theorem Storage.write_view (addr : Addressing T n) (store : Storage n D)
     exact Vector.getElem_set_ne (addr.slot t).isLt (addr.slot x).isLt (Ne.symm ne)
 
 omit [Length D] [DecidableRel (fun (x y : D) => x ≤ y)] in
-private theorem Storage.mark_view (addr : Addressing T n) (store : Storage n D) (t : T) (value : D) :
+theorem Storage.mark_view (addr : Addressing T n) (store : Storage n D) (t : T) (value : D) :
     (store.mark addr t value).view addr =
       ⟨(store.view addr).raw,RawRetirement.mark (store.view addr).done t value⟩ := by
   simp only [Storage.view,RawRetirement.Bank.mk.injEq]
@@ -401,7 +401,7 @@ def Cursor.offer (cursor : Cursor T D n) (dest : T) (price : D) : Cursor T D n :
   let store := cursor.store.write addr dest price
   ⟨store,order.refresh (RawRetirement.eligible (store.view addr) admit) dest cursor.tournament⟩
 
-private theorem Cursor.offer_valid (cursor : Cursor T D n) (valid : cursor.Valid addr order admit)
+theorem Cursor.offer_valid (cursor : Cursor T D n) (valid : cursor.Valid addr order admit)
     (dest : T) (price : D) :
     (Cursor.offer addr order admit cursor dest price).Valid addr order admit := by
   apply order.refresh_fits dest valid
@@ -413,7 +413,7 @@ def Cursor.finish (cursor : Cursor T D n) (ticket : T) (price : D) : Cursor T D 
   let store := cursor.store.mark addr ticket price
   ⟨store,order.refresh (RawRetirement.eligible (store.view addr) admit) ticket cursor.tournament⟩
 
-private theorem Cursor.finish_valid (cursor : Cursor T D n) (valid : cursor.Valid addr order admit)
+theorem Cursor.finish_valid (cursor : Cursor T D n) (valid : cursor.Valid addr order admit)
     (ticket : T) (price : D) :
     (Cursor.finish addr order admit cursor ticket price).Valid addr order admit := by
   apply order.refresh_fits ticket valid
@@ -449,7 +449,7 @@ private theorem Cursor.relax_view (price : D) (rows : List (T × D)) (cursor : C
 def Cursor.retire (rows : T → List (T × D)) (cursor : Cursor T D n) (ticket : T) (price : D) : Cursor T D n :=
   Cursor.relax addr order admit price (rows ticket) (Cursor.finish addr order admit cursor ticket price)
 
-private theorem Cursor.retire_valid (rows : T → List (T × D)) (cursor : Cursor T D n)
+theorem Cursor.retire_valid (rows : T → List (T × D)) (cursor : Cursor T D n)
     (valid : cursor.Valid addr order admit) (ticket : T) (price : D) :
     (Cursor.retire addr order admit rows cursor ticket price).Valid addr order admit :=
   Cursor.relax_valid addr order admit price _ _ (Cursor.finish_valid addr order admit cursor valid ticket price)

@@ -1,4 +1,5 @@
-import NativeSoftBodyTransaction
+import NativeSoftBodyFusedTraversal
+import NativeSoftBodyFrontierTransaction
 import NativeCappedIndexedJob
 
 /-! Each selected physical leaf runs its own scoped indexed transaction.
@@ -9,7 +10,7 @@ set_option maxHeartbeats 1800000
 namespace UndirectedSSSP.NativeSoftBodyCarryLeaf
 open scoped NNReal
 open NativeCappedAuxSweep (Context Action Log log issued)
-open NativeSoftBodyTransaction (Carry Valid transact)
+open NativeSoftBodyFrontierTransaction (Carry Valid transact Scope)
 open NativeColdPhysical (State)
 open NativeColdOffers (Handles)
 open NativeColdProgram (Program Window fresh)
@@ -27,31 +28,37 @@ def context : Context (Log A T full) (Carry n b) := ⟨fun _ => True,fun pair st
 variable (slots : Handles A h) (loc : Addressing A T full)
 variable (family : Site full→GraphRows G point) (body : Site full→Option (Fin b))
 variable (order : Site full→TicketOrder T) (ordered : ∀x,(order x).entries.toList=(family x).tickets)
+variable (pages : (x : Site full) → NativeSoftBodyReadyHeap.Heap (order x))
+variable (empty : ∀x,NativeSoftBodyHeapClosure.Empty (order x) (pages x))
+variable (assigned : ∀x,Scope addr owner (order x) (body x))
+variable (narrow : ∀x t,((order x).positions t).length≤1) (mono : ∀t,Monotone (loc.ports.adjust t))
 variable (w : (x : Site full)→IndexedNativeCalendar.Dispatch loc.ports (family x) rc rr)
 
-def apply (x : Site full) (cuts : Site full→NativeCuts.Cut ℝ) (a : A) (z : ℝ) (s : State A T full h) (carry : Carry n b) :=
-  let res := transact addr owner (w x) (order x) (body x) (NativePhysicalCalendar.cutsFor loc cuts) a z s.store.machine.body carry
+def apply (x : Site full) (cuts : Site full→NativeCuts.Cut ℝ) (cutAt : A→NativeCuts.Cut ℝ) (a : A) (z : ℝ) (s : State A T full h) (carry : Carry n b) :=
+  let res := transact addr owner (w x) (order x) (pages x) (body x) cutAt a z s.store.machine.body carry
   let f := ClosedPhysicalRoot.event loc.ports a z s.store.machine.body.next
   let snap := res.book.samples.headD (f,s.store.machine.body.physical)
   let warm := {s.store with machine:={s.store.machine with body:=res.book,finished:=fun k => k==a || s.store.machine.finished k}}
   ((⟨res.offers.foldl (NativeColdOffers.deliver slots) warm,⟨a,⟨snap.1,x,cuts⟩,s.store.machine.body.physical,snap.2⟩::s.samples⟩ : State A T full h), res.carry)
 
-include ordered in
-def commit (x : Site full) (cuts : Site full→NativeCuts.Cut ℝ) (a : A) (z : ℝ) (s : State A T full h) :
+include ordered empty assigned narrow mono in
+def commit (x : Site full) (cuts : Site full→NativeCuts.Cut ℝ) (cutAt : A→NativeCuts.Cut ℝ)
+    (priced : cutAt=NativePhysicalCalendar.cutsFor loc cuts) (a : A) (z : ℝ) (s : State A T full h) :
     Action (context addr owner) (log s) log (NativeColdPhysical.callback slots loc (family x) x a cuts
       (ClosedPhysicalRoot.event loc.ports a z s.store.machine.body.next) s) := by
   let f := ClosedPhysicalRoot.event loc.ports a z s.store.machine.body.next
   let ref := NativeColdPhysical.callback slots loc (family x) x a cuts f s
-  refine ⟨apply addr owner slots loc family body order w x cuts a z s,id,?_⟩
+  refine ⟨apply addr owner slots loc family body order pages w x cuts cutAt a z s,id,?_⟩
+  subst cutAt
   intro carry ready _
-  let res := transact addr owner (w x) (order x) (body x) (NativePhysicalCalendar.cutsFor loc cuts) a z s.store.machine.body carry
-  have worked := NativeSoftBodyTransaction.actual addr owner (w x) (order x) (ordered x) (body x)
+  let res := transact addr owner (w x) (order x) (pages x) (body x) (NativePhysicalCalendar.cutsFor loc cuts) a z s.store.machine.body carry
+  have worked := NativeSoftBodyFrontierTransaction.actual addr owner (w x) (order x) (pages x) (empty x) (ordered x) (body x) (assigned x) (narrow x) mono
     (NativePhysicalCalendar.cutsFor loc cuts) a z s.store.machine.body carry ready
   let pack (tx : ClosedPhysicalRoot.Book A T × List (WindowExhaustion.Offer A)) : State A T full h :=
     let snap := tx.1.samples.headD (f,s.store.machine.body.physical)
     let warm := {s.store with machine:={s.store.machine with body:=tx.1,finished:=fun k => k==a || s.store.machine.finished k}}
     ⟨tx.2.foldl (NativeColdOffers.deliver slots) warm,⟨a,⟨snap.1,x,cuts⟩,s.store.machine.body.physical,snap.2⟩::s.samples⟩
-  have same : (apply addr owner slots loc family body order w x cuts a z s carry).1=ref := congrArg pack worked.1
+  have same : (apply addr owner slots loc family body order pages w x cuts (NativePhysicalCalendar.cutsFor loc cuts) a z s carry).1=ref := congrArg pack worked.1
   refine ⟨same,?_⟩
   have book := NativePhysicalCalendar.act_book loc (family x) x a cuts f (NativeColdPhysical.physical s)
   rw [←NativeCappedKeyDrops.callback slots loc (family x)] at book
@@ -61,13 +68,22 @@ def commit (x : Site full) (cuts : Site full→NativeCuts.Cut ℝ) (a : A) (z : 
 
 def visitor : NativeCappedKernel.Visitor A T full h := fun x => NativeCappedKernel.callback slots loc (family x) x
 
-include ordered in
+variable (src : NativeSoftBodyActiveFrames.Source full) (ordinal : A→Nat) (ranked : ∀a,ordinal a=OrderedCuts.rank (loc.address a))
+
+include ordered empty assigned narrow mono in
 def leaf : NativeSoftBodyAuxProgram.Leaf (visitor slots loc family) (context addr owner) := by
-  intro bit win pos s
+  intro bit win pos path s
   let x := pos.native.embed (.vertex bit)
-  let cuts := pos.native.lift (fun _ => win.2.hi)
+  let snapshot := NativeSoftBodyActiveFrames.observe pos win.2.hi
+  let cuts := fun (target : Site full) => NativeSoftBodyActiveFrames.read src.index snapshot (NativeClockLCA.offset target) win.2.hi
+  let cutAt := fun a => NativeSoftBodyActiveFrames.read src.index snapshot (NativeSoftBodyEulerQueries.leaf src.index (ordinal a)).ownerSlot win.2.hi
+  have priced : cutAt=NativePhysicalCalendar.cutsFor loc cuts := by
+    funext a
+    simp only [cutAt,cuts,NativePhysicalCalendar.cutsFor,ranked,src.exact,NativeSoftBodyEulerQueries.leaf_offset]
+  have read : cuts=pos.native.lift (fun _ => win.2.hi) := funext (NativeSoftBodyActiveFrames.actual src pos win.2.hi)
   let state := NativeColdProgram.fee s 1
-  change Action _ (log s) issued (NativeColdObservation.visit slots loc (family x) x win.2 cuts state)
+  change Action _ (log s) issued (NativeColdObservation.visit slots loc (family x) x win.2 (pos.native.lift _) state)
+  rw [←read]
   unfold NativeColdObservation.visit
   cases loc.handle x with
   | none => exact NativeCappedAuxSweep.pure issued (state,none)
@@ -78,13 +94,64 @@ def leaf : NativeSoftBodyAuxProgram.Leaf (visitor slots loc family) (context add
     · cases NativeColdObservation.selected win.2 (state.store.machine.key a) with
       | none => exact NativeCappedAuxSweep.pure issued (state,some ())
       | some z =>
-        exact NativeCappedAuxSweep.map (commit addr owner slots loc family body order ordered w x cuts a z state)
+        exact NativeCappedAuxSweep.map (commit addr owner slots loc family body order ordered pages empty assigned narrow mono w x cuts cutAt priced a z state)
           issued (fun v => (v,none)) (fun _ => rfl)
 
 variable (leaders : Array (Index h))
-include ordered in
+include ordered empty assigned narrow mono in
 def root (p : Program G pts h k full) (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) :=
-  NativeSoftBodyAuxProgram.run slots leaders (visitor slots loc family) (leaf addr owner slots loc family body order ordered w)
-    k p ⟨none,.root lo hi⟩ (NativeCappedPatchedPaths.origin full) (fresh k p lo) s
+  NativeSoftBodyAuxProgram.run slots leaders (visitor slots loc family) (leaf addr owner slots loc family body order ordered pages empty assigned narrow mono w src ordinal ranked)
+    k p ⟨none,.root lo hi⟩ (NativeSoftBodyActiveFrames.origin full src) (NativeSoftBodyObservedPath.origin src _) (fresh k p lo) s
+
+variable (view : NativeColdGeometry.View A none full)
+variable (inverse : ∀x a,loc.handle x=some a → loc.address a=x)
+variable (directory : Array Nat) (prepared : directory=NativeCappedFrameOwners.build view (NativeCutPatches.index full))
+
+include ordered empty assigned narrow mono in
+def fusedLeaf : NativeSoftBodyFusedTraversal.Leaf (visitor slots loc family) view (NativeClockBlueprint.size full) (context addr owner) := by
+  intro bit tag v win id parent pos ok room s
+  let x := pos.pos.native.embed (.vertex bit)
+  let cut := win.2.hi
+  let state := NativeColdProgram.fee s 1
+  change Action _ (log s) issued (NativeColdObservation.visit slots loc (family x) x win.2 (pos.pos.native.lift _) state)
+  unfold NativeColdObservation.visit
+  cases atSite : loc.handle x with
+  | none => exact NativeCappedAuxSweep.pure issued (state,none)
+  | some a =>
+    dsimp only
+    split
+    · exact NativeCappedAuxSweep.pure issued (state,none)
+    · cases NativeColdObservation.selected win.2 (state.store.machine.key a) with
+      | none => exact NativeCappedAuxSweep.pure issued (state,some ())
+      | some z =>
+        let frames := (NativeSoftBodyFusedTraversal.terminal pos cut).frames
+        let slotOf := fun u => (NativeSoftBodyEulerQueries.leaf src.index (ordinal u)).ownerSlot
+        let observe := slotOf a
+        let read := fun target => (NativeSoftBodyFrameRead.read src.index directory frames observe target).getD cut
+        let cuts := fun (target : Site full) => read (NativeClockLCA.offset target)
+        let cutAt := fun u => read (slotOf u)
+        let path := NativeCappedPatchedPaths.leaf pos.pos cut
+        have target (u) : slotOf u=NativeClockLCA.offset (loc.address u) := by simp only [slotOf,ranked,src.exact,NativeSoftBodyEulerQueries.leaf_offset]
+        have observer : observe=NativeClockLCA.offset path.site := by
+          rw [show observe=NativeClockLCA.offset (loc.address a) from target a,inverse x a atSite,NativeCappedPatchedPaths.leaf_site]
+        have whole : cuts=pos.pos.native.lift (fun _ => cut) := by
+          funext y
+          have valid := NativeSoftBodyFrameRead.actual view (NativeCutPatches.index full) frames path (NativeSoftBodyFusedTraversal.observed pos ok room cut) y
+          simp only [cuts,read,src.exact,prepared,observer,valid,Option.getD_some]
+          exact congrFun (NativeCappedPatchedPaths.leaf_cuts pos.pos cut) y
+        have priced : cutAt=NativePhysicalCalendar.cutsFor loc cuts := by
+          funext u;exact congrArg read (target u)
+        rw [←whole]
+        exact NativeCappedAuxSweep.map (commit addr owner slots loc family body order ordered pages empty assigned narrow mono w x cuts cutAt priced a z state)
+          issued (fun val => (val,none)) (fun _ => rfl)
+
+include ordered empty assigned narrow mono in
+def fusedRoot (table : Array (Option (NativeColdBuild.Packet G pts))) (code : NativeColdBuild.Prepared G pts h full)
+    (verified : NativeSoftBodyFusedProgram.Matches table (NativeClockBlueprint.size full) code.depth code.program view 0 0)
+    (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) :=
+  let words := NativeCappedFrameOwners.build view (NativeCutPatches.index full)
+  NativeSoftBodyFusedTraversal.run slots code.leaders (visitor slots loc family) view (NativeClockBlueprint.size full) table
+    (fusedLeaf addr owner slots loc family body order ordered pages empty assigned narrow mono w src ordinal ranked view inverse words rfl)
+    code.depth code.program ⟨none,.root lo hi⟩ (NativeSoftBodyFusedTraversal.origin view _) verified (fresh code.depth code.program lo) s
 
 end UndirectedSSSP.NativeSoftBodyCarryLeaf

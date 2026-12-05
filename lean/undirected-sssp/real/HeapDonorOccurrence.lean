@@ -113,7 +113,7 @@ theorem start_holds {q : Queue n W} (valid : Invariant q) (cert : Certified q.fo
     | false => rfl
     | true => exact False.elim (notSeen ((hits x).mpr ⟨w,actual,ok⟩))
 
-private theorem new_key (q : Queue n W) (x y : Site n) (k : W) :
+theorem new_key (q : Queue n W) (x y : Site n) (k : W) :
     (decrease q x k).1.key.get y = if y=x then some k else q.key.get y := by
   change (q.key.set x.val (some k) x.isLt).get y = _
   by_cases same : y=x
@@ -122,7 +122,7 @@ private theorem new_key (q : Queue n W) (x y : Site n) (k : W) :
     rw [ite_eq_right same]
     exact Vector.getElem_set_ne x.isLt y.isLt ne
 
-private theorem lower_members {q : Queue n W} (valid : Invariant q) {x : Site n} {old k : W}
+theorem lower_members {q : Queue n W} (valid : Invariant q) {x : Site n} {old k : W}
     (existsKey : q.key.get x = some old) (lower : k ≤ old) :
     liveSet (decrease q x k).1.forest = liveSet q.forest := by
   have on := (valid.keyLive x).mpr ⟨old,existsKey⟩

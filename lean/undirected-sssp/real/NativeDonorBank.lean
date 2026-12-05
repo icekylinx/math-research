@@ -81,7 +81,7 @@ private theorem live_iff (q : Queue n W) (x : Site n) : x ∈ liveSet q.forest �
 
 def potential (s : Bank n m W) : Nat := ∑ i : Site m, 2*workPotential (s.bins.get i).donor.forest
 
-private theorem sum_set (t : Vector A k) (f : A → Nat) (i : Site k) (v : A) :
+theorem sum_set (t : Vector A k) (f : A → Nat) (i : Site k) (v : A) :
     (∑ j : Site k, f ((set t i v).get j)) + f (t.get i) = (∑ j : Site k, f (t.get j)) + f v := by
   let F (j : Site k) := f ((set t i v).get j)
   let G (j : Site k) := f (t.get j)

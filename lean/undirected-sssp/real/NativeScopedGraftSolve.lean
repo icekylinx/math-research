@@ -42,7 +42,7 @@ private theorem recover (p : NativeGroupedSolve.Parameters) (f : Forest N) (δ �
 theorem reached : NativeCopiedOutput.Reached (c:=2*capacity q D) (edges:=E) (s:=q.source) (owner:=(G).owner.get) (execution).book.physical :=
   recover q compare P D delta epsilon 0 (NativeScopedGraftInduction.local_receipts q limit compare)
 
-private def recoverFinal (p : NativeGroupedSolve.Parameters) (f : Forest N) (δ ε : ℝ) (slot : Fin (capacity q f)) : OutputChecker.Arrays n m ℝ≥0 :=
+def recoverFinal (p : NativeGroupedSolve.Parameters) (f : Forest N) (δ ε : ℝ) (slot : Fin (capacity q f)) : OutputChecker.Arrays n m ℝ≥0 :=
   NativeQuotient.finish q (Vector.ofFn (NativeCopiedOutput.answer (c:=2*capacity q f) E (geometry q p).owner.get
     (run q p f δ ε slot compare).book.physical))
 

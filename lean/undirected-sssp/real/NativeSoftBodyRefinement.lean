@@ -70,6 +70,6 @@ theorem actual (compare : DecidableLE ℝ) :
   have active (e : Entry q p D δ ε slot) : GraphForest.rootEnabled (L).seeds ((S).before e) ((S).root ((S).declared e)).val=true :=
     e.job.named.symm ▸ e.active
   have eq := deterministic active (entries q p D δ ε slot) retained.trace reference.trace rfl rfl
-  exact ⟨eq.1,eq.2,retained.valid.2.2⟩
+  exact ⟨eq.1,eq.2,retained.valid.base.2.2⟩
 
 end UndirectedSSSP.NativeSoftBodyRefinement

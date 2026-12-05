@@ -94,7 +94,7 @@ def pitch : {g : MarkTree.Tree ℝ} → Group g → ℝ
   | .join _ w _,.first | .join _ w _,.last => w
   | _,.left a | _,.right a => pitch a
 
-private theorem stack_frame {g : MarkTree.Tree ℝ} (p : Spine g) (path : Path g) (x : Site g)
+theorem stack_frame {g : MarkTree.Tree ℝ} (p : Spine g) (path : Path g) (x : Site g)
     (a : Group g) (registered : hanging p x=some a) (win : Window)
     (hit : NativeGroupLookup.localFrame a path=some win) :
     ∃ r ∈ NativeWarmCorrection.stack p path, r.cell.nominal=win.nominal ∧ r.dispatch=win.cut ∧
@@ -126,7 +126,7 @@ private theorem stack_frame {g : MarkTree.Tree ℝ} (p : Spine g) (path : Path g
         obtain ⟨rec,seen,rest⟩ := ih sub x child old hit
         exact ⟨rec,List.mem_cons_of_mem _ seen,rest⟩
 
-private theorem absent_deeper {g : MarkTree.Tree ℝ} (p : Spine g) (path : Path g) (x : Site g)
+theorem absent_deeper {g : MarkTree.Tree ℝ} (p : Spine g) (path : Path g) (x : Site g)
     (a : Group g) (registered : hanging p x=some a) (empty : NativeGroupLookup.localFrame a path=none) :
     p.position path.site < p.position x := by
   induction p with

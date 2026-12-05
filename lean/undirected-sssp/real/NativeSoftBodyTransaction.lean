@@ -1,5 +1,4 @@
 import NativeSoftBodyNotifications
-import NativeSoftBodyAuxProgram
 
 /-! One indexed payment transaction. The passive step takes its actual
 finite store as input and returns the new finite store. Exterior rows
@@ -67,11 +66,10 @@ theorem take_valid (body : Option (Fin b)) (s : Bank n b) (good : Good owner s) 
   | none => exact ⟨good,rfl⟩
   | some j => exact ⟨(NativeSoftBodyPending.taken _ s good j).1,NativeSoftBodyPending.take_work s j⟩
 
-def transact (order : TicketOrder T) (body : Option (Fin b)) (cuts : A→Cut ℝ) (handle : A) (z : ℝ)
-    (book : Book A T) (s : Carry n b) : Result A T n b :=
+def finish (body : Option (Fin b)) (cuts : A→Cut ℝ) (handle : A) (z : ℝ)
+    (book : Book A T) (s : Carry n b) (store : Storage n ℝ≥0) : Result A T n b :=
   let f := ClosedPhysicalRoot.event ports handle z book.next
   let pending := take body s.inbox
-  let store := close addr order rows (ClosedPhysicalRoot.gate ports cuts f) s.storage
   let snap := {book.physical with bank:=store.view addr}
   let res := receive addr owner dispatch handle z book.next snap (fun y => cuts (ports.destination y)) store pending.2
   let written := res.1.physical.2.map (ScalarExecution.Proposal.written f)
@@ -79,6 +77,12 @@ def transact (order : TicketOrder T) (body : Option (Fin b)) (cuts : A→Cut ℝ
   ⟨⟨res.1.physical.1,book.next+1,(handle,f)::book.events,written++book.offers,(f,snap)::book.samples⟩,
     local_.map (fun op => ⟨ports.destination op.target,op.scalar,op.frontier.endpoint⟩),
     ⟨res.1.storage,res.2,s.arrivals+res.1.receipts.length,s.drained+pending.1.length⟩⟩
+
+def transact (order : TicketOrder T) (body : Option (Fin b)) (cuts : A→Cut ℝ) (handle : A) (z : ℝ)
+    (book : Book A T) (s : Carry n b) : Result A T n b :=
+  let f := ClosedPhysicalRoot.event ports handle z book.next
+  let store := close addr order rows (ClosedPhysicalRoot.gate ports cuts f) s.storage
+  finish addr owner dispatch body cuts handle z book s store
 
 theorem actual (order : TicketOrder T) (order_eq : order.entries.toList=rows.tickets) (body : Option (Fin b))
     (cuts : A→Cut ℝ) (handle : A) (z : ℝ) (book : Book A T) (s : Carry n b) (good : Valid addr owner book s) :
@@ -102,7 +106,7 @@ theorem actual (order : TicketOrder T) (order_eq : order.entries.toList=rows.tic
   have booked : res.1.physical=rows.deliver f front snap := sent.physical
   have receipt := NativeSoftBodyNotifications.delivered addr owner dispatch handle z book.next snap front store rfl pending.2 cleared.1
   refine ⟨?_,sent.valid,receipt.1,?_⟩
-  · unfold out transact ClosedPhysicalRoot.work
+  · unfold out transact finish ClosedPhysicalRoot.work
     dsimp only
     change ((⟨res.1.physical.1,book.next+1,(handle,f)::book.events,(res.1.physical.2.map (ScalarExecution.Proposal.written f))++book.offers,(f,snap)::book.samples⟩ : Book A T),
       (res.1.physical.2.filter (fun op => op.target.root==ports.root)).map (fun op => (⟨ports.destination op.target,op.scalar,op.frontier.endpoint⟩ : WindowExhaustion.Offer A)))=_

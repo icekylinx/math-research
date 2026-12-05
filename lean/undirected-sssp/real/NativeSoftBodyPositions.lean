@@ -1,5 +1,5 @@
 import NativeSoftBodyBusiness
-import IndexedPassiveRetirement
+import NativeSoftBodyHeapClosure
 
 /-! All soft bodies share one address table of local ticket positions.
 A body's array is built from its own bucket once. A lookup checks the
@@ -76,5 +76,46 @@ def order (tab : Tables T b n) (built : tab=build addr index) (j : Fin b) : Tick
 theorem order_entries (tab : Tables T b n) (built : tab=build addr index) (j : Fin b) :
     (order addr index tab built j).entries.toList=index.bank.get j := by
   subst tab;simp [order,build,mapped]
+
+structure Directory (addr : Addressing T n) (idx : Index rows owner) where
+  tab : Tables T b n
+  built : tab=build addr idx
+  pages : Vector NativeSoftBodyHeapClosure.Page b
+  sizes : ∀j,(pages.get j).count=(tab.tickets.get j).size
+
+def prepare : Directory addr index :=
+  let tab := build addr index
+  ⟨tab,rfl,NativeSoftBodyHeapClosure.pages tab.tickets,NativeSoftBodyHeapClosure.page_count tab.tickets⟩
+
+private def emptyOrder (T : Type) : TicketOrder T := ⟨#[],fun _ => [],by simp⟩
+
+variable {addr index}
+
+def Directory.menu (d : Directory addr index) (j : Option (Fin b)) :=
+  j.elim (emptyOrder T) (order addr index d.tab d.built)
+
+def Directory.page (d : Directory addr index) (j : Option (Fin b)) :
+    {q : NativeSoftBodyReadyHeap.Heap (d.menu j) // NativeSoftBodyHeapClosure.Empty (d.menu j) q} := by
+  cases j with
+  | none => exact ⟨HandledHeap.blank 0 NativeSoftBodyReadyHeap.Key,NativeSoftBodyHeapClosure.blank _⟩
+  | some b => exact ⟨(d.pages.get b).atOrder _ (d.sizes b),NativeSoftBodyHeapClosure.Page.empty _ _ _⟩
+
+theorem Directory.menu_entries (d : Directory addr index) (j : Option (Fin b)) :
+    (d.menu j).entries.toList=NativeSoftBodyBusiness.read index j := by
+  cases j with
+  | none => rfl
+  | some b => exact order_entries addr index d.tab d.built b
+
+theorem Directory.assigned (d : Directory addr index) (j : Option (Fin b)) (t : T) (listed : t∈(d.menu j).entries.toList) :
+    ∃k,j=some k ∧ owner (addr.decode (addr.slot t))=some k := by
+  rw [d.menu_entries] at listed
+  cases j with
+  | none => contradiction
+  | some b =>
+    change t∈index.bank.get b at listed
+    rw [index.order] at listed
+    refine ⟨b,rfl,?_⟩
+    rw [addr.decode_slot]
+    exact of_decide_eq_true (List.mem_filter.mp listed).2
 
 end UndirectedSSSP.NativeSoftBodyPositions

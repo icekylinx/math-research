@@ -1,3 +1,188 @@
+import NativeAssignedRegularPlacement
+import NativeAssignedRegularRegistration
+import NativeAssignedRegularRequests
+import NativeAssignedRegularRows
+import NativeAtomCopyDispatch
+import NativeInnerScaleOwners
+import NativeMixedGapRead
+import NativeOrdinaryBoundaryWork
+import NativeOrdinaryInstalledWork
+import NativeOuterScaleOwners
+import NativePromotedContainers
+import NativePromotedOperating
+import NativePromotedScopeEquality
+import NativeRetainedMixedSolve
+import NativeRetainedQuotedAgenda
+import NativeRetainedQuotedSolve
+import NativeScaleHostCover
+import NativeSoftBodyWarmOpenings
+import NativeAssignedRegularGeometry
+import NativeAssignedRegularScan
+import NativeAtomOrdinaryWord
+import NativeClippedBoundaryCoverage
+import NativeClippedRowPayments
+import NativeInnerScaleAlignment
+import NativeInnerScaleSlots
+import NativeMixedForestBudget
+import NativeMixedGraftSolve
+import NativeOrdinaryBoundaryMetric
+import NativePhysicalAtomOffers
+import NativePromotedBodyOrder
+import NativePromotedMemoryJobs
+import NativePromotedMemoryPlan
+import NativeQuotedGraftSolve
+import NativeSoftBodyFusedFrames
+import NativeSoftBodyFusedProgram
+import NativeSoftBodyFusedTraversal
+import NativeSoftBodyRestrictedObservation
+import NativeAtomOrdinaryOffers
+import NativeAtomServiceGraph
+import NativeBufferedHostOwners
+import NativeBufferedScaleRead
+import NativeBufferedScaleSlots
+import NativeClippedBoundaryTape
+import NativeClippedDiscovery
+import NativeClippedLegality
+import NativeClippedOrderExample
+import NativeClippedPartitions
+import NativeGraftMixedBoundaries
+import NativeGraftPacketHosts
+import NativeLargeServiceCaps
+import NativeLargeServiceLedger
+import NativeMemoryNumericalSetup
+import NativeMixedItineraryMetric
+import NativeNumericalIndexCost
+import NativeObservedGroupWaiting
+import NativeObservedProbeAccount
+import NativeObservedProbeGroup
+import NativeObservedProbeInduction
+import NativeObservedRecursiveProbes
+import NativeObservedWaitingExecution
+import NativeObservedWaitingVisit
+import NativeOrdinaryAnchorReceipts
+import NativeOrdinaryExecutionLedger
+import NativeOrdinaryMeteredJob
+import NativeOrdinaryService
+import NativeOrdinaryServiceSound
+import NativeOrdinarySpanningHeader
+import NativePacketSpanBounds
+import NativePhysicalIncomeFunding
+import NativePhysicalOuterOffers
+import NativePhysicalPacketIncome
+import NativePhysicalPacketStreams
+import NativePhysicalProgramIncome
+import NativePhysicalScaleIncome
+import NativePhysicalViewBudget
+import NativePlateauPlacement
+import NativePreplacementClocks
+import NativePreplacementGraft
+import NativePromotedBodyTargets
+import NativeQuotedCompleted
+import NativeQuotedCross
+import NativeQuotedForce
+import NativeQuotedForestAgenda
+import NativeQuotedForestEntries
+import NativeQuotedGraftActiveServices
+import NativeQuotedGraftActiveStep
+import NativeQuotedGraftBody
+import NativeQuotedGraftCredits
+import NativeQuotedGraftDirectStep
+import NativeQuotedGraftEntryPayment
+import NativeQuotedGraftExteriorRows
+import NativeQuotedGraftFirstHop
+import NativeQuotedGraftGate
+import NativeQuotedGraftGateReceipts
+import NativeQuotedGraftHardArrival
+import NativeQuotedGraftHighExit
+import NativeQuotedGraftHighHop
+import NativeQuotedGraftInduction
+import NativeQuotedGraftIngress
+import NativeQuotedGraftLowClocks
+import NativeQuotedGraftLowExit
+import NativeQuotedGraftRetired
+import NativeQuotedGraftSenders
+import NativeQuotedGraftSharedCatchup
+import NativeQuotedGraftSoftArrival
+import NativeQuotedGraftSoftFloors
+import NativeQuotedGraftSource
+import NativeQuotedGraftStrictReads
+import NativeQuotedGraftSuffix
+import NativeQuotedGraftWriters
+import NativeQuotedMemoryService
+import NativeQuotedMetricProgram
+import NativeQuotedObservations
+import NativeQuotedOrder
+import NativeQuotedPassiveRun
+import NativeQuotedPayments
+import NativeQuotedPrices
+import NativeQuotedProbeBound
+import NativeQuotedProgramBudget
+import NativeQuotedPurchase
+import NativeQuotedRootCalendar
+import NativeQuotedRootEffects
+import NativeQuotedRootRecords
+import NativeQuotedRouting
+import NativeQuotedScalarFlow
+import NativeQuotedSourceSeed
+import NativeQuotedTiming
+import NativeRetainedGraftSolve
+import NativeRetainedRetimeAgenda
+import NativeRetainedRetimeSolve
+import NativeRetimeCompleted
+import NativeRetimeComponentGeometry
+import NativeRetimeCross
+import NativeRetimeForce
+import NativeRetimeGraftActiveServices
+import NativeRetimeGraftActiveStep
+import NativeRetimeGraftBody
+import NativeRetimeGraftCredits
+import NativeRetimeGraftDirectStep
+import NativeRetimeGraftEntryPayment
+import NativeRetimeGraftExteriorRows
+import NativeRetimeGraftFirstHop
+import NativeRetimeGraftGate
+import NativeRetimeGraftGateReceipts
+import NativeRetimeGraftHardArrival
+import NativeRetimeGraftHighExit
+import NativeRetimeGraftHighHop
+import NativeRetimeGraftInduction
+import NativeRetimeGraftIngress
+import NativeRetimeGraftLowClocks
+import NativeRetimeGraftLowExit
+import NativeRetimeGraftRetired
+import NativeRetimeGraftSenders
+import NativeRetimeGraftSharedCatchup
+import NativeRetimeGraftSoftArrival
+import NativeRetimeGraftSoftFloors
+import NativeRetimeGraftSolve
+import NativeRetimeGraftSource
+import NativeRetimeGraftStrictReads
+import NativeRetimeGraftSuffix
+import NativeRetimeGraftWriters
+import NativeRetimeItineraryIndex
+import NativeRetimeMetricProgram
+import NativeRetimeMixedService
+import NativeRetimePacketOwner
+import NativeRetimePassiveRun
+import NativeRetimePayments
+import NativeRetimePrices
+import NativeRetimeProbeBound
+import NativeRetimePurchase
+import NativeRetimeReserve
+import NativeRetimeScalarFlow
+import NativeRetimeSourceSeed
+import NativeRetimeTiming
+import NativeSoftBodyActiveFrames
+import NativeSoftBodyFastRows
+import NativeSoftBodyFrontier
+import NativeSoftBodyFrontierTransaction
+import NativeSoftBodyHandleOffsets
+import NativeSoftBodyHeapClosure
+import NativeSoftBodyObservedPath
+import NativeSoftBodyPlacementWords
+import NativeSoftBodyPriorityUpdates
+import NativeSoftBodyReadyHeap
+import NativeSoftBodyWarmDispatch
 import NativeSoftBodyCross
 import NativeSoftBodyScalarFlow
 import NativeSoftBodyVisitCursor
@@ -7796,3 +7981,162 @@ import Discovery
 #print axioms UndirectedSSSP.NativeMemoryPacketBills.budget
 #check UndirectedSSSP.NativeMemoryPacketBills.weighted
 #print axioms UndirectedSSSP.NativeMemoryPacketBills.weighted
+
+#check UndirectedSSSP.NativeNumericalIndexCost.bound
+#print axioms UndirectedSSSP.NativeNumericalIndexCost.bound
+
+#check UndirectedSSSP.NativeMemoryNumericalSetup.actual
+#print axioms UndirectedSSSP.NativeMemoryNumericalSetup.actual
+
+#check UndirectedSSSP.NativeRetainedGraftSolve.solve_checked
+#print axioms UndirectedSSSP.NativeRetainedGraftSolve.solve_checked
+
+#check UndirectedSSSP.NativeRetainedRetimeSolve.solve_checked
+#print axioms UndirectedSSSP.NativeRetainedRetimeSolve.solve_checked
+
+#check UndirectedSSSP.NativeRetimeGraftSolve.solve_checked
+#print axioms UndirectedSSSP.NativeRetimeGraftSolve.solve_checked
+
+#check UndirectedSSSP.NativeQuotedProgramBudget.program
+#print axioms UndirectedSSSP.NativeQuotedProgramBudget.program
+
+#check UndirectedSSSP.NativeQuotedProgramBudget.failed
+#print axioms UndirectedSSSP.NativeQuotedProgramBudget.failed
+
+#check UndirectedSSSP.NativePhysicalProgramIncome.fromView
+#print axioms UndirectedSSSP.NativePhysicalProgramIncome.fromView
+
+#check UndirectedSSSP.NativePhysicalScaleIncome.assigned
+#print axioms UndirectedSSSP.NativePhysicalScaleIncome.assigned
+
+#check UndirectedSSSP.NativeOrdinaryService.writer_work
+#print axioms UndirectedSSSP.NativeOrdinaryService.writer_work
+
+#check UndirectedSSSP.NativeOrdinaryServiceSound.executed
+#print axioms UndirectedSSSP.NativeOrdinaryServiceSound.executed
+
+#check UndirectedSSSP.NativeLargeServiceLedger.ordinary_work
+#print axioms UndirectedSSSP.NativeLargeServiceLedger.ordinary_work
+
+#check UndirectedSSSP.NativeClippedLegality.ordered
+#print axioms UndirectedSSSP.NativeClippedLegality.ordered
+
+#check UndirectedSSSP.NativePreplacementGraft.capacity_kept
+#print axioms UndirectedSSSP.NativePreplacementGraft.capacity_kept
+
+#check UndirectedSSSP.NativeRetimePacketOwner.actual
+#print axioms UndirectedSSSP.NativeRetimePacketOwner.actual
+
+#check UndirectedSSSP.NativeRetimeMixedService.normalized
+#print axioms UndirectedSSSP.NativeRetimeMixedService.normalized
+
+#check UndirectedSSSP.NativePhysicalOuterOffers.volume
+#print axioms UndirectedSSSP.NativePhysicalOuterOffers.volume
+
+#check UndirectedSSSP.NativePromotedBodyTargets.visible
+#print axioms UndirectedSSSP.NativePromotedBodyTargets.visible
+
+#check UndirectedSSSP.NativeSoftBodyHandleOffsets.stored
+#print axioms UndirectedSSSP.NativeSoftBodyHandleOffsets.stored
+
+#check UndirectedSSSP.NativeSoftBodyWarmDispatch.inspect
+#print axioms UndirectedSSSP.NativeSoftBodyWarmDispatch.inspect
+
+#check UndirectedSSSP.NativeQuotedGraftSolve.solve_checked
+#print axioms UndirectedSSSP.NativeQuotedGraftSolve.solve_checked
+
+#check UndirectedSSSP.NativeMixedGraftSolve.solve_checked
+#print axioms UndirectedSSSP.NativeMixedGraftSolve.solve_checked
+
+#check UndirectedSSSP.NativeMixedGraftSolve.failed_bound
+#print axioms UndirectedSSSP.NativeMixedGraftSolve.failed_bound
+
+#check UndirectedSSSP.NativeMixedForestBudget.actual
+#print axioms UndirectedSSSP.NativeMixedForestBudget.actual
+
+#check UndirectedSSSP.NativeAssignedRegularGeometry.adjusted
+#print axioms UndirectedSSSP.NativeAssignedRegularGeometry.adjusted
+
+#check UndirectedSSSP.NativeAssignedRegularScan.issued
+#print axioms UndirectedSSSP.NativeAssignedRegularScan.issued
+
+#check UndirectedSSSP.NativeAssignedRegularScan.work
+#print axioms UndirectedSSSP.NativeAssignedRegularScan.work
+
+#check UndirectedSSSP.NativeClippedBoundaryCoverage.covers
+#print axioms UndirectedSSSP.NativeClippedBoundaryCoverage.covers
+
+#check UndirectedSSSP.NativeAtomOrdinaryWord.lift
+#print axioms UndirectedSSSP.NativeAtomOrdinaryWord.lift
+
+#check UndirectedSSSP.NativePromotedBodyOrder.paid
+#print axioms UndirectedSSSP.NativePromotedBodyOrder.paid
+
+#check UndirectedSSSP.NativePromotedMemoryPlan.multiplicity
+#print axioms UndirectedSSSP.NativePromotedMemoryPlan.multiplicity
+
+#check UndirectedSSSP.NativePromotedMemoryJobs.registered_price
+#print axioms UndirectedSSSP.NativePromotedMemoryJobs.registered_price
+
+#check UndirectedSSSP.NativePhysicalAtomOffers.normalized
+#print axioms UndirectedSSSP.NativePhysicalAtomOffers.normalized
+
+#check UndirectedSSSP.NativeRetainedQuotedSolve.solve_checked
+#print axioms UndirectedSSSP.NativeRetainedQuotedSolve.solve_checked
+
+#check UndirectedSSSP.NativeRetainedMixedSolve.solve_checked
+#print axioms UndirectedSSSP.NativeRetainedMixedSolve.solve_checked
+
+#check UndirectedSSSP.NativeRetainedMixedSolve.failed_bound
+#print axioms UndirectedSSSP.NativeRetainedMixedSolve.failed_bound
+
+#check UndirectedSSSP.NativeAssignedRegularRequests.selected
+#print axioms UndirectedSSSP.NativeAssignedRegularRequests.selected
+
+#check UndirectedSSSP.NativeAssignedRegularRequests.charged
+#print axioms UndirectedSSSP.NativeAssignedRegularRequests.charged
+
+#check UndirectedSSSP.NativeAssignedRegularRows.work_bound
+#print axioms UndirectedSSSP.NativeAssignedRegularRows.work_bound
+
+#check UndirectedSSSP.NativeAssignedRegularRegistration.input_count
+#print axioms UndirectedSSSP.NativeAssignedRegularRegistration.input_count
+
+#check UndirectedSSSP.NativeAssignedRegularPlacement.paid
+#print axioms UndirectedSSSP.NativeAssignedRegularPlacement.paid
+
+#check UndirectedSSSP.NativeOrdinaryInstalledWork.work
+#print axioms UndirectedSSSP.NativeOrdinaryInstalledWork.work
+
+#check UndirectedSSSP.NativeAtomCopyDispatch.paid
+#print axioms UndirectedSSSP.NativeAtomCopyDispatch.paid
+
+#check UndirectedSSSP.NativeAtomCopyDispatch.count
+#print axioms UndirectedSSSP.NativeAtomCopyDispatch.count
+
+#check UndirectedSSSP.NativeInnerScaleSlots.occupied
+#print axioms UndirectedSSSP.NativeInnerScaleSlots.occupied
+
+#check UndirectedSSSP.NativeInnerScaleOwners.physical
+#print axioms UndirectedSSSP.NativeInnerScaleOwners.physical
+
+#check UndirectedSSSP.NativeOuterScaleOwners.actual
+#print axioms UndirectedSSSP.NativeOuterScaleOwners.actual
+
+#check UndirectedSSSP.NativePromotedOperating.rows
+#print axioms UndirectedSSSP.NativePromotedOperating.rows
+
+#check UndirectedSSSP.NativePromotedOperating.edge
+#print axioms UndirectedSSSP.NativePromotedOperating.edge
+
+#check UndirectedSSSP.NativePromotedOperating.frozen_edge
+#print axioms UndirectedSSSP.NativePromotedOperating.frozen_edge
+
+#check UndirectedSSSP.NativePromotedContainers.pass
+#print axioms UndirectedSSSP.NativePromotedContainers.pass
+
+#check UndirectedSSSP.NativeSoftBodyWarmOpenings.shape
+#print axioms UndirectedSSSP.NativeSoftBodyWarmOpenings.shape
+
+#check UndirectedSSSP.NativeSoftBodyWarmOpenings.bracketed
+#print axioms UndirectedSSSP.NativeSoftBodyWarmOpenings.bracketed

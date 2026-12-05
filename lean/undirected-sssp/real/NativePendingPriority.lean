@@ -573,12 +573,12 @@ structure Retirements (T D : Type*) (n : Nat) where
   cursor : Cursor T D n
   touched : List T
 
-private def retireRows (price : D) : List (T × D) → Retirements T D n → Retirements T D n
+def retireRows (price : D) : List (T × D) → Retirements T D n → Retirements T D n
   | [],state => state
   | (dest,weight)::rest,state =>
     retireRows price rest ⟨Cursor.offer addr order admit state.cursor dest (price+weight),dest::state.touched⟩
 
-private def retire (rows : T → List (T × D)) (state : Retirements T D n) (ticket : T) (value : D) :
+def retire (rows : T → List (T × D)) (state : Retirements T D n) (ticket : T) (value : D) :
     Retirements T D n :=
   retireRows addr order admit value (rows ticket)
     ⟨Cursor.finish addr order admit state.cursor ticket value,ticket::state.touched⟩
@@ -592,7 +592,7 @@ def runTracked (rows : T → List (T × D)) : Nat → Retirements T D n → Reti
     | none => state
     | some (ticket,price) => runTracked rows fuel (retire addr order admit rows state ticket price)
 
-private theorem retireRows_exact (price : D) (rows : List (T × D)) (state : Retirements T D n) :
+theorem retireRows_exact (price : D) (rows : List (T × D)) (state : Retirements T D n) :
     (retireRows addr order admit price rows state).cursor = Cursor.relax addr order admit price rows state.cursor := by
   induction rows generalizing state with
   | nil => rfl
