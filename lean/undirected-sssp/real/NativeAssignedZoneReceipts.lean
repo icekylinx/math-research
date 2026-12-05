@@ -58,7 +58,7 @@ def Names (z : Zone b) (c : Container (patch z)) (r : R) : Prop :=
 
 theorem actual (eps : 0<ε) (z : Zone b) (kept : z.raw∈cuts) (c : Container (patch z))
     (positive : 0<c.height) (normal : promote c=c) :
-    ∃r∈book,Names b C cp z c r ∧ r.entry.unit=c.height ∧
+    ∃r∈book,Names b C cp z c r ∧ r.entry.unit=c.height ∧ NativeInnerScaleSlots.read b C cp r.slot.1=some r.slot.2 ∧
       ∀v : NativeWideDefining.Vertex q,embed v∈z.raw.leaves →
         (c.Holds (forward (NativePreplacementGraft.patch_fit b C cp eps z) (z.site v)) ↔
           NativeGraftInnerSources.old q (embed v)∈r.entry.node.tree.leaves) := by
@@ -83,7 +83,7 @@ theorem actual (eps : 0<ε) (z : Zone b) (kept : z.raw∈cuts) (c : Container (p
     have saved : (NativeInnerScaleSlots.pool b C cp)[j]?=some (a,T) := by simp [hj,hit]
     let receipt := NativeAssignedAtomReceipts.ticket (0+j) (a,T) row
     refine ⟨receipt,NativeAssignedAtomReceipts.listed 0 j _ _ saved row inRows,
-      ⟨rfl,location.trans atC⟩,unit.trans fee,?_⟩
+      ⟨rfl,location.trans atC⟩,unit.trans fee,read,?_⟩
     obtain ⟨u,pathU,contains⟩ := NativeGraftInnerSources.traced a d
     have pathEq : mark u=mark row.node := (samePath u).trans
       (pathU.trans (mapped.trans (location.trans atC).symm))
