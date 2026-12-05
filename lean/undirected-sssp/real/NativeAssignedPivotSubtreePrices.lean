@@ -27,7 +27,8 @@ private theorem onset (d : A→A→ℝ≥0) (tri : ∀a b c,d a c≤d a b+d b c)
   | cons b xs ih =>
     rcases List.mem_cons.mp hit with rfl|more
     · rw [zero]; exact bot_le
-    · exact (tri a b x).trans (add_le_add_left (ih b more) _)
+    · change d a x≤d a b+span d (b::xs)
+      exact (tri a b x).trans (add_le_add le_rfl (ih b more))
 
 private theorem inside (d : A→A→ℝ≥0) (tri : ∀a b c,d a c≤d a b+d b c)
     (zero : ∀a,d a a=0) (symm : ∀a b,d a b=d b a)
@@ -41,7 +42,9 @@ private theorem inside (d : A→A→ℝ≥0) (tri : ∀a b c,d a c≤d a b+d b c
     · rw [symm]; exact onset d tri zero _ _ xs (List.mem_cons_of_mem _ left)
     · cases xs with
       | nil => contradiction
-      | cons b xs => exact (ih left right).trans (le_add_of_nonneg_left (zero_le _))
+      | cons b xs =>
+        change d x y≤d a b+span d (b::xs)
+        exact (ih left right).trans (le_add_of_nonneg_left (bot_le : 0≤d a b))
 
 variable {n m : Nat} {s : Fin n} {es : InputEdges n m ℝ≥0} {mask : SourceMask es s} {q : mask.Quotient}
   {limit : Nat} {ε : ℝ≥0} {f : Forest (NativeGraftPhysicalRouter.canonical q limit ε)}

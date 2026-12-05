@@ -111,22 +111,33 @@ def Single (i : Fin f.roots.size) (c : Container ((fresh).trees i.val)) : Prop :
           forward (NativePreplacementGraft.inner_fit bank C cp (install fees one) eps t raw (f.member i))
             (one.root.site x (sourceAt a))=u
 
+/-- The common mounted root equation and the physical slot behind every
+ordered occurrence of this owner. -/
+theorem mounted (i : Fin f.roots.size) (c : Container ((fresh).trees i.val)) :
+    let one := NativeGraftedNames.book f.roots[i]
+    ∃t∈actual,∃raw : erase t=one.root.raw,
+      ∃eq : (fresh).trees i.val=clock bank (install fees one) field dir t,
+        ∀a∈roster,owns i.val c a→
+          ∃x : Site (plain one.root.shell),NativeShadowGroups.embed q (sourceAt a)∈(item one.root.shell x).raw.leaves ∧
+            NativePreplacementPortOwners.Held bank eps C cp fees one t raw (f.member i) (eq ▸ c) x (sourceAt a) := by
+  let one := NativeGraftedNames.book f.roots[i]
+  obtain ⟨t,member,raw,e⟩ := NativePreplacementGraft.root_clock C cp out i
+  have eq : (fresh).trees i.val=clock bank (install fees one) field dir t := e
+  refine ⟨t,member,raw,eq,?_⟩
+  intro a listed atC
+  obtain ⟨u,found,held⟩ := recovered out eps C cp δ η i c a listed atC
+  exact transport eps C cp one t raw (f.member i) (out.get i) eq (fit i.val) c _ u found held
+
 /-- The owner is fixed before the roster is scanned. In the callback case,
 each copy of that owner is traced to one common leaf of the pre-packet tree. -/
 theorem actual_cover (i : Fin f.roots.size) (c : Container ((fresh).trees i.val)) (positive : 0<c.height) :
     Single out eps C cp δ η i c ∨
     (∃ o : Owner bank C cp, o.unit=c.height ∧ ∀ a∈roster, owns i.val c a → o.original eps (sourceAt a)) := by
   let one := NativeGraftedNames.book f.roots[i]
-  obtain ⟨t,member,raw,e⟩ := NativePreplacementGraft.root_clock C cp out i
-  have eq : (fresh).trees i.val=clock bank (install fees one) field dir t := e
+  obtain ⟨t,member,raw,eq,each⟩ := mounted out eps C cp δ η i c
   let v : Container (clock bank (install fees one) field dir t) := eq ▸ c
   have height {T U : ClockTree} (h : T=U) (d : Container T) : (h ▸ d : Container U).height=d.height := by cases h; rfl
   have amount : v.height=c.height := height eq c
-  have each (a : Handle q fresh) (listed : a∈roster) (atC : owns i.val c a) :
-      ∃ x : Site (plain one.root.shell), NativeShadowGroups.embed q (sourceAt a)∈(item one.root.shell x).raw.leaves ∧
-        NativePreplacementPortOwners.Held bank eps C cp fees one t raw (f.member i) v x (sourceAt a) := by
-    obtain ⟨u,found,held⟩ := recovered out eps C cp δ η i c a listed atC
-    exact transport eps C cp one t raw (f.member i) (out.get i) eq (fit i.val) c _ u found held
   rcases NativePreplacementForkSupport.registered bank C cp eps fees one t raw member (f.member i) v (amount ▸ positive)
     with ⟨u,price,support⟩ | ⟨o,price,support⟩
   · refine .inl ⟨t,member,raw,u,amount.symm.trans price,?_⟩
@@ -138,12 +149,20 @@ theorem actual_cover (i : Fin f.roots.size) (c : Container ((fresh).trees i.val)
     obtain ⟨x,ins,paid⟩ := each a listed on
     exact support x _ ins paid
 
-theorem single_coordinates (i : Fin f.roots.size) (c : Container ((fresh).trees i.val))
-    (single : Single out eps C cp δ η i c) (a b : Handle q fresh) (ra : a∈roster) (rb : b∈roster)
+def Coincident (i : Fin f.roots.size) (c : Container ((fresh).trees i.val)) : Prop :=
+    let one := NativeGraftedNames.book f.roots[i]
+    ∃ t∈actual, ∃ raw : erase t=one.root.raw, ∃ u : Site (put units (shape t) none),
+      ∀ a∈roster, owns i.val c a →
+        ∃ x : Site (plain one.root.shell), NativeShadowGroups.embed q (sourceAt a)∈(item one.root.shell x).raw.leaves ∧
+          forward (NativePreplacementGraft.inner_fit bank C cp (install fees one) eps t raw (f.member i))
+            (one.root.site x (sourceAt a))=u
+
+theorem coincident_coordinates (i : Fin f.roots.size) (c : Container ((fresh).trees i.val))
+    (single : Coincident out eps C cp δ η i c) (a b : Handle q fresh) (ra : a∈roster) (rb : b∈roster)
     (oa : owns i.val c a) (ob : owns i.val c b) :
     let pts := NativeCappedMemory.anchors q P fresh
     pts.site a=pts.site b ∧ pts.offset a=pts.offset b := by
-  obtain ⟨t,_,raw,u,_,all⟩ := single
+  obtain ⟨t,_,raw,u,all⟩ := single
   obtain ⟨x,hx,atX⟩ := all a ra oa
   obtain ⟨y,hy,atY⟩ := all b rb ob
   let one := NativeGraftedNames.book f.roots[i]
@@ -156,6 +175,14 @@ theorem single_coordinates (i : Fin f.roots.size) (c : Container ((fresh).trees 
   have src := NativeMemoryCertificateOrigins.projection out eps (copy a) (live out eps C cp a ra)
   have dst := NativeMemoryCertificateOrigins.projection out eps (copy b) (live out eps C cp b rb)
   exact ⟨src.1.symm.trans (site.trans dst.1),src.2.symm.trans (offset.trans dst.2)⟩
+
+theorem single_coordinates (i : Fin f.roots.size) (c : Container ((fresh).trees i.val))
+    (single : Single out eps C cp δ η i c) (a b : Handle q fresh) (ra : a∈roster) (rb : b∈roster)
+    (oa : owns i.val c a) (ob : owns i.val c b) :
+    let pts := NativeCappedMemory.anchors q P fresh
+    pts.site a=pts.site b ∧ pts.offset a=pts.offset b := by
+  obtain ⟨t,held,raw,u,_,all⟩:=single
+  exact coincident_coordinates out eps C cp δ η i c ⟨t,held,raw,u,all⟩ a b ra rb oa ob
 
 theorem same_start (a b : Handle q fresh) (ra : a∈roster) (rb : b∈roster)
     (same : let start := NativeAssignedPromotedJobs.start q P fresh δ zero valid δ.coe_nonneg large

@@ -120,7 +120,7 @@ variable {ν : ℝ} (f : Frame (NativeLaneAnchors.tree ν t)) (positive : 0<ν)
   (widths : CompleteNativeGrid.PositiveWidths t) (ordered : OrderedCuts.Hierarchy t)
   (X : IndexedAffordablePlacement.Cache x) (Y : IndexedAffordablePlacement.Cache y) (i j : Fin 16)
 
-private theorem issued_tick (y : Site v.tree) (a : ℝ) (first : Bool) (c : IndexedAffordablePlacement.Cache y) :
+theorem issued_tick (y : Site v.tree) (a : ℝ) (first : Bool) (c : IndexedAffordablePlacement.Cache y) :
     (lookup v ord y a first c).tick=if first then front (host v a y) else rear (host v a y) := by
   unfold lookup
   rw [(NativePhysicalExtremes.extreme_coords ..).2,IndexedAffordablePlacement.read_highest c (v.ordered ord).1]

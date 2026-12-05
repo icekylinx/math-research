@@ -2020,6 +2020,55 @@ import PaddedBalls
 import DistanceEstimate
 import FiniteMetric
 import Discovery
+import NativeAssignedAlgorithm
+import NativeAssignedAtomPacketBudget
+import NativeAssignedAtomPacketRates
+import NativeAssignedBuriedForks
+import NativeAssignedCallbackForkPaths
+import NativeAssignedMountedForkPaths
+import NativeAssignedMountedOwnerPaths
+import NativeAssignedMountedPopulation
+import NativeAssignedPocketPositions
+import NativeAssignedReplayProbeJournal
+import NativeLargeExteriorReceipts
+import NativeLargeExteriorRows
+import NativeLargeFreshExports
+import NativeLargeMailbox
+import NativeLargeMountedPrograms
+import NativeLargeResident
+import NativeOrdinaryBandDirectory
+import NativeOrdinaryCalledMasks
+import NativeOrdinaryOrderedTickets
+import NativeOrdinaryPacketSeparation
+import NativeOrdinaryPastOpenings
+import NativeOrdinaryStaleRanges
+import NativeOrdinaryStickyMasks
+import NativePreparedQuotedMixedProbes
+import NativePreparedQuotedProbeBound
+import NativePreparedQuotedProbeJournal
+import NativeSoftBodyChronologicalGate
+import NativeSoftBodyGrowingSupply
+import NativeSoftBodyHomeAgenda
+import NativeSoftBodyHomeArchive
+import NativeSoftBodyHomeCalendar
+import NativeSoftBodyHomeCoverage
+import NativeSoftBodyHomeCrossings
+import NativeSoftBodyHomeDirectory
+import NativeSoftBodyHomeDriver
+import NativeSoftBodyHomeFrontier
+import NativeSoftBodyHomeJournals
+import NativeSoftBodyHomeNative
+import NativeSoftBodyHomeOrdered
+import NativeSoftBodyHomePool
+import NativeSoftBodyHomeRoot
+import NativeSoftBodyHomeService
+import NativeSoftBodyHomeTemplates
+import NativeSoftBodyKernelSelector
+import NativeSoftBodyMatchedChronology
+import NativeSoftBodyMatchedFrames
+import NativeSoftBodyMatchedRoutes
+import NativeSoftBodyReplayCoverage
+import NativeSoftBodyReplayRootCoverage
 
 #print axioms UndirectedSSSP.RealWeights.real_word_distortion
 #print axioms UndirectedSSSP.Envelopes.envelope_mono_lipschitz
@@ -9483,3 +9532,237 @@ import Discovery
 #print axioms UndirectedSSSP.NativeSoftBodyReplayProjection.same
 #check UndirectedSSSP.NativeOrdinaryHandleExecution.handleTerminal
 #print axioms UndirectedSSSP.NativeOrdinaryHandleExecution.handleTerminal
+
+#check UndirectedSSSP.NativeLargeExteriorRows.total
+#print axioms UndirectedSSSP.NativeLargeExteriorRows.total
+
+#check UndirectedSSSP.NativeLargeExteriorReceipts.dispatched
+#print axioms UndirectedSSSP.NativeLargeExteriorReceipts.dispatched
+
+#check UndirectedSSSP.NativeLargeFreshExports.stock
+#print axioms UndirectedSSSP.NativeLargeFreshExports.stock
+
+#check UndirectedSSSP.NativeLargeResident.lifetime
+#print axioms UndirectedSSSP.NativeLargeResident.lifetime
+
+#check UndirectedSSSP.NativeLargeMailbox.transfer
+#print axioms UndirectedSSSP.NativeLargeMailbox.transfer
+
+#check UndirectedSSSP.NativeLargeMountedPrograms.mass
+#print axioms UndirectedSSSP.NativeLargeMountedPrograms.mass
+
+#check UndirectedSSSP.NativeOrdinaryBandDirectory.resolve
+#print axioms UndirectedSSSP.NativeOrdinaryBandDirectory.resolve
+
+#check UndirectedSSSP.NativeOrdinaryCalledMasks.holds
+#print axioms UndirectedSSSP.NativeOrdinaryCalledMasks.holds
+
+#check UndirectedSSSP.NativeOrdinaryOrderedTickets.before
+#print axioms UndirectedSSSP.NativeOrdinaryOrderedTickets.before
+
+#check UndirectedSSSP.NativeOrdinaryOrderedTickets.tight
+#print axioms UndirectedSSSP.NativeOrdinaryOrderedTickets.tight
+
+#check UndirectedSSSP.NativeOrdinaryPacketSeparation.apart
+#print axioms UndirectedSSSP.NativeOrdinaryPacketSeparation.apart
+
+#check UndirectedSSSP.NativeOrdinaryPastOpenings.marked
+#print axioms UndirectedSSSP.NativeOrdinaryPastOpenings.marked
+
+#check UndirectedSSSP.NativeOrdinaryStaleRanges.excludes
+#print axioms UndirectedSSSP.NativeOrdinaryStaleRanges.excludes
+
+#check UndirectedSSSP.NativeOrdinaryStickyMasks.later
+#print axioms UndirectedSSSP.NativeOrdinaryStickyMasks.later
+
+#check UndirectedSSSP.NativeSoftBodyChronologicalGate.priced
+#print axioms UndirectedSSSP.NativeSoftBodyChronologicalGate.priced
+
+#check UndirectedSSSP.NativeSoftBodyMatchedChronology.ordered
+#print axioms UndirectedSSSP.NativeSoftBodyMatchedChronology.ordered
+
+#check UndirectedSSSP.NativeSoftBodyMatchedFrames.time
+#print axioms UndirectedSSSP.NativeSoftBodyMatchedFrames.time
+
+#check UndirectedSSSP.NativeSoftBodyMatchedRoutes.spatial
+#print axioms UndirectedSSSP.NativeSoftBodyMatchedRoutes.spatial
+
+#check UndirectedSSSP.NativeSoftBodyGrowingSupply.polled
+#print axioms UndirectedSSSP.NativeSoftBodyGrowingSupply.polled
+
+#check UndirectedSSSP.NativeSoftBodyGrowingSupply.closed
+#print axioms UndirectedSSSP.NativeSoftBodyGrowingSupply.closed
+
+#check UndirectedSSSP.NativeSoftBodyReplayCoverage.awakened
+#print axioms UndirectedSSSP.NativeSoftBodyReplayCoverage.awakened
+
+#check UndirectedSSSP.NativeSoftBodyReplayCoverage.retires
+#print axioms UndirectedSSSP.NativeSoftBodyReplayCoverage.retires
+
+#check UndirectedSSSP.NativeSoftBodyReplayRootCoverage.fresh
+#print axioms UndirectedSSSP.NativeSoftBodyReplayRootCoverage.fresh
+
+#check UndirectedSSSP.NativeSoftBodyReplayRootCoverage.retirement
+#print axioms UndirectedSSSP.NativeSoftBodyReplayRootCoverage.retirement
+
+#check UndirectedSSSP.NativeSoftBodyHomeCalendar.bound
+#print axioms UndirectedSSSP.NativeSoftBodyHomeCalendar.bound
+
+#check UndirectedSSSP.NativeSoftBodyHomeCoverage.shift
+#print axioms UndirectedSSSP.NativeSoftBodyHomeCoverage.shift
+
+#check UndirectedSSSP.NativeSoftBodyHomeDirectory.total
+#print axioms UndirectedSSSP.NativeSoftBodyHomeDirectory.total
+
+#check UndirectedSSSP.NativeSoftBodyHomeFrontier.checked
+#print axioms UndirectedSSSP.NativeSoftBodyHomeFrontier.checked
+
+#check UndirectedSSSP.NativeSoftBodyHomeJournals.posted
+#print axioms UndirectedSSSP.NativeSoftBodyHomeJournals.posted
+
+#check UndirectedSSSP.NativeSoftBodyHomeService.checked
+#print axioms UndirectedSSSP.NativeSoftBodyHomeService.checked
+
+#check UndirectedSSSP.NativeSoftBodyHomeNative.checked
+#print axioms UndirectedSSSP.NativeSoftBodyHomeNative.checked
+
+#check UndirectedSSSP.NativeSoftBodyHomePool.installed
+#print axioms UndirectedSSSP.NativeSoftBodyHomePool.installed
+
+#check UndirectedSSSP.NativeSoftBodyHomePool.raw_valid
+#print axioms UndirectedSSSP.NativeSoftBodyHomePool.raw_valid
+
+#check UndirectedSSSP.NativeSoftBodyHomeCrossings.same
+#print axioms UndirectedSSSP.NativeSoftBodyHomeCrossings.same
+
+#check UndirectedSSSP.NativeSoftBodyHomeDriver.native
+#print axioms UndirectedSSSP.NativeSoftBodyHomeDriver.native
+
+#check UndirectedSSSP.NativeSoftBodyKernelSelector.select
+#print axioms UndirectedSSSP.NativeSoftBodyKernelSelector.select
+
+#check UndirectedSSSP.NativeSoftBodyHomeRoot.actual
+#print axioms UndirectedSSSP.NativeSoftBodyHomeRoot.actual
+
+#check UndirectedSSSP.NativeSoftBodyHomeOrdered.run
+#print axioms UndirectedSSSP.NativeSoftBodyHomeOrdered.run
+
+#check UndirectedSSSP.NativeSoftBodyHomeTemplates.exact_
+#print axioms UndirectedSSSP.NativeSoftBodyHomeTemplates.exact_
+
+#check UndirectedSSSP.NativeSoftBodyHomeTemplates.cells
+#print axioms UndirectedSSSP.NativeSoftBodyHomeTemplates.cells
+
+#check UndirectedSSSP.NativeSoftBodyHomeArchive.saved
+#print axioms UndirectedSSSP.NativeSoftBodyHomeArchive.saved
+
+#check UndirectedSSSP.NativeSoftBodyHomeAgenda.projected
+#print axioms UndirectedSSSP.NativeSoftBodyHomeAgenda.projected
+
+#check UndirectedSSSP.NativeSoftBodyHomeAgenda.seed_work
+#print axioms UndirectedSSSP.NativeSoftBodyHomeAgenda.seed_work
+
+#check UndirectedSSSP.NativeAssignedAtomPacketRates.actual
+#print axioms UndirectedSSSP.NativeAssignedAtomPacketRates.actual
+
+#check UndirectedSSSP.NativeAssignedBuriedForks.location
+#print axioms UndirectedSSSP.NativeAssignedBuriedForks.location
+
+#check UndirectedSSSP.NativeAssignedCallbackForkPaths.original
+#print axioms UndirectedSSSP.NativeAssignedCallbackForkPaths.original
+
+#check UndirectedSSSP.NativeAssignedMountedForkPaths.support
+#print axioms UndirectedSSSP.NativeAssignedMountedForkPaths.support
+
+#check UndirectedSSSP.NativeAssignedMountedOwnerPaths.actual
+#print axioms UndirectedSSSP.NativeAssignedMountedOwnerPaths.actual
+
+#check UndirectedSSSP.NativeAssignedPocketPositions.site
+#print axioms UndirectedSSSP.NativeAssignedPocketPositions.site
+
+#check UndirectedSSSP.NativeAssignedAtomPacketBudget.input
+#print axioms UndirectedSSSP.NativeAssignedAtomPacketBudget.input
+
+#check UndirectedSSSP.NativeAssignedAtomPacketBudget.outer
+#print axioms UndirectedSSSP.NativeAssignedAtomPacketBudget.outer
+
+#check UndirectedSSSP.NativeAssignedMountedPopulation.registered
+#print axioms UndirectedSSSP.NativeAssignedMountedPopulation.registered
+
+#check UndirectedSSSP.NativeAssignedMountedPopulation.real
+#print axioms UndirectedSSSP.NativeAssignedMountedPopulation.real
+
+#check UndirectedSSSP.NativePreparedQuotedProbeBound.execution
+#print axioms UndirectedSSSP.NativePreparedQuotedProbeBound.execution
+
+#check UndirectedSSSP.NativePreparedQuotedProbeBound.root
+#print axioms UndirectedSSSP.NativePreparedQuotedProbeBound.root
+
+#check UndirectedSSSP.NativePreparedQuotedMixedProbes.family
+#print axioms UndirectedSSSP.NativePreparedQuotedMixedProbes.family
+
+#check UndirectedSSSP.NativePreparedQuotedMixedProbes.normalized
+#print axioms UndirectedSSSP.NativePreparedQuotedMixedProbes.normalized
+
+#check UndirectedSSSP.NativePreparedQuotedMixedProbes.budgeted
+#print axioms UndirectedSSSP.NativePreparedQuotedMixedProbes.budgeted
+
+#check UndirectedSSSP.NativePreparedQuotedMixedProbes.failed
+#print axioms UndirectedSSSP.NativePreparedQuotedMixedProbes.failed
+
+#check UndirectedSSSP.NativePreparedQuotedProbeJournal.physical
+#print axioms UndirectedSSSP.NativePreparedQuotedProbeJournal.physical
+
+#check UndirectedSSSP.NativePreparedQuotedProbeJournal.opened
+#print axioms UndirectedSSSP.NativePreparedQuotedProbeJournal.opened
+
+#check UndirectedSSSP.NativeAssignedReplayProbeJournal.mounted
+#print axioms UndirectedSSSP.NativeAssignedReplayProbeJournal.mounted
+
+#check UndirectedSSSP.NativeAssignedReplayProbeJournal.checked
+#print axioms UndirectedSSSP.NativeAssignedReplayProbeJournal.checked
+
+#check UndirectedSSSP.NativePromotedBodyOrder.issued_tick
+#print axioms UndirectedSSSP.NativePromotedBodyOrder.issued_tick
+
+#check UndirectedSSSP.NativeSoftBodyGrowingCallback.pack
+#print axioms UndirectedSSSP.NativeSoftBodyGrowingCallback.pack
+
+#check UndirectedSSSP.NativeOrdinaryAtomRetirements.ledger
+#print axioms UndirectedSSSP.NativeOrdinaryAtomRetirements.ledger
+
+#check UndirectedSSSP.NativeAssignedAlgorithm.archive
+#print axioms UndirectedSSSP.NativeAssignedAlgorithm.archive
+
+#check UndirectedSSSP.NativeAssignedAlgorithm.output
+#print axioms UndirectedSSSP.NativeAssignedAlgorithm.output
+
+#check UndirectedSSSP.NativeAssignedAlgorithm.checked
+#print axioms UndirectedSSSP.NativeAssignedAlgorithm.checked
+
+#check UndirectedSSSP.NativeAssignedAlgorithm.input_edges
+#print axioms UndirectedSSSP.NativeAssignedAlgorithm.input_edges
+
+#check UndirectedSSSP.NativeAssignedAlgorithm.input_graph
+#print axioms UndirectedSSSP.NativeAssignedAlgorithm.input_graph
+
+#check UndirectedSSSP.NativeAssignedAlgorithm.certificate
+#print axioms UndirectedSSSP.NativeAssignedAlgorithm.certificate
+
+#check UndirectedSSSP.NativeAssignedAlgorithm.distance
+#print axioms UndirectedSSSP.NativeAssignedAlgorithm.distance
+
+#check UndirectedSSSP.NativeAssignedAlgorithm.unreachable
+#print axioms UndirectedSSSP.NativeAssignedAlgorithm.unreachable
+
+#check UndirectedSSSP.NativeAssignedAlgorithm.parents
+#print axioms UndirectedSSSP.NativeAssignedAlgorithm.parents
+
+#check UndirectedSSSP.NativeAssignedAlgorithm.seed_work
+#print axioms UndirectedSSSP.NativeAssignedAlgorithm.seed_work
+
+#check UndirectedSSSP.NativeAssignedAlgorithm.checker_work
+#print axioms UndirectedSSSP.NativeAssignedAlgorithm.checker_work
+
+#check UndirectedSSSP.NativeAssignedAlgorithm.recovery_work
+#print axioms UndirectedSSSP.NativeAssignedAlgorithm.recovery_work

@@ -57,7 +57,7 @@ theorem measured (a : Handle q D) (on : enabled q p D a=true) :
   have bound : (start a).tree<D.count := NativeAssignedPromotedJobs.root_valid q p D δ seed inside dp large a on
   have old : (B).source (key a)=original (source a) :=
     NativeAssignedRegularBank.source_key D missing G δ p.guard inside dp large _ live
-  have moved : (B).bank.addresses.get (key a)=original (start a) := by
+  have addressRead : (B).bank.addresses.get (key a)=original (start a) := by
     unfold NativeAssignedPromotedJobs.start
     rw [NativeAssignedRegularExecution.installed]
     exact (NativeAssignedRegularBank.cached D missing G δ p.guard inside dp large _).trans
@@ -69,7 +69,7 @@ theorem measured (a : Handle q D) (on : enabled q p D a=true) :
     (NativeAssignedFirstFixedRoots.physical_eq q p D δ seed inside dp large).symm (embed L (source a)))
   apply Prod.ext
   · change advance (F).second (shift ((B).bank.addresses.get (key a)) (code a))=_
-    rw [moved,NativeAssignedAnchorCoordinates.lane]
+    rw [addressRead,NativeAssignedAnchorCoordinates.lane]
     exact NativeAssignedAnchorCoordinates.direct frame D.count _ bound
   · change advance (F).second (shift (advance (F).first ((B).source (key a))) (code a))=_
     rw [old,show advance (F).first (original (source a))=original (mid a) from firstRead,NativeAssignedAnchorCoordinates.lane]
@@ -83,8 +83,8 @@ theorem listed (a : Handle q D) (xy : Nat×Nat) :
     (a,xy)∈entries q p D δ seed inside dp large η ν ↔
       a∈names ∧ (xy=original (inter a) ∨ xy=original (native a)) := by
   constructor
-  · intro inside
-    obtain ⟨b,real,posted⟩:=List.mem_flatMap.mp inside
+  · intro registered
+    obtain ⟨b,real,posted⟩:=List.mem_flatMap.mp registered
     have enabled_:=((NativeMemoryJobs.roster_exact q p D b).mp (List.mem_filter.mp real).1).2
     change (a,xy)∈[(b,(positions q p D δ seed inside dp large η ν b).1),(b,(positions q p D δ seed inside dp large η ν b).2)] at posted
     rw [measured q p D δ seed inside dp large η ν b enabled_] at posted

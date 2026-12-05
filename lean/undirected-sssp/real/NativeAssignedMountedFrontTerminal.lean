@@ -95,10 +95,7 @@ theorem forward (f : ∀i,Frame (NativeLaneAnchors.tree ν (trees i))) (np : 0<�
     have between := front_to_old v ord u w fee nn cost
     have tick : x.tick=front (NativePromotedBodyTargets.host v fee u) := by
       rw [hx]
-      unfold NativePromotedBodyTargets.lookup
-      rw [(NativePhysicalExtremes.extreme_coords ..).2,
-        IndexedAffordablePlacement.read_highest (IndexedAffordablePlacement.prepare u) (v.ordered ord).1]
-      rfl
+      exact NativePromotedBodyOrder.issued_tick v ord u fee true (IndexedAffordablePlacement.prepare u)
     have strict : c.tick<y.tick := calc
       c.tick = x.tick := scope
       _ = front (NativePromotedBodyTargets.host v fee u) := tick

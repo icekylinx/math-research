@@ -136,21 +136,33 @@ def Current (past : List (A×Nat)) := ∀key : I,Backed
   ((prefix_ past).caches.read key).items
 
 local notation "World_" => NativeOrdinaryDistributedSweep.Shared P × NativeOrdinaryOriginalBook.Book P
-local notation "Call_" => NativeOrdinaryWorldCalls.Call World_ (Memo P packet ok) packet.2.tail.length
+local notation "Call_" => fun key : I => NativeOrdinaryWorldCalls.Call
+  (NativeOrdinaryDistributedSweep.Shared P × NativeOrdinaryOriginalBook.Book P)
+  (NativeOrdinaryDistributedSweep.Memo P (entry P key) (registered P key)) (entry P key).2.tail.length
 local notation "jOf" => fun (a : A) => a.val-(offsets P).get k
 
-def CoveredCall (j : Nat) (c : Call_) : Prop :=
-  Covered P packet ok c.memo.1 (((NativeOrdinaryCallbackRuntime.install P packet ok c.memo.1).call j c.memo.2 c.before.1.mail).1.resident)
+def CoveredCallAt (j : Nat) (c : NativeOrdinaryWorldCalls.Call World_
+    (NativeOrdinaryDistributedSweep.Memo P r saved) r.2.tail.length) : Prop :=
+  Covered P r saved c.memo.1 (((NativeOrdinaryCallbackRuntime.install P r saved c.memo.1).call j c.memo.2 c.before.1.mail).1.resident)
 
-def Called (past : List (A×Nat)) (a : A) (c : Call_) : Prop :=
-  c∈NativeOrdinaryPublishedLabels.calls P packet ok (jOf a) ((prefix_ past).caches.read k) (prefix_ past).shared
+abbrev CoveredCall (j : Nat) := CoveredCallAt P (entry P k) (registered P k) j
 
-def BackedTick (j : Nat) (cache : NativeOrdinaryDistributedSweep.Cache P packet ok) (w : World_) : Prop :=
-  Backed known (((task).tick j cache w).1.items)
+def CalledAt (j : Nat) (cache : NativeOrdinaryDistributedSweep.Cache P r saved) (w : World_)
+    (c : NativeOrdinaryWorldCalls.Call World_ (NativeOrdinaryDistributedSweep.Memo P r saved) r.2.tail.length) : Prop :=
+  c∈NativeOrdinaryPublishedLabels.calls P r saved j cache w
+
+abbrev Called (past : List (A×Nat)) (a : A) := CalledAt P (entry P k) (registered P k)
+  (a.val-(offsets P).get k) ((prefix_ past).caches.read k) (prefix_ past).shared
+
+def BackedAt (j : Nat) (cache : NativeOrdinaryDistributedSweep.Cache P r saved) (w : World_) : Prop :=
+  Backed (fun m : Memo P r saved => Covered P r saved m.1 m.2.resident)
+    (((NativeOrdinaryOutputSweep.compile P r saved).tick j cache w).1.items)
+
+abbrev BackedTick (j : Nat) := BackedAt P (entry P k) (registered P k) j
 
 private theorem callback (past rest : List (A×Nat)) (a : A) (whole : past++(a,k.val)::rest=stream)
     (old : Current P past) :
-    ∀c : Call_,Called P k past a c → CoveredCall P k (jOf a) c := by
+    ∀c : Call_ k,Called P k past a c → CoveredCall P k (jOf a) c := by
   let j := a.val-(offsets P).get k
   let st := prefix_ past
   let cache := st.caches.read k
@@ -219,7 +231,7 @@ theorem history (past rest : List (A×Nat)) (whole : past++rest=stream) : Curren
     next => exact prev key
 
 theorem seen (past rest : List (A×Nat)) (a : A) (whole : past++(a,k.val)::rest=stream) :
-    ∀c : Call_,Called P k past a c → CoveredCall P k (jOf a) c :=
+    ∀c : Call_ k,Called P k past a c → CoveredCall P k (jOf a) c :=
   callback P k past rest a whole (history P past ((a,k.val)::rest) whole)
 
 end UndirectedSSSP.NativeOrdinarySeenSamples

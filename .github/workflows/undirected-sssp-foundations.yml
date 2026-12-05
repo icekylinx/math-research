@@ -20,6 +20,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - name: prepared-cost
+            targets: "+NativePreparedQuotedMixedProbes:olean +NativePreparedQuotedProbeJournal:olean +NativeAssignedMountedPopulation:olean"
+            imports: |
+              import NativePreparedQuotedMixedProbes
+              import NativePreparedQuotedProbeJournal
+              import NativeAssignedMountedPopulation
+          - name: home-service
+            targets: "+NativeSoftBodyHomeAgenda:olean +NativeSoftBodyReplayRootCoverage:olean +NativeSoftBodyChronologicalGate:olean"
+            imports: |
+              import NativeSoftBodyHomeAgenda
+              import NativeSoftBodyReplayRootCoverage
+              import NativeSoftBodyChronologicalGate
+          - name: large-service
+            targets: "+NativeLargeMountedPrograms:olean"
+            imports: |
+              import NativeLargeMountedPrograms
           - name: copy-minimum
             targets: "+NativeOrdinaryCopyMinimum:olean"
             imports: "import NativeOrdinaryCopyMinimum"
@@ -36,7 +52,7 @@ jobs:
               import NativeSoftBodyMemoHeaders
               import NativeSoftBodyHeaderPrefix
           - name: placement-bills
-            targets: "+NativeAssignedIndexedExteriorDebits:olean +NativeAssignedNativeZero:olean +NativeAssignedEscapingLoads:olean +NativeAssignedExpandedOwnerBills:olean +NativeAssignedZoneBudget:olean +NativeAssignedMicroPacketZero:olean +NativeAssignedSourceOrderedWalks:olean"
+            targets: "+NativeAssignedIndexedExteriorDebits:olean +NativeAssignedNativeZero:olean +NativeAssignedEscapingLoads:olean +NativeAssignedExpandedOwnerBills:olean +NativeAssignedZoneBudget:olean +NativeAssignedMicroPacketZero:olean +NativeAssignedSourceOrderedWalks:olean +NativeAssignedAtomPacketBudget:olean"
             imports: |
               import NativeAssignedIndexedExteriorDebits
               import NativeAssignedNativeZero
@@ -45,6 +61,7 @@ jobs:
               import NativeAssignedZoneBudget
               import NativeAssignedMicroPacketZero
               import NativeAssignedSourceOrderedWalks
+              import NativeAssignedAtomPacketBudget
           - name: ordinary-retirement
             targets: "+NativeOrdinaryTightRead:olean +NativeOrdinaryAtomRetirements:olean +NativeOrdinarySeenSamples:olean"
             imports: |
@@ -70,7 +87,7 @@ jobs:
               import NativeAssignedMountedTerminalShort
               import NativeAssignedMountedProxyCharge
           - name: mounted-propagation
-            targets: "+NativeAssignedMountedLowClocks:olean +NativeAssignedMountedPassivePayments:olean +NativeAssignedMountedGateReceipts:olean +NativeAssignedGraftEntryPayment:olean +NativeAssignedGraftActiveServices:olean +NativeAssignedGraftFirstHop:olean +NativeAssignedGraftHighHop:olean +NativeAssignedReplaySolve:olean"
+            targets: "+NativeAssignedMountedLowClocks:olean +NativeAssignedMountedPassivePayments:olean +NativeAssignedMountedGateReceipts:olean +NativeAssignedGraftEntryPayment:olean +NativeAssignedGraftActiveServices:olean +NativeAssignedGraftFirstHop:olean +NativeAssignedGraftHighHop:olean +NativeAssignedReplaySolve:olean +NativeAssignedAlgorithm:olean"
             imports: |
               import NativeAssignedMountedLowClocks
               import NativeAssignedMountedPassivePayments
@@ -80,6 +97,7 @@ jobs:
               import NativeAssignedGraftFirstHop
               import NativeAssignedGraftHighHop
               import NativeAssignedReplaySolve
+              import NativeAssignedAlgorithm
           - name: ordinary-lifetimes
             targets: "+NativeLargeZeroGate:olean +NativeOrdinaryGroupMeter:olean +NativeOrdinaryLifetimeLedger:olean +NativeOrdinaryVisitCharges:olean +NativeOrdinaryGroupLiveBill:olean +NativeOrdinaryOriginalOutput:olean"
             imports: |
@@ -107,7 +125,7 @@ jobs:
               import NativeAssignedAnchorRows
               import NativeAssignedAnchorTableWork
           - name: ordinary-correctness
-            targets: "+NativeOrdinaryTimelyRuns:olean +NativeOrdinaryArchiveCopies:olean +NativeOrdinaryLaunchSeeds:olean +NativeOrdinaryScopedCalls:olean +NativeOrdinaryOutputWork:olean +NativeOrdinaryArchivedReceipts:olean +NativeOrdinaryLightWords:olean +NativeOrdinaryDueCell:olean +NativeOrdinaryFreshCell:olean +NativeOrdinaryMailAgenda:olean +NativeOrdinaryDeadlineProbe:olean"
+            targets: "+NativeOrdinaryTimelyRuns:olean +NativeOrdinaryArchiveCopies:olean +NativeOrdinaryLaunchSeeds:olean +NativeOrdinaryScopedCalls:olean +NativeOrdinaryOutputWork:olean +NativeOrdinaryArchivedReceipts:olean +NativeOrdinaryLightWords:olean +NativeOrdinaryDueCell:olean +NativeOrdinaryFreshCell:olean +NativeOrdinaryMailAgenda:olean +NativeOrdinaryDeadlineProbe:olean +NativeOrdinaryStaleRanges:olean +NativeOrdinaryPacketSeparation:olean"
             imports: |
               import NativeOrdinaryTimelyRuns
               import NativeOrdinaryArchiveCopies
@@ -120,6 +138,8 @@ jobs:
               import NativeOrdinaryFreshCell
               import NativeOrdinaryMailAgenda
               import NativeOrdinaryDeadlineProbe
+              import NativeOrdinaryStaleRanges
+              import NativeOrdinaryPacketSeparation
           - name: placement-catalogues
             targets: "+NativeAssignedAtomClassOrigins:olean +NativeAssignedPaintedBudget:olean"
             imports: |

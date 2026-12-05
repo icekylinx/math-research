@@ -22,7 +22,7 @@ variable {n m : Nat} {es : InputEdges n m ℝ≥0} {s : Fin n} {mask : SourceMas
 local notation "fees" => NativeMemoryGraft.prices q delta
 local notation "f" => NativeGraftedClocks.run q limit delta
 
-abbrev forest := NativeGraftWords.forest q (.mounted limit) delta positive
+abbrev forest := NativeMountedCopyMemory.forest (fees) (f) positive
 abbrev configuration := NativeAssignedMountedService.configuration (fees) (f) positive epsilon
 abbrev layout := NativeAssignedMountedService.layout (fees) (f) positive epsilon
 abbrev Routing := NativeAssignedMountedService.Routing (fees) (f) positive epsilon
@@ -85,7 +85,8 @@ private theorem old_rows {pick : Address N→Fin K} (chosen : Chosen q limit pic
   have initial : oldRow∈NativeCopiedRows.register (ops)
       (NativeMemoryRegistration.prior q P D delta 0).placement
       (NativeMemoryRegistration.prior q P D delta 0).permits := by
-    simpa only [equal,forest,NativeGraftWords.forest,NativeMountedCopyMemory.run] using registered
+    rw [equal] at registered
+    exact registered
   obtain ⟨a,b,kept,tail,head,frozenA,frozenB⟩ :=
     NativeMemoryLaunch.installed q P D delta epsilon 0 oldRow initial v legal launch
   let r := row oldRow a b (NativeMemoryLaunch.lane op.dispatch a launch)
@@ -110,7 +111,8 @@ theorem legacy {pick : Address N→Fin K} (chosen : Chosen q limit pick) :
     change route.right=pick ⟨w.guest,.late⟩ at right
     have old := NativeMountedMemoryDispatch.host (fees) (f) positive 0 epsilon w selected.1 route
     dsimp only [NativeGraftRegistration.hook,NativeGraftWords.forest,NativeMountedCopyMemory.run]
-    simpa only [left,right] using old
+    rw [left,right] at old
+    exact old
 
 theorem live {pick : Address N→Fin K} (chosen : Chosen q limit pick) (a : Address N) :
     (layout q limit).placement.live (actual q limit pick a)=true :=

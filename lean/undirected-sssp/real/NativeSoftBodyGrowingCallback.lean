@@ -44,7 +44,7 @@ variable {rows : GraphRows G pt} (dispatch : IndexedNativeCalendar.Dispatch loc.
 def context (m : Nat) : Context (Log A T g) (Resident n m b) :=
   ⟨fun _ => True,fun pair resident => Good addr body home degree pair.2 resident.state.bank⟩
 
-private def pack (a : A) (x : Site g) (cuts : Site g→Cut ℝ) (z : ℝ) (s : NativeColdPhysical.State A T g h)
+def pack (a : A) (x : Site g) (cuts : Site g→Cut ℝ) (z : ℝ) (s : NativeColdPhysical.State A T g h)
     (tx : ClosedPhysicalRoot.Book A T × List (WindowExhaustion.Offer A)) : NativeColdPhysical.State A T g h :=
   let f := ClosedPhysicalRoot.event loc.ports a z s.store.machine.body.next
   let snap := tx.1.samples.headD (f,s.store.machine.body.physical)

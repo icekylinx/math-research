@@ -121,6 +121,7 @@ theorem actual (past : List (A×Nat)) (a : A) (k : I) :
   have prev := NativeOrdinaryDistributedHistory.actual P past k
   rw [←NativeOrdinaryRetirementOrder.prefix P past] at prev
   have fresh := (NativeOrdinaryDistributedHistory.licensed P packet (registered P k) times j).first
+  dsimp only
   intro c listed
   have stored := NativeOrdinaryWorldCalls.backed d (h times) fresh (st.caches.read k).items
     ⟨st.shared,(st.caches.read k).opened,[],0,0,0,0⟩ prev c listed

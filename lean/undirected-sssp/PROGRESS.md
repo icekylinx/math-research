@@ -319,3 +319,56 @@ of one complete implemented execution with O(m + n log^(4) n) cost is
 still outstanding.
 
 The subsequent `c1d3108` mounted-propagation job also compiled `NativeAssignedMountedActiveObserver`, `NativeAssignedMountedSharedScope`, `NativeAssignedMountedActiveShort`, and `NativeAssignedMountedProxyCharge`. It failed at the same three prerequisites repaired in this checkpoint; this is not a successful full-chain check.
+
+## Constructed routes, original-ticket handoff, and measured root obligations
+
+This checkpoint registers 49 further candidate roots. NativeAssignedAlgorithm
+constructs the physical quote family from the input's certificate/MST caches
+and one shared prefix-sheet stock, then runs NativeSoftBodyHomeAgenda itself.
+Its proposed output theorem reads that execution's physical book; the
+opened-entry and book projection connects it to the configured propagation
+proof. The entry point takes the input edge vector, source, numeric limit,
+and real comparison procedure, without a supplied route family. Original
+edge identity, exact finite labels, unreachable labels and parent walks are
+stated for these output arrays. Compilation of the complete chain is still
+required.
+
+The home agenda combines the actual ticket date slabs, retained original
+prices, native donor callbacks, transaction journals, and the ordered root
+activation pass. Its seed ledger bounds two dated notifications per
+registered ticket and the root-slot reads. Current-root body-row scans,
+journal reads, dense per-body template cells and donor work remain explicit
+cost obligations; this limited ledger is not the global running-time bound.
+
+The generic prepared mixed-route compiler now exposes normalization and
+70 times the actual registered leaf population plus 48 times its weighted
+adjacent gaps as a candidate recursive-credit bound. The probe journal uses
+each entered job's actual incoming book. Its failed-probe count belongs to
+the corresponding standard kernel invocation; equality of projected final
+states alone does not identify it with the fused evaluator's auxiliary
+operation count. A measured sweep/frame execution bridge is still being
+implemented. The mounted population bound concerns the actual configured
+jobs, while the separately developed calibrated packet costs still require
+a justified connection to the chosen physical family.
+
+Actual atom-packet claims are now summed into their catalogue bound with
+the genuine exterior and bridge residuals retained. Ordinary cold-range
+candidates track earlier retiring samples and persistent opened bits to
+exclude stale cheaper keys. The large-shell candidates install actual
+recursive roots and share the physical mailbox, with outgoing receipt
+counts derived from real input arcs. DueAnswers, small-child execution,
+the complete large-shell driver, and their asymptotic cost remain open.
+
+The a6bc8b5 check compiled PassivePayments and GateReceipts after the
+previous repairs. Its geometry closure exposed a dependent cached-coordinate
+rewrite; the new proof reuses the already compiled generic issued_tick
+lemma. The remaining numbered-choice errors concern conversion of a
+registered original row and a host wake; this checkpoint uses the common
+native forest expression and rewrites the witnesses before conversion.
+Growing-calendar, growing-root and placement compiler repairs are also
+included. These new repairs are candidates until fresh CI verifies them.
+
+Remaining sections: §6.2, §7.1, §7.6, §8, §§9.2–9.4, and §10. No complete
+same-execution O(m + n log^(4) n) theorem is claimed.
+
+The same a6bc8 retirement job compiled RetirementOrder and then exposed retained-call and tight-read elaboration errors plus a SeenSamples definitional-equality timeout. This checkpoint also includes the three source repairs, factoring the latter coverage argument over an arbitrary packet before instantiating the concrete runtime.

@@ -1,0 +1,64 @@
+import NativeSoftBodyRetainedAgenda
+
+/-! An activation pass for a state whose seed cursor advances monotonically.
+Pass the true order of the original jobs into each opening. A skipped root
+performs only the usual indexed enabled check. -/
+
+noncomputable section
+set_option maxHeartbeats 1700000
+namespace UndirectedSSSP.NativeSoftBodyHomeOrdered
+open ClosedPhysicalRoot (Book)
+open NativePatchedForest (Clocked)
+open NativeArchiveIndex (Tables)
+open IndexedRootForest (Valid)
+open NativeCappedRootAgenda (Spec)
+open NativeCappedObserverAgenda (Entered)
+open NativeSoftBodyRetainedAgenda (Outcome)
+variable {A T P J E S : Type} [DecidableEq T] (spec : Spec A T P J E r) (seeds : List Nat)
+variable (agrees : S→Book A T→Prop) (addresses : Vector Nat d) (last : S→Nat)
+
+abbrev Open := (pr : P) → (book : Book A T) → (idx : Tables r d) → (s : S) →
+  Valid addresses book idx → agrees s book → last s≤(spec.root (spec.job pr)).val →
+  GraphForest.rootEnabled seeds book (spec.root (spec.job pr)).val=true → spec.valid book →
+  {e : Entered spec agrees addresses pr book // last e.store=(spec.root (spec.job pr)).val}
+
+def Ordered (xs : List P) := xs.Pairwise (fun a b => (spec.root (spec.job a)).val<(spec.root (spec.job b)).val)
+def Ahead (xs : List P) (s : S) := ∀p∈xs,last s≤(spec.root (spec.job p)).val
+
+variable (compare : DecidableLE ℝ) (serve : Open spec seeds agrees addresses last)
+variable (flags : Vector Bool r) (computed : flags=NativeArchiveIndex.seeds r seeds)
+def loop : (xs : List P) → Ordered spec xs →
+    (book : Book A T) → (idx : Tables r d) → (s : S) → Valid addresses book idx → agrees s book →
+    Clocked book → spec.valid book → Ahead spec last xs s → Outcome spec seeds agrees (xs.map spec.job) book
+  | [],_,book,_,s,_,valid,_,good,_ =>
+      ⟨⟨book,[],0,0,0,.nil _,rfl,Nat.zero_le _,(Nat.zero_add _).symm,good⟩,s,valid⟩
+  | pr::xs,ordered,book,idx,s,ok,valid,clock,good,ahead => by
+    let i := spec.root (spec.job pr)
+    have read : NativeArchiveIndex.enabled flags idx i=GraphForest.rootEnabled seeds book i.val := by
+      rw [computed];exact NativeArchiveIndex.enabled_exact _ _ ok.1 _
+    have sorted := List.pairwise_cons.mp ordered
+    exact if enabled : NativeArchiveIndex.enabled flags idx i then by
+      let got := serve pr book idx s ok valid (ahead pr (by simp)) (read.symm.trans enabled) good
+      let e := got.val
+      let delta := NativePatchedForestCost.update compare addresses book (spec.after_ e.entry) idx ok clock e.prefix_
+      have ready : Ahead spec last xs e.store := by
+        intro p seen
+        rw [show last e.store=i.val from got.property]
+        exact (sorted.1 p seen).le
+      let tail := loop xs sorted.2 _ delta.index e.store delta.correct e.bank delta.clocked e.valid ready
+      have traced := NativeCappedRootAgenda.Trace.step e.entry tail.trace
+      rw [e.job_eq,e.before_eq] at traced
+      refine ⟨⟨tail.book,e.entry::tail.opened,tail.checks+1,delta.serialChecks+tail.serialChecks,delta.writes+tail.writes,
+        traced,congrArg (·+1) tail.tested,?_,?_,tail.final_valid⟩,tail.carry,tail.valid⟩
+      · have h := delta.checks_le;have h' := tail.examined;simp only [List.length_cons];omega
+      · have h := delta.archive_growth;have h' := tail.growth;omega
+    else by
+      let tail := loop xs sorted.2 book idx s ok valid clock good (fun p seen => ahead p (List.mem_cons_of_mem pr seen))
+      exact ⟨⟨tail.book,tail.opened,tail.checks+1,tail.serialChecks,tail.writes,
+        .skip (spec.job pr) (Bool.eq_false_iff.mpr (fun yes => enabled (read.trans yes))) tail.trace,
+        congrArg (·+1) tail.tested,tail.examined,tail.growth,tail.final_valid⟩,tail.carry,tail.valid⟩
+
+def run (xs : List P) (order : Ordered spec xs) := loop spec seeds agrees addresses last compare serve
+  (NativeArchiveIndex.seeds r seeds) rfl xs order
+
+end UndirectedSSSP.NativeSoftBodyHomeOrdered

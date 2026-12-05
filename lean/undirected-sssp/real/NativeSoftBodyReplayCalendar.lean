@@ -151,7 +151,7 @@ theorem ticked {A T : Type} [DecidableEq T] (addr : Addressing T n) (owner : Fin
     have size := replace s.calendar.slabs i []
     simp only [List.length_nil,Nat.add_zero] at size
     simp only [tick,room,↓reduceDIte]
-    refine ⟨h.1,?_,?_,by omega,Nat.le_succ _,rfl,?_⟩
+    refine ⟨h.1,?_,?_,by change (s.calendar.inspected+1)+s.calendar.cursor=s.calendar.inspected+(s.calendar.cursor+1);omega,Nat.le_succ _,rfl,?_⟩
     · intro k hk z hz
       change z∈(set s.calendar.slabs i []).get k at hz
       by_cases eq : k=i
@@ -186,6 +186,16 @@ theorem walked {A T : Type} [DecidableEq T] (addr : Addressing T n) (owner : Fin
     change (walk owner fuel (tick owner s)).calendar.inspected+s.calendar.cursor=
       s.calendar.inspected+(walk owner fuel (tick owner s)).calendar.cursor
     omega
+
+theorem bounded (owner : Fin n→Option (Fin b)) (fuel : Nat) (s : State n b r)
+    (ok : s.calendar.cursor≤r) : (walk owner fuel s).calendar.cursor≤r := by
+  induction fuel generalizing s with
+  | zero => exact ok
+  | succ fuel ih =>
+    apply ih
+    by_cases room : s.calendar.cursor<r
+    · simpa only [tick,room,↓reduceDIte] using Nat.succ_le_of_lt room
+    · simpa only [tick,room,↓reduceDIte] using ok
 
 theorem cursor_after (owner : Fin n→Option (Fin b)) (fuel : Nat) (s : State n b r)
     (inside : s.calendar.cursor+fuel≤r) : (walk owner fuel s).calendar.cursor=s.calendar.cursor+fuel := by

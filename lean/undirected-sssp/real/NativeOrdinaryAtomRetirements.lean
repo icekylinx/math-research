@@ -47,7 +47,7 @@ def Returned : Prop := ∃past a rest,past++(a,k.val)::rest=agenda ∧
   ∃c∈calls P r known j (st.caches.read k) st.shared,c.memo.1=i ∧
     (((NativeOrdinaryCallbackRuntime.install P r known c.memo.1).call j c.memo.2 c.before.1.mail).1.resident.cache)=none
 
-private theorem ledger (j : Nat) (cache : Cache P r known) (w : W) :
+theorem ledger (j : Nat) (cache : Cache P r known) (w : W) :
     let log := calls P r known j cache w
     let out := ((prog).tick j cache w).1
     bill rate log + unused unit_ out.opened=balance cache ∧ pending rate out.items=(log.map (kept (d j) rate)).sum := by

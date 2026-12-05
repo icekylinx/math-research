@@ -51,6 +51,29 @@ theorem tested {edges : Edges n m} (ops : List (Operation edges)) (where_ : Plac
     cases row.1.dispatch <;> dsimp only <;> omega
   exact Nat.mul_le_mul (Nat.mul_le_mul (live _) (live _)) last
 
+section Builder
+variable {v e k : Nat} {src : Fin v} {ed : OriginalMarks.Original v e} {prep : OriginalMarks.Prepared ed src k}
+  (forest : NativeMemoryJobs.Forest v) (missing : NativeCopiedRows.Copy v (slots forest.count forest.names))
+  (geom : HardeningPipeline.Geometry ed prep) (fee : ℝ) (factor : ℝ≥0)
+  (inside : forest.fallback.tree<forest.count) (ep : 0≤fee) (large : 1≤factor)
+
+def compiledPages :=
+  let cached := NativeAssignedRegularBank.pages forest missing geom fee factor inside ep large
+  ((List.finRange forest.count).map fun i =>
+    let page := (cached.get i).output
+    page.visits+page.reads+page.nodes).sum
+
+private theorem compiledPages_bound (cap : slots forest.count forest.names≤32)
+    (volume : ((List.finRange forest.count).map (fun i=>rank.lpack (forest.trees i.val))).sum≤324*v) :
+    compiledPages forest missing geom fee factor inside ep large≤10*(324*v)+4*(8*v*32) := by
+  have pay : compiledPages forest missing geom fee factor inside ep large≤
+      10*((List.finRange forest.count).map (fun i=>rank.lpack (forest.trees i.val))).sum+4*(8*v*slots forest.count forest.names) :=
+    NativeAssignedRegularBank.builder_work forest missing geom fee factor inside ep large
+  exact pay.trans (Nat.add_le_add (Nat.mul_le_mul_left 10 volume)
+    (Nat.mul_le_mul_left 4 (Nat.mul_le_mul_left (8*v) cap)))
+
+end Builder
+
 variable {n m : Nat} {s : Fin n} {es : InputEdges n m ℝ≥0} {mask : SourceMask es s}
   (q : mask.Quotient) (limit : Nat) (ε : ℝ≥0) (eps : 0<ε) (C : Nat) (cp : 0<C) (δ : ℝ≥0)
 local notation "F" => NativeGraftedClocks.run q limit ε
@@ -79,11 +102,7 @@ def liveReads := (ops).length*(2*capacity q D)
 def scan :=
   NativeAssignedRegularRows.work (whereAt A (D).fallback Z) (allowance A Z T δ) (direction A Z) ent rows
 
-def pages :=
-  let cached := NativeAssignedRegularBank.pages D Z G (δ : ℝ) (P).guard good δ.coe_nonneg large
-  ((List.finRange (D).count).map fun i =>
-    let page := (cached.get i).output
-    page.visits+page.reads+page.nodes).sum
+def pages := compiledPages D Z G (δ:ℝ) (P).guard good δ.coe_nonneg large
 
 def indexSetup := NativeMemoryNumericalSetup.work (NativeMemoryNumericalSetup.bank (D).count (D).trees)
 
@@ -161,10 +180,9 @@ private theorem scan_bound :
     (Nat.mul_le_mul_left 11 (Nat.add_le_add (Nat.mul_le_mul_left (64*sizeM) bits.2) (Nat.mul_le_mul_left sizeN bits.1))))
 
 private theorem page_bound :
-    pages q limit ε eps C cp δ≤10*(324*sizeN)+4*(8*sizeN*32) := by
-  have base:=NativeAssignedRegularBank.builder_work D Z G (δ:ℝ) (P).guard good δ.coe_nonneg large
-  exact base.trans (Nat.add_le_add (Nat.mul_le_mul_left 10 (leaves_bound q limit ε eps C cp))
-    (Nat.mul_le_mul_left 4 (Nat.mul_le_mul_left (8*sizeN) (cap_bound q limit ε eps C cp))))
+    pages q limit ε eps C cp δ≤10*(324*sizeN)+4*(8*sizeN*32) :=
+  compiledPages_bound D Z G (δ:ℝ) (P).guard good δ.coe_nonneg large
+    (cap_bound q limit ε eps C cp) (leaves_bound q limit ε eps C cp)
 
 private theorem payload_bound :
     NativeAssignedRegularRows.payloadSetup (D).trees (D).count≤14*(324*sizeN) :=

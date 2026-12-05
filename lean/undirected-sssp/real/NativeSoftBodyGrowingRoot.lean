@@ -147,8 +147,9 @@ def root (table : Array (Option (NativeColdBuild.Packet G pts))) (code : NativeC
     (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) :=
   let words := NativeCappedFrameOwners.build view (NativeCutPatches.index full)
   let leaf : NativeSoftBodyWarmProgram.Select (visitor slots loc family) view (NativeClockBlueprint.size full)
-      (context addr owner home degree p.width) := fun win pos fit space within s page =>
-    select v p addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono rooted
+      (context addr owner home degree p.width) := by
+    intro bit tag node win id parent pos fit space within s page
+    exact select v p addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono rooted
       w src ordinal ranked view inverse words rfl compare groups focus wires win pos fit space within s page
   NativeSoftBodyWarmProgram.run slots code.leaders (visitor slots loc family) view (NativeClockBlueprint.size full) table (@leaf)
     code.depth code.program ⟨none,.root lo hi⟩ (NativeSoftBodyFusedTraversal.origin view _) verified

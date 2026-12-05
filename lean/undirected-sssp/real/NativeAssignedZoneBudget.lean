@@ -54,18 +54,34 @@ theorem listed (k : K) : k∈ports b C cp ↔ k.1.raw∈cuts ∧ 0<k.2.height �
 variable (eps : 0<ε)
 local notation "P" => ports b C cp
 
+def Supports (k : K) (r : R) : Prop := ∀v : NativeWideDefining.Vertex q,
+  NativeShadowGroups.embed q v∈k.1.raw.leaves →
+    (k.2.Holds (NativeRetimePayment.forward (NativePreplacementGraft.patch_fit b C cp eps k.1) (k.1.site v)) ↔
+      NativeGraftInnerSources.old q (NativeShadowGroups.embed q v)∈r.entry.node.tree.leaves)
+
 private theorem bought (k : {k // k∈P}) : ∃r∈stock,
-    NativeAssignedZoneReceipts.Names b C cp k.val.1 k.val.2 r ∧ r.entry.unit=k.val.2.height := by
+    NativeAssignedZoneReceipts.Names b C cp k.val.1 k.val.2 r ∧ r.entry.unit=k.val.2.height ∧
+    NativeInnerScaleSlots.read b C cp r.slot.1=some r.slot.2 ∧ Supports b C cp eps k.val r := by
   obtain ⟨real,positive,stable⟩ := (listed b C cp k.val).mp k.property
-  obtain ⟨r,inBook,loc,fare,_⟩ := NativeAssignedZoneReceipts.actual b C cp eps k.val.1 real k.val.2 positive stable
-  exact ⟨r,inBook,loc,fare⟩
+  exact NativeAssignedZoneReceipts.actual b C cp eps k.val.1 real k.val.2 positive stable
 
 def issue (k : {k // k∈P}) : R := Classical.choose (bought b C cp eps k)
 local notation "claim" => issue b C cp eps
 
 theorem recorded (k : {k // k∈P}) : claim k∈stock ∧
-    NativeAssignedZoneReceipts.Names b C cp k.val.1 k.val.2 (claim k) ∧ (claim k).entry.unit=k.val.2.height :=
+    NativeAssignedZoneReceipts.Names b C cp k.val.1 k.val.2 (claim k) ∧ (claim k).entry.unit=k.val.2.height ∧
+    NativeInnerScaleSlots.read b C cp (claim k).slot.1=some (claim k).slot.2 ∧ Supports b C cp eps k.val (claim k) :=
   Classical.choose_spec (bought b C cp eps k)
+
+theorem route (k : {k // k∈P}) :
+    ∃root,∃t : NativeGraftInnerSources.Shape q,(NativeGraftCombinedRoster.state b).trees.get root=some t ∧
+      ∃u : NativeCertificateRestrictions.Node t,u.tree=(claim k).entry.node.tree := by
+  let r := claim k
+  have read := (recorded b C cp eps k).2.2.2.1
+  obtain ⟨t,inForest,fragment⟩ := NativeInnerScaleOwners.inherited b C cp r.slot.1 r.slot.2 read
+  obtain ⟨u,source⟩ := NativePreplacementInnerPortSupport.embed fragment r.entry.node
+  obtain ⟨root,stored⟩ := NativePreplacementHostBills.stored b eps t inForest
+  exact ⟨root,_,stored,u,source⟩
 
 theorem injective : Function.Injective claim := by
   intro x y eq
