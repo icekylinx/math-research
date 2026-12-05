@@ -545,17 +545,26 @@ The pinned Lean 4.36.0 checkpoint passes the core build (64 jobs), real build (7
 - [NativeMountedRootVolume.forest](real/NativeMountedRootVolume.lean) bounds the mounted forest's leaf volume by `650` times the number of quotient addresses. [NativeMountedRetainedService](real/NativeMountedRetainedService.lean) bounds row writes and heap pops in the mounted run, and [NativeMountedRetainedSolve.solve_checked](real/NativeMountedRetainedSolve.lean) checks its original-input output.
 - [NativeRetainedQuotedAgenda.each_grid](real/NativeRetainedQuotedAgenda.lean) associates each opened entry with the archive retained when its execution prefix ended. [NativeSoftBodyRetainedCorrection.forEach](real/NativeSoftBodyRetainedCorrection.lean) applies the correction using that archive. [NativeSoftBodyFusedRun.total](real/NativeSoftBodyFusedRun.lean) gives the cost inequality for a supplied body event stream.
 
+## Assigned mounted execution and physical output retention
+
+- [NativeAssignedQuotedConfiguration](real/NativeAssignedQuotedConfiguration.lean) installs the assigned-LCA first pass and promoted passive pass as an explicit runtime configuration. [NativePreparedQuotedLayout](real/NativePreparedQuotedLayout.lean) derives registration order, callback inverses, coverage, and the shared body index from that configuration. [NativePreparedQuotedAgenda](real/NativePreparedQuotedAgenda.lean) compiles and executes those same roots with one shared writer table and calibrated force vector.
+- [NativeAssignedMountedService](real/NativeAssignedMountedService.lean) specializes this execution to the mounted forest. It exposes physical soundness, the actual receipt history, preservation of the source zero, the archive-operation bound and the registered row-count bound. Its final source-to-output proof and complete cost ledger remain open. The earlier `NativeMountedRetainedSolve.solve_checked` theorem is about its earlier placement constructor.
+- [NativeAssignedMountedWords.common](real/NativeAssignedMountedWords.lean) retains one common source-zero copy choice and the actual registered rows after both placements. [NativeAssignedMountedPassivePrice.actual](real/NativeAssignedMountedPassivePrice.lean) pays an advancing memory band's actual change in the two adjusted prices. Coverage, body scopes, rear order, short transfers, frozen clocks and wake rows use the same assigned/promoted family.
+- [NativeOrdinaryOutputAgenda](real/NativeOrdinaryOutputAgenda.lean) retains original-vertex observations in a numerical output book while projecting to the existing physical SCC agenda. [NativeOrdinaryReadingTotal.total](real/NativeOrdinaryReadingBudget.lean) bounds the number of original-copy observations by `4n`. [NativeOrdinaryPublishedLabels](real/NativeOrdinaryPublishedLabels.lean) preserves each real published reading through the final returned book. The presence of an exact positive-distance reading for every required tight path remains open.
+- [NativeSoftBodyExpiryCoverage.exact_batch](real/NativeSoftBodyExpiryCoverage.lean) characterizes the actual occurrence releases from the initial donor and its subsequent offers. [NativeSoftBodyExpiryGate](real/NativeSoftBodyExpiryGate.lean) relates those releases to the next physical child/frame cut and its ready price. These are ingredients for replacing survivor-cohort scans; the complete callback owner-maintenance loop and its global time bound remain open.
+
 ## Theorem 1.1
 
 The capped, scoped, normalized, quoted and retained mixed `solve_checked` results prove original-input output-checker correctness on their actual executions. The required `O(m + n log^(4) n)` general time bound remains open. The remaining manuscript obligations are:
 
 | Section | Remaining connection |
 | --- | --- |
-| §6.2 | Bound the aggregate waiting debits and all-depth recursive probes in the ordinary ticket agenda and combine them with its opening, writer, and exterior deposit bounds. |
-| §7.1 | Connect the installed numerical first adjustment to the retained mixed end-to-end run and bound the complete preparation pass. |
-| §7.6 | Complete the aggregate preprocessing and dispatch charges for the final ordinary and large-mode hierarchy. |
-| §§9.2–9.4 | Bound the exterior and interior inventories and the remaining fallback congestion across roots, and bound the large-cohort revisits and weighted pops of the retained run. |
-| §10 | Compose the same implementation's preparation, ordinary/large execution, probe, priority, archive and recovery bounds into the four-iterated-logarithmic total. |
+| §5.3 / §6.2 | Establish positive original-output completeness across actual resumed child calls; close the aggregate waiting and recursive work of the general ordinary hierarchy. |
+| §7.1 | Complete the numerical preparation and physical source-order charges for the assigned/promoted layout used by the new runtime. |
+| §7.6 | Install and bound the large-mode three-iterated-logarithmic local service and its aggregate preprocessing and dispatch. |
+| §8 | Complete the source-to-output propagation on the same assigned/promoted mounted layout. |
+| §§9.2–9.4 | Produce the complete owner/expiry/ready frontier in the actual callback loop, remove large-cohort survivor rescans, and close weighted heap and global bill charges. |
+| §10 | Compose that same implementation's preparation, ordinary/large execution, probe, priority, archive and recovery costs into the four-iterated-logarithmic total. |
 
 The all-depth failed-probe inequality already uses actual generated physical income; its remaining global term is the sum of actual weighted adjacent bills. Positive source-host coverage and per-host promoted tick counts are proved, but their combination across every final physical stage remains open. The four Prim passes, body completion, radial SCCs and inter-root archive maintenance already have measured bounds.
 

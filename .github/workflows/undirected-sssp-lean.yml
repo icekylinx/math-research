@@ -47,6 +47,14 @@ jobs:
           use-github-cache: "false"
           use-mathlib-cache: "false"
 
+      - name: Restore matching Lake build artifacts
+        id: lake-cache
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: ${{ matrix.directory }}/.lake
+          key: undirected-sssp-${{ runner.os }}-${{ runner.arch }}-${{ matrix.name }}-${{ hashFiles('lean/undirected-sssp/**/lean-toolchain', 'lean/undirected-sssp/**/lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: undirected-sssp-${{ runner.os }}-${{ runner.arch }}-${{ matrix.name }}-${{ hashFiles('lean/undirected-sssp/**/lean-toolchain', 'lean/undirected-sssp/**/lake-manifest.json') }}-
+
       - name: Record the source revision and toolchain
         run: |
           set -euo pipefail
@@ -93,6 +101,13 @@ jobs:
                   raise SystemExit(f"Unfinished proof reported in {name}")
           PY
           git diff --exit-code -- lake-manifest.json lean-toolchain lakefile.toml
+
+      - name: Retain Lake artifacts for subsequent source checks
+        if: ${{ !cancelled() && steps.lake-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: ${{ matrix.directory }}/.lake
+          key: undirected-sssp-${{ runner.os }}-${{ runner.arch }}-${{ matrix.name }}-${{ hashFiles('lean/undirected-sssp/**/lean-toolchain', 'lean/undirected-sssp/**/lake-manifest.json') }}-${{ github.sha }}
 
       - name: Save verification evidence
         if: always()

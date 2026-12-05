@@ -12,7 +12,16 @@ The core package uses Lean 4.36.0 and Std. The `real/` package uses Lean 4.36.0 
 
 The retained quoted runner prepares its root jobs and split slots from one numbered handle stream. The all-depth failed-probe bound uses the actual generated physical programs and a partition of their adjacent quote/unit bills into physical packets and connecting joins. The local service, assigned-LCA builder, and warm traversal now have additional correctness and work bounds listed in [MODULES.md](MODULES.md). Theorem 1.1's `O(m + n log^(4) n)` time bound still requires the global weighted bill, the production first adjustment, and the combined execution ledger.
 
+## Assigned mounted runtime
+
+[`NativeAssignedMountedService.execute`](real/NativeAssignedMountedService.lean) uses the assigned-LCA first pass and the promoted passive pass through a shared quoted root agenda. Its soundness, receipt history, source-zero preservation, archive work and registered row count refer to this same layout. Completing its source-to-output propagation and total time bound remains part of Theorem 1.1.
+
+The ordinary output agenda retains real original-vertex readings without repeating the child execution. The occurrence-expiry modules connect actual donor releases to physical callback cuts. Their remaining exactness and global owner-maintenance obligations are listed by manuscript section in [MODULES.md](MODULES.md).
+
 ## Build and audit
+
+The branch's GitHub Actions workflow runs the commands below on pushes affecting this project and retains the build, check and audit logs. It has no scheduled trigger. Lake checks the source dependencies of restored build artifacts before using them.
+
 
 Run from this directory with the pinned Lean toolchain available through Elan or on `PATH`.
 
