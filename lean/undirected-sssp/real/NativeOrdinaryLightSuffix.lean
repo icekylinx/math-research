@@ -7,13 +7,15 @@ open scoped NNReal
 open NativeSmallBranchInput (Input)
 open NativeBranchDispatch (atom distance flags)
 open LocalArms (Uses)
-variable {n m h : Nat} (P : Input n m h)
+variable {n m h : Nat}
 
-inductive Light : Fin n → Fin n → ℝ≥0 → Prop
-  | nil (x) : Light x x 0
-  | snoc {x u v w} (prev : Light x u w) (id : Fin m)
+inductive Light (P : Input n m h) : Fin n → Fin n → ℝ≥0 → Prop
+  | nil (x) : Light P x x 0
+  | snoc {x u v w} (prev : Light P x u w) (id : Fin m)
       (edge : Uses P.edges u id v) (kept : (flags P).get id=true) :
-      Light x v (w+(P.edges.get id).weight)
+      Light P x v (w+(P.edges.get id).weight)
+
+variable (P : Input n m h)
 
 theorem Light.owner {x y w} (path : Light P x y w) : atom P x=atom P y := by
   induction path with

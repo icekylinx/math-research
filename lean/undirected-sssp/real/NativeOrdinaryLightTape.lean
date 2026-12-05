@@ -31,7 +31,7 @@ theorem numbered {es : Edges n m} (base : Fin m) {x y q} (path : Tape es x y q) 
       (∀t<N,Uses es (v t) (id t) (v (t+1))) ∧
       NativeSubatomBusinessRows.weight es (LocalWords.slice id 0 N)=q := by
   induction path with
-  | nil x => exact ⟨0,fun _ => x,fun _ => base,rfl,rfl,by omega,rfl⟩
+  | nil x => exact ⟨0,fun _ => x,fun _ => base,rfl,rfl,by intro t lt;omega,rfl⟩
   | @snoc x u y p before edge row ih =>
     obtain ⟨N,v,id,first,last,used,total⟩ := ih
     let vs (t : Nat) := if t≤N then v t else y
@@ -83,6 +83,6 @@ theorem compile (a : Atom P) {x y q} (p : NativeOrdinaryLightSuffix.Light P x y 
       (.cons ⟨id,edge,kept⟩ (.nil _))).symm.trans left
     obtain ⟨j,row,price⟩ := edge_at P a edge kept left right
     rw [←price]
-    exact .snoc (ih start) j row
+    exact .snoc (by first | exact ih start | exact ih) j row
 
 end UndirectedSSSP.NativeOrdinaryLightTape
