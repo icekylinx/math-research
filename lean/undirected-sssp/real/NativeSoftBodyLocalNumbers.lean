@@ -100,7 +100,8 @@ theorem registered (tab : Rows n b) (s : Index n) (owner : Fin n→Option (Fin b
   by_cases room : ord<(keys.get j).size
   · have at_ : (keys.get j)[ord]=e.2 := Option.some.inj ((Array.getElem?_eq_getElem room).symm.trans actual)
     exact ⟨⟨ord,room⟩,by change (if h : ord<(keys.get j).size then (if (keys.get j)[ord]=e.2 then some ⟨ord,h⟩ else none) else none)=_;rw [dif_pos room,if_pos at_],at_⟩
-  · simp [getElem?_neg room] at actual
+  · rw [Array.getElem?_eq_none (Nat.le_of_not_gt room)] at actual
+    contradiction
 
 theorem writes (tab : Rows n b) (s : Index n) :
     (scatter tab s).writes=s.writes+((List.finRange b).map (fun j => (tab.get j).length)).sum := by

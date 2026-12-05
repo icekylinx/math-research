@@ -25,6 +25,7 @@ variable (dispatch : IndexedNativeCalendar.Dispatch ports rows ra rr)
 theorem enough (registered : List T) (s : Carry n b) (all : Past addr owner home registered (ports.root+1) s)
     (scope : Scope addr owner order body) (subset : ∀t∈order.entries.toList,t∈registered)
     (rooted : ∀t,home (addr.slot t)≤ports.ticketRoot t) : Enough addr order body cuts a key book ports s := by
+  classical
   intro t listed z read
   obtain ⟨j,here,owns⟩ := scope t listed
   obtain ⟨alive,raw,pass⟩ := RawRetirement.eligible_some.mp read
