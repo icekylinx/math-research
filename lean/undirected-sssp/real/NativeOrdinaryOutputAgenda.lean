@@ -48,10 +48,10 @@ local notation "oldtick" => NativeOrdinaryDistributedAgenda.visit P oldplan (off
 local notation "tick" => visit P (plans P) (offsets P)
 
 theorem initial_eq : erase P (initial P (plans P))=oldinit := by
-  have eq : (fun k : I => ((plans P).read k).fresh)=(fun k : I => (oldplan.read k).fresh) := by
+  have eq : (fun k : I => ((plans P).read k).fresh)=(fun k : I => ((oldplan).read k).fresh) := by
     funext k
     have a : (plans P).read k=NativeOrdinaryOutputSweep.compile P (entry P k) (registered P k) := NativeOrdinaryWorldBanks.prepared _ k
-    have b : oldplan.read k=NativeOrdinaryDistributedSweep.compile P (entry P k) (registered P k) := NativeOrdinaryWorldBanks.prepared _ k
+    have b : (oldplan).read k=NativeOrdinaryDistributedSweep.compile P (entry P k) (registered P k) := NativeOrdinaryWorldBanks.prepared _ k
     simp only [a,b]
   exact congrArg (fun make => (⟨NativeOrdinaryDistributedSweep.boot P,pages make⟩ : NativeOrdinaryDistributedAgenda.Runtime P)) eq
 
@@ -61,10 +61,10 @@ theorem visit_eq (a : A) (slot : Nat) (s : Runtime P) :
   · let k : I := ⟨slot,inside⟩
     let j := a.val-(offsets P).get k
     let out := ((plans P).read k).tick j (s.caches.read k) s.shared
-    let old := (oldplan.read k).tick j (s.caches.read k) s.shared.1
+    let old := ((oldplan).read k).tick j (s.caches.read k) s.shared.1
     have line : (out.1,out.2.1)=old := by
       have l : (plans P).read k=NativeOrdinaryOutputSweep.compile P (entry P k) (registered P k) := NativeOrdinaryWorldBanks.prepared _ k
-      have r : oldplan.read k=NativeOrdinaryDistributedSweep.compile P (entry P k) (registered P k) := NativeOrdinaryWorldBanks.prepared _ k
+      have r : (oldplan).read k=NativeOrdinaryDistributedSweep.compile P (entry P k) (registered P k) := NativeOrdinaryWorldBanks.prepared _ k
       dsimp only [out,old]
       rw [l,r]
       exact NativeOrdinaryOutputSweep.tick P (entry P k) (registered P k) j (s.caches.read k) s.shared
