@@ -1,0 +1,80 @@
+import NativeSoftBodyWarmRootGrid
+import NativeSoftBodyCarryLeaf
+
+/-! The physical root used by the retained agenda archives the header
+page that its own clock calls created. That page and the root's emitted
+samples share the same packet origins and caps. -/
+noncomputable section
+set_option maxHeartbeats 2400000
+namespace UndirectedSSSP.NativeSoftBodyCarryGrid
+open NativeSoftBodyCarryLeaf (context visitor fusedRoot fusedLeaf)
+open NativeSoftBodyObservedGrid (Seen)
+open NativeSoftBodyPacketAtlas (Row)
+open NativeSoftBodyHeaderFields (Agrees)
+open scoped NNReal
+open NativeCappedAuxSweep (Context Action Log log issued)
+open NativeSoftBodyFrontierTransaction (Carry Valid transact Scope)
+open NativeColdPhysical (State)
+open NativeColdOffers (Handles)
+open NativeColdProgram (Program Window fresh)
+open NativeClockGaps (Anchors)
+open NativeSplitBlocks (Index)
+open NativePhysicalCalendar (Addressing)
+open IndexedPassiveRetirement (TicketOrder)
+open OriginalOutput (Graph)
+open MarkTree (Site)
+open PhysicalBusiness (GraphRows)
+variable {A T V I : Type} [DecidableEq A] [DecidableEq T] {G : Graph V ℝ≥0 I} {pts : Anchors A V} {point : T→V}
+variable (addr : IndexedPassiveRetirement.Addressing T n) (owner : Fin n→Option (Fin b))
+variable (home : Fin n→Nat) (degree : T→Nat)
+variable (slots : Handles A h) (loc : Addressing A T full)
+variable (family : Site full→GraphRows G point) (body : Site full→Option (Fin b))
+variable (order : Site full→TicketOrder T) (ordered : ∀x,(order x).entries.toList=(family x).tickets)
+variable (widths : ∀x t,degree t=((family x).internal t).length)
+variable (pages : (x : Site full) → NativeSoftBodyReadyHeap.Heap (order x))
+variable (empty : ∀x,NativeSoftBodyHeapClosure.Empty (order x) (pages x))
+variable (assigned : ∀x,Scope addr owner (order x) (body x))
+variable (narrow : ∀x t,((order x).positions t).length≤1) (mono : ∀t,Monotone (loc.ports.adjust t))
+variable (rooted : ∀t,home (addr.slot t)≤loc.ports.ticketRoot t)
+variable (w : (x : Site full)→IndexedNativeCalendar.Dispatch loc.ports (family x) rc rr)
+
+variable (src : NativeSoftBodyActiveFrames.Source full) (ordinal : A→Nat) (ranked : ∀a,ordinal a=OrderedCuts.rank (loc.address a))
+variable (view : NativeColdGeometry.View A none full)
+variable (inverse : ∀x a,loc.handle x=some a → loc.address a=x)
+include ordered widths empty assigned narrow mono rooted in
+theorem archive (table : Array (Option (NativeColdBuild.Packet G pts))) (code : NativeColdBuild.Prepared G pts h full)
+    (verified : NativeSoftBodyFusedProgram.Matches table (NativeClockBlueprint.size full) code.depth code.program view 0 0)
+    (normal : NativeSoftBodySpacedTree.Normal code.depth code.program none)
+    (lo : ℝ) (hi : NativeCuts.Cut ℝ) (s : State A T full h) (empty_ : s.samples=[])
+    (carry : Carry n b) (ready : Valid addr owner home degree s.store.machine.body carry) :
+    let op := fusedRoot addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono rooted w
+      src ordinal ranked view inverse table code verified lo hi s
+    let out := op.eval carry
+    ∃lookup : Nat → Option Row,Agrees lookup out.2.warm.last.2 ∧ NativeSoftBodyHeaderPresence.Covers lookup out.2.warm.last.2 ∧
+      ∀x∈out.1.1.samples,Seen lookup none 0 view lo hi x.reading := by
+  let room := NativeClockBlueprint.size full
+  let words := NativeCappedFrameOwners.build view (NativeCutPatches.index full)
+  let vis := visitor slots loc family
+  let selected : NativeSoftBodyFusedTraversal.Leaf (h:=h) vis view room (context addr owner home degree) :=
+    fusedLeaf addr owner home degree slots loc family body order ordered widths pages empty assigned narrow mono rooted w src ordinal ranked view inverse words rfl
+  let leaf : NativeSoftBodyWarmProgram.Select vis view room (context addr owner home degree) :=
+    fun {bit tag leaf} win {id parent} c fit space heard live _page => @selected bit tag leaf win id parent c fit space heard live
+  let execute := NativeSoftBodyWarmRootGrid.execute slots code.leaders loc family view table code.program lo hi s verified leaf
+  let base : NativeSoftBodyWarmProgram.Resident (Carry n b) room := ⟨carry,NativeSoftBodyWarmProgram.blank room⟩
+  have valid : (NativeSoftBodyWarmProgram.context (context addr owner home degree) room).ready (log s) base :=
+    ⟨ready,⟨le_rfl,le_rfl⟩,⟨[],.init⟩⟩
+  obtain ⟨lookup,reads,pages_,opened⟩ := NativeSoftBodyWarmRootGrid.common slots code.leaders loc family view table code.program lo hi s verified normal empty_
+  have safe : NativeSoftBodyWarmPageAtlas.SafeLeaves vis view room lookup (fun _ : Carry n b => True) leaf := by
+    unfold NativeSoftBodyWarmPageAtlas.SafeLeaves NativeSoftBodyCallbackInvariant.Keeps
+    intros; trivial
+  have run := pages_ _ _ leaf _ safe base valid trivial ⟨NativeSoftBodyHeaderFields.initial lookup room,trivial⟩
+  have eq := (execute.correct base valid trivial).1
+  change ∃lookup,Agrees lookup (execute.eval base).2.page ∧ NativeSoftBodyHeaderPresence.Covers lookup (execute.eval base).2.page ∧ ∀x∈(execute.eval base).1.1.samples,Seen lookup none 0 view lo hi x.reading
+  refine ⟨lookup,run.1,?_,?_⟩
+  · intro j row seen
+    obtain ⟨i,number,hit⟩ := opened _ _ leaf j row seen
+    exact ⟨i,number,hit base valid trivial⟩
+  · rw [eq]
+    exact reads
+
+end UndirectedSSSP.NativeSoftBodyCarryGrid
