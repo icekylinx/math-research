@@ -8,6 +8,7 @@
 
 | Preprint | PDF editions | Verification |
 | --- | --- | --- |
+| [Min-plus products via sparse modular listing](preprints/min-plus-sparse-modular-listing/) | [v1](preprints/min-plus-sparse-modular-listing/v1/paper.pdf) | [Reproduce](verification/min-plus-sparse-modular-listing/) |
 | [Deterministic low-space Subset Sum](preprints/deterministic-low-space-subset-sum/) | [v1](preprints/deterministic-low-space-subset-sum/v1/paper.pdf) | [Reproduce](verification/deterministic-low-space-subset-sum/) |
 | [Four Iterated Logarithms for Undirected Shortest Paths](preprints/undirected-shortest-paths/) | [v1](preprints/undirected-shortest-paths/v1/paper.pdf) | [Lean proofs](lean/undirected-sssp/) |
 | [Faster deterministic min-plus matrix multiplication](preprints/min-plus-matrix-multiplication/) | [v1](preprints/min-plus-matrix-multiplication/v1/paper.pdf) | [Reproduce](verification/min-plus-matrix-multiplication/) |

@@ -8,6 +8,6 @@ Preprints by Yilin Liu in algorithms, algebra, and number theory.
 
 - [Sharp exponential circuit lower bounds for the noncommutative permanent and determinant](preprints/noncommutative-circuit-lower-bounds/)
 - [Deterministic almost-linear time for general matching and network flow](preprints/matching-and-flow/)
-- [Faster deterministic min-plus matrix multiplication](preprints/min-plus-matrix-multiplication/)
+- [Min-plus products via sparse modular listing](preprints/min-plus-sparse-modular-listing/)
 - [Four Iterated Logarithms for Undirected Shortest Paths](preprints/undirected-shortest-paths/)
 - [The tensor rank of the permanent](preprints/permanent-tensor-rank/)
