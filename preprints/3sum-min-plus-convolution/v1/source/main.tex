@@ -1,0 +1,2579 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[a4paper,hmargin=26mm,vmargin=25mm]{geometry}
+\usepackage{microtype,xcolor,booktabs,array,needspace}
+\usepackage[unicode,colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\hypersetup{pdftitle={Deterministic Algorithms for 3SUM and Min-Plus Convolution over the Reals},pdfauthor={Yilin Liu},pdfkeywords={3SUM, min-plus convolution, deterministic algorithms, real computation, sparse listing}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\step}[1]{\par\smallskip\Needspace{3\baselineskip}\noindent\textbf{#1}\enspace}
+\newcommand{\Oh}{\widetilde O}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\R}{\mathbb R}
+\newcommand{\M}{\mathcal M}
+\newcommand{\F}{\mathbb F}
+\newcommand{\rate}{1.8340}
+\newcommand{\cost}{\mathrel{\lesssim}}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
+\allowdisplaybreaks[1]
+\title{Deterministic Algorithms for 3SUM\\[2pt]and Min-Plus Convolution over the Reals}
+\author{Yilin Liu}
+\date{14 December 2026}
+\setlength{\parskip}{.1em}
+\setlength{\parfillskip}{0pt plus .82\linewidth}
+\setlength{\emergencystretch}{1em}
+\tolerance=1250
+\hfuzz=.1pt
+\raggedbottom
+\begin{document}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\makeatletter
+\begingroup
+\centering
+\vspace*{1.35em}
+{\fontsize{18}{22}\selectfont\bfseries\@title\par}
+\vspace{1em}
+{\large\@author\par}
+\vspace{.3em}
+{\small\@date\par}
+\endgroup
+\makeatother
+\vspace{1.2em}
+
+\begin{abstract}
+We give deterministic $O(n^{\rate})$-time algorithms for 3SUM and min-plus convolution over the reals. We return a witness for every positive 3SUM instance and the least minimizing index for each convolution entry along with its value. Both problems reduce to sparse modular listing on short integers, with a cost bound that depends on the total number of solutions across all targets. Real registers support only copying, addition and comparison.
+\end{abstract}
+
+\section{Introduction}
+For three lists $A,B,C$ of at most $n$ real numbers, 3SUM asks whether
+$A_i+B_j=C_k$ for some $i,j,k$. For two real arrays $A,B$ of length $n$,
+the min-plus convolution is
+\[
+ M_k=\min_{\substack{i+j=k\\0\le i,j<n}}(A_i+B_j),
+ \qquad 0\le k\le 2n-2.
+\]
+
+\begin{theorem}\label{thm}
+In the real computation model of Appendix~\ref{model}, each of the following problems admits a deterministic $O(n^{\rate})$-time algorithm.
+\begin{enumerate}
+\item Decide 3SUM and return a witnessing triple of positions if one exists.
+\item Compute every $M_k$ and the least index $i$ attaining it.
+\end{enumerate}
+The 3SUM bound also holds for three distinct positions in a single list.
+\end{theorem}
+
+Alman and Vassilevska Williams~\cite{AW} and Chan, Itakura, Ma and
+Yu~\cite{CIMY} use batched additive tests in truly subquadratic algorithms
+for 3SUM. We adapt the weighted integer representation and sparse
+modular listing of~\cite{Liu} to equations with an additive index constraint.
+
+For 3SUM we delete a value when the total size of the smaller
+partner classes falls below a threshold. For convolution we choose a reference pair on each
+diagonal and construct tests that cover a minimizing pair. In both
+reductions we reorder the lists to put the shortest one on the same
+side of each equation. This preserves the total number of solutions
+but may concentrate them at a single target.
+
+Proposition~\ref{batch} bounds the cost of listing by this total.
+We project the equations, list the solutions at targets of bounded
+degree and charge each deferred target to a certified number of
+solutions. Sections~\ref{sec:three} and~\ref{sec:conv} apply the bound.
+Section~\ref{sec:listing} proves the bounded-degree case.
+
+\clearpage\section{Sparse modular listing}\label{sec:common}
+A rate $r$ denotes $O(n^{r+\eps})$ work for every fixed $\eps>0$.
+We write $f\cost g$ for $f=O(n^\eps g)$ and allow the same slack
+and rounding in lengths $n^r$. Logarithms are binary. Decimal
+parameters are exact rationals.
+
+A \emph{marker} is a linear form whose value on the input is positive. In a family of
+markers consecutive values increase by a factor greater than $n^{200}$.
+Write $b=n^a$ for the available number of markers and $X=n/b$. If the list is empty, take $b=1$ and use integer arithmetic. A fixed
+stride in the list increases the separation by any required fixed power.
+
+\begin{lemma}[Packed products]\label{pack}
+For $x\ge y\ge z>0$, the rate for a full matrix product with dimension exponents $x,y,z$ in any order is at most
+\[
+ \M(x,y,z)=x+y+\frac{((x+y)z-xy)_+^2}{4xyz}.
+\]
+One operand may consist of linear combinations of markers with polynomially
+bounded integral coefficients, the other of polynomially bounded integers.
+The output then has a known positive integral scale. A coefficient
+containing $b$ digits of polynomial magnitude can be read in
+$\widetilde O(b)$ operations. Cyclic convolution of length $n^p$ adds $p$ to the rate.
+\end{lemma}
+\begin{proof}
+Use the rational rectangular bound~\cite{MM} and the fixed-block
+implementation of \cite{Liu}. Keeping the two linear components and the
+mixed component of a division-free circuit gives a bilinear algorithm
+with at most twice as many products. A sufficiently large fixed block
+absorbs this factor. Clear denominators on the three maps and recurse.
+At zero shortest rate use the continuous extension $x+y$.
+For polynomials use $2h-1$ evaluation points on $h$ blocks, with $h$
+a large constant, and reduce after interpolation. For digitwise groups
+use a radix twice the digit range and fold each coordinate. The extra
+factor is $2^d$ for $d$ digits and fits the allowance by taking the
+alphabet large. Word interpolation adds $u$ for $\Oh(n^u)$-bit integers.
+
+In $D\sum_j t_j\mu_j$ with known scale $D>0$, the digits below the
+largest contribute less than $D\mu_{\rm last}/4$ in absolute value
+after the stride choice. Compare twice the sum with odd integral
+multiples of $D\mu_{\rm last}$ to determine the last digit. Subtract
+its contribution and continue. The cost includes all $b$ digits, even when only a subset is retained.
+\end{proof}
+
+A batch contains at most $n^a$ systems up to the rate allowance. Each system has three lists
+of distinct short integers of lengths at most $n,X,n$. A short integer
+has $O(\log n)$ bits. The equation is $u+v=w$. Projection preserves the record identifiers and produces a \emph{chart}
+consisting of three masked arrays and a set of requested target indices. Each array contains at most one record per index. The chart asks to list
+all pairs satisfying
+\begin{equation}\label{chart}
+ i+j=k,\qquad U_i+V_j\equiv W_k\pmod {2^h}.
+\end{equation}
+The modulus has rate $q$ and the cap on the number of pairs at any
+requested index is $\cost Xn^{-q}$. Index ranges have length $\cost n$,
+and the right mask enables at most $X$ positions.
+
+\begin{lemma}[Capped listing]\label{cap}
+Put $D=1/6$ and $\sigma=1.83399743$.
+For $0\le a\le D$, a batch of charts can be listed at rate
+$\sigma$, including empty requests. The width is
+$q=(1-(1+t)a)p$ and the marker width is $(t+u)a$. For $a\le .06$
+take $t=u=1/2$, and above $.06$ take $(t,u)=(.26,.25)$.
+For $a\ge .00595$ take $p=.337313$. For smaller $a$ use Appendix~\ref{verify}.
+\end{lemma}
+
+
+\step{Carry patterns.}
+Shift both sources to nonnegative integers and shift each target by
+the sum of the two shifts. Use $d$ digits in base $\floor{P/4}$ for
+a sufficiently large fixed prime $P$. Absorb each carry pattern
+into the target digits. Each digit discrepancy has absolute value
+below $P$, so equality over $\F_P$ is exact for that pattern.
+Choosing $P$ large absorbs the $2^d$ patterns into the rate allowance.
+
+\clearpage\section{Projection and recovery}
+\begin{lemma}\label{proj}
+Let $T=Xn^{-q}$. For each of $z$ active targets we can list all
+solutions or certify at least $T$ solutions, up to rounding.
+Over the batch, the projections and direct tests have rate at most $\max(1+a+q,2-q)$.
+\end{lemma}
+\begin{proof}
+Choose a linear map $L$ of image volume about $n^{1+q}$. For a target
+$w$ let $F_w$ be the sum, over projected pairs at $w$, of the number of
+failed digit equations. Let $P_U,P_V,P_W$ count ordered collisions of distinct records within each list. Choose successive rows to minimize
+\[
+ \sum_w F_w+zd\bigl((X/n)(P_U+P_W)+P_V\bigr).
+\]
+Every summand tests a nonzero difference. For the next row use
+$(\pi(yx^j))_{0\le j<d}$ over an extension field of size at least
+$Pd\log^2(2n)$ and of least possible degree, with $\pi$ a nonzero
+linear functional to $\F_P$. For each difference at most $d-1$ values
+of $x$ annul its polynomial. At every other $x$ the dot product is
+uniform over $y$. The best row therefore reduces the score by a factor
+at most $(1+\log^{-2}(2n))/P$. For each digit and pair of source symbols
+a full convolution gives its contribution to all $F_w$. Sorting gives
+the other terms.
+
+The initial score is $O(zdnX)$. Hence
+\[
+ \sum_w F_w\cost zT,\qquad P_U+P_W\cost n^{1-q},
+ \qquad P_V\cost Xn^{-q}.
+\]
+Test colliding sources against the opposite list and colliding
+targets against the smaller list. Remove these records for this pass.
+By averaging, at least half the original requests either have been
+settled or satisfy $F_w\le T_+$ for a threshold $T_+\ge T$ of the
+same rate. Compute the latter degrees by convolution. A degree above
+$2T_+$ certifies more than $T_+$ genuine pairs. List and check all
+pairs at lower degrees. Restore the sources and repeat on untested targets.
+
+\step{Injective indices.}
+Reserve $n^{1+\eta}$ indices for arbitrarily small fixed $\eta>0$,
+enlarging the projection volume accordingly. Minimize the sum of
+ordered index collision counts divided by the respective list sizes
+using the same row family. The sum is $O(n^{-\eta})$. Complete a basis
+of the selected rows to an invertible transformation. Process the three
+singleton subsets together and recurse on the seven remaining products.
+Their size products shrink by a factor of at least $n^{\eta/2}$, so the
+depth depends only on $\eta$.
+
+Pack the index and the remaining coordinates separately in base $2P$,
+enumerating field wraps at the target. Sums have no carries. Rounding
+the second range up to a power of two gives \eqref{chart} with the same
+cap up to padding. Projection costs rate $1+a+q$ and scans cost $2-q$.
+For a wrap word $\omega$ use target digits $c_l+P\omega_l$,
+discarding those exceeding $2P-2$. Every projected equality has
+one such word. Deduplicate by the original identifiers.
+\end{proof}
+
+\begin{lemma}[Restoration]\label{restore}
+Suppose $Z$ targets remain in one system, with $H$ solutions in total.
+Given $1\le L\le X$ marker slots, all these solutions can be listed in time
+$T_{\rm rest}\cost XZ/L+nL+H$.
+\end{lemma}
+\begin{proof}
+Rewrite $u+v=w$ as $(-v)+w=u$. The sources now consist of the full
+small list and the $Z$ remaining targets. If $Z<L$, test all $XZ$ pairs.
+Otherwise start with threshold $j=L$ and let $z$ count the pending
+requests in the $u$-list.
+
+Project to volume $32XZ/j$, rounded up to a field power. Choose
+rows as in Lemma~\ref{proj} to minimize the number of passing pairs.
+The true count is fixed. The row bound leaves at most
+$2zXZ/(32XZ/j)=zj/16$ false pairs. A second product
+with unit weights on occupied classes counts distinct class pairs.
+For each request with at most $j$ such pairs, recover the first class
+identifiers by the three moments of Section~\ref{sec:listing}, packing
+$L$ buckets per product. Each first class fixes its partner. Expand both classes and test every record pair.
+
+\Needspace{5\baselineskip}
+If at most half the requests remain, repeat at the same threshold.
+Otherwise the remaining number $z'$ satisfies
+$z'j\le H+zj/16$, so $z'j\le 8H/7$. Replace $j$ by $\min(2j,X)$.
+Every request finishes by $j=X$. Each pass uses arrays of total size
+$\cost(XZ/j)(1+j/L)$ and costs $\cost zj+H$ for reads and expansions.
+Initially $zj\le nL$. After any increase, $zj\le16H/7$. Summing the pass costs proves the bound.
+\end{proof}
+
+\begin{proposition}[Batch bound]\label{batch}
+Fix $D=1/6$ and $0\le a\le D$. Suppose the number $H$ of solutions in the batch satisfies
+\begin{equation}\label{budget}
+                     H\cost n^{1.64+a}.
+\end{equation}
+The listing rate is at most $\sigma$, and at most $11/6$ after the first capped calls.
+\end{proposition}
+\begin{proof}
+Apply Lemmas~\ref{proj} and~\ref{cap} at width $q_1$. Next use
+$q_2=.332$ if $a\le .01$ and $q_2=q_1$ otherwise. Then double
+$T=Xn^{-q}$ until $q=.18$, truncating the last step. Restore both
+sources at each pass. The number $z$ of entering targets satisfies
+\begin{equation}\label{zt}
+ z\cost n^{1+a},\qquad zT\cost H n^{.018}.
+\end{equation}
+Each deferred target met the preceding threshold before the split
+into injective lists, and $q_1\le .35$. At the last pass the outgoing
+targets satisfy $z_{\rm out}T\le H$. Lemma~\ref{restore} with $b$ slots costs
+$\cost Hn^{.18-a}+n^{1+2a}+H$, of rate at most $1.82$.
+
+\step{Intermediate widths.}
+For the ordinary construction in Section~\ref{sec:listing} take $p_0=.337313$, $\phi_0=.0082895$ and $\delta_0=.164511$. Set $m=1-a$, $\theta=q/p_0$ and
+\[
+ G=m-D-\theta(1-\delta_0),\quad
+ r=\min\{a,2D-\theta(p_0-\phi_0)\},\quad K=D+\theta\phi_0-r .
+\]
+Use the ordinary blocks on a fraction $\theta$ of the original length
+in bits. Use direct coordinates on the remaining $m-\theta$.
+The quotient seen by the right input has $G$ additional bits in rate
+for separate executions and $r$ for markers. The full cost is
+\[
+ a+\theta(2-\delta_0)+(m-\theta)+G+1-m=2-D.
+\]
+For these dimensions the correction bound in Appendix~\ref{derC3} is
+$\cost zXn^{K-q}$. When $K=q-D$, the first bound in \eqref{zt}
+suffices. When $r=a$, the second gives a rate at most
+$1.64+.018+D+\phi_0<11/6$.
+
+\step{Decoding at requested positions.}
+Set $J=\min(G,r)$ and split off $G-J$ execution bits and $r-J$
+marker bits. Encode the other $2J$ bits by $(x,d)$, with execution
+$x$ and marker $x+d$. Both $x$ and $d$ range over intervals of rate $J$,
+with $d$ restricted to a progression-free set of the same rate.
+Take bounded digit vectors of equal squared norm in doubled radix.
+Strict convexity excludes nontrivial midpoints.
+
+For each fixed batch and $(x,d)$, list the requested scalar addresses
+in any order. A fixed target leaves at most $n^{m-q-G-J}$ bucket
+choices up to padding. Indeed its direct row is fixed, the direct
+source is obtained by subtraction, and the raw direct difference
+is injective. Specifying $G+J$ independent quotient bits removes
+that many choices. Thus the list length is $\cost n^{1+m-q-G-J}$.
+Add scalars with the same list position and color $2x+d$.
+For distinct pairs of the same color the marker of the second would
+require the forbidden midpoint $(d+d')/2$ in the first. Reading every
+digit of every sum therefore recovers the requested coefficients at
+rate
+\[
+ (G-J)+J+(1+m-q-G-J)+r+a=2-q+(r-G)_+\le 11/6 .
+\]
+The inequalities are affine in each region defined by $r$ and $J$, so checking their vertices suffices.
+\end{proof}
+
+\clearpage\section{Deterministic 3SUM}\label{sec:three}
+Negate the target list and write the equation symmetrically as
+$u+v+w=0$. Sort and coalesce each list, retaining an original position.
+A deletion saves tests against the lists as they stood immediately
+before deletion. Thus any triple that disappears is covered at the
+first deletion of one of its members.
+
+\subsection{Fitting and deletion}
+A round associates to each current value $w$ an approximation $P_w$
+made from sampled original entries. A positive scale $R$ bounds
+$|w-P_w|$ and the errors of all designated alternatives.
+Test original designated triples directly. The initial approximations
+use one arbitrary opposite pair per role.
+
+\begin{lemma}\label{delete}
+Use sample enlargement $1/12$ and take the cutoff and deletion
+exponents $(y,k)$ to be $(D,.64)$ initially and $(.33,1-D)$ after
+a restart. In time of rate $11/6$ a run finds a witness, reaches
+$n^y$ markers, or covers all possible solutions by $\cost n$ short
+tests on deleted values. For each original deleted value the sum
+of the smaller partner class sizes over its tests is $\cost n^k$.
+\end{lemma}
+\begin{proof}
+We use the fit of Appendices~\ref{derA1}--\ref{derA3} with $D=1/6$.
+
+\step{Labels in consecutive rounds.}
+Let $T\in[R,2R)$ be the upper endpoint of the doubling group of $R$.
+Use $Q=n^{300}$. Write $S(T)$ for the scale obtained by clipping successive ratios
+of survey values at $n^{6000}$, starting at $n^{800}$. The fit supplies
+integer coordinates (denoted by primes) and a dyadic approximation
+$\widetilde S(T)$ to $S(T)$. Define
+\[
+ Y_t(w)=\operatorname{round}\bigl(QP'_w/\widetilde S(T)\bigr)
+                 +\floor{Q(w-P_w)/T}.
+\]
+Keep $Y_t+G_tY_{t-1}$ with a radix exceeding twice the possible
+current three-term sum plus $16$, starting with $Y_0=0$. Try all
+shifts $e+G_tf$ with $|e|,|f|\le8$.
+
+The fit includes adjacent differences among the $P_u$ and in the sorted lists of signed terms $P_u-\xi_i$,
+where $\xi_i$ is an opposite sampled value or its stored
+representation. For each triple passing the previous label, some designation $P_{w,s}=-\xi_i-\xi_j$ supplies both terms in the identity
+\[
+ P_u+P_v+P_{w,s}=(P_u-\xi_i)-[-(P_v-\xi_j)] .
+\]
+The difference $P_{w,s}-P_w$ is also fitted. For differences of magnitude at most $20T$, the scaling error is at most
+$n^{-480}S(T)$, and larger differences have fitted magnitude exceeding
+$9S(T)$ by Appendix~\ref{derA1}. Subtract the designated difference, of
+magnitude at most $2T$. Rounding costs at most $3/2$ per label.
+Thus a zero sum passes, and a passing sum has magnitude at most
+$20T/Q$. For the converse estimate a passing raw sum first gives
+$|P'_u+P'_v+P'_w|<4S(T)$, so the incident difference lies in the
+small-error range. This completes the induction.
+
+\step{Deletion criterion.}
+For a fixed opposite sum, pairs of distinct numerical classes form
+a matching. At each dyadic size $h$ retain the classes of size at
+least $h$ on both sides. Mark a level high if its upper estimate
+reaches $n^k/h$. The one-sided short filters in Appendix~\ref{derA2} have
+error $O((n/h)^2 n^{-\rho})$ with $\rho>2-k$. A high level therefore
+has $\Omega(n^k/h)$ actual edges. Delete a value with no high level.
+Summing $h$ times the number of edges over levels bounds the smaller
+class mass by $\cost n^k$. In the saved tests use the product of the
+two class sizes as the filter weight. Its total before filtering is
+at most $n^2$, so the extra smaller-class mass is $O(n^{2-\rho})$.
+All shifts and filter groups fit the allowance.
+
+\step{Two-stage sampling.}
+Run the deletion twice on the same labels. Set $\eta=1/12$, $h_0=1-k/2$,
+$h_1=h_0+\eta$ and $s=2\eta$. The first thinning gives every
+survivor $i$ a pair from a sample of size $\cost n^{h_0}$, with
+negative sum $Q_i$. The second uses samples of size $\cost n^{h_1}$
+from those survivors and obtains $\asymp n^s$ designated pairs with
+distinct first raw labels, or one pair on lists of size
+$\cost n^{h_1-s}$. The thinning uses $k/2>3\eta$. Sorting the
+opposite raw labels after the short residue tests permits the required
+incidents to be covered in $\cost n^{1+h_1-s}+n^{1+s}$ operations
+per survey (Appendix~\ref{derA3}). Only the first sample enters the linear system.
+For a second pair $(i,j)$ use $-Q_i-Q_j$. If $E$ is the largest
+absolute residual of the original designations in either layer, its
+error is at most $3E$. Set the next $R$ to $3E$. This decreases the
+scale by a factor greater than $n^{200}$.
+
+\step{Cost of fitting and deletion.}
+Carry the greedy separated list and all successful scales $R$ into
+each survey. A failed fit adds a marker in an empty interval, and
+successive scales are separated. Thus the trial count is $\cost n^y$. At current
+marker rate $c$ the precision is $\widetilde O(n^c)$ bits. Packing
+one side in the inverse gives the total inversion rate
+\[
+ 2h_0+2y+\frac{(h_0-2y)_+^2}{4(h_0-y)} .
+\]
+Indeed the per-trial rate with $y$ replaced by $c$ and one $c$
+subtracted is nondecreasing in $c$. The remaining leading terms are
+$1+h_1-s+y$, $2h_1+y$ and $\rho+2y+2\rho/J$, with
+$\rho=2-k+.001$ and $J=1024$ in both runs.
+The respective rates are at most $529/300$ and $11/6$, including the remainder trees for long labels (Appendix~\ref{derA2}).
+\end{proof}
+
+\subsection{Recovery of a witness}
+For each deleted target $t$ fix the offsets and wraps, lifting
+each target digit to the corresponding sum in $[0,2g-2]$.
+Pack in radix $2g$ and rewrite $u+v=t$ as $u+(-t)= -v$.
+Merge equal short labels within each list, retaining all numerical
+classes and original positions. Split the $-t$ list into pieces of
+size at most $X$. Since each value is deleted once in $\cost b$
+rounds, there are $\cost b$ systems. In the first run $H\cost n^{1.64}$ by Lemma~\ref{delete}.
+Apply Proposition~\ref{batch} and expand the returned triples.
+For each deleted member scan the smaller partner class
+and search the other by binary search on real values. The sum of
+these costs is $\cost n^{1+k}$, including false hits.
+
+If the first cutoff is reached, restart on the original input,
+keeping $n^D$ markers. If this run finishes the deletions, use
+Lemma~\ref{restore} on every system with $n^D$ slots. Its three total
+charges have rates $2-D$, $1+y+D$ and $1+k$. Each is at most $11/6$.
+
+\step{Search at the second cutoff.}
+With $n^{.32927}$ markers we use sorted blocks of side
+$d\asymp n^{.17023}$. For each target a monotone staircase of cells
+contains every possible occurrence. In each row of blocks, the
+possible columns range from the first whose maximum reaches the target
+to the last whose minimum does not exceed it. These intervals move
+monotonically with disjoint interiors up to a boundary column.
+There are $O(n^2/d)$ requests. Order pairs in each cell by sum,
+then by column and row.
+
+The endpoint construction in Appendix~\ref{derA4} contracts the open rank
+intervals in parallel. For intervals of size $L\le r<2L$, give a
+local rank $j$ weight $12j(r+1-j)-L^2$. Total weight is at least
+$rL^2$. For a mask selecting $s$ pairs subtract $16L^2s(s-1)$.
+A positive contribution requires a singleton at distance greater
+than $L/24$ from both ends. Conditional expectations preserve a
+constant fraction of the initial score using affine masks. Comparisons
+of cell sums separate into dyadic equality tests on differences of
+the two lists. Their full products compute the endpoint sums. The
+second moments used to choose a mask admit upper estimates, while
+each retained pivot is checked at its exact rank. This contracts a
+constant fraction of the requests per pass. The split at
+$1/z=n^{.09476}$, where $z$ is the remaining mask density, gives rate $1.82977$ including full reads (Appendix~\ref{derA4}). Testing the pivot against its target finishes the search
+after logarithmically many contractions and passes.
+
+\step{Distinct positions.}
+For the single-list problem choose two bit positions in the
+original indices and assign three distinct two-bit patterns to the
+three roles. Any three distinct indices are separated by some such
+choice. One bit separates a singleton, and the other distinguishes
+the remaining two. The $O(\log^2 n)$ calls preserve the rate.
+
+\clearpage\section{Min-plus convolution}\label{sec:conv}
+By Appendix~\ref{model} we may assume that scores on each diagonal
+are distinct. For a reference pair $(a,b)$ on diagonal $k$, compare $(i,j)$ with
+the reference via the order of $A_i-A_a$ and $B_b-B_j$. Both differences
+have the same displacement $i-a=b-j$. Sorting the two lists together
+at each displacement expresses every gain as a telescoping sum of
+adjacent differences. Restricting the reference endpoints bounds the lengths of these lists.
+
+\begin{lemma}[Reference tests]\label{ref}
+For the parameters in either row below we can settle some diagonals
+and produce short equations on the others, or obtain $n^x$ markers.
+Every unsettled diagonal has a minimizing pair in at least one of
+its equations. The work has rate at most $11/6$.
+\begin{center}\normalfont
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Run & Precision parameter $p$ & Cutoff $x$ & Offset $\tau$\\ \midrule
+First & $.36$ & $.13$ & $.01$\\
+After restart & $1/3$ & $1/6$ & $.02$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Let $a_f$ be the final marker rate. Each of $O(1)$ families has
+$\cost n^{a_f-B}$ systems, $\cost n$ requests and $\cost n^{2-p+B}$
+hits, with $0\le B\le a_f$ and $B\le563/6000$ in the second run.
+\end{lemma}
+
+\begin{proof}
+We use the prefix estimates and the weighted fit of Appendices~\ref{derD1}--\ref{derD3}.
+
+\step{Initial references.}
+Let $\alpha$ be the marker rate in the initial survey. Thin the
+first-index lists to two nested sets at depths
+$t=\min(D,D+\tau-\alpha)$ and $D$. The simultaneous prefix error
+$U_k$ at the first depth satisfies
+\[
+ \left(n^{-1}\sum_k U_k^2\right)^{1/2}\cost n^{1-w},
+ \qquad w=(1-D-t-2\alpha)/2 .
+\]
+The construction minimizes the sum of squared prefix errors one sign
+at a time, evaluating each displacement by sorting differences.
+Choose a second-depth threshold of rank in $(J,2J]$,
+$J=\ceil{n^{1-2D}}$. Recover its first-depth predecessors by the
+transposed product of Appendix~\ref{derD1}. Apply the two covers to the
+$\ceil{n^{1-p-t}}$ best of these, which fit since $p\ge2D$.
+Scan short diagonals directly. The reference has strict rank
+$\cost n^{1-p}+U_k$ and both endpoint sets have rate $m=(1+p)/2$.
+The largest preliminary product has axes
+$(1+x-\tau,2D+x,1-D-x)$.
+
+\step{Reference updates.}
+Put $\Delta=\max(.0005,p-w+.0005)$. Perform at most
+$\ceil{n^\Delta}$ changes on each diagonal. For the current gain use
+a fit on the adjacent differences above. For each dyadic scale divide
+the four fitted coordinates separately by that scale, rounding down.
+The resulting gain differs from the scaled fitted gain by less than
+two. A constant window below the largest occupied scale contains an
+optimum whenever the gain is positive.
+
+Choose the largest power at which a one-sided estimate exceeds the
+threshold of Appendix~\ref{derD2}. Any pair whose score is at most that of a
+hit strictly improves the reference. Inside the longer window the gap
+decreases geometrically. Below it, all later short windows are sparse.
+If no estimate exceeds the threshold, freeze the diagonal.
+
+Use the near-zero tests to cover all frozen diagonals together, with
+endpoint rate $m$. In the final common fit, settle zero gaps directly
+and use ordinary tests for counts $\cost n^{1-p}$. A larger count
+implies that all preceding improvements were geometric. The old
+references then supply $\Omega(n^\Delta)$ distinct powers up to logarithmic factors.
+A greedy cover chooses $\cost n^{a_f-\Delta}$ powers. At each chosen
+power the historical test still contains an optimum and all its
+genuine hits strictly precede the corresponding old reference.
+
+\Needspace{10\baselineskip}
+\step{Shortening and summation.}
+Take $B=0$ for ordinary tests and $B=\Delta$ for historical tests.
+In the latter case use the eight tolerances
+$\eta_j=.0007(2^j-1)$, $0\le j\le7$. Use $\eta_0$ alone for ordinary
+tests. At level $j$ apply the twenty-digit filter at rate $p-\eta_j$.
+Accept when each digit estimate is at most
+$n^{1-p+B+\eta_j}\log^{21}(2n)$. The excess is $O(n^{1-p+\eta_j})$,
+so rejection implies a true rank at least half the threshold.
+The prefix second moment and
+$2(w-p+\Delta)\ge .001$ bound the number entering level $j>0$ by
+$\cost n^{1-.001-2\eta_{j-1}}$. Since
+$\eta_j\le .001+2\eta_{j-1}$, summing over the eight levels gives the claimed bound. The remaining exceptions are scanned at rate $1.8212$.
+
+The marked initialization has rate
+$\Delta+\alpha+\M(m-\alpha,1.001-\alpha,m)$.
+This expression is convex on each side of $\tau$. Indeed, the excess is
+$(z-c)_+^2/(4mz)$ with $z=(1.001-\alpha)(m-\alpha)$ and
+$c=m(1.001-m)$. The final occupancy test has rate $1+m+x$.
+Evaluating the initialization rate at $0,\tau,x$ gives the bounds below.
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Operation & First run & After restart\\
+\midrule
+Initialization & $1.830355$ & $1.795429$\\
+Final occupancy & $1.81$ & $11/6$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The other costs are bounded by $11/6$. In particular, the cycle
+weights and cuts cost $2m+2x$ and the solves cost
+$\M(m-x,m,m)+2x$ across all fits, since each failed trial adds
+a separated scale. The masked estimates cost $1+1.1p+2x+\Delta$
+and the scans cost $1+m+\Delta$.
+\end{proof}
+
+\step{Reindexing the equations.}
+A short test requires $i+j=k$ and $U_i+V_j=Z_k$ after fixing the
+bounded filter offsets and wraps. Choose a radix $P$ exceeding twice
+the absolute residual bound and large enough to separate indices.
+The equation
+\[
+             -(Pj+V_j)+(Pk+Z_k)=Pi+U_i
+\]
+is equivalent to both tests. Split the middle list into pieces of
+size $X$. Each original system contributes at most one incomplete
+piece. In total there are $\cost n^{a_f}+n/X$ pieces.
+
+If the first run reaches its cutoff, save its markers and start over
+on the two original arrays. If the second run finishes below its cutoff, use the larger of the saved and current marker families for listing. Within a run the fits
+use only that run's survey. Thus $a\ge a_f$, and in the second run
+$a\ge .13$. In both cases
+\[
+ p+a-B\ge .36 ,
+\]
+since $1/3+.13-563/6000>.36$. This proves \eqref{budget}, including
+all filter errors, and Proposition~\ref{batch} recovers every required
+pair. Compare the original scores to select each minimum.
+
+\step{Direct recovery at the second cutoff.}
+If the second cutoff is reached, use $n^D$ markers directly.
+Partition the first indices into blocks of rate $u=1-D/2$. In each
+block and diagonal a common linear subset of offsets of rate $3D$
+approximates all rank prefixes with total absolute error
+$\cost n^{2-D}$. Minimizing the prefix collision energy costs
+$\M(1,4D,3D)$. Two greedy covers give reference endpoints and
+a one-sided prefix test lists the predecessors. The construction in
+Appendix~\ref{derD4} separates requests of degree $n^\eta$ into bands
+$0\le\eta\le D$. Use $\eta$ bits in rate for the retrieved names
+and $D-\eta$ to combine product rows. The compressed product has
+axes $(u,2D,u)$ and the full reads cost rate
+$u+u-\eta+\eta=2-D$. Original comparisons among the references and
+their listed predecessors give every minimum. The tie convention
+is established in Appendix~\ref{model}.
+
+\clearpage\section{Listing under a degree bound}\label{sec:listing}
+We prove Lemma~\ref{cap} by recovering three moments in each bucket.
+Linear maps combine several buckets in one product. We subtract the
+contribution of every other bucket before decoding a moment.
+Initially $a=0$. We measure lengths in units of $\log_2 n$ bits.
+
+\subsection{Buckets and shared coefficients}
+Encode indices in field digits with the carries fixed as in
+Lemma~\ref{proj}. Use the linear bucket family of Appendix~\ref{derC1} with
+a high part of length $1-p$ and a low part of length $p$.
+Its construction evaluates a polynomial representing the index and
+several of its powers modulo an irreducible polynomial, as in
+\cite{GUV,Liu}. Each evaluation is linear in the input coefficients
+over the base field. Every nonempty support within the cap has a
+singleton bucket for some seed. The high coordinates can be refined
+to independent rows and extended to an invertible transformation.
+
+For a fixed output obtain the three sums of $1,z,z^2$ over each
+bucket, where $z=i+1$ identifies the first index. If the sums are
+$c_0,c_1,c_2$, then $c_0c_2-c_1^2$ is the sum of squared pairwise
+differences. A nonempty bucket with zero difference identifies one
+index. Check it and remove it from every affected bucket. The
+singleton property persists on the remaining support.
+
+\step{Index decomposition.}
+Split the high bucket into a direct part of length $L$ and a projected
+part of length $f=1-p-L$. Interpolate on another $d$ low coordinates.
+In these coordinates write the two inputs and output as
+\[
+ (r_S+u_S,r_F+u_F,r_E+e_0),\quad
+ (-u_S,-u_F,-e_0),\quad (r_S,r_F,r_E).
+\]
+A tag of length $s$ is taken from the row. Set
+\[
+ V=2f+d-s,\quad m_F=p-m_S-s,\quad U=V-m_F .
+\]
+On the direct part use the centered difference in odd radix and
+keep its binary range. On the projected part group the $V$ physical
+bits into four-position sites. Each site has $i=1,2,3$ source
+positions and $4-i$ row positions. Their frequencies $n_i$ satisfy
+$\sum n_i=V/4$ and $\sum i n_i=f$.
+
+A tag fragment specifies the placement of source and row bits.
+A binary translation in $\F_2^2$ permutes the four positions.
+The total Hamming weight at each site is invariant. Its projection
+supplies a common coordinate of length $\lambda$ on the left and
+output. One keeps an orbit representative and a translation label
+of length $m_F$. The construction in Appendices~\ref{derC1} and \ref{derC2} discards words
+with stabilizers and restricts the row and source maps to unique
+inverses. A cover by translations assigns each receiver to its first
+successful run. In that run all eligible input terms are installed.
+
+\step{Displacement classes.}
+Denote the binary direct, translation and tag words by $D',v,t'$.
+Choose a linear displacement
+\[
+       (g,h)\longmapsto (Ag,Fg,Tg+Kh)
+\]
+where $g,h$ have lengths $\kappa-e,e$. The maps $A,K$ are injective
+and the latter acts inside $b_0$ tag bits. With $QA=I$, the three
+labels
+\[
+ D'\bmod\operatorname{im}A,\quad v+FQD',\quad
+ t'+TQD'\bmod\operatorname{im}K
+\]
+agree exactly on a displacement class, for fixed remaining address
+data. The displacement between two members is unique. Walsh
+orthogonality enforces these equations. In particular $b_0-e$ tag
+bits require separate character evaluations, combined before
+subtraction. The ordinary construction sets $e=b_0=0$.
+
+\subsection{Cost of the products}
+Put $B=L+e-\kappa$, $q_*=p-m_S-b_0$ and $G_*=U+B+q_*$.
+The sites $A,C,B'$ represent the left input, output and right input. A fourth site holds a fixed local table. The three shared labels on $(A,C)$, $(A,B')$, $(B',C)$ also meet that
+table and have lengths $\lambda,d,q_*$. The other labels to the
+table have lengths $f-\lambda,U-\lambda,f$, and the direct pair
+$(B',C)$ carries $B$ bits (Appendix~\ref{derC2}). The half-perimeter bound on
+each three-site label gives pair and radial weights
+\[
+ \begin{split}
+ \mathbf b&=(B+q_*/2,d/2,\lambda/2),\\
+ \mathbf w&=(f+d/2-\lambda/2,\ U+q_*/2-\lambda/2,\ f+d/2+q_*/2).
+ \end{split}
+\]
+The side lengths are indexed by their opposite sites in the order $A,C,B^\prime$.
+
+\begin{lemma}[Placement]\label{geo}
+For each parameter row used in the construction and at each normalized
+rational spectral point, one can place the fourth site so that
+$\mathbf b\cdot\mathbf s+\mathbf w\cdot\mathbf r\le G_*+\phi$,
+where $\mathbf s$ are the side lengths and $\mathbf r$ are the
+distances to that site.
+\end{lemma}
+\begin{proof}
+Use the price-preserving CAT(0) realization of
+\cite[Theorems 2.15 and 3.15]{Zhou}. The degenerate cases follow by
+placing the fourth site at an original site (Appendix~\ref{derE1}). For the
+remaining cases take upper sides $s_i$, $e'=\sum s_i-2>0$,
+$t_i=2s_i-e'$ and masses $m_i$ proportional to $\tau_i t_i$.
+The fixed $\tau_i$ satisfy the strict triangle inequalities. Write
+$V(s;m)$ for the variance bound of \cite[Appendix B]{Liu}.
+Cauchy--Schwarz at the barycenter gives the sufficient test
+\[
+ (G_*+\phi-\mathbf b\cdot s)^2
+       \ \ge\ V(s;m)\sum_i w_i^2/m_i
+\]
+with positive left square root. Clearing denominators gives the test in Appendix~\ref{derE1}.
+
+On the remaining cells, a violation bounds the variance deficit by
+\[
+ C_0=V(s;m)-
+       (G_*+\phi-\mathbf b\cdot s)^2\big/\sum_i(w_i^2/m_i).
+\]
+Decompose the deficit into three nonnegative terms $L_i$ and put
+$\beta_i(v)=\frac12\sum_j v_j/t_j-v_i/t_i$. For every zero-sum
+vector $q$ the squared radii satisfy
+\[
+ \sum_i q_i(r_i^2-r_i^{*2})
+       =-2\sum_i\frac{\beta_i(q)}{\beta_i(m)}L_i ,
+\]
+where the ideal radii $r_i^*$ are defined in Appendix~\ref{derE2}.
+Appendix~\ref{derE2} bounds the two orientations jointly.
+The supporting planes of Appendix~\ref{derE3} eliminate the three losses.
+
+For the first three parameter columns in Appendix~\ref{verify}, set
+$m(v)=m-v(-1/2,1,-1/2)$ for $0\le v\le .009$.
+The variance identity and two independent zero-sum identities
+determine the three normalized deficits continuously from the
+squared radii. Thus the orientation test either holds at an endpoint
+or passes through its threshold at an intermediate mass. The three
+closed tests in Appendix~\ref{derE3} cover those cases. Appendix~\ref{verify} gives the six subdivisions.
+\end{proof}
+
+Contracting the fourth leg with its local table is a rational
+restriction. We can therefore choose its position separately for
+each spectral point before taking the maximum. Spectral duality
+bounds the asymptotic rank at rate $G_*+\phi$. Including the direct
+sum choices, the low group, the residue and the external characters
+gives
+\[
+ G_*+\phi+L+2p-d+b_0-e=2-\kappa+\phi .
+\]
+At marker rate $a$ put $c=1-(1+t)a$. The high, low and interpolated
+lengths are $1-a-cp$, $a+cp$ and $cd$. Scale the blocks by $c$,
+extend the direct part by $ta$ and use hidden length $c\kappa-ua$.
+The right quotient has length $cB+(t+u)a$. Pack its extra bits. Over all charts the
+dense rate and the ordinary correction rate are respectively
+\begin{equation}\label{two}
+ 2-c(\kappa-\phi)-ta,\qquad 2-c(p-\kappa)-ua .
+\end{equation}
+
+\subsection{Correction of the bucket moments}
+A requested coefficient includes its own moment and terms from other
+points of the same class. Call the requested point the receiver and
+a contributing point the donor. A change of frame moves some source
+bits to row positions. Let $j$ be their number. This imposes $j$
+compatibility conditions, and leaves $j$ donor row bits to complete.
+
+\step{Ordinary displacements.}
+When $g\ne0$, enumerate from an enabled right record. For each
+choice of the unknown row bits the missing high index is an offset
+plus a word on those bits. Build a dictionary for every offset and
+low index. The same dictionary then serves every compatible receiver.
+A common linear phase on the original index digits preserves every
+true pair and reduces the total weight of returns with nonzero
+discrepancy by a factor $n^q$ up to the rate allowance. A zero discrepancy fixes
+the first index. Appendix~\ref{derC3} constructs the phase jointly
+for the dictionaries and the grouped lists.
+
+For a fixed tag fragment and a nonzero local displacement, the mean
+of $2^{-j}$ on one site is $5/8$. For different fragments, receiver
+size $i$ and donor size $l$, it is
+\[
+ T_{il}=\binom4l^{-1}\sum_v\binom iv\binom{4-i}{l-v}2^{v-l}.
+\]
+Condition on the prescribed size frequencies. Multiplying each
+factor by $Y_l/Y_i$ leaves the product unchanged. Removing the conditioning costs a polynomial
+factor in the block size. The resulting saving is
+\[
+ \chi=\sum_i n_i\log_2\frac{Y_i\sum_l n_l}
+                                  {\sum_l T_{il}n_lY_l}>p-m_S .
+\]
+For $g\ne0$ a block of length $M$ keeps its tag with probability
+$2^{-sM}$. Conditional on this event, $Fg$ vanishes locally with
+probability $2^{-m_F M}$ and otherwise the moment is $(5/8)^{VM/4}$.
+Since $(V/4)\log(8/5)>m_F$, the two fragment cases give saving
+$p-m_S=s+m_F$. The direct factor $(3/4)^{LM}$ supplies the remaining
+$m_S$ in the exponent.
+For the positive moment a direct bit contributes $3/2$. Replacing
+$2^{v-l}$ in $T_{il}$ by $2^{l-v}$ gives entries bounded by
+$(5/2)2^{(l-i)/2}$ by enumeration. The powers of two cancel over
+a fixed type. The resulting rate is at most $.585L+.331V$.
+At marked scale the number of possible right-record and target
+pairs across systems is at most $n^2$ up to the allowance.
+Summing over displacements gives $2+c\kappa-ua-cp$, the second
+rate in \eqref{two}. For $z$ specified targets the same proof
+starts from $zX$ pairs, as used in Proposition~\ref{batch}.
+
+\step{Displacements confined to the tag.}
+For $g=0$ and $h\ne0$ the direct word stays fixed. Call a block
+active when the tag changes there and write $\alpha$ for the active
+fraction. Above $\alpha_0=.739$ use the ordinary dictionary.
+For shorter supports fix the crossing bits and group completions
+that give the same additive test. On a block we may omit the residual
+equation and check it on return. We call that choice relaxed. The
+retained label still determines the projected first chunk. For example
+if a free row bit $w$ and a source bit $x$ have equal coefficient,
+the label $w+x$ has three possibilities. A residual term $c_w w$
+is recovered as $c_w(w+x)-c_wx$, with the two terms known on
+different lists.
+
+The resulting subproblem has distinct source lists of sizes $X'\le Y'$
+and at most $Y'E$ target records, with repeated targets allowed.
+For $E\ge1$ and $\nu\log E\le d_0\log X'$, its cost for $W'$ hits is
+\begin{equation}\label{child}
+ \cost Y'(X')^{1-d_0}E^\nu+W'(X')^{k_0}E^{-\omega},
+ \qquad (d_0,\nu,k_0,\omega)=(.16504,.484751,.172273,.48385).
+\end{equation}
+Indeed put $m=\log_n X'$ and $v=\log_n E$. Use ordinary blocks of
+lengths $m-v/.341$ and $v/.341$ from the two endpoint rows in
+Appendix~\ref{derC4}. Their combined dense and probe savings are at least
+$md_0-\nu v$, and their hidden length is at most $mk_0-\omega v$.
+Coarsening as in Lemma~\ref{proj} charges surviving lists to actual
+hits. The endpoint constructions use no pure tag displacements.
+Above the cutoff enumerate pairs before constructing target lists.
+For fewer targets take $E=1$.
+
+\subsection{Cost for short supports}
+The local tables in Appendix~\ref{derC5} group row weights and completion
+labels by their joint frequencies. At a fixed type, attach a third
+symbol $U'$ by a rational conditional distribution to the weight
+$X_0$ and label $P_0$. A greedy cover by sequences of this symbol
+uses at most $2^{MI(U';X_0,P_0)}$ centers up to polynomial factors
+for $M$ sites. This follows by dividing the number of center sequences
+by the number incident to one pair. At each center use the full
+rectangle of the two conditional type classes. Its two lengths
+have exponents $H(X_0\mid U')$ and $H(P_0\mid U')$ per site,
+with the multiplicity of each weight included separately.
+Recheck the joint type and the first covering center after recovery.
+Each contribution is then subtracted exactly once.
+
+Choose a prefix of at least half the active blocks to relax. Order
+the blocks proportionally within each class of identical local size
+data. For each prefix, the number chosen in a class differs from its
+proportional share by a bounded amount at fixed block size.
+Compare the first charge in \eqref{child} with the bound for the
+second after phase suppression. At a crossing, consecutive ratios
+are bounded, so their geometric mean with powers $\xi,1-\xi$
+bounds both up to a constant. Without a crossing use an endpoint.
+The type estimates in Appendix~\ref{derC5} give a saving $\beta_\xi$ per
+active unit for this mixed charge. The inactive probability for
+each nonzero $h$ contributes $b_0$ per inactive unit. Summing over
+$h$ and maximizing the affine exponent over the support gives
+\[
+ 2+a-d_0\xi+(1-\xi)(k_0-cp)
+ +c\bigl[e-b_0+\max\{0,\alpha_0(b_0-\beta_\xi)\}\bigr].
+\]
+The setup charge is $2+a-d_0+c(e-b_0)$. The long-support charge
+replaces the last maximum by
+$\max_{\alpha_0\le x\le1}x(b_0-\chi)$ and omits the two terms
+involving $d_0,k_0-cp$. The maps are fixed by conditional expectations
+on the sum of the normalized costs, including penalties for a
+nontrivial kernel of either injection. A single phase is chosen
+after the groups are fixed. The cost includes candidates rejected by the residual equation.
+
+\step{Recovery.}
+The checks in Appendix~\ref{verify} bound all these rates by $\sigma$. Inverse character transforms recover complete class sums.
+Check the masks, arithmetic carries, selected inverses, receiver
+assignment and original indices at every return. Subtract each
+foreign occurrence at its unique address and apply the three-moment
+recovery. This proves Lemma~\ref{cap}.
+
+\begin{proof}[Proof of Theorem~\ref{thm}]
+The two reductions satisfy \eqref{budget} in every call to Proposition~\ref{batch}. All other branches have rate at most $11/6$.
+Use a sufficiently fine fixed mesh of rates, rounding the number
+of available markers down and charging the additional executions.
+The local blocks are fixed after choosing the mesh. The positive
+difference $\rate-\sigma$ absorbs these losses, the fixed-product
+allowances and all logarithmic factors. For bounded sizes use direct
+enumeration.
+\end{proof}
+
+\clearpage\appendix
+\section{The real computation model}\label{model}
+\step{Registers and cost.}
+The machine has indexed memory, a discrete processor with $\Theta(\log(2n))$-bit words and exact real registers. Copying a real, adding two reals and comparing two reals each cost one operation. A comparison returns a Boolean value to the discrete processor. A real register cannot be used as an address, converted to an integer or inspected for bits. Indexed access, control, array initialization and all operations on auxiliary integers are charged. Charging bit costs for individual word operations and addresses introduces at most logarithmic factors. The fixed exponents absorb them.
+
+\step{Signs and output.}
+Store a signed quantity as a pair $(u,v)$ representing $u-v$. A zero register may be used, or supplied by a cancelling pair. Add componentwise, negate by swapping and compare $u-v$ with $s-t$ by comparing $u+t$ with $s+v$. Absolute values use one comparison and a possible swap. For a returned convolution index $i$, compute $M_k=A_i+B_{k-i}$ directly. Multiplication by an integer of magnitude $n^{O(1)}$ takes $O(\log n)$ additions by doubling and selection.
+
+\step{Size invariant.}
+Expand one physical register formally as a sum of input registers, counting repetitions. Its mass is the number of occurrences. For a signed pair count both registers, before any cancellations. There is one polynomial in $n$ bounding the mass of every physical real register at every execution prefix. The polynomial is independent of the magnitudes and spacings of the input values.
+\begin{itemize}
+\item The 3SUM fit uses original entries. A representation in the second
+sample expands into at most four original coordinates. Each round starts from fresh inputs. Convolution references are original pairs,
+and the joined lists contain differences of original entries. Scale doubling takes
+$O(\log n)$ steps. Prefix and tree sums have polynomially many terms.
+\item To determine $\floor{C u/v}$ for $v>0$ with polynomially bounded positive integer $C$ and a known polynomial range, binary search on $m$ by comparing $mv$ with $Cu$. Every trial starts from the same pair of operands. The discrete processor computes the fitted coordinates and all products of scale ratios.
+\item A failed fit collects the coefficients of a cut on the discrete
+processor. Only the collected row acts on the original coordinates.
+The resulting measurement enters the survey. All subsequent
+systems retain the original variables (Appendices~\ref{derA1} and~\ref{derD2}).
+\item For each fixed tensor type, enumerate powers and rational
+decompositions in parallel and test the coefficient identities.
+The strict rank allowance guarantees a finite search independent
+of $n$. After clearing denominators, each linear map increases
+the mass by at most a fixed factor per level over logarithmic depth.
+Only one operand contains reals.
+\item Each decoding step of Lemma~\ref{pack} subtracts a fresh bounded
+multiple of a form. Doubled remainders are temporary comparison
+operands. The two products of Appendix~\ref{derB3} and reuse of
+the saved forms compose only a bounded number of polynomial bounds.
+\end{itemize}
+
+\step{Ties.}
+Run convolution with ordered pairs $(A_i,i)$ and $(B_j,0)$, compared
+lexicographically. Integer companions have $O(\log n)$ bits by the
+mass invariant. Every finite prefix agrees with the execution on
+$A_i+\epsilon i,B_j$ for all sufficiently small $\epsilon>0$, since
+there are finitely many linear comparisons in the prefix. The uniform time bound on real inputs therefore applies to the ordered
+pairs. They select the least minimizing index, and the original inputs
+give the reported value.
+
+\begingroup\small\setlength{\baselineskip}{11.65pt}
+\setlength{\emergencystretch}{2.5em}
+\setlength{\parfillskip}{0pt plus .82\linewidth}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\clearpage\section{Integer labels and rank selection}\label{sec:fitdetails}
+\subsection{A fit on the incident lists}\label{derA1}
+Orient each row $f$ of the comparison matrix $J$ so that $d_f=f\xi\ge0$.
+The variables $\xi$ are the original sampled coordinates. Include unit
+rows, adjacent differences of the $P_u$ in sorted order, the incident
+differences of Lemma~\ref{delete} and the differences between alternative
+representations. The absolute row sums are at most twelve.
+Include the positive residual scales in the survey. Give a zero row
+value the weight of its smallest positive member and otherwise put
+$w_f=d_f$. The all-zero case is immediate.
+
+\step{Compression.}
+Group the sorted values greedily in intervals $[a_g,2a_g)$ starting at
+the first remaining value. Retain their endpoints $a_g,b_g$ and all
+subsequent insertions. If $b$ is the maximum separated length, there
+are $O(b\log n)$ groups, by counting doublings between consecutive
+greedy starts. A cut is a ratio greater than $n^{6000}$ between
+consecutive retained values. No cut splits a group. For the clipped
+scale $S$ of Lemma~\ref{delete}, put $c(y)=S(y)/y$. Then $c$ decreases
+only at cuts, $S\le n^{6500b}$ and, for $v\le y$,
+\[
+ \min(y/v,n^{6000})\le S(y)/S(v)\le y/v .
+\]
+Use downward dyadic rounding with mesh $2^{-2100\ceil{\log n}}$ for
+the factors and products. Each unclipped factor is at least one,
+so fewer than $n^4$ steps give relative error below $n^{-2000}$.
+The ratios of successive values of $c$ are in $[0,1]$ and admit the
+same absolute precision by comparisons.
+
+Put $B=2^{1800\ceil{\log n}}$, $\rho_f=\floor{Bd_f/a_g}/B$.
+In a single traversal store
+\[
+ G_g=\sum f^\top f,\qquad q_g=\sum f^\top\rho_f,\qquad t_g=\sum\rho_f^2 .
+\]
+Let $s_g=\widetilde S(a_g)$ and round $\widetilde S(b_g)$ up to a power
+of two $D_g$. With $D$ the diagonal of these powers, set
+$y_f=s_g\rho_f$, $U=D^{-1}J$, $v=D^{-1}y$. Then
+$|y_f-c(w_f)d_f|\le n^{-1700}S(w_f)$ and
+$S(w_f)/2\le D_g\le4S(w_f)$. The three terms of the objective are
+\[
+ A=\sum_g G_g/D_g^2,\qquad b_0=\sum_g s_g q_g/D_g^2,\qquad
+ v^\top v=\sum_g s_g^2 t_g/D_g^2.
+\]
+For $z=A^{-1}b_0$ write $r=v-Uz$ and $h=D^{-1}r$. Evaluate
+$v^\top v-2\tilde z^\top b_0+\tilde z^\top A\tilde z$ exactly at
+the dyadic solution specified below. If the residual norm is at most
+$2n^{-600}$, rounding its coordinates $\tilde z$ to integers gives
+\[
+ |f\xi'-c(w_f)d_f|\le n^{-500}S(w_f).
+\]
+Indeed the rounding costs at most six per row. Telescope the adjacent
+differences. For a span of at most $20T$, the terms separated from
+$T$ by a lower cut each contribute at most $2n^{-6000}S(T)$ to the
+change of scale, and the others have slope $c(T)$. For a span above
+$20T$, either a single step exceeds $20T$ or the initial partial
+span first exceeding $10T$ has length at most $30T$. Applying the
+same bounds and summing the possible negative rounding errors on
+the remaining steps gives the two estimates of Lemma~\ref{delete}.
+
+\step{An unsuccessful trial.}
+Now $h^\top J=0$ and $h^\top y=\|r\|^2>n^{-1200}$.
+Since $|h_f|\le n^{16}/S(w_f)$, replacing $y_f$ by $c(w_f)d_f$
+costs less than $n^{-1500}$. Summation by parts gives
+\[
+ \sum_f h_f c(w_f)d_f
+ =\sum_{a<a'\ {\rm cut}}\left(1-\frac{c(a')}{c(a)}\right)T_a,
+ \qquad T_a=c(a)\sum_{w_f\le a} h_f d_f .
+\]
+Scan the retained values, multiplying by the successive $c$-ratios
+and adding $(s_g^2t_g-s_gq_g^\top\tilde z)/D_g^2$ at $b_g$.
+These summands are the group contributions to $\tilde h^\top y$.
+The ratios are at most one, partial sums are below $n^{21}$ in
+magnitude, and the accumulated error is below $n^{-1400}$.
+The largest absolute estimate selects a cut with $|T_a|>n^{-1220}$.
+
+For $Z=n^{4000}\widetilde S(a)$ compute the integral row
+\[
+ W=\sum_{b_g\le a}\left(
+ \operatorname{round}\left(\frac{Zs_g}{BD_g^2}\right)Bq_g^\top
+ -\operatorname{round}\left(\frac{Z\tilde z}{D_g^2}\right)^\top G_g\right).
+\]
+Each row multiplier differs from $Zh_f$ by at most $n^{1810}$.
+The unrounded prefix has coefficient norm at most
+$n^{4020}S(a)/S(a')<1$ by the complementary tail of $h^\top J=0$.
+Thus $\|W\|_1<n^{1820}$. Its value differs from $ZT_a/c(a)$ by
+at most $n^{1820}a$, so $n^{200}a<|W\xi|<a'/n^{200}$.
+Insertion extends any maximum separated sequence. Compute $W$
+modulo $2^{\ceil{1900\log(2n)}}$ and take centered representatives.
+After forming the common numerators, each rounded quotient needs
+only the indicated low word window and the preceding bit.
+
+\step{Precision and time.}
+The unit rows give $\lambda_{\min}(A)\ge n^{-14000b}$ and the upper
+norms of $U,v$ are at most $n^6$. Pad by identity to dimension $2^\ell$.
+Recursively invert the leading half and its Schur complement, rounding
+symmetrically after forming the complement and the inverse blocks.
+Use mesh $\gamma=2^{-3000000(\ell+2)b\ceil{\log n}}$.
+With $N=n^{15000b}$ the inverse error at height $j$ is at most
+$N^{20(j+1)}\gamma$. Indeed a principal block and its exact Schur
+complement inherit the spectral interval by quadratic minimization.
+An error $e$ in the first inverse perturbs the complement by at most
+$N^2e+2^\ell\gamma$, and its inverse by at most $N^2$ times this
+amount. Telescoping the at most five factors of norm at most $2N$
+in a block inverse proves the induction, allowing the spectral interval
+to double at each end per level. This gives coordinate error below
+$n^{-20000b}$ and error below $n^{-19000b}$ in $r,h$.
+
+Add the shifted short entries of $G_g$ in signed binary positions
+and carry once. For $H$ variables, assembly and recovery of $W$
+take $\Oh(H^2b)$ operations, with $\cost Hb^2$ for scalar calculations by fast multiplication.
+Split long integers into a fixed number $l$ of equal parts and use
+$2l-1$ evaluation points recursively. Clearing the fixed denominators
+before exact digital interpolation costs $O_\eps(b^{1+\eps})$
+short products for sufficiently large $l$. The accumulated multipliers
+are polynomial since the depth is logarithmic. Pack $n^c$ rows with
+the current markers, $c=\log_n b$, and decode every entry before
+interpolation. At block rate $u>c$ the short product rate is
+$2u+(u-2c)_+^2/(4(u-c))$, and for $u\le c$ a single packed row
+suffices. Multiplication by the number $O(H/n^u)$ of blocks leaves
+the maximum at the top level. This gives the inversion charge in
+Lemma~\ref{delete}.
+
+\subsection{Individual short tests}\label{derA2}
+For error rate $\rho$ and $J$ digits set $g=\ceil{n^{\rho/J}}$.
+For integers of bit length at most $H$ choose $\ceil{(H+3)g}$ primes
+$P>g$ of size $\Oh(Hg)$. For each prime choose $\ceil{g\log(2P)}$
+multipliers successively minimizing $\sum_{d\ne0}2^{c_d}$, where
+$c_d$ counts choices with $\|md/P\|_{\R/\mathbb Z}\le3/g$.
+A uniform multiplier increases this potential in expectation by a
+factor at most $1+7/g$, so each nonzero residue is hit by at most
+a fraction $12/g$. A nonzero residual has at most $H+3$ prime
+divisors. The digit $u(x)=\floor{g(mx\bmod P)/P}$ therefore preserves
+every equality with offsets $0,-1$ modulo $g$ and admits each false
+one with probability at most $13/g$.
+
+After $j$ digits suppose the excess at one target is at most
+$39^j U/g^j$, where $U$ bounds the initial weight. The expected new
+excess is at most $D=13\cdot39^j U/g^{j+1}$. If $m_0$ is the smallest
+observed count, at least half the trials give at most $m_0+2D$,
+hence excess at most $3D$. Repeatedly assign the trial covering
+most remaining targets. The fixed depth $J$ gives polylogarithmically
+many groups. Convolve their weighted histograms over the product of
+cyclic digit groups, summing the disjoint offsets. With an index
+constraint also convolve along the index axis, taking $U$ to bound
+the weight on a single diagonal. The menu has $\Oh(Hg^2)$ trials.
+For long labels a balanced product tree of the primes and a downward
+remainder tree take $\Oh_\eps((Hg)^{1+\eps})$ bit operations per
+entry by the preceding interpolation argument.
+
+\subsection{Thinning and incident pairs}\label{derA3}
+Write $L=\floor{n^{k/2}}$, $F=\ceil{\log^{40}(2n)}$ in the first
+layer and $F=\ceil{n^{1/12}}$ in the second. At multiplicity $h\ge LF$
+keep both lists. Otherwise halve each at most
+$\max(0,\floor{\log(L/(hF))})$ times, stopping below $4nF/L$.
+After $j_1,j_2$ halvings require sizes at most
+$(1+\epsilon)^{j_i}n/(h2^{j_i})$ and observed count at least
+\[
+ (1-3\epsilon)^{j_1+j_2}L^2/(h2^{j_1+j_2}),
+ \qquad \epsilon=(1000\ceil{\log(2n)})^{-1}.
+\]
+The relative test error is $O(n^{2-k-\rho}/h)=o(\epsilon)$.
+The threshold is at least $.9\min(F^2,L/F)$.
+For a mask use the trace of $y\sum_i x_i z^i$ on the binary class
+identifier $x$ with a constant bit appended. Try all $y,z$ in a
+binary field of order between $b\log^{20}(2n)$ and twice that bound
+for $b$ identifier bits. The polynomial root bound gives
+$\mathbb E(2Z-r)^2\le r+r^2\log^{-20}(2n)$ for the retained count
+$Z$ on any $r$ distinct names. This applies to both the list and
+the matching. Among size-admissible choices minimize failed tests.
+The variance bound and a union bound over the halvings serve at
+least half of the targets. Repeat from the original lists for the rest.
+
+In the first layer sort the full sums of the sampled labels. In the
+second layer take $R=\floor{F^2/2000}$. The short tests on the final
+lists admit $O((nF/L)^2n^{-\rho})=o(R)$ false pairs at each target,
+and fewer than one on the smaller lists. Sort the short sums once
+per group and check the first $100R$ pairs against their long labels
+in the large case. Equal raw labels imply $|u-v|\le20T/Q$ by the
+sorted $P_u$ rows. Conversely $|u-v|\le T/Q$ implies a raw difference
+at most five. The scale contraction thus allows at most eleven previous
+raw labels per current label, giving $R$ distinct first labels.
+
+Apply the digit menu again at width $g_0=2^{\ceil{\log(R)/J}}$.
+At each step at least half the trials reduce the ordered collision
+count on distinct first labels to at most $26/g_0$ times its old
+value. Sort the tuples to measure collisions and cover targets greedily.
+The final count is at most $26^J R$, so a fixed positive fraction
+of all tuples occurs. Retain incidences with first digit difference
+$z$ and opposite difference in $\mathcal E-z$, where $\mathcal E$
+contains the tuples of integers in $[-16,16]$ shifted in each digit
+by $[-4,4]$. Subtracting the two raw guards proves this inclusion.
+Summed over $z$ the incidence volume is $O(n^{1+h_1})$ up to logarithms.
+Discard offsets above a sufficiently large constant times the mean.
+Every target and possible first tuple still admits a positive fraction
+of offsets. A greedy cover takes $O(\log n)$ of them, with
+$\Oh(nR^2)$ work for the explicit demands. This gives the incident
+lists used in the next fit.
+
+\subsection{Products with prescribed reads}\label{derB3}
+The coloring in Proposition~\ref{batch} also applies to arbitrary
+requests on a matrix product. For a progression-free
+$\mathcal D\subset[0,R)$ of size $T=R^{1-o(1)}$, pack a batch of
+$RT$ rows $(x,d)$ into $R$ rows $x$, using markers $(x+d,c)$ for
+$W$ coordinates $c$. Group rows by dyadic request degree $u$ and
+sum by color $2x+d$ and position in the request list. The midpoint
+argument shows that all desired slots are disjoint from the supports
+of the other summands. Decoding costs $O(R^2uW)$ per batch.
+For a degree class of size $s<RT$ use the largest smaller dyadic
+scale fitting $s$, padding the last batch. Equivalently construct the
+sets at dyadic $T$ and take a monotone upper envelope of the required
+$R$. Maximality gives $s/T'\le2R$ for the reduced size $T'$.
+Thus with $N\ge RT$ original rows the compressed height is
+$\cost N/T$ and the reads cost $\cost W$ per request.
+
+For a sum of products of two requested coefficients at endpoints
+in a common row block, assign the addresses to blocks, preserving
+local row positions. First pack by $x$. Copy each requested scalar
+to the other endpoint with its prescribed digital weight, adding by
+color at the destination. Multiplying this array by the transpose
+of the second digital right factor gives the adjoint on the correct
+slots. For each occurrence of the second left factor send the
+corresponding integer multiple to the register of its slot.
+Sum before decoding, then keep the diagonal of the resulting slot
+array. This computes the scalar contraction with two complete products,
+one copy per request and $O((RW)^2)$ final digits. The midpoint
+condition is used before the second multiplication, so arbitrary
+changes of position inside a block are allowed.
+
+\subsection{Rank moments at arbitrary endpoints}\label{derA4}
+Write $d\asymp n^\delta$, $\delta=.17023$, $x=.32927$,
+$h=.09476$ and $\ell=\log(2n)$. For an endpoint $e$ of a cell
+and a mask $f(k)=g(l)$ on local pairs $v=(k,l)$ compute the sums
+of $R(v)^m$ over masked $v\le e$, where $R$ is absolute cell rank.
+Use $m$ additional pairs $u_i\le v$. A comparison of $(i,j)$ with
+$(k,l)$ compares $(A_i-A_k,i-k)$ with $(B_l-B_j,(l-j)d)$.
+A side bit resolves equality according to the desired weak or strict
+order. After sorting, the first differing bit and common higher bits
+give disjoint equality keys. An endpoint row enumerates $m+1$ local
+indices and the comparison keys and mask on its side. The two lists
+have $\Oh(nd^{m+1})$ occurrences each and at most $\Oh(d^{2m+2})$
+potential matches per endpoint.
+
+Keep all truth patterns of the comparisons. Their unweighted sum
+is the number of masked pairs times the cell size to power $m$,
+known from mask histograms. Hashing the middle key therefore has
+observable nonnegative excess. Minimize the total excess a bit at
+a time by the field menu of Appendix~\ref{derA3}. At width $H$
+the mean excess is $\Oh(d^{2m+2}/H)$. Assign endpoints within twice
+the bound and repeat on the rest. With sufficient logarithmic padding
+orders zero and one are exact at widths $\Oh(d^2),\Oh(d^4)$.
+Use the preceding prescribed reads for these products. A sentinel
+prefix is empty or full and needs no comparison with $e$.
+
+\step{Choosing the mask.}
+For $Q$ requests of lengths $L\le r<2L$ use $b=\log(128L)$ affine
+bits. After $j$ bits put $z=2^{j-b}$, $R=1/z$, $\theta=1+\ell^{-10}$.
+With $s$ retained positions per interval and local ranks $t$, maximize
+a lower estimate of the conditional score
+\[
+ \sum_{\rm requests}\left[
+ z\sum_t(12t(r+1-t)-L^2)-16L^2 z^2\theta^{b-j}s(s-1)\right].
+\]
+A uniform constant bit gives individual probability $1/2$ and the
+field menu gives joint probability at most $\theta/4$. The initial
+score is at least $QL^2/256$ since the weight sum in a full interval
+is $2r(r+1)(r+2)-rL^2$. Any nonnegative trial satisfies
+$\sum s\le2QR$, $\sum s(s-1)\le2QR^2$ by the quadratic penalty and
+Cauchy--Schwarz. Test these inequalities first. An upper error of
+$QL^2R\ell^{-12}$ in the sum of squared ranks changes the score
+by at most $12QL^2\ell^{-12}$ per bit. Thus the final score is
+$\Omega(QL^2)$. A positive summand is a central singleton, and each
+summand is $O(L^2)$. Recover a singleton's indices by weighting
+order zero with its two coordinates.
+
+For $R\ge n^h$ hash order two to width $\Oh(d^6/(L^2R))$, with
+logarithmic padding giving excess at most $L^2R\ell^{-40}$ per
+endpoint. Add this allowance when subtracting the lower prefix.
+Centering at the lower rank uses exact lower moments. For smaller
+$R$ hash pairs into $T\asymp R\ell^{50}$ buckets by a binary linear
+map $c=h_A(k)+h_B(l)$. Minimize $J=\sum s_c(s_c-1)$ bitwise
+over requests and buckets. Then $J\le4QR\ell^{-50}$.
+If $t_c$ is the sum of local ranks in a bucket, $\sum t_c^2$
+exceeds the desired moment by at most $4L^2J$ and is at most
+$12QRL^2$.
+
+Augment the right key with its bucket half and guess this half on
+the left, routing the term to $c$. Order zero remains exact by
+refining its certified key. For order one hash the augmented key at
+width $\Oh(d^4 T/(L\sqrt R))$. There are $\Oh(d^4T)$ potential
+matches. Summing over buckets in the complement test certifies total
+absolute error at most $\ell^{-30}L\sqrt R$ per endpoint with suitable
+padding. Subtracting the two prefixes and using Cauchy--Schwarz
+bounds the squared-sum error by $20\ell^{-30}QL^2R$. Add this
+bound to obtain the required upper estimate. Dyadic approximations
+within a factor two of $\sqrt R$ suffice.
+
+Expand both quadratic sums into the contractions of
+Appendix~\ref{derB3} with $W=T$. Both endpoints belong to one
+row block and $2x<1-\delta$. At $u=\log_n R\le h$ the largest
+product rate is $\M(1-x+u,1,4\delta-u/2)$.
+Writing $a=1-x+u$, $c=4\delta-u/2$, its partial derivatives in
+$a,c$ are respectively at least $1-c/(4a^2)$ and at most
+$1/2+1/(4a)$. The first exceeds half the second. For $u\ge h$
+the middle rate is at most $6\delta-3h$. Substitution at $h$,
+including the sparse lists and $O(n^2/d)$ reads, gives $1.82977$.
+
+\Needspace{14\baselineskip}\section{Construction of the coefficient tables}
+\subsection{Linear buckets and inverse tables}\label{derC1}
+Use a prime $P\asymp\log^4(2n)$ and base $B=\floor{P/2}$. In $D$
+digits a carry word $c$ changes target digit $k_l$ to
+$k_l+Bc_{l+1}-c_l$, with zero exterior carries. Discard digits
+outside $[0,2B-2]$. Every legal addition has exactly one carry word
+and $2^D=n^{o(1)}$.
+
+For cap $K$ take a large fixed $b$, $Q=P^b$, $h=P^{b-1}$,
+$d_1=\ceil{D/b}$ and $m=\ceil{\log_h K}$, increasing $m$ to one
+if needed. Group the digits as a polynomial $f$ of degree below
+$d_1$ over $\F_Q$. For a monic irreducible $E$ of degree $d_1$,
+the bucket at $\alpha\in\F_Q$ consists of the evaluations of
+$f^{h^j}\bmod E$, $0\le j<m$. These maps are $\F_P$-linear.
+An exhaustive Frobenius test for $E$ takes $n^{1+o(1)}$ time.
+If $s\le K$ names occupied at most $Qs/2$ seed-bucket pairs,
+interpolate a nonzero polynomial on those pairs, vanishing there,
+with seed degree below $\ceil{3Q/4}$ and the $s$ monomials whose
+exponents are the base-$h$ digits of $0,\ldots,s-1$.
+Substitution for each name gives degree below $Q$ since
+$mhd_1/Q=o(1)$, hence the zero polynomial. Divide out the largest
+common power of $E$ from the coefficients and reduce modulo $E$.
+The resulting nonzero polynomial of degree below $s$ has $s$ roots,
+a contradiction. Thus a singleton exists. Completing independent
+rows to $mb$ digits costs $O(1/b)+o(1)$ in rate.
+
+\step{Physical positions.}
+Fix a large block length $M$ and put $N=V/4$.
+Independently for each tag fragment choose uniform orders of the
+prescribed site sizes, separately on a selected fraction $\beta$
+and its complement. Order each site's four positions uniformly,
+putting the source first. A random binary linear map from the
+$m_F M$ translation bits to each copy of $\F_2^2$ fixes a uniform
+word under a specified nonzero label with probability $7/16$ per
+site. Since $N\log(16/7)>m_F$, conditioning on a nonfree fraction
+below $\epsilon_0$ costs at most a factor two per block.
+
+Use three moduli of lengths $\lambda,f-\lambda-\ell,\ell$ for
+the projected numerical digit. Take the first prime and the other
+two powers of two. They encode, respectively, a common site-weight
+projection, a second weight projection and a projection of individual
+bits. Use independent uniform coefficients per site for the first
+two. Group the three row positions together at unselected sites of
+source size one. Else use singleton groups. Give the first group
+coefficient zero in the last projection and the others independent
+uniform coefficients. Use an additional common linear map into
+$d-s$ bits for the row residual.
+
+For source size one or two, match its positions in order to the row
+groups, using their coefficients. For size three use the chains
+\[
+ (000,100,110,111),\qquad(010,011),\qquad(001,101).
+\]
+Use independent offsets per chain and site in both residual
+projections. The prime coordinate always counts all ones with the
+same site coefficient. Consequently its sum is known from an orbit
+representative alone.
+
+\step{Collision counts.}
+Write $H_i$ for the entropy of a fair binomial on $i$ bits.
+For the row weight vector $W$ and the observed singleton bits $Z$,
+the entropies per unit length are
+\[
+ H_W=\sum_i n_iH_{4-i},\quad H_Z=2\beta n_1+n_2,\quad
+ H_{W,Z}=H_W+\beta n_1(3-H_3)+n_2/2 .
+\]
+They exceed $f-\ell,\ell,f$, respectively. Discard atoms whose
+negative log probability falls below the corresponding threshold
+times $M$ plus $10^{-7}M$. The discarded fraction tends to zero
+by the variance bound for independent bounded summands.
+For unequal weights the prime hash and the second weight hash
+collide with probability at most $2\cdot2^{-(f-\ell)M}$ up to
+rounding, since a nonzero difference has magnitude at most three.
+Unequal observed vectors contribute another factor $2^{-\ell M}$.
+For equal statistics use the corresponding atom bound instead.
+Every distinct row pair also has residual collision probability
+$2^{-(d-s)M}$. Thus the expected ordered collision count including
+the diagonal is linear in the domain size.
+
+For sources truncate weight atoms using $\sum n_iH_i>\lambda$
+and retain at most $(n_2/2+10^{-5})M$ unequal two-bit pairs.
+Different chain indices supply both independent residual factors.
+With the same chains but different weights, at most
+$2^{(N+n_3+n_2)M}$ choices remain and $N+n_3+n_2<f-\ell$.
+With equal weights only exchanges of unequal pairs remain and
+$n_2/2+10^{-5}<\ell$. This again gives a linear collision count.
+By Markov's inequality some fixed table has linear collision
+counts on both sides for a positive fraction of fragments.
+Find it by exhaustive search on the fixed block. Keeping one inverse per image
+therefore retains a fixed positive fraction by Cauchy--Schwarz.
+Choose a sufficiently small fixed $\epsilon_0>0$ for the nonfree
+fraction above. Discard invariant fibers larger than
+$2^{(V-\lambda)M}/\epsilon_0$. There are at most
+$\epsilon_0 2^{\lambda M}$ such fibers. Uniformity of the numerical
+first-coordinate sum bounds the combined loss by $O(\epsilon_0)$.
+Dividing each remaining free fiber by $2^{m_F M}$ leaves
+at most $2^{(U-\lambda)M+O(1)}$ representatives. The ordinary
+construction without tag displacements needs only the weight
+projection and independent residual hashes. Its collision bound
+follows by the same weight truncation on each side.
+
+\subsection{Numerical addresses and characters}\label{derC2}
+In a direct chunk of radix $M'=2^l+1$ translate row and source
+independently, obtaining $\bar r,\bar u$. Fix their untranslated
+integer sum and retain $D'=\bar r-\bar u\bmod M'$ below $2^l$.
+Since two is invertible, the translated sum and $D'$ recover the pair.
+In each other digit fix the raw wrap at each mixed radix, including
+the translation carries. The choices cost $O(1/M)$ in rate.
+The right input knows $D'$ by subtraction and the representative
+supplies the $\lambda$-bit sum. For a radix-$J$ chunk of the $d$
+coordinates fix the wrap $\omega$ and carries $c_j$. The required
+degree is $x_j+y_j=r_j+\omega P_j+Jc_{j+1}-c_j$, where $P_j$ is
+the corresponding digit of the field modulus. Evaluate the two input
+polynomials of degree below $J$ at $2J-1$ rational points. The table
+decodes $r_j$ and supplies the interpolation weight for this degree,
+zero outside the range. Only the evaluation index is shared by the two
+inputs and the table.
+
+For fixed direct sums, a local table enumerates legal physical
+words and records the numerical first digit, numerical right digit,
+representative and translation label. For a character $l$ the right
+factor supplies the sign from $(FQD',TQD')$ and the table supplies
+the sign from $(v,t')$. On the quotient by $\operatorname{im}K$
+take the characters trivial on that image. The signs multiply to the
+character of the sum. Summing the inverse characters gives the group
+size on the specified class and zero elsewhere. Splitting off the
+$b_0-e$ external bits leaves $q_*$ internal bits. The unshared parts
+of the three addresses have lengths $f-\lambda,U-\lambda,f$.
+Low coordinates and residues are multiplied in their group algebra
+by Lemma~\ref{pack}. The table has fixed rational entries, and
+clearing denominators gives a common digital scale for subtraction.
+
+\subsection{Compatible pairs and the phase}\label{derC3}
+For a direct displacement mask $G$, the receiving row and donor
+source satisfy
+\[
+ 2(\bar r-\bar u')=G+2J\pmod {2^l+1},
+ \qquad J\subseteq\overline G
+\]
+where inclusion denotes a submask. Indeed doubling the difference
+gives the sum of two binary words differing by $G$. Thus a fixed
+source permits $2^{l-|G|}$ rows and leaves $|G|$ choices of free
+bits in the completion. In the projected part use the selected
+inverses and compare the crossing bits. For total exchange $j$
+and tag length $s'$ the compatibility probability under independent
+raw translations is at most $n^{-s'}2^{-j}$ up to padding.
+
+For $g\ne0$, $z$ requests and hidden length $K'$ minimize
+\[
+ B=\sum_{\rm compatible}(1+2^j n^{-q}).
+\]
+The inverse moment and the number of displacements give
+$\mathbb EB\cost zXn^{K'-q}$. If every point is good with probability
+at least $\gamma=n^{-O(1/M)}$ and $u$ remain uncovered, maximize
+the number newly covered minus $\gamma uB/(2\mathbb EB)$, omitting
+the penalty at zero expectation. Fix translations one block at a time.
+This covers at least $\gamma u/2$ points at cost at most
+$2\mathbb EB/\gamma$. To compute the expectation, aggregate actual
+source and request histograms and apply the tensor product of local
+compatibility matrices one factor at a time, expanding the row
+coordinates last. The largest intermediate has at most the full
+row volume. For enumeration sort requests by translated direct
+row and projected crossing vector and look up the submasks above.
+
+The free bits enter the numerical first index as an additive offset
+because the residual row maps are linear. Store their images for
+every offset and low index, merging equal numerical images.
+A return determines the donor from its two numerical indices and
+therefore determines its selected inverses. With scaled direct and
+tag lengths $L',s'$, the dictionary rate is at most
+$1+a+K'+s'+.585L'+.331cV$ by the positive moment, including all
+donor tags. Empty probes cost $\cost n^a X n^{K'+s'+L'}$.
+For a pure tag displacement handled by ordinary probes, summing
+over tag values cancels the receiver tag restriction and $2^j$
+completions cancel the $j$ crossing tests. This leaves at most
+$n^2$ candidates per displacement per chart up to padding, hence
+rate $2+a+c(e-p)$ after the phase.
+
+\step{Common phase.}
+Split the original residue equation into the two integer sums $W_k$
+and $W_k+2^h$. Use a squarefree modulus above $2^{h+1}$ of the same
+rate, multiplying distinct polylogarithmic primes larger than every
+absolute digit discrepancy. At each prime $r$ add a common linear
+form on the original digits to both inputs and the carry-adjusted
+target. Combine these forms by the Chinese remainder theorem.
+Zero discrepancies have fixed outcomes. Every nonzero discrepancy
+survives the row menu of Lemma~\ref{proj} with probability at most
+$(1+\log^{-2}(2n))/r$.
+
+Minimize the surviving weight at each prime. Give ordinary returns
+weight one and grouped hits the factor $(X')^{k_0}E^{-\omega}$ in
+\eqref{child}, rounded up to a power of two. Use $E=1$ when $E<1$.
+Count the former in the dictionaries and the latter by convolution
+on the remaining indices and current residue, with multiplicities.
+After subtracting the fixed contribution, iteration gives the
+reciprocal-modulus bound for the total weight.
+
+\subsection{Unequal lists}\label{derC4}
+Let $M=\log_n Y'$, $m=\log_n X'$, $v=\log_n E$ and
+$D'=md_0-\nu v$. Combine the following rows with lengths
+$m-v/.341$ and $v/.341$, respectively.
+\[
+\begin{array}{c|rrr}
+ v/m & p & \kappa & \phi\\\hline
+ 0 & .337313 & .172273 & .007233\\
+ .341 & .348019 & .007279 & .007539
+\end{array}
+\]
+Denote the resulting sums by $P,K,\Phi$. Then
+$K-\Phi\ge D'$, $P-K-v\ge D'$ and $K\le mk_0-\omega v$.
+Use index length $M$ and residue width $q$ decreasing from $P$
+to $K$ by doubling the threshold $X'n^{-q}$. In the projection
+score weight the collision counts on the smaller and larger
+sources in the ratio $1:X'/Y'$. Keep target multiplicities in the
+false-count sum. This bounds the respective source collisions by
+$\cost X'n^{-q},Y'n^{-q}$ and the total excess by
+$\cost zX'n^{-q}$. Split only the sources into injective lists.
+The extra $M-m$ digits pass through the product as a low index.
+
+Scale the projected blocks by $\theta=q/P$ and fill the balance
+with direct bits. The hidden length is
+$K'=\theta K+(1-\theta)D'$ and the direct length is
+$L'=\theta L+(1-\theta)m$. The product and dictionary rates are
+at most $M+m-D'$ by interpolation at the two ends. Empty lookups
+cost $\cost X'n^{K'+s'+L'}$ since
+$m-L'-s'\ge2q\ge K'+D'$. At the initial width the probe cost
+$zX'n^{K-P}$ fits the first term of \eqref{child}.
+Later $zX'n^{-q}\cost W'$ by deferral, so each pass costs
+$\cost W'n^K$ in probes. At the last width scan the smaller
+list for every deferred target, with the same charge. This proves
+\eqref{child} for repeated target records as well.
+
+\subsection{Local counts for the short supports}\label{derC5}
+Let $I,J$ be the receiving and donor source masks in the donor
+frame. Write $v=|J\setminus I|$, $u=|I\setminus J|$. Fix the
+$v$ crossing bits. In each donor row group fix the count on its
+common row positions, leaving its positions in $I$ free.
+For source sizes one and two allow the matching source bit to vary
+if it lies in $I$ and its group has a free bit. At most one bit
+qualifies since $|I|\le3$. Add it to the first free bit of that
+group. For source size three fix the chain and restrict it by the
+crossing bits. If there is a free position the restriction is an
+interval of length at most three. Add the position in this interval,
+numbered from zero, to the free bit. Otherwise fix the entire source.
+The exact label retains all resulting coordinates, the relaxed one
+their group sums. The common bits cancel in the residual equation,
+and the subtracted source terms are known on the right.
+
+Test two histograms in each category and source size. On the receiver
+count source and row ones. On the donor count the ones in each group
+augmented by its matching source bit. For size three use short-chain
+membership and the smaller of the weight and its complement.
+Identify simultaneous complements. Require counts within
+$\ceil{M^{2/3}}$ of the means on the sixteen uniform words.
+Chebyshev's inequality removes a vanishing fraction. Both histograms
+are unchanged under merging exact labels.
+
+\step{Four local cases.}
+At unselected sites with $|J|=1$ and
+$(|I|,v)\in\{(3,0),(2,1),(1,1),(2,0)\}$ leave the common count
+$x$ on the receiver list. Put $t=1-v$, let $\sigma$ be the donor
+source bit and $y_1,y_2$ the free bits, padding with a zero. Use
+\[
+ q_0=(x+t\sigma+y_1,y_2),\qquad q_1=x+t\sigma+y_1+y_2 .
+\]
+The two histogram entries are determined by
+$(q_1-x,x+v\sigma)$ and $q_1+v\sigma$. The latter sum determines
+the projected contribution. The exact residual of the free bits is
+$a_1q_{0,1}+a_2y_2-a_1x-a_1t\sigma$ for their coefficients $a_i$.
+The label, receiver and right record supply these terms separately. The multiplicity
+of $x$ is $c_x=\binom{3-u}x$. Complementing all bits reduces the
+frozen case $\sigma=v=1$ to zero.
+
+For the other sites let $d(q)$ count distinct exact lifts of a relaxed
+label $q$. Group paths by the product of $d(q)$ over each block.
+There are polynomially many choices in $M$ since $1\le d(q)\le16$.
+The exact path count in each group equals the relaxed count times
+this product. The four cases above use the conditional type cover
+of Section~\ref{sec:listing}, separately for both modes.
+
+\step{Grouped equations.}
+Use $\mathcal C+\mathcal B=\mathcal A'$ for the receiver, the
+sign-adjusted right record and the first input. Retain the direct,
+inactive, low and phase equations. The active label fixes the first
+$F$ chunk. Always impose the $E$ tag equation. On an exact block split
+the donor minus receiver residual into a label term $D$ and a right
+term $H$. The chunk test is
+\[
+ r_E+(e_0+H)=x'_E-D+\text{carry offset}.
+\]
+Move receiver terms in the four cases above to the left.
+Guess bounded carries and enforce legal representatives and padding.
+A changed tag forces a nonzero original digit discrepancy even for a
+false label. Reconstruct each donor and check its carries and residuals.
+
+\step{List sizes.}
+Write $J_*$ for the number of centers, $C$ for the receiver
+multiplicity per center, $\mathcal L$ for the product of source
+interval lengths and $\mathcal P$ for the number of labels per
+center. With $R=f+d$ the respective size bounds are
+\[
+ X'=Cn^{1-cR\alpha},\qquad Y'=\mathcal L n^{1-cf\alpha},
+ \qquad |\mathcal A'|\cost\mathcal P n^{1-cf\alpha}.
+\]
+Indeed the active first projected component is determined by the
+label. A fraction $l$ of relaxed blocks leaves at most
+$\mathcal P n^{cl(d-s)\alpha}$ occurrences per source pair before
+the phase. The changed legal tag makes the discrepancy nonzero.
+Keep indexed multiplicities when coalescing equal keys.
+
+To check $X'\le Y'$, let $n'_1=(1-\beta)n_1$ and let $z$ be the
+frequency of $(1,1)$ among all sites in block units. For $(1,1)$
+and $(2,0)$ the respective channel error bounds $.025,.18$ give
+conditional entropies at most $.2,1$ by recording the error bit
+and at most one further bit on error. The other two counts are
+binary. For $z\le.03$ the atom bound for $W$ gives raw multiplicity
+at most $2^{(d-s+\ell)M}$. The two variable bits pay for their
+conditional entropies, leaving at most $n_2+.006<s-\ell$.
+For $z\ge.03$ the log multiplicity net of source choices is at most
+$(n'_1-.03)\log 3+.036<d$ per unit length. This proves the claim.
+
+\step{Interpolation.}
+Set $E=\mathcal P/\mathcal L$. The two charges before multiplying
+by $J_*$ are bounded by
+\[
+ Y'(X')^{1-d_0} E^\nu,\qquad
+ Y'(X')^{1+k_0}\mathcal P E^{-\omega}
+ n^{cl(d-s)\alpha-cp},
+\]
+with the additional floor $Y'(X')^{1-d_0}$ for $E<1$.
+For $E$ beyond the domain of \eqref{child} use ordinary probes on
+the receiver marginal. Every marginal sequence has a completion
+of the prescribed joint type, so its count is at most $J_*C$.
+This pays for enumeration before generating the targets. The phase
+trials fit the first charge with its floor since
+$c(p-l(d-s)\alpha)<(1-d_0)(1-cR\alpha)$.
+The interpolation uses the endpoint pairs
+\[
+ (.5,0),\quad ([.5,.68],.89),\quad ([.68,.745],.904),
+ \quad ([.745,1],.93),\quad(1,1).
+\]
+An interval specifies both endpoints. For the mixed charge set
+\[
+ \gamma=-d_0\xi+k_0(1-\xi),\quad
+ \eta=\omega(1-\xi)-\nu\xi,\quad
+ \tau=\nu\xi+(1-\omega)(1-\xi).
+\]
+Its count factor is $J_*C^{1+\gamma}\mathcal L^{1+\eta}
+\mathcal P^\tau$. For an uncovered site let $c_s,L_s$ be its
+common-row multiplicity and source length. Let $W_d$ be the product
+of the positive histogram weights in mode $d$. Weighting all paths
+and dividing by the minimum permitted histogram product bounds the
+local contribution, before this division, by
+\[
+ 2^{-v}c_s^\gamma L_s^\eta
+ \left(\sum_q(d(q)W_0(q))^{1-l}W_1(q)^l\right)^\tau.
+\]
+Each raw key is counted $c_s L_s$ times, accounting for the reduced
+powers. The histogram denominator uses the uniform mean log weights,
+up to $O(M^{2/3})$ per block.
+
+For a covered site write $Z_d=(x,q_d)$, $a'=1+\gamma$ and
+$(\lambda_0,\lambda_1)=(1-l,l)$. Under a positive prior on $Z_0$,
+the channel $T_d$ induces marginal $r_d(u')$ and conditional laws
+$r_d(x\mid u'),r_d(q_d\mid u')$. Put
+\[
+ B_d(z)=\sum_{u':T_d>0} T_d(u'\mid z)
+ \log\frac{T_d(u'\mid z)}
+ {r_d(u')r_d(x\mid u')^{a'}r_d(q_d\mid u')^\tau}.
+\]
+For any empirical distribution the sum
+$I(U';Z_d)+a'H(x\mid U')+\tau H(q_d\mid U')$ is at most
+$\mathbb E B_d$ by the three cross-entropy inequalities. Thus take
+\[
+ B_*=\max_{z=(x,q_0)}
+ \left\{a'\log c_x+\sum_d\lambda_d
+    (\tau\log W_d(z)+B_d(x,q_d))\right\}.
+\]
+At receiver size $i$ the averaged contribution for this shape is
+\[
+ \frac{\binom3{i-1+v}}{\binom4i}\,
+ 2^{-v}\frac{2^v}{2^{4-u}} L_s^{1+\eta}2^{B_*}.
+\]
+The first factor is the mask probability and the third counts the
+frozen choices relative to all raw assignments. For the floor use
+$I(U';q_d\mid x)\le\max_x\log\sum_{u'}\max_{q_d}T_d(u'\mid x,q_d)<.3$
+by taking the normalized maxima as a reference distribution.
+Together with $H(x)+\mathbb E\log c_x\le3-u$ this gives the
+sufficient test $p-m_S>d_0 R+b_0+.3n'_1$.
+
+Average these contributions over masks, applying the frequency
+tilt of Section~\ref{sec:listing} separately in the two categories.
+If the resulting negative log per unit length after histogram
+normalization is $b'$, the saving is
+$b'+\gamma R-(1-\xi)l(d-s)$. Take the smaller endpoint saving
+on each interval. Conditioning on the counts of the three sizes
+costs a polynomial in $M$. The total loss $O(\log M/M)+O(M^{-1/3})$
+in rate tends to zero. To fix the tables, sum the normalized upper
+bounds over displacement words and add the two kernel counts.
+For each fixed word the average factors over blocks, keeping a
+counter for active blocks. Within a block enumerate its finite
+choices, and for a partially fixed linear map average the remaining
+uniform image bits. Successive minimization preserves the bound.
+The expected kernel counts tend to zero by strict dimension slack,
+so multiplying their penalties by a sufficiently large constant
+enforces both injections.
+
+\Needspace{14\baselineskip}\section{Reference pairs on the diagonals}
+\subsection{Prefix estimates and transposed products}\label{derD1}
+Partition first indices into consecutive groups of size $n^{1-D}$
+up to rounding. At each within-group displacement sort the joined
+differences. For the scores $S_{ik}=A_i+B_{k-i}$ survey positive
+adjacent gaps in these lists. Take all doublings through $n^{260}$
+of each greedy separated start. Write $Q$ for the number of scales.
+There are $\Oh(n^\alpha)$ of them. For signs $\epsilon_i$ on the
+valid positions of one group put
+\[
+ E_k=\left(\sum_i\epsilon_i\right)^2+
+ \sum_\lambda\sum_{i,j}\epsilon_i\epsilon_j
+       (1-|S_{ik}-S_{jk}|/\lambda)_+ .
+\]
+Each scale term $E_{k,\lambda}$ equals $\lambda$ times the squared
+$L^2$ norm of the signed sum of translates of
+$b_\lambda={\bf1}_{[0,\lambda]}/\lambda$. Write $J={\bf1}_{(0,\infty)}$
+and $R_\lambda=b_\lambda*J$. For consecutive scales within a factor
+two use
+\[
+ R_\lambda-R_\mu=b_\lambda*(J-R_\mu)-b_\mu*(J-R_\lambda).
+\]
+Cauchy--Schwarz bounds the signed difference by
+$\sqrt{2E_{k,\lambda}}+\sqrt{2E_{k,\mu}}$. Across a larger gap
+every distance to the next score is either zero, at most $2n$
+times the largest earlier surveyed gap, or at least the next start.
+The two ramps thus differ by $O(n^{-58})$ there. Telescoping from
+the smallest scale to the largest bounds every signed prefix by
+$2\sqrt{2QE_k}+n^{-39}$.
+
+For displacement $h$ the coefficient of two first indices uses
+the sum of triangular kernels against all valid second differences.
+Sweep the sorted list in increasing scale, merging gaps at most
+$n^{-80}\lambda$. Replacing a component by one representative
+costs at most $2n^{-79}$ per kernel. Charge its own multiplicity
+over its lifetime by one range addition. Only components incident
+to gaps in $(n^{-80}\lambda,2\lambda]$ interact. Each gap occurs
+at logarithmically many such scales. Prefix counts and sums of
+representatives evaluate the two linear pieces, with division by
+$\lambda$ implemented to additive accuracy $n^{-60}$ by comparisons.
+Thus the cost per displacement is $\Oh(n)$.
+
+Choose each sign to make its cross term with earlier signs nonpositive.
+With $b$ active slots this gives $\sum_k E_k\le nb(1+Q)+O(b^2n^{-50})$.
+Keep the smaller sign class and pad to half size. Summing the
+root-mean-square discrepancies over groups and over depths, with
+the $j$th error multiplied by $2^j$, gives
+$\cost n^{D+\alpha+(1-D+t)/2}$ as asserted.
+
+\step{Two covers.}
+On a universe of size $N$, greedy selection hits polynomially
+many lists of size $h$ with $O((N/h)\log n)$ choices, by averaging.
+To retain several choices split each list into disjoint parts
+before hitting. For $\alpha>\tau$ put
+\[
+ L=2D+\alpha,\qquad C=1-D-\alpha,\qquad T=1+D-t .
+\]
+If the second list has fewer than $2J$ entries, scan the whole
+diagonal. Its length is at most $2Jn^D$ plus the second-depth
+prefix error. Otherwise split ranks $(J,2J]$ into groups of size
+$n^{1-D-L}$. Hitting the parts leaves $n^{1-C}$ distinct second
+indices per diagonal. Hitting these lists gives endpoint rates
+$L,C$. Clone second indices into columns of degree at most $n^{1-C}$.
+If $\alpha\le\tau$ the two depths coincide and sorting suffices.
+For the final covers split the first-depth predecessor lists of
+length $n^{1-p-t}$ into parts of size $n^{1-t-m}$. There are
+$n^{m-p}$ second choices, and $1-m+p=m$.
+
+\step{Retrieving predecessors.}
+At a comparison depth hash the higher rank prefixes to length
+$D-t$ in rate. Minimize the Hamming distance on colliding prefixes
+using the binary menu of Appendix~\ref{derA3}. The two orientations
+of each differing bit are separate gates. Products with axes
+$(T,L,C)$ evaluate the score, indexed by displacement and hash,
+first endpoint and cloned column. At most $\cost n^{2-D}$ false
+occurrences remain. The true total is bounded by the prefix estimate
+at the two depths. In detail, rescaling the second-depth rank costs
+$O(n^{1-D})$ per output plus its prefix error, and conversion to
+the first depth divides this bound and the first error by $n^t$.
+
+Let $K(\rho,c)$ count the intersection of selector $\rho$ with the
+neighbors of column $c$. Summing over all selectors gives at most
+$n^{2-C-t}=n^{T+\alpha}$ per column, since a first name and a
+surviving candidate determine the displacement. A band of degree
+$n^{\alpha+\eta}$ has $\cost n^{1+C-\eta}$ requests, $0\le\eta\le D$.
+Hash selectors into $n^{T-\eta}$ groups, minimizing the sum over
+pending requests of the degrees of all other selectors in their
+group. The same binary menu bounds the mean by $\cost n^{\alpha+\eta}$.
+Multiply the sums of selector rows by the incidence matrix and
+subtract the known requested degrees to evaluate each trial.
+Register the half within twice the mean excess and repeat.
+
+Use the Boolean union in each registered group. Bucket the names
+by Appendix~\ref{derC1}, splitting oversized buckets into parts
+of size $\cost n^{L-\alpha-\eta}$. Pack $n^\alpha$ buckets with
+separate ports in the middle axis. Counts and first moments peel
+the names, which are checked against the original selector. The
+rate is $\eta+\M(T-\eta,L-\eta,C)$ and the full reads have rate
+$1+C+\alpha=2-D$. The excess over $T+C$ decreases with $\eta$
+since $T-L$ stays fixed.
+
+\subsection{Weighted equations and reference changes}\label{derD2}
+Keep separate copies of reference coordinates. The local variables
+are $(A_i,-B_j)$ and the global variables are the corresponding
+reference copies. Each displacement entry is a local minus a global
+variable. The local part of each adjacent difference is therefore
+an oriented edge. Include unit rows for every coordinate, weighted
+by absolute value, with a ground vertex for local units. Keep
+global units directly. Give zero rows the least positive comparison
+gap $g$ as weight. If no such gap exists, all references are optimal.
+Carry the greedy separated sequence across fits.
+
+\step{Elimination.}
+Set $k=1000$ for the weighted graph construction.
+Order edges by weight and then identifier. Starting with singleton
+clusters, at each of $k-1$ steps list neighboring clusters by their
+lightest edge at each active vertex. Hit the initial lists of length
+$\ceil{n^{1/k}}$ greedily. Selected clusters persist. Other vertices
+attach by the lightest edge to a selected cluster, or become inactive
+if none exists. Retain that edge and one lightest edge to every
+earlier cluster. Drop edges lighter than the attachment, or all
+incident edges in the inactive case. Retention takes precedence.
+Drop internal edges as they arise. Inductively the path from an
+active vertex to its center has length at most the step number and
+uses edges no heavier than any active incident edge. Hence a dropped
+edge has a path of at most $2k-1$ no heavier edges, using the
+retained representative and two center paths. The number of clusters
+falls by a factor $\Omega(n^{1/k}/\log n)$ per step. Finally retain
+one edge to each remaining neighbor cluster per vertex. The graph
+has $\Oh(n^{1.001})$ edges.
+
+Take a minimum spanning tree of this graph. Use fundamental cycles
+on retained nontree edges and the short paths for dropped edges.
+Write $P$ for this signed cycle matrix including direct equations.
+Then $PJ_{\rm loc}=0$, and every cycle uses weights at most its
+distinguished weight. After fitting the global coordinates solve
+the tree by path sums. Each other error is a cycle residual plus
+at most $2k-1$ retained-edge errors.
+
+\step{The cycle fit.}
+Group by distinguished weights as in Appendix~\ref{derA1}.
+For group maximum $v_j$ use $A_j=(PJ_{\rm glob})_j$ and the signed
+dyadic approximation $b_j$ to $(Pd)_j/v_j$ with error $n^{-1800}$.
+Tree prefix sums give the long cycles. In the normalized objective
+use $A_j/D_j$ and $\widetilde S(v_j)b_j/D_j$. Replacing individual
+slopes by the top slope costs at most $O(n)n^{-6000}$ per normalized
+row, since any differing slope crosses a cut. The global units
+give the same eigenvalue bound. The small-residual conclusion
+survives expansion along the tree and the short paths.
+
+On failure use $h=P^\top D^{-1}r$ in the cut calculation.
+At a cut $a<a'$ the contribution from low terms of cycles above
+the cut is at most $n^{20}S(a)/S(a')$ after normalization.
+Thus the same scan selects a cut using only complete groups.
+Use $Z=n^{4000}\widetilde S(a)$ and round the multipliers of the
+low cycles as in Appendix~\ref{derA1}, with $b_j$ in place of
+$\rho_f$. The complementary cycles bound the unrounded coefficient
+norm by $n^{4020}S(a)/S(a')$. Their omitted low terms have absolute
+value at most this bound times $a$. Rounding adds at most
+$n^{1830}$ in coefficient mass and $n^{1830}a$ in value error
+because each included cycle has $O(n)$ terms of size at most $a$.
+This again inserts a separated measurement.
+
+Cache the short products $A_j^\top A_j,A_j^\top b_j,b_j^\top b_j$.
+Short cycles have bounded support. Let $a_0$ be the marker rate at initialization, including the
+carried survey. Split each weight group of long cycles into chunks
+of height $\ceil{n^{1.001-a_0}}$. There are $\cost n^{a_0}$ chunks.
+In each short Gram product pack $n^{a_0}$ rows of the transposed
+factor. Decode in full and add to the corresponding group. Preparation
+and reading cost rates $1.001+m$ and $2m+a_0$. The product rate
+$a_0+\M(m-a_0,1.001-a_0,m)$ is nonincreasing in $a_0$ by the
+fixed-difference calculation above, giving the bound at $\alpha$.
+The remaining shifted arrays and solves use the bounds of
+Appendix~\ref{derA1} with $h_0=m$ and $y=x$.
+
+\step{The two windows.}
+For a score at distance $D'>0$ from its reference, let $d$ be the
+largest step on its comparison path. Then $d\le D'\le2nd$.
+Telescoping gives fitted distance $(1\pm n^{-400})c(d)D'$ with
+the original sign. Distances differing by a factor at least
+$1/.99$ retain that separation before the relative error, since
+slopes are equal or the largest steps straddle a cut.
+A tie has fitted magnitude at most $2n^{-499}S(g)$.
+
+Write $P'_a,Q'_b$ for the fitted reference values and $A'_i,B'_j$
+for the fitted candidate values, undoing the signs on the second
+array. Let $V=P'_a+Q'_b-A'_i-B'_j$ and let $V_T$ be the same sum
+with each coordinate divided by $T$ and rounded down separately.
+Use powers $T\ge\max(1,n^{-100}\widetilde S(g))$ and digits
+$4,\ldots,14$. For maximum gain $G>0$ and corresponding scaled
+value $F$, some power satisfies $6\le V/T<12$ for the fitted
+gain $V$. The largest occupied power $T_*$ lies in $[F/13,.51F]$.
+The window $[T_*/2048,T_*]$ covers every gain at least $G/200$,
+and every hit there gains at least $G/20000$. The shorter window
+$[T_*/8,T_*]$ contains an optimum and every hit gains more than
+$G/100$.
+
+Use Appendix~\ref{derA2} with $\rho=p$, $J=20$ and threshold
+$H=\ceil{n^{1-p}\log^{20}(2n)}$. Choose the largest power with
+an estimate over $H$. If it lies below the longer window then
+all counts in that window are at most $H$, so every later lower
+reference has short-window counts at most $132H$. Otherwise the
+gap decreases geometrically. If no estimate exceeds $H$, freeze.
+
+At a frozen reference of score $y$, inspect $|V_T|\le v$ in increasing
+order of $vT$ for $10000\le v\le19999$. The first set contains just
+ties, the last all pairs. Take the first estimate reaching $2H$,
+scanning shorter diagonals directly. The preceding set has size
+below $2H$. If a new score $y'$ is at most an alternative $y+D'$
+in this set, a new listing hit outside the old inspection window
+satisfies
+\[
+ y-G/200\le s<y-.01G+.99D'.
+\]
+For $G=0$ use $s\ge y$. Thus $|s-y|<.99D'$ whenever such a hit
+exists. Its old fitted distance is at most $.991(v+2)T$.
+Consecutive radii differ by a factor at most $1.0001$, so this hit
+belongs to the preceding set. This bounds each new count by $134H$.
+
+\step{Selecting the next pair.}
+Use the chosen positive equality for an update and the near-zero
+set for a freeze. Both have size at least $H/2$. Halve first indices
+as in Appendix~\ref{derA3}, accepting fresh masked estimates when
+$|2\hat d'-\hat d|\le\hat d/(20\ceil{\log(2n)})$.
+On a mask of size $M$ the error $O(Mn^{-p})$ is a relative
+$O(\log^{-20}(2n))$ by induction. Thus true relative error at most
+$1/(40\ceil{\log(2n)})$ passes and each accepted step loses at most
+$1/(10\ceil{\log(2n)})$ in relative accuracy.
+
+At mask size $\cost n^m$ at least $\ceil{n^{m-p}}$ designated pairs
+remain. Keep that many best pairs by original score among \emph{all}
+pairs on the masked diagonal. Each scores at most as much as some
+designated pair. Greedily hitting the second indices uses
+$\cost n^{1-m+p}=n^m$ choices. The scans have total rate
+$1+m+\Delta$. For frozen diagonals choose each sign jointly, summing
+failures across the stored fits. Their new endpoints and the last
+continuing endpoints thus admit one common fit at rate $m$ per side.
+The estimates use $n^x$ powers up to logarithmic factors and
+$\Oh(n^{x+2p/20})$ trials per power, each of volume $\cost n^{1+p}$.
+
+For a final count above $134H$ discard the last $O(\log n)$
+changes. The earlier differences $D_t=y_t-y_N$ satisfy
+$D_{t+1}\le(1-1/20000)D_t$ and $G_N\le n^{-19}D_t$.
+In the final fit evaluate each old pair as an ordinary candidate.
+Its fitted loss $W_t$ dominates the optimum's fitted gain by
+$n^{10}$. Offer a power with $6\le W_t/T<12$ and use the old
+candidate coordinates in the target. The optimum passes, and a
+score at least $y_t$ has fitted loss at least
+$(1-O(n^{-400}))W_t$, so cannot pass. Equal powers imply true
+distances within a factor three and hence bounded multiplicity.
+This proves the power-cover assertion.
+
+\subsection{Exact occupancy at all scales}\label{derD3}
+Let $H=\Oh(n^x)$ be the bit bound and $N=\Oh(n^{1+m})$ the number
+of displacement endpoints. At power $2^t$ use the integers
+\[
+ D_i=U_i-V_i,\qquad
+ M_i(t)=2^t(\floor{U_i/2^t}-\floor{V_i/2^t}+c_i).
+\]
+On the left take $(U_i,V_i,c_i)=(P'_a,A'_{a+h},0)$ and on the
+right $(B'_{b-h},Q'_b,v)$ for the tested digit $v$. Then
+$|M_i(t)-D_i|\le16\cdot2^t$. The difference of floors equals
+$\floor{D_i/2^t}$ plus the indicator that the low remainder of $U_i$ is smaller than that of $V_i$.
+Compute these bits upwards. Downwards rank all shifted quotients
+$\floor{D_i/2^t}+c$ by their parent rank at offset
+$\floor{(d_t+c)/2}$ and low bit $(d_t+c)\bmod2$, with $d_t$
+bit $t$ of $D_i$. This gives exact equality runs for any bounded
+range of offsets in time nearly linear in $NH$ times the range.
+
+\step{Simultaneous shortening.}
+Use $J$ stages with $w=\ceil{m\log n/J}$ and $q=2^w$.
+Choose one binary fraction $\alpha$ per stage. Replace the four
+terms separately by $\floor{q\{\alpha L\}}$ for the scaled floored
+term $L$, incorporating $c_i$ in one term. Test offsets $0,\pm1$
+modulo $q$. A false pass requires
+$\|\alpha d\|_{\R/\mathbb Z}\le3/q$ for $d=M_i(t)-M_j(t)\ne0$.
+Group prior tests by their offset choices and equal short labels.
+
+Assign each such unequal pair to a bounded number of levels $b$
+where $2^{b-4}\le|d|\le2^{b+4}$. After fixing $b$ bits of $\alpha$
+use approximations $L,D$ to $\alpha_b d\bmod1,d/2^b$ with error
+at most $1/q$, where $\alpha_b$ is the prefix. Register the event
+\[
+ \|L+Dz/2^{w+10}\|_{\R/\mathbb Z}\le7/q
+\]
+on the next $w+10$ bits $z$. It contains every false pass, including
+the unresolved tail. Its probability is $O(1/q)$ since
+$1/32\le |D|\le17$. Choose the next bit minimizing the weighted
+conditional sum over all unfinished events. Each new event adds
+at most its stated expectation and previously registered events
+do not increase in total. Computing the multiplicities takes
+$NH^{1+o(1)}q^{O(1)}$ work up to logarithmic factors.
+
+\step{Generating the events.}
+Set $l=4w+20$, $Q=2^l$. For $d=2^t c$ with $0<|c|\le128Q$
+use the shifted ranks and level $b=t+\floor{\log |c|}$.
+The last $l+8$ bits of the prefix suffice. For longer distances
+use cells $\floor{D_i/2^{b-l}}$ at level $b$. Join cells whose
+indices differ by between $Q/4$ and $4Q$ for $t\le b-l-5$.
+The bound on $|M_i-D_i|$ proves the level inequalities. Taking
+$b=\floor{\log|D_i-D_j|}$ covers each remaining difference,
+and only constantly many neighboring levels qualify.
+
+For cell populations $n_C,n_F$ the sum of $\min(n_C,n_F)$ over
+these joins is $\Oh(NQ^{O(1)})$. Indeed use two nested dyadic
+grids offset by zero and an integer with alternating low bits.
+At length $2^{b+6}$ their boundaries are separated by at least a
+quarter of that length. Both cells therefore lie in a common interval
+of one grid. Split each cell at the finer grid of length $2^{b-l}$.
+Charge each resulting pair to the smaller child of its lowest common
+ancestor. Each ancestor has $O(l+1)$ possible levels $b$ and only
+$O(Q)$ fine cells per level. A point belongs to a smaller child at
+most logarithmically often.
+
+Keep the representative of the larger child at each merge. Activate
+scale $t$ at $b=t+l+5$. In each cell store histograms by side, scale,
+prior color and $\alpha_b(M_i(t)-M_{\rm rep}(t))$ modulo one,
+rounded to mesh $2^{-2w-12}$. At activation the difference divided
+by $2^t$ is bounded by $64$. Translate the smaller histogram at a
+merge. While a representative persists, the entire ignored change
+from level $b$ is at most $2^{1-l}$ by the cell diameter.
+The logarithmically many changes give total error below $1/(10q)$.
+Use the representatives' difference for $D$, and their phase
+difference plus the two histogram offsets for $L$. For a pair of
+representatives one long multiplication at $t=0$ suffices. The next
+product changes by a bounded integer times $2^t\alpha_b$, so one
+pass of rounded additions with $O(\log(nHq))$ guard bits suffices.
+Scanning the smaller population and matching histogram bins proves
+the claimed work bound.
+
+Each stage retains at most an $O(1/q)$ fraction of the unequal
+pairs. Starting with $\cost n^{1+2m+x}$ gives $\cost n^{1+m+x}$
+after $J$ stages. Compute counts by cyclic convolution with the
+index axis. Within every matching short run skip equal exact runs
+by the stored ranks and subtract each remaining occurrence at its
+assigned reference. The rate loss in $q^{O(1)}$ tends to zero
+with increasing fixed $J$.
+
+\subsection{Direct recovery with separated forms}\label{derD4}
+Write $r=D$, $u=1-r/2$, $H=n^{3r+o(1)}$. Pad blocks to powers
+of a polylogarithmic prime $P$, with dummy entries ordered last.
+Regard offsets as digit vectors. In the current common subspace
+choose a subspace of size $H$, rounding to a power of $P$.
+Partition by its cosets in each block. The ordinary displacements
+within these groups number at most $2^b H$ for $b$ digits, since
+each difference digit has at most two signed lifts.
+
+For a threshold $i$ in a group, test whether $i+e$ precedes it
+on diagonal $k$, including equality. As before this is a sum of
+gated higher-prefix equalities between a left key at $(i,e)$ and
+a right key at $(e,j)$, $j=k-i$. Compress the two words to
+$Q\asymp n^r$ binary labels, adding $Cd(e)+a$ to a label for
+every one bit, with fresh affine maps per bit and distinct binary
+names $d(e)$. Write $x,y$ for the old labels and $W_{iej}$ for
+the two gates and current-bit disagreement. Pairwise independence
+gives
+\[
+ \mathbb E\sum_{i,j}\left(\sum_e W_{iej}
+ ([x_{ie}+y_{ej}=Cd(e)+a]-1/Q)\right)^2
+ \le \#\{i\}\,nH/Q .
+\]
+Fix the columns of $C$ first. Averaging the square over $a$
+pairs equal nonzero Walsh characters. The unfixed columns restrict
+the two names to equal remaining suffixes. For each suffix split
+the signed inner sum at the next bit into matrices $F_0,F_1$.
+A column choice $z$ changes the squared norm by the cross term
+$2\chi(z)\langle F_0,F_1\rangle$. A Walsh transform evaluates all
+choices. For $a$ with a fixed prefix of $t$ bits put $q=Q/2^t$.
+Let $F_\chi$ count the gated terms matching that prefix, weighted
+by the character on the remaining difference, and $F$ count all
+gated disagreements. The conditional sum is
+\[
+ \|F_0/q-F/Q\|_F^2+q^{-2}\sum_{\chi\ne0}\|F_\chi\|_F^2 .
+\]
+Each matrix factors through displacements and the guessed right
+prefix. Evaluate $\|UV\|_F^2=\langle U^\top U,VV^\top\rangle$
+and polarize for cross terms. At inner rate $z$ the marked Gram
+rate is $P_r(z)=\M((z-r)_+,1,z)$. Splitting by suffix adds the
+class multiplicity, absorbed since $P_r(z)-z$ is nondecreasing.
+The constant-bit trials cost at most
+$r-t/\log n+P_r(3r+t/\log n)\le P_r(4r)$.
+Every false equality has a last disagreeing bit. Summing the
+bounds over bits and depths gives excess per threshold at most
+$\cost Hn^{-r}+B_{ik}$ with
+$\sum B_{ik}^2\cost n^{1-r}NH^2$ for $N$ groups.
+
+Choose a common functional $s$ on offsets. Minimize the sum over
+thresholds, diagonals and $z\in\F_P$ of the squares of the
+compressed prefix sums with signs $P[s(l)=z]-1$ at position $l$.
+The mean is $\cost nNH^2$ by orthogonality on distinct offsets.
+Fix the coefficients from high to low. With $j$ digits free only
+pairs of displacements congruent modulo $P^j$ contribute to the
+conditional cross terms. Group by that residue and use the same
+Gram calculation, incorporating the gate and compressed label
+in the inner axis. This again costs $P_r(4r)$.
+The actual zero-class discrepancies are bounded by
+$\cost Hn^{-r}+B'_{ik}$ with $\sum (B'_{ik})^2\cost nNH^2$.
+A functional vanishing on the chosen subspace would give order
+$H$ discrepancy at half the thresholds of each full cell,
+contradicting this bound. Intersect with its kernel.
+
+A maximum prefix discrepancy $Z$ changes by at most $P$ per
+position. Either $Z\cost Hn^{-r}+P$ or at least $Z/(4P)$
+thresholds contribute a squared error of order $Z^2$.
+Hölder's inequality gives $\sum Z\cost n^{1+2r}N$ over groups
+and diagonals. At depth $j$ rescale by $P^j$ and use
+$N\cost n/(HP^j)$. Summing to dimension $\log_P H$ proves the
+total $n^{2-r}$ error.
+
+Use the first $\ceil{Hn^{-r}}$ survivors in each cell, scanning
+the cell if fewer exist. Split these into parts of size
+$\asymp Hn^{-3r/2}$. The two covers give first endpoint rate
+$2r$ over all blocks and second rate $u$. Clone columns at degree
+$n^r$. The true predecessor total is $\cost n^{2-r}$ by the
+prefix bound. Hash the rank prefixes to rate $r$ as in
+Appendix~\ref{derD1}. The selector rate is $T=u+r$ and total
+degree per column at most $\cost n^T$. For a band of rate $\eta$
+group into $n^{T-\eta}$ rows by the same excess minimization.
+There are $\cost n^{2-r-\eta}$ requests. Use the prescribed reads
+of Appendix~\ref{derB3} for every trial and the union products,
+with $n^\eta$ coordinates and row compression $n^{r-\eta}$.
+This gives axes $(u,2r,u)$ and total read rate $2-r$.
+Peeling and testing against the original scores finish the calculation.
+
+\Needspace{14\baselineskip}\section{Spectral estimates for the fourth site}\label{sec:geo}
+\subsection{The variance polynomial}\label{derE1}
+Use the tangent-cone price, copositivity and chord inequality of
+\cite[Appendix B]{Liu}. Number the sites $0,1,2$ in the order
+$A,C,B'$, and index sides by opposite vertices. If the two
+distances incident to $A$ sum to at most one, placing the fourth
+site at $A$ costs at most $G_*$ by $f+d\le U$ and the triangle
+inequality. If a distance is one, the other two sum to one by
+copositivity applied to a small perturbation of the uniform measure
+on that pair. Place the fourth site at the intermediate vertex.
+Substitution gives the same bound. In the remaining case the
+upper-side parametrization of \cite[Appendix B]{Liu} gives
+\[
+ Z=\sum z_i,\quad \Delta=\prod_i(Z-z_i),\quad
+ S_i=Zz_i(Z-z_i),\quad E=2z_0z_1z_2,\quad s_i=S_i/\Delta
+\]
+on the positive simplex. In cyclic order set $R_i=Z(Z-z_i)-z_jz_k$,
+$R=\prod R_i$, $T_i=2S_i-E=2z_iR_i$, $D=\sum\tau_iT_i$ and
+$m_i=\tau_iT_i/D$. The variance formula becomes
+\[
+ 4\Delta^2V=\sum_{\rm cyc}
+   \left[m_jm_k(T_i^2+E^2)+E m_i^2 T_jT_k/T_i\right].
+\]
+With $J=(G_*+\phi)\Delta-\mathbf b\cdot S$, put
+\[
+ A=\sum_{\rm cyc} w_i^2 T_jT_k/\tau_i,\quad
+ B=R\sum_{\rm cyc}(\tau_j\tau_kT_i+\tau_i^2 E)
+ +2\sum_{\rm cyc}\tau_j\tau_k z_i z_j^2 z_k^2 R_jR_k .
+\]
+Substitution gives $4\Delta^2V\sum_iw_i^2/m_i=AB/(DR)$.
+Thus $J\ge0$ and $4DRJ^2-AB\ge0$ suffice. All cleared factors
+are positive. On a subtriangle express the two homogeneous forms
+in local barycentric coordinates. Nonnegative coefficients certify
+the inequality. A ratio of forms of the same degree with positive
+denominator coefficients lies between the extreme coefficient
+ratios, since it is their weighted mean. This also bounds the
+possible positive deficit $C_0$ in Lemma~\ref{geo}.
+
+\subsection{Changing the barycenter and retaining a line}\label{derE2}
+Write $e=\sum s_i-2$, $t_i=2s_i-e$, $B_i=\beta_i(m)>0$.
+For centered tangent vectors $v_i$ with actual opposite distances
+$d_i$ and lengths $r_i$ put
+\[
+ \begin{aligned}
+ D_i&=-\sum_jm_j\langle v_j,v_i\rangle,& E_i&=s_i^2-d_i^2,\\
+ \Lambda_k&=t_iD_i+t_jD_j-\tfrac12m_k t_it_j
+      \left(e-\sum_l E_l/t_l\right),&
+ L_k&=t_it_j B_k^2E_k+B_k\Lambda_k .
+ \end{aligned}
+\]
+By the chord and variance identities (B.2)--(B.3) of
+\cite{Liu}, $\Lambda_k,L_k\ge0$ and $\sum L_k=V-\sum m_ir_i^2$.
+Define $G=e t_0t_1t_2$, $y_i=\sqrt G/(2t_i)$,
+$u_i=s_i^2-(y_j+y_k)^2$ and the symmetric matrix $U$ by
+$U_{ij}=u_k$ off the diagonal and $U_{ii}=0$. Then
+\[
+ V=\tfrac12m^\top Um+\sum m_i y_i^2,\qquad
+ r_i^{*2}=(Um)_i-\tfrac12m^\top Um+y_i^2 .
+\]
+For zero-sum $q$, expanding $\sum q_i(r_i^2-r_i^{*2})$
+gives coefficients $-2\beta_k(q)$ on $\Lambda_k$ and
+$-2t_it_j B_k\beta_k(q)$ on $E_k$, using $m_i/t_i=B_j+B_k$.
+This proves the identity in Lemma~\ref{geo}.
+
+Write $\mathcal U(q,p)=-q^\top Up/2$. Change masses to
+$n=m+\delta$, let $p$ be the new barycenter in the current cone,
+and take logarithms at $p$, retaining the upper sides. With primes
+for the new quantities set $\xi_i=B'_i/B_i$, $K_i=L'_i/\xi_i$,
+$P_q=\sum q_i\langle v_i,p\rangle$. Subtracting the two radius
+identities and using $r_i'^2=r_i^2-2\langle v_i,p\rangle+|p|^2$
+gives
+\[
+ P_q=\mathcal U(q,\delta)-\sum_i\frac{\beta_i(q)}{B_i}(L_i-K_i),
+ \qquad \sum_i K_i-\sum_i\xi_i L_i=\sum_i m_i\langle v_i,p\rangle\le0 .
+\]
+For the second identity use the first with $q=\delta$ and radial
+stationarity $\sum n_i\langle v_i,p\rangle=|p|^2$.
+
+\step{Continuous choice of masses.}
+Set $H=(-1/2,1,-1/2)$, $Z=(-1,0,1)$,
+$h=\mathcal U(H,H)$, $g=\mathcal U(H,Z)$, $\ell=-g/h$,
+$P=Z+\ell H$, $h_i=\beta_i(H)/B_i$.
+At $m-vH$ put $J_i=L_i(v)/(1-vh_i)$,
+$C=C_0(1-v)$ and $t=\sum h_iJ_i/C$. Here $C_0>0$ may be
+any certified upper bound on the initial sum. Strong convexity
+makes the barycenter continuous. The variance equation and two
+independent radius differences determine $L_i(v)/B_i(v)$
+continuously because $q_i=t_i(\beta_j(q)+\beta_k(q))$.
+At $v=0$ keep the initial tangent. When $t(0)>1$, the preceding
+change-of-mass inequality implies
+$\sum J_i\le\sum(1-vh_i)L_i\le C$. Thus either $t(0)\le1$,
+$t(.009)\ge1$ after $t(0)>1$, or an intermediate $t$ equals one.
+The direct test simply takes $v=0$ with unrestricted $t$.
+
+Choose $\sigma=\pm1$ so that $b_i=\sigma\beta_i(P)/B_i$ satisfies
+$s'=\sum b_iJ_i/C\le-\sigma\omega$. For a fixed $A>0$ take
+$n=m-vH+\sigma AP+xH$. Using $K_i=B_i L'_i/B'_i$ relative to
+the original $B_i$ now gives
+\[
+ \sum(1-vh_i)K_i\le C(1+A s'+(x-v)t),\qquad
+ P_H=xh-Ct+\sum h_iK_i .
+\]
+Let $M=\max(0,\max h_i)$, $r=\max(0,-\min h_i)$,
+$M'=M/(1-vM)$, $r'=r/(1+vr)$, $q=1-A\sigma\omega$.
+Consider the interval with endpoints
+\[
+ x_-=-\frac{C(r+M'(q+vr))}{h-CM'r},\qquad
+ x_+=\frac{C(M+r'(q-vM))}{h-Cr'M}
+\]
+where the bounds above and $-r\le t\le M$ give $P_H\le0$ at $x_-$
+and $P_H\ge0$ at $x_+$. The denominators, masses and $B'_i$ stay
+positive. Continuity of the barycenter gives a root of $P_H$ on this interval.
+
+The point $(t,s')$ is in the convex hull of zero and $(h_i,b_i)$.
+Clip this polygon at $s'\le-\sigma\omega$ and use an affine upper
+bound $s'\le f(t)$ on each piece. Eliminating $x$ gives
+\[
+ R_i(t)=\frac{1+A f(t)-vt+(C/h)t^2}{1-vh_i+(C/h)t h_i},
+ \qquad K_i=C\lambda_i R_i(t),\qquad
+ \lambda_i\ge0,\quad \sum\lambda_i\le1 .
+\]
+The same substitution bounds the vertical component by
+\[
+ P_{\sigma Z}/A\ge u_1+\ell g-
+ \frac CA\left(f(t)-\sum b_i\lambda_iR_i(t)\right).
+\]
+The finite tests give a positive lower bound $z_-^2$ on the right.
+Since $|p|^2\le A P_{\sigma Z}$ by stationarity and $P_H=0$,
+the radial line in the next tangent has horizontal coordinates
+$(-z/2,0,z/2)$ up to translation, with $z\ge z_-$. The radial
+splitting follows by expanding the metric cone cosine law at a
+nonzero radius. The squared first-order distance is the squared
+radial difference plus the squared angular distance scaled by
+the radius squared.
+
+\step{One hemisphere bound.}
+For a Euclidean body $K$ with support function $s_K$ normalize
+width as $\sqrt{2\pi}\,\mathbb E s_K(g)$ for a standard Gaussian $g$.
+The homogeneous price on a tangent flat equals width. To see this,
+use segment additivity and sublinearity from \cite[Appendix B]{Liu}.
+Enclosure by a translated cube gives Hausdorff continuity, and
+approximating the ball by sums of segments gives additivity for
+a ball. Extend price to continuous functions by the infimum over
+dominating support functions. A supporting functional at $s_K+1$
+is a positive measure by monotonicity. Equality on the ball and
+segment additivity force its integral of each segment support
+to equal the length. A triangle difference body is the sum of its
+edge segments. The half-perimeter upper bound on both orientations
+therefore forces equality on triangles. These integrals determine
+the measure. Differentiating segment support integrals in opposite
+directions gives zero mass on each great subsphere. Differentiating
+the support of $\{0,v,w\}$ in $w$ then gives the integrals of
+$u\cdot w$ on $u\cdot w>0,\ u\cdot(w-v)>0$. Under central projection
+onto $u\cdot w=1$ these are the weighted measures of all affine
+half-spaces. Uniqueness of one-dimensional projections determines
+the measure on this hemisphere, and hence on the sphere.
+Taking logarithms at a relative interior point gives the width
+lower bound on any convex Euclidean region.
+
+Consider the Euclidean triangles obtained from weighted chord
+projections as in (B.1) of \cite{Liu}, allowing additional logarithms
+at barycenters. The Euclidean factor persists under each logarithm.
+The old origin in a residual cone maps into its radial line.
+For a chord in a residual sector choose differentiability points
+of squared distance to the third ray. They are dense on the open
+chord by homogeneity and almost-everywhere differentiability in
+the sector. First variation there gives a linear functional on
+the tangent flat. The third vector thus has squared distance
+$|x-a|^2+b^2$ to each flat point $x$, giving a Euclidean realization
+by the flat triangle lemma. Collinear rays use the line directly.
+Limits give arbitrary positive chord ratios.
+
+For a standard Gaussian vector $g$ and support function $s_F$, put
+$W_\pm(F)=\sqrt{2\pi}\,\mathbb E[s_F(g){\bf1}_{\{\pm g_1>0\}}]$
+with the same horizontal origin at each contact. For any two such
+triangles $F,G$ we have $W_+(F)+W_-(G)\le1$.
+Indeed place the two ends of a baseline at $\pm R$ on the line
+and add a translate of the configuration including the apex at
+each end. Simultaneous convexity and homogeneity bound the total
+increase by its price. At the second insertion extend the first
+end by a chord of half-length $\sqrt R$. By diminishing returns
+the earlier points now cost $O(R^{-1/2})$ each, by the triangle
+half-perimeter bound. At each end take the indicated logarithms
+and use the width lower bound. After subtracting baseline width,
+the support increment converges to the support on the corresponding
+hemisphere and is dominated by a constant times $|g|$. Letting $R$ tend to infinity
+proves the claim. Accordingly $\zeta=4\sup W_+-2$ works for all
+contacts, including those after a further change of masses.
+
+For lengths $l_i$ put $A_t^2=l_0^2-t^2z^2/4$,
+$B_t^2=l_2^2-t^2z^2/4$, $J_t^2=l_1^2-t^2z^2$.
+With $\theta_A,\theta_B$ the opposite angles of these modified
+sides, one obtains
+\[
+ 2-\sum l_i\ge|\phi-\zeta|,\qquad
+ \phi=\frac z\pi\int_0^1(\theta_A-\theta_B)\,dt .
+\]
+Indeed condition the hemisphere on the sign of
+$tg_1+\sqrt{1-t^2}g'$ with $g'$ an independent normal.
+Integration by parts gives the expected horizontal coordinate
+of the maximizing vertex with horizontal variance $1-t^2$.
+The maximizing probabilities are the exterior angles divided
+by $2\pi$. Integration from zero, where both contributions are
+one quarter of the perimeter, gives $4W_\pm=\sum l_i\pm\phi$.
+
+\subsection{Angular inequalities and finite tests}\label{derE3}
+Write $S=s_1$, $X=s_0-s_2$, $y=|l_0-l_2|$. For a lower bound
+$m$ on both long sides with $2m>S$, put
+\[
+ I=\sqrt{1-S^2/(4m^2)},\quad
+ B(x)=1+x/6+3x^2/40+5x^3/112+35x^4/1152,\quad
+ \alpha=\frac{2Iz}{\pi S} B(z^2/S^2).
+\]
+The sign of $\phi$ is that of $l_0-l_2$. The half-angle formula
+bounds $\sin(|\theta_A-\theta_B|/2)$ between $Iy/J_t$ and
+$\min(1,y/(I J_t))$, since $y\le|A_t-B_t|\le y/I$ and
+$J_t^2/(4A_tB_t)\le S^2/(4m^2)$. Put
+$T=IB(z_-^2/S^2)/S$, $Y=Sy/l_1$. Jensen's inequality and the
+positive series of arcsine give
+\[
+ |\phi|\ge \frac{2z}{\pi}\arcsin\left(\frac{Iy}{z}\arcsin(z/l_1)\right)
+ \ge \alpha\,\frac{\arcsin(TY)}T \ge \alpha(HY-E),
+\]
+where $H=(1-T^2a^2)^{-1/2}$ and $E=a(H-B(T^2a^2))$ for any
+$a\ge0$ with $Ta<1$. The last step takes the tangent at $a$.
+One may also use $H=1+I^2a^2/(2S^2)$ and $E=I^2a^3/(3S^2)$
+by truncating at the cubic term.
+
+For $0<D\le\sqrt{l_1^2-y^2/I^2}$, reversing the order of integration
+over the quarter disk gives
+\[
+ |\phi|\le\frac2\pi\int_0^{y/I}
+ \arcsin\min\left(1,\frac z{\sqrt{l_1^2-x^2}}\right)dx
+ \le\alpha W(D)y,\qquad W(D)=\frac{\pi S}{2I^2D B(D^2/S^2)} .
+\]
+Indeed the ratio $\arcsin(z/D)/[(z/S)B(z^2/S^2)]$ increases up to
+$D$ by the ordered ratios of its series coefficients. With the
+numerator capped it decreases thereafter.
+
+\step{Supporting planes.}
+Set $y_i=s_i-l_i$, $F_i(y)=y(2s_i-y)/(et_i)$ on $[0,s_i]$
+and extend constantly to the right. Fix $M=X+\tau>0$ before
+comparing $\zeta$ to $\alpha M$. Use a certified $0<c\le\alpha$.
+We seek positive $w_i$ with $\sum w_iF_i(y_i)\ge1$.
+For a polyhedron in the nonnegative orthant it suffices to test
+the vertices by concavity and monotonicity along recession directions.
+Use $m=\min(s_0,s_2)-.30$ and test the two long-axis losses $.30$
+separately. For smaller losses consider the template
+\[
+ u+v+d\ge e,\qquad (1-a)u+(1-ab)v+(1+a)d\ge e-at.
+\]
+For $0<a<1$, $|b|<1$, $|t|<e$ the vertices on the axes have
+coordinates $(e-at)/(1-a),\max(e,(e-at)/(1-ab)),e$.
+On the other faces include $((e+t)/2,0,(e-t)/2)$ and either
+$(p,e-p,0)$ with $p=(t-eb)/(1-b)$ if $t\ge eb$, or
+$(0,p,e-p)$ with $p=(e+t)/(1+b)$ otherwise. These follow by
+setting each coordinate to zero and intersecting the two planes.
+
+For $\zeta\le\alpha M$ take $(u,v,d)=(y_2,y_1,y_0)$,
+$M'=(M+E)/H$ and $(a,b,t)=(cH,M'/S,M'-X)$.
+When $u+bv-d-t>0$, the signed difference $X+u-d$ is positive.
+The tangent bound gives slack $u+v+d-e$ at least
+$cH(S(X+u-d)/(S-v)-M')$, which implies the template.
+Otherwise the perimeter bound suffices.
+
+For $\zeta>\alpha M$ take $(u,v,d)=(y_0,y_1,y_2)$,
+$M'=(M-E)/H$ and $0\le X<e$. If $X+d-u\le0$ use
+\[
+ (1-cH)(u-d-X)+v+2d\ge e+cHM'-X ,
+\]
+from the lower angular bound. The three axis cases in variables
+$(u-d-X,v,d)$ suffice. Otherwise choose
+$R\le2I^2M/(\pi S)$ and $0<\rho\le R/\sqrt{1+(R/I)^2}$.
+Use the template with $(a,b,t)=(cM/(\rho S),-\rho,X-\rho S)$
+and $u-d\le X$. For a positive bracket $u-d-X+\rho(S-v)$,
+$y<\rho(S-v)$ and the disk bound gives
+$W(D)\le M/(\rho(S-v))$ with $D^2=(S-v)^2-y^2/I^2$.
+Thus the slack is at least $a(u-d-X+\rho(S-v))$.
+Omit the excluded $u$-axis vertex and add
+$(X,J/(1+a\rho),0)$ and $(X+J/2,0,J/2)$ for $J=e+cM-X$,
+by substitution on $u=X+d$.
+
+\step{Retaining a side.}
+For comparison with the weights in the placement bound, the $w_i$
+here are coefficients of the supporting plane. Put
+$Y_i=L'_i/B'_i=K_i/B_i$ after balancing. Retain side $k$ in a
+chord projection, so its squared loss is $E_k=s_k^2-d_k^2$.
+Apply the weighted chord inequality of \cite[(B.1)]{Liu}
+with weights $w_j/t_j,w_i/t_i$ at endpoints $i,j$.
+Multiplying the plane inequality by $et_it_j n_k$ yields
+\[
+ et_it_j n_k\le w_it_j(2D_j+n_kE_i)+w_jt_i(2D_i+n_kE_j)
+ +w_k n_k t_it_j E_k/t_k.
+\]
+Use the primed configuration for $D,E$ here. The identity
+$t_i(2D_i+n_k E_j)=GB'_i+Y_j+Y_k-Y_i-t_i n_jE_k$
+follows by solving for $D_i$ in the three $\Lambda$ equations.
+Since $0\le t_it_j B'_kE_k\le Y_k$, we obtain
+\begin{equation}\label{pressure}
+ G[(1-w_i)B'_j+(1-w_j)B'_i]
+ \le (w_i+w_j+\gamma)Y_k+(w_j-w_i)(Y_j-Y_i)
+\end{equation}
+with $\gamma=\max(0,((w_k-w_i)B'_j+(w_k-w_j)B'_i)/B'_k-w_i-w_j)$.
+This ratio of affine forms in $x$ is bounded at its endpoints.
+
+A second necessary inequality is
+\[
+ G(1-w_i)\le A_*Y_j+(w_k-w_i)_+Y_k/B'_k,\qquad
+ A_*=\max\{(w_i+w_j)/B'_k,(w_j-w_i)/B'_j,(w_i-w_j)/B'_i\}.
+\]
+Indeed recenter once more with positive mass coefficients $b_l$
+up to normalization. The change-of-mass identity gives
+$\sum B'_lY''_l\le\sum b_lY_l$ with the same rescaling on $Y''$.
+The right side of \eqref{pressure} in that tangent is at most
+\[
+ \max\left(A_*,\frac{(w_k-w_i)b_j+(w_k-w_j)b_i}{b_k B'_k}\right)
+ \sum b_lY_l .
+\]
+Take $b_j=1$, $b_i=\epsilon^2$,
+$b_k=(w_k-w_i)_+/(A_*B'_k)+\epsilon$ and let $\epsilon$ decrease
+to zero. The common hemisphere bound holds for this whole family.
+
+\step{Two-coordinate tests.}
+An alternative test keeps the actual retained loss
+$\delta=s_k-d_k$. Now $u=y_i$, $v=y_j$, $L=e-\delta$.
+A bound $bF_i(u)+aF_j(v)\ge1$ gives \eqref{pressure} with
+$(w_i,w_j,\gamma)=(b,a,0)$ and the additional term
+$(a t_i n_j+b t_j n_i)\delta(2s_k-\delta)$ on the left.
+Use $0\le\delta\le d_{\max}$ from
+$t_it_j B'_k\delta(2s_k-\delta)\le Y_k$.
+With $U_*=(e+.4|\tau|)/.6$ use $m=\min(s_0,s_2)-U_*$. Within either test use the same
+$m,\alpha,M$ for both comparisons.
+Take $M'=(M+E)/H$ in the low comparison and $(M-E)/H$ in
+the high one. Write $\tau'=M'-X$, $t_0=-\tau'$ or $\tau'$,
+respectively. Choose $c'\le cH$ so the following $U$ is at most
+$U_*$, where
+\[
+ U=\frac{L+c'(t_0-\delta)}{1-c'}\quad(k=0,2),\qquad
+ U=\frac{L+c't_0}{1-c'}\quad(k=1).
+\]
+The certified corners are $(0,L),(V,L-V),(U,0)$.
+For $k=0$ in the low comparison use $i=2,j=1,V=\tau'+\delta$
+when $\tau'\ge0$. Perimeter up to $V$ and the tangent thereafter
+give the two segments. For $k=2$ in the high comparison take
+$i=0,j=1$ and
+\[
+ V=\max(0,(X-\rho(S-e))/(1+\rho))+
+       \delta(1-\rho)/(1+\rho).
+\]
+Use the preceding disk choice of $\rho$, allowing $R$ to be
+multiplied by $B(D_0^2/S^2)$ where
+$D_0^2=((S-e)^2-(X_++d_{\max})^2/I^2)_+$.
+On $V\le u\le X+\delta$ with $v\le L-V$ use the disk bound
+at $D^2=(S-L+V)^2-(X+\delta-V)^2/I^2$.
+Here $D\ge D_0$ and $W(D)(X+\delta-V)\le M$.
+The slack lower bound $c(M-W(D)(X+\delta-u))$ is nonnegative at
+$V$ and reaches $cM$ at the other end. Using the actual $\alpha$
+in place of $c$ there gives at least $c'M'$. Since
+$M'\ge X+\delta-V$, this dominates the required secant at that
+end. Beyond it the opposite-sign tangent reaches $U-L$ at $U$.
+
+For $k=1$ take $H=1,E=0$, with $i=2$ in the low comparison
+and $i=0$ in the high one. Let $j$ be the remaining long side and
+$c'=c\le2/5$. By the perimeter bound and nonnegativity it suffices
+to treat $V\le u\le U$ and $v\le L-V$. Use respectively
+\[
+ V=\max(0,(e+\tau)/2),\qquad
+ V=\max(0,(e+X-\rho(S-d_{\max}))/2).
+\]
+In the second formula use $D_0^2=((S-d_{\max})^2-
+ (X+e)_+^2/I^2)_+$. Substitution of $v=L+(u+v-L)-u$
+bounds the slack below by $c(2u-L-\tau)/(1+c)$ in the low case
+and $c(M-W(X+L-2u))/(1+cW)$ in the high case.
+Take $W=1$ for negative signed difference, and otherwise use
+the disk bound at $D^2=(S-d_{\max})^2-(X+e-2V)_+^2/I^2$.
+The two affine bounds are nonnegative at $V$ and at least $U-L$
+at $U$, using $U\ge X$ in the high case. This proves the corner test.
+
+By concavity take $a=1/F_j(L)$ and
+$b=\max(1/F_i(U),(1-aF_j(L-V))/F_i(V))$, with the continuous
+value at zero. Alternatively take $b=1/F_i(U)$ and
+$a=\max(1/F_j(L),(1-pV)/F_j(L-V))$, where
+$p\le(2s_i-\max V)/(U(0)(2s_i-U(0)))$.
+For $V=x+q\delta$ these choices are increasing and convex.
+For the first, the second candidate for $b$ is $a$ times a positive
+increasing ratio of affine functions with decreasing denominator.
+For the second, write $y=L-V$ and use
+\[
+ \frac{1-pV}{y(2s_j-y)}
+ =\frac{1-p(x+qe)/(1+q)}{y(2s_j-y)}
+   +\frac{pq}{(1+q)(2s_j-y)} .
+\]
+The first numerator is checked positive and
+$2(1+q)(s_j-e)(1-px)>pqet_j$ ensures positive initial derivative.
+
+For $k=0$ one further choice accounts for the varying short side.
+Put $J=S+e-c'(X+\tau')$, $D=J^2-4S(e-c'\tau')$,
+$W=(J-\sqrt D)/2$, $p=(S(1+c')-W)/\sqrt D$ and $w=W-p\delta$.
+For $u<U,v<w$ the tangent gives
+\[
+ (S(1-c')-v)u\ge v^2-(J-\delta)v+S(e-(1+c')\delta-c'\tau').
+\]
+Subtract $(S(1-c')-v)U(1-v/w)$ on the right. The result is
+concave since $0<w\le U$, with endpoint values zero and
+$p(p-1)\delta^2\ge0$. Thus $b=1/F_i(U),a=1/F_j(w)$ suffice.
+On each loss interval freeze the additional term's coefficient at
+a lower bound at its left endpoint. The right side minus the left
+is then convex in $\delta$ by the checked inequalities
+$GB'_i>Y_i$, $GB'_j>Y_j$. Endpoint tests cover the full interval.
+
+\step{Eliminating the remaining variables.}
+Set $D=C/h$, $c_i=1-vh_i$ and $1+Af(t)=a_0+b_0t$ on one piece.
+The second derivative of $R_i$ is
+\[
+ \frac{2D\{c_i(1-b_0h_i)+Da_0h_i^2\}}{(c_i+Dt h_i)^3}.
+\]
+Use convexity where this is positive. On a descending piece one
+may use the left endpoint if the numerator of the first derivative
+is nonpositive throughout. For negative coefficients use a uniform
+lower bound obtained by dropping $Dt^2$ in the numerator and
+maximizing the denominator. Substitute
+$x=D(t-\sum h_i\lambda_iR_i)$ into \eqref{pressure} and the line
+estimate. Both required upper bounds are now convex in $t$ on
+each piece. Set $\lambda_2=p$, $\lambda_0=(1-p)q$ and allow
+$0\le\lambda_1\le(1-p)(1-q)$ for $p,q\in[0,1]$. Taking both ends
+for $\lambda_1$ leaves expressions affine separately in $p,q$.
+Thus endpoint evaluation on each rectangle suffices. At an angular
+leaf both signs and both hemisphere comparisons are covered.
+Each accepted comparison contradicts a necessary inequality above,
+excluding a price violation and completing Lemma~\ref{geo}.
+
+\endgroup
+\Needspace{16\baselineskip}\section{Parameters and verification}\label{verify}
+\begingroup\small
+Columns 1--4 apply successively up to marker rates $.000176,.00081,.00217,.00595$, starting at zero. At a shared
+endpoint either choice is valid. In these columns $\ell=.0383$ and
+$\beta=.111$. The last two columns specify the endpoints of
+\eqref{child}. For the ordinary blocks in Proposition~\ref{batch}, use column 5 with
+$\kappa=.1728005$ and $\phi=.0082895$. The variance polynomial alone
+certifies these blocks in 41 leaves of depth at most 15. The last
+mass multiplier $\tau_2$ is normalized to one.
+\begin{center}
+\setlength{\tabcolsep}{4pt}\footnotesize
+\begin{tabular}{@{}crrrrrr@{}}
+\toprule
+&1&2&3&4&5&6\\
+\midrule
+$p$&.33985514&.33978414&.33963411&.33921876&.337313&.348019\\
+$d$&.29476219&.29432413&.29339526&.29078116&.28607896&.3480185\\
+$L$&.10575186&.10672414&.10876513&.11420505&.17280076&.0081672\\
+$s$&.06988484&.06977082&.06953173&.06889779&.06142361&.0811076\\
+$\kappa$&.17385181&.17382409&.17381508&.17375500&.172273&.007279\\
+$\phi$&.00784924&.00786479&.00799680&.00829200&.007233&.007539\\
+$\lambda$&.42500626&.42432164&.42288223&.41903880&.379052&.494070\\
+$n_2$&.02070912&.02067710&.02059322&.02040420&.01452&.02040875\\
+$m_S$&.04389091&.04429444&.04514153&.04739930&.0717187&.0033896\\
+$e$&.06810000&.06710000&.06505000&.05955000&0&0\\
+$b_0$&.06924000&.06902000&.06859000&.06788000&0&0\\
+$\tau_0$&.66337198&.66338617&.66341179&.66340310&.67005&.66746346\\
+$\tau_1$&1.16163838&1.16166463&1.16169674&1.16170782&1.17771&1.16432129\\
+\midrule
+Polynomial&145&145&130&209&157&85\\
+Angular&23\,254&16\,350&5\,549&7\,887&7\,974&2\,469\\
+Depth&25&24&21&23&23&23\\
+\bottomrule
+\end{tabular}
+\end{center}
+The final three rows give the numbers of polynomial and angular leaves
+and the maximum depth. Run \texttt{python3 anc/verify.py} with
+assertions enabled on Linux using Python 3.11 or later and \texttt{g++}
+with C++17 support. The program compiles its embedded kernels in a
+temporary directory. The option \texttt{-{}-rates} skips the six angular
+subdivisions.
+
+All input decimals denote rationals. Polynomial coefficients are
+checked with integers, and the angular tests enclose each operation
+outwards on a grid of step $10^{-15}$. A cell that passes neither
+test is bisected along a longest edge and both children are required.
+The entropy bounds use rational enclosures of logarithms and powers. For each interval of marker lengths the first costs are
+maxima of affine functions, so both endpoints suffice. The later
+calls use all vertices of the regions of Proposition~\ref{batch}.
+The largest nominal rate is $183399743/10^8$.
+
+The program includes all rational weights and prints \texttt{PASS 1.8340} on success.
+
+\endgroup\Needspace{5\baselineskip}\section*{Acknowledgment}
+The author used OpenAI's GPT-6.3 Astra to develop and review the proofs.
+
+\begin{thebibliography}{99}\small\raggedright\setlength{\itemsep}{1pt}
+\bibitem{AW} J. Alman and V. Vassilevska Williams.
+\href{https://arxiv.org/abs/2610.06783}{Truly subquadratic 3SUM and truly subcubic APSP via triangles in sparse lopsided graphs}.
+arXiv:2610.06783, 2026.
+\bibitem{CIMY} T. M. Chan, R. Itakura, Z. Ma and Y. Yu.
+\href{https://arxiv.org/abs/2610.42012v2}{3SUM made simpler (without matrix multiplication), $k$-SUM hypothesis refuted for odd $k$, and real 3SUM/APSP derandomized}.
+arXiv:2610.42012v2,~2026.
+\bibitem{GUV} V. Guruswami, C. Umans and S. Vadhan.
+Unbalanced expanders and randomness extractors from Parvaresh--Vardy codes.
+Journal of the ACM 56 (2009), Article 20.
+\bibitem{Liu} Y. Liu.
+\href{https://hexagonmath.org/2612.01673v1}{Min-plus products via sparse modular listing}.
+Hexagon 2612.01673v1, 2026.
+\bibitem{MM} OpenAI.
+\href{https://github.com/openai/math/blob/main/lean/docs/107.md}{Exact square and rectangular matrix multiplication exponents over every field}.
+Theorem statement and formalization, 2026.
+\bibitem{Zhou} H. Zhou.
+\href{https://arxiv.org/abs/2611.38525v3}{Asymptotic spectral geometry and the complexity of tensors}. arXiv:2611.38525v3, 2026.
+\end{thebibliography}
+\end{document}

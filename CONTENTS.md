@@ -8,6 +8,7 @@
 
 | Preprint | PDF editions | Verification |
 | --- | --- | --- |
+| [Deterministic Algorithms for 3SUM and Min-Plus Convolution over the Reals](preprints/3sum-min-plus-convolution/) | [v1](preprints/3sum-min-plus-convolution/v1/paper.pdf) | [Reproduce](verification/3sum-min-plus-convolution/) |
 | [Min-plus products via sparse modular listing](preprints/min-plus-sparse-modular-listing/) | [v1](preprints/min-plus-sparse-modular-listing/v1/paper.pdf) | [Reproduce](verification/min-plus-sparse-modular-listing/) |
 | [Deterministic low-space Subset Sum](preprints/deterministic-low-space-subset-sum/) | [v1](preprints/deterministic-low-space-subset-sum/v1/paper.pdf) | [Reproduce](verification/deterministic-low-space-subset-sum/) |
 | [Four Iterated Logarithms for Undirected Shortest Paths](preprints/undirected-shortest-paths/) | [v1](preprints/undirected-shortest-paths/v1/paper.pdf) | [Lean proofs](lean/undirected-sssp/) |
