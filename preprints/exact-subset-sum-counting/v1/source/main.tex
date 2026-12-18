@@ -1,0 +1,453 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[a4paper,hmargin=26mm,vmargin=25mm]{geometry}
+\usepackage{microtype,xcolor,booktabs,array,needspace}
+\usepackage[unicode,colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\hypersetup{pdftitle={Exact Subset Sum Counting},pdfauthor={Yilin Liu},pdfkeywords={Subset Sum, exact counting, randomized algorithms, Fourier sampling}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\step}[1]{\par\smallskip\Needspace{3\baselineskip}\noindent\textbf{#1}\enspace}
+\DeclareMathOperator{\Var}{Var}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\Ot}{O^*}
+\renewcommand{\lg}{\log_2}
+\newcommand{\generalrate}{0.48238}
+\newcommand{\distinctrate}{0.4}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
+\binoppenalty=8000 \relpenalty=8000
+\allowdisplaybreaks[1]
+\title{Exact Subset Sum Counting}
+\author{Yilin Liu}
+\date{17 December 2026}
+\setlength{\parskip}{.1em}
+\setlength{\parfillskip}{0pt plus .76\linewidth}
+\setlength{\emergencystretch}{1em}
+\tolerance=1250
+\hfuzz=.1pt
+\raggedbottom
+\begin{document}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\makeatletter
+\begingroup
+\centering
+\vspace*{1.35em}
+{\fontsize{18}{22}\selectfont\bfseries\@title\par}
+\vspace{1em}
+{\large\@author\par}
+\vspace{.3em}
+{\small\@date\par}
+\endgroup
+\makeatother
+\vspace{1.2em}
+\begin{abstract}
+We count the indexed subsets of $n$ signed integers with a prescribed sum in randomized time $\Ot(2^{\generalrate n})$, returning the exact count with probability at least $2/3$. A harmonic sketch identifies the Fourier terms needed for the modular count, and an oriented join subtracts the spurious solutions. For inputs with pairwise distinct subset sums, we give a deterministic $\Ot(2^{\distinctrate n})$ algorithm using a residue cover that works under every translation.
+\end{abstract}
+\section{Introduction}
+Given $w_1,\ldots,w_n,t\in\Z$, write $w(I)=\sum_{i\in I}w_i$. With $L$ denoting the total binary input length, the goal is to compute
+\[
+ N=\#\{I\subseteq[n]:w(I)=t\}.
+\]
+Subsets are indexed, so equal weights in different positions are separate choices. The classical meet-in-the-middle algorithm~\cite{hs} gives the count in $\Ot(2^{n/2})$ time by matching complementary half-sums with multiplicity. Recent algorithms improve the randomized decision bound~\cite{oai,liye,kapila,voitle}.
+
+\begin{theorem}[Exact counting]\label{thm:main}
+For arbitrary signed integers, a uniform randomized algorithm returns $N$ with probability at least $2/3$ and uses $\Ot(2^{\generalrate n})$ bit operations per run.
+\end{theorem}
+
+\begin{theorem}[Pairwise distinct subset sums]\label{thm:distinct}
+Suppose $w(I)\ne w(J)$ for all distinct $I,J\subseteq[n]$. A deterministic algorithm computes $N\in\{0,1\}$ in $\Ot(2^{\distinctrate n})$ bit operations.
+\end{theorem}
+
+\noindent
+Here $\Ot$ suppresses factors polynomial in $n,L$. For every fixed polynomial bound on $L$, the first bound also holds without the star. Computation uses random access with polynomial bit costs for arithmetic and addresses. Write $h$ for binary entropy, $e(x)=\exp(2\pi\ii x)$, and $w(z)$ for the linear form on a vector supported on the stated block.
+
+For a prime $P$, let $N_P$ count solutions modulo $P$ and $A_P$ count those whose integer sum differs from $t$. Sections~\ref{sec:mod}--\ref{sec:est} recover $N_P$ from polynomial-order phase traces; Section~\ref{sec:alias} computes $A_P$ with multiplicities. The answer is $N_P-A_P$. Section~\ref{sec:distinct} gives the deterministic algorithm independently.
+Random-phase checksums and alias subtraction follow OpenAI~\cite{oai}; the trace is from the earlier counting construction~\cite{archive}. The join develops sparse-mask ideas of Kapila and Voitle~\cite{kapila,voitle}. For pairwise distinct subset sums, Salas~\cite{salas} constructs residue covers for Hamming spheres. We instead balance the coordinate marginals of all translates of one cover.
+\clearpage
+\section{The modular count}\label{sec:mod}
+Fix a prime $P$ with $\lg P=\eta n+O(\log n)$. For each of $n$ distinct primes $q\in[n^2,2n^2]$, draw $\phi\in\F_q^n$ uniformly and set $\phi(I)=\sum_{i\in I}\phi_i$. Define the phase sum by
+\begin{align*}
+ S(\phi)&=\sum_{I:\ w(I)\equiv t\pmod P}e(\phi(I)/q)
+ =\frac1P\sum_{k=0}^{P-1}J(k),\\
+ J(k)&=e(-kt/P)\prod_{i=1}^n(1+\exp(\ii x_i(k))),\qquad
+ x_i(k)=2\pi(\phi_i/q+kw_i/P).
+\end{align*}
+Character orthogonality gives the formula for $S$. If $N_0$ counts the subsets in the bin with $\phi(I)=0$, then $\sum_{a=1}^{q-1} S(a\phi)=qN_0-N_P$. Each $a\phi$ is uniform. Estimates to absolute error $1/(8q)$ give $N_P\bmod q$ by rounding the real part of the trace and negating. There are $O(n^3)$ invocations, each with failure probability at most $n^{-20}$. A sieve finds the primes, which exist by prime density and have product exceeding $2^n$. The Chinese remainder theorem recovers $N_P$ with probability $1-o(1)$.
+\subsection{A family of scores}
+Let $M(x)=|1+\exp(\ii x)|$ and use normalized circle averages. The beta integral and duplication formula~\cite{dlmf} give
+\[
+ C(a)=\lg\int M^a=\lg\frac{\Gamma(1+a)}{\Gamma(1+a/2)^2}.
+\]
+Let $T<\eta$ and $\Delta=\eta-T$. Choose a fixed rational $\alpha\in(0,1)$ and set
+\[
+ \gamma=2/\alpha-1,\qquad A=(1+\gamma)C(\alpha).
+\]
+We require $\gamma>1$ and $A-\eta+\gamma\Delta<0$. All parameter choices and the remaining strict inequalities are collected in Appendix~\ref{sec:cert}.
+Consider the mean-one function and its Fourier expansion
+\[
+ f_*(x)=2^{-C(\alpha/2)} M(x)^{\alpha/2}
+       =1+2\sum_{j\ge1} r_j\cos(jx),\qquad
+ r_0=1,\qquad r_j=r_{j-1}\frac{\alpha/4-j+1}{\alpha/4+j}.
+\]
+To obtain the recurrence integrate the derivative of
+$\cos^{1+\alpha/2}(x/2)\sin((j-1/2)x)$ on $[-\pi,\pi]$ and use the product-to-sum identities. For $j\ge2$ the absolute ratio is $1-(1+\alpha/2)/(j+\alpha/4)$, giving $|r_j|=O(j^{-1-\alpha/2})$. Thus the Fourier series converges absolutely, and evaluation at $\pi$ using the alternating signs gives $2\sum_{j\ge1}|r_j|=1$.
+
+Put $\epsilon=1/\lceil n^{1/100}\rceil$ and define
+\[
+ c(x)=\frac{2}{1+\epsilon}\sum_{j=1}^n r_j\cos(jx),\qquad f=1+c,\qquad
+ v=\int c^2,\qquad Z=1+v .
+\]
+Write $L_c=\sum_{j\ne0}|\widehat c_j|\le(1+\epsilon)^{-1}$ for the Fourier coefficient norm. The omitted tail is $O(n^{-\alpha/2})\le\epsilon$ for large $n$. Hence $f\ge f_* /(1+\epsilon)$ and $f\ge\epsilon/(1+\epsilon)$. Parseval gives
+\[
+ Z\le \int f_*^2=2^{C(\alpha)-2C(\alpha/2)},\qquad
+ v_-<v<v_+
+\]
+for all sufficiently large $n$. The bounds use convergence to the displayed value and Appendix~\ref{sec:cert}.
+
+Set $\lambda(k)=\sum_i\lg(f(x_i(k))^2/Z)$. For each fixed $k$ the angles are independent shifted uniform $q$-grids. Since $q>2n$, the moments of $c$ on each grid are exactly $0,v$ in degrees one and two. Thus $\E_\phi 2^{\lambda(k)}=1$. Since $2-\alpha\gamma=\alpha$, the following bound holds even at zeros:
+\[
+ M^2 f^{-2\gamma} Z^\gamma
+ \le (1+\epsilon)^{2\gamma} 2^{\gamma C(\alpha)}M^\alpha.
+\]
+Since $M$ is Lipschitz, the discrepancy of the grid average of $M^\alpha$ is $O(q^{-\alpha})$, uniformly in the shift. Multiplying expectations gives
+\begin{equation}\label{eq:moment}
+ \E_\phi |J(k)|^2 2^{-\gamma\lambda(k)}\le 2^{(A+o(1))n}.
+\end{equation}
+Here and below the $o(1)$ in this moment estimate is absorbed by the strict inequality in~Appendix~\ref{sec:cert}. We require no independence between frequencies.
+
+\section{A harmonic sketch}\label{sec:coeff}
+At fixed angles $x_i$, write $b_i=c(x_i)$ and
+\[
+ F(z)=\prod_i(1+b_i z)=\sum_{s=0}^n H_s z^s,
+ \qquad V_s=\binom ns v^s .
+\]
+At $x_i=x_i(k)$ write $H_s(k)$. Then $\E_\phi |H_s(k)|^2=V_s$ since unequal $s$-sets leave an unpaired centered variable. We first show that a low degree detects every sufficiently large product.
+\begin{lemma}\label{lem:coefficient}
+For all sufficiently large $n$, uniformly over real $|b_i|\le1/(1+\epsilon)$,
+\begin{equation}\label{eq:projection}
+ \max_{0\le s\le d_+ n}\frac{|H_s|^2}{V_s}\ge
+ \frac{\min\{F(1)^2/Z^n,2^{\beta n}\}}{4(n+1)^2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+If all $b_i=0$ use $H_0$. Otherwise put, for $u\le \epsilon/8$,
+\[
+ d_i=e^u b_i,\qquad L(u,y)=\frac1{2n}\sum_i\ln(1+2yd_i+d_i^2),
+ \qquad G(u)=\max_{|y|\le1} L(u,y).
+\]
+Here $\exp(nG)$ is the maximum modulus of $F$ on $|z|=e^u$. Strict concavity in $y$ gives a unique maximizing $y_*$, continuous in $u$ by compactness. Comparing the maximizers at $u$ and $u+h$ gives $G'=L_u(u,y_*)=:K$, continuous with limit zero as $u\to-\infty$. For $B_i=1+2y_*d_i+d_i^2$,
+\[
+ K=\frac1n\sum_i\frac{y_*d_i+d_i^2}{B_i},\qquad
+ 1-\frac1n\sum_i B_i^{-1}=K+y_* L_y(u,y_*)\ge K .
+\]
+At a boundary maximum the derivative in the outward direction is nonnegative. Jensen's inequality for $-\ln$ now yields
+\begin{equation}\label{eq:jensen}
+ 2G(u)\ge -\ln(1-K).
+\end{equation}
+
+For $u\le0$ and $|h|\le\epsilon/8$, the radius bound $|e^{u+h}b_i|\le1-\epsilon/4$ implies
+\[
+ G(u+h)\le G(u)+Kh+O(\epsilon^{-8}h^2).
+\]
+Indeed, put $B=n^{-1}\sum_i d_i^2>0$. Differentiation gives $L_{uu}=O(\epsilon^{-2})$ throughout this range and, at $u$, $L_{yy}\le-B/8$ and $|L_{uy}|=O(\epsilon^{-4}\sqrt B)$. For the mixed bound, the summand is $d_i(1-d_i^2)/(1+2yd_i+d_i^2)^2$. Expanding in $u$ and using concavity at $y_*$ leaves a remainder bounded by the maximum of $-B(y-y_*)^2/16+O(\epsilon^{-4}\sqrt B\,|h|\,|y-y_*|)$, plus $O(\epsilon^{-2}h^2)$.
+
+Fix a small $\delta>0$ with $d+\delta<d_+$. For $|s/n-K|\ge\delta$, Cauchy's coefficient bound at log radius $u+h$, with $h$ of matching sign and magnitude $c\delta\epsilon^8$ for sufficiently small $c>0$, gives $|H_s|e^{us}\le\exp(nG(u)-\Omega(n\epsilon^8))$. Since $n\epsilon^8\gg\log n$, these degrees contribute less than half the maximum modulus. At least one remaining degree satisfies
+\begin{equation}\label{eq:local}
+ |s/n-K|<\delta,\qquad
+ |H_s|e^{us}\ge\exp(nG(u))/(2(n+1)).
+\end{equation}
+If $K$ never reaches $d$ for $u\le0$, apply~\eqref{eq:local} at $u=0$. The resulting $s$ satisfies $s/n<d_+$. Use $V_s\le Z^n$ and $\exp(nG(0))\ge F(1)$. Otherwise use a point with $K=d$. For $x=s/n$, equations~\eqref{eq:jensen} and~\eqref{eq:local}, $u\le0$ and the entropy bound on $V_s$ give
+\[
+ \frac1n\lg\!\left(\frac{4(n+1)^2|H_s|^2}{V_s}\right)
+ \ge -\lg(1-d)-h(x)-x\lg v_+.
+\]
+At $x=d$ this equals $d\lg(d/((1-d)v_+))>\beta$. By continuity the same strict inequality holds for $|x-d|<\delta$ if $\delta$ is small enough. This proves~\eqref{eq:projection}.
+\end{proof}
+\subsection{Sampling harmonics once for the whole grid}
+Write $A_s=\binom ns L_c^s$ for the coefficient norm before like terms are combined. For each $s\le d_+n$, draw $R_s=\lceil n^{30}A_s^2/V_s\rceil$ independent samples. In each, choose a uniform $s$-set $I$ and independent $j_i$ with law $|\widehat c_{j_i}|/L_c$. The same samples serve the entire grid. Their contributions to $\widetilde H_s(k)$ are
+\[
+ \frac{A_s}{R_s}\prod_{i\in I}\operatorname{sgn}(\widehat c_{j_i})\,
+ e\!\left(\sum_{i\in I} j_i\phi_i/q+k\sum_{i\in I} j_i w_i/P\right).
+\]
+Since $v\le L_c$, we have $V_s\le A_s\le R_s$. Sampling uses polynomial-bit rational probabilities from the recurrence and binomial unranking. Given the phases, the sketch is unbiased with mean square error at most $A_s^2/R_s\le n^{-30}V_s$. Thus $\E|\widetilde H_s(k)|^2\le(1+n^{-30})V_s$. Hoeffding's inequality and a union bound give
+\begin{equation}\label{eq:sketch}
+ |\widetilde H_s(k)-H_s(k)|\le n^{-6}\sqrt{V_s}\qquad(s\le d_+ n,\ k<P)
+\end{equation}
+except with probability $\exp(-\Omega(n^{18}))$. By the entropy bound and Appendix~\ref{sec:cert},
+\begin{equation}\label{eq:sparse}
+ \sum_{s\le d_+ n}R_s\le\poly(n)2^{[h(d_+)-d_+\lg v_-]n}=o(2^{Tn}).
+\end{equation}
+\section{Estimating a phase sum on arithmetic progressions}\label{sec:est}
+Let $W=2^{\lfloor Tn\rfloor}$ and $D=\lceil\lg(P/W)\rceil$. For large $n$ we have $D=\Delta n+O(\log n)>0$. Uniformly approximate $\lambda(k)$ to within $1/4$ by a fixed deterministic procedure giving $\widetilde\lambda(k)$. Use the class index
+\[
+ j(k)=\min\{D,\max\{0,\lfloor\widetilde\lambda(k)\rfloor\}\}.
+\]
+The partition is consistent at thresholds; classes are evaluated only at queried positions.
+\subsection{An ideal sample}
+For each $0\le j\le D$ put $K_j=\min(P,W2^j)$. Draw $a\in\F_P^*$ and $b\in\F_P$ uniformly and independently for each $j$. Write $k_l=(al+b)\bmod P$ and consider
+\begin{equation}\label{eq:class}
+ Y_j=\frac1{K_j}\sum_{0\le l<K_j} J(k_l)\ind_{j(k_l)=j}.
+\end{equation}
+Given the phases, every position is uniform and each pair at distinct positions is uniform without replacement since $P$ is prime. The conditional expectations sum to $S(\phi)$. Two draws without replacement have covariance equal to minus the population variance divided by $P-1$, using the conjugate in the second factor. Consequently,
+\[
+ \Var(Y_j\mid\phi)\le\frac1{K_jP}\sum_k |J(k)|^2\ind_{j(k)=j}.
+\]
+The last class has zero variance because $K_D=P$. For $j<D$, we have $\lambda(k)<j+2$ on the class. Taking expectations and using~\eqref{eq:moment} gives
+\[
+ \E\Var(Y_j\mid\phi)
+ \le 2^{An+\gamma j+o(n)}/(W2^j)
+ \le 2^{[A-\eta+\gamma\Delta+o(1)]n}.
+\]
+The limiting exponent is strictly negative by Appendix~\ref{sec:cert}. Markov's inequality on each squared error and a union bound over $O(n)$ classes give error at most $1/(16q)$ in the sum except with exponentially small probability.
+
+Scan the progression directly if $K_j\le n^{64}W$. Otherwise $j>0$, and $j(k_l)=j$ implies $\lambda(k_l)\ge j-1/4$. Since $D\le\beta n$ for large $n$, Lemma~\ref{lem:coefficient} gives some $s\le d_+ n$ with normalized magnitude $|H_s(k_l)|/\sqrt{V_s}$ at least $2^{j/2-1/8}/(2(n+1))$. The sketch bound~\eqref{eq:sketch} then gives
+\begin{equation}\label{eq:threshold}
+ |\widetilde H_s(k_l)|\ge B_{sj}:=\frac{\sqrt{2^j V_s}}{4(n+1)}.
+\end{equation}
+We now compute~\eqref{eq:class} by identifying all such large positions, testing the class of each proposal, and retaining each qualifying position once.
+\subsection{Recovering the positions}
+Fix one degree $s$ and one progression requiring decoding. Let $K=K_j$ and $H_l=\widetilde H_s(k_l)$. Independence of the progression from the phases and sketches gives $\E\sum_{l<K}|H_l|^2\le 2KV_s$. By Markov and a union bound, except with probability $O(n^{-30})$, all relevant $(s,j)$ obey
+\begin{equation}\label{eq:energy}
+ \sum_{l<K}|H_l|^2\le n^{32}KV_s.
+\end{equation}
+Fix phases, sketches and progressions satisfying this event. In one trial take a uniform prime $m\in[n^{64}W,2n^{64}W]$ and an independent uniform $c_0\in\F_P$. For every $0\le h<m$ compute the following sums to absolute error $2^{-n^2}$, for $0\le r\le\lceil\lg P\rceil$,
+\begin{equation}\label{eq:bucket}
+ U_{h,r}=\sum_{\substack{0\le l<K\\ l\equiv h\pmod m}}
+ H_l e(c_0l/P)e(l/2^r).
+\end{equation}
+The last factor equals one when $r=0$.
+
+Fix $l$ above threshold. In its bucket, averaging over $c_0$ kills the cross terms in the squared interference because $K\le P$. Each nonzero difference $l'-l$ has at most $n$ prime factors, so it collides with probability $O(n^2/(n^{64}W))$ by prime density. Thus~\eqref{eq:energy} bounds the expected squared interference in each modulation by $O(n^{-30}2^j V_s)$. Markov and a union bound over the modulations give total error at most $B_{sj}/10$ in each, with probability at least $3/4$; the $2^{-n^2}$ arithmetic error is absorbed since $V_s\ge v^n$.
+
+Read the bits from low to high. If the lower $r-1$ bits give $b'$, select the nearer of $\pm U_{h,0}e(b'/2^r)$ to $U_{h,r}$; the minus sign sets bit $r-1$. The correct and incorrect distances on the good event are at most $B_{sj}/5$ and at least $9B_{sj}/5$, respectively. The comparison is stable at precision $2^{-n^2}$. Induction recovers the index.
+
+After $3n$ independent trials each qualifying position is missed with probability at most $4^{-3n}$. Union bound over at most $(n+1)^2P$ positions and degrees. Discard out-of-range indices, deduplicate proposals, and recompute the class and product at each. On successful decoding this evaluates the ideal sample~\eqref{eq:class}, whose variance was bounded under its original law.
+\subsection{Evaluating all buckets in near-linear time}\label{sec:fft}
+Each exponential term of $\widetilde H_s(k)$ becomes $C e(\theta l)$ after substitution of the progression and both modulations. Here $|C|\le1$ and the denominator of $\theta$ divides $P2^r$. Its contribution to bucket $h$ is
+\[
+ C e(\theta h)\sum_{d=0}^{L_h-1} e(m\theta d),\qquad
+ L_h=|\{0\le l<K:l\equiv h\pmod m\}|.
+\]
+There are only two possible lengths, $\lfloor K/m\rfloor$ and $\lceil K/m\rceil$. For each length compute the inner geometric sum per term. For integral $m\theta$, detected exactly, the sum is the length. For nonintegral $m\theta$, $|1-e(m\theta)|\ge2^{-O(n)}$ by the rational grid. This leaves two sums of the form $\sum_u D_u e(\theta_u h)$ with $|D_u|\le K$, to be evaluated for all $0\le h<m$.
+
+Choose a power of two $R\in[m,2m)$, an integer $p_u$ nearest to the exact rational $R\theta_u$, and $\delta_u=2\pi(R\theta_u-p_u)$. Since $|\delta_u|\le\pi$, expand
+\[
+ e(\theta_u h)=e(p_u h/R)
+ \sum_{a=0}^{n^2}\frac{(\ii\delta_u)^a}{a!}(h/R)^a+
+ O\left(\frac{e^\pi\pi^{n^2+1}}{(n^2+1)!}\right).
+\]
+The total coefficient weight is $2^{O(n)}$, so the Taylor error remains $2^{-\Omega(n^2\log n)}$ after summation. For each $a$ group $D_u(\ii\delta_u)^a/a!$ by $p_u\bmod R$, apply a length-$R$ radix-two Fourier transform, multiply the outputs by $(h/R)^a$ and add over $a$. Choose the appropriate length at each $h$. For $N_s$ terms this costs $(N_s+m)\poly(n)$ bit operations.
+
+\paragraph{Precision.}
+Use dyadic arithmetic with polynomial integer width and $n^6$ fractional bits. Reduce rational phase arguments before evaluating roots of unity. Taylor series for sine and cosine, the arctangent series in Machin's formula for $\pi$, and the log series of Appendix~\ref{sec:cert} give this accuracy in polynomial time. Treat each elementary function evaluation as a rounded operation on its supplied dyadic argument. All intermediates are bounded by $2^{O(n^2)}$ and all nonzero geometric denominators are at least $2^{-O(n)}$. Use balanced addition trees for repeated sums. The products, geometric quotients, Taylor recurrences and Fourier butterflies have depth $O(n^2)$ with per-operation absolute perturbation growth at most $2^{O(n^2)}$. Thus the total error is $2^{-n^6+O(n^4)}$ for large $n$. This suffices for the bucket sums and distance comparisons, and keeps the final arithmetic error below $1/(16q)$. For class assignment use one deterministic evaluation with the stated $1/4$ tolerance, including consistent rounding at every test.
+
+\paragraph{Cost and failure probability.}
+By~\eqref{eq:sparse}, every trial, direct scan, and candidate verification costs $\Ot(2^{Tn})$. The numbers of classes, degrees, modulations, trials and phase invocations are polynomial. Sieve the bucket primes up to $2 n^{64}W$ once. Sample from finite lists by rejection from the next power of two with failure after $n^2$ rejections. This includes the integer draws for rational probabilities. The other discrete uniform draws use the same cap. Coupling to ideal draws adds a negligible failure probability. All loops have input-independent bounds for fixed $n,L$. The total probability of error per phase invocation is at most $n^{-20}$ for large $n$. The trace then gives the claimed modular count.
+\section{Counting the spurious modular solutions}\label{sec:alias}
+Call a subset counted by $A_P$ an \emph{alias}. We group aliases before matching, reconstruct the central masks of surviving pairs, and count the resulting disjoint classes with their multiplicities. Choose $P$ uniformly among the primes in $[2^{\lfloor\eta n\rfloor},2^{\lfloor\eta n\rfloor+1})$. Try $n^3$ uniform integers and test by trial division. This costs $\Ot(2^{\eta n/2})$; prime density~\cite{rs} gives failure probability $o(1)$. On success the prime is uniform. Use bounded rejection for finite uniform draws as above. For $L>2^{\ell n}$, meet-in-the-middle already fits $\Ot(2^{(1/2-\ell)n})$ because $2^{\ell n}<L$.
+
+
+\subsection{Dictionaries and classes}
+Let $\Sigma(B)$ be the set of sums of a block $B$, with multiplicities $m_B(u)$. Its deficiency $d(B)=|B|-\lg|\Sigma(B)|$ is nondecreasing under adjoining coordinates, since one added weight at most doubles the support. Build a dictionary by repeatedly merging it with its translate and adding counts at equal keys. The support never shrinks, giving polynomial cost per final key.
+Let $m=\lfloor\mu n\rfloor$ and set $H=h(\rho)$. Fix three disjoint $m$-blocks. Designate one of maximum dictionary size as $M$ and name the others $A,B$. Write $E$ for the remaining coordinates and $N_M=|\Sigma(M)|$. Put $d_M=m-\lg N_M$. If $d_M\ge \delta_M n$, put $A,B$ in separate balanced halves. Each has at most $2^{\lceil n/2\rceil-d_M}$ different sums by monotonicity of deficiency, and the dictionary join gives $N$ directly. This test is an exact integer comparison since $\delta_M$ is rational. Otherwise the following construction applies. Use one class
+\[
+ (u,v,z,b)\in\Sigma(A)\times\Sigma(B)\times\{0,1\}^{M}\times\{0,1\}^{E}
+\]
+of weight $m_A(u)m_B(v)$ for each choice of these four entries. Its sum is $u+v+w(z)+w(b)$. The algorithm stores found alias classes in one shared set across all trials and layers. In particular $z$ and $b$ are indexed masks, even for zero or repeated weights. All classes and their weights are fixed independently of the prime, as are the layer lengths and trial counts.
+
+\subsection{A random orientation on a Hamming layer}
+For the coverage proof only, select one canonical mask per value of $\Sigma(M)$. For each $z$ some distance $k$ from $z$ contains at least $N_M/(m+1)$ such masks. Process every layer with
+\[
+ C_k=\binom m k\ge N_M/(m+1).
+\]
+From the binomial entropy bound, $m(1-h(k/m))\le d_M+\lg(m+1)$. The inequality $\mu(1-H)>\delta_M$ therefore keeps $k/m$ a fixed distance inside $(\rho,1-\rho)$.
+Set
+\begin{align*}
+ m_1&=\operatorname{round}\big(((1-\rho)m-k)/(1-2\rho)\big),&
+ m_2&=m-m_1,\\
+ j_1&=\operatorname{round}(\rho m_1),&
+ j_2&=j_1+m_2-k .
+\end{align*}
+Then $j_i=\rho m_i+O(1)$ and $k=j_1+m_2-j_2$ exactly. The layer bound makes both sizes linear in $n$, so the rounded shift sizes are feasible for large $n$. Put
+\[
+ K_i=\binom{m_i}{j_i},\qquad D_i=2^{j_i}K_i,\qquad K=K_1K_2.
+\]
+A trial chooses a uniform ordered partition $M=M_1\sqcup M_2$ with sizes $m_1,m_2$. Split $E=E_1\sqcup E_2$ deterministically as described in the cost analysis. For each $i$ allow a binary vector $x_i$ and a vector $e_i$ with $j_i$ nonzero entries from $\{-1,1\}$ on $M_i$. We seek $z_i=x_i+e_i$ binary, where $z_i$ and $b_i$ denote restrictions of $z$ and $b$ to the corresponding blocks. Use the following left and right records with integer keys, respectively.
+\begin{align*}
+ (u,b_1,x_1,e_2)&:\qquad p=u+w(b_1)+w(x_1)+w(e_2),\\
+ (v,b_2,x_2,e_1)&:\qquad p'=t-v-w(b_2)-w(x_2)-w(e_1).
+\end{align*}
+For valid $z$, $p-p'$ equals the class sum minus $t$. The compatible choices for a fixed $z$ are indexed by
+\[
+ c=(x_1,\mathbf1-x_2),\qquad
+ \operatorname{dist}(c_1,z_1)=j_1,\qquad \operatorname{dist}(c_2,z_2)=m_2-j_2 .
+\]
+Indeed $e_i=z_i-x_i$ is forced. There are $K$ choices, all at distance $k$ from $z$. By permutation symmetry a fixed $c$ at this distance is compatible with probability $K/C_k$. Crucially,
+\[
+ p=u+w(b_1)+w(c)+w(z_2)-w(\mathbf1_{M_2}).
+\]
+Thus distinct canonical masks give distinct integer keys. The opposite orientations let the two sides store comparable amounts of data while allowing the full range of required distances.
+
+\paragraph{One prime for all trials.}
+Two compatible $c$'s for the same $z$ and partition differ on at most $2(j_1+j_2)$ coordinates. The number of possible signed differences over all layers, masks and partitions is at most
+\[
+ 2^{\mu [h(2\rho)+2\rho]n+O(\log n)}.
+\]
+Each nonzero integer value of a difference has $O(L+\log n)$ distinct prime factors. By prime density and $\mu[h(2\rho)+2\rho]+\ell<\eta$, the selected $P$ divides none of these values with probability $1-o(1)$. Fix such a prime for the coverage argument. All compatible canonical keys are then distinct modulo $P$ within each class and trial.
+
+\subsection{Filtering, matching and coverage}
+Choose an independent uniform $a\in\F_P^*$ and a uniform start of a cyclic interval $I\subseteq\F_P$ of length $\lceil P/K\rceil$. Keep a record exactly when its key times $a$ lands in $I$. For each retained left record, find its equal-residue range on the right by sorting the right records by $(p'\bmod P,p')$. Within that range use binary searches to skip the entire run $p'=p$ \emph{before} enumerating any pairs. For all remaining pairs test whether $x_i+e_i$ is binary on both sides. Insert the resulting class in the shared set if it is. Every insertion is an alias. This exclusion rule costs no term proportional to the number of true solutions.
+
+For an alias class, each compatible representation has equal key residues. Let $J\le K$ count its compatible canonical masks in the trial. Their residues are distinct for the fixed good prime. The affine filter hits each with probability $\theta\in[1/K,2/K]$ and has nonpositive pairwise covariance. For its hit count $X$, the second-moment bound gives
+\[
+ \Pr(X>0)\ge J\theta/(1+J\theta)\ge J/(2K).
+\]
+The witnessing layer for $z$ has at least $N_M/(m+1)$ canonical masks at distance $k$. Averaging over the partition, each is compatible with probability $K/C_k$, giving success at least $N_M/(2(m+1)C_k)$ per trial. Use $R_k=\lceil64(n+1)^2C_k/N_M\rceil$ independent trials per layer. A union bound over at most $2^n$ classes gives simultaneous coverage with probability $1-o(1)$. Sum the weights of the stored classes to obtain $A_P$.
+\subsection{Cost of the correction}
+Analyze the uncapped execution under the original prime law. Write $a_i=m+|E_i|$. The number of pairs expanded on one trial has expectation
+\[
+ \Ot(2^{n-2d_M+j_1+j_2-\eta n}).
+\]
+There are at most $2^{n-2d_M}K2^{j_1+j_2}$ candidate pairs. For a pair of nonzero discrepancy, divisibility by $P$ costs probability at most $\poly(n,L)2^{-\eta n}$, and filtering then costs at most $2/K$. Pairs of zero discrepancy are skipped. Partitions and trial counts in this estimate are chosen independently of $P$. Since $R_k\le\poly(n)2^{d_M}$, the exponent over all layers is at most $1-\eta+\mu\rho$.
+
+On side $i$, sort the exterior records by their signed contribution after multiplication modulo $P$. For each internal pattern, use at most two range searches for the corresponding translate of the cyclic filter. The exterior list has at most $2^{a_i-d_M}$ records and there are $2^{m_i}D_{3-i}$ internal patterns. Over all trials these costs have exponent at most $\max(1-2\mu,\mu)+\delta_M$. The expected retained volume on side $i$ at layer $k$ is at most
+\[
+ \Ot\left(\frac{C_k}{2^m}\frac{2^{a_i+m_i}D_{3-i}}K\right),
+\]
+using $R_k\le\poly(n)C_k/N_M$. Each range is charged by the number of emitted records.
+
+Put $B_0=1-H-\rho$ and $f=n-3m$. Since $\lg D_i=(H+\rho)m_i+O(\log n)$, the two log-volume bounds balance at $a_1=(n-m)/2-B_0(m_1-m/2)$, up to $O(\log n)$. Round and clip to $[m,n-2m]$. Both volumes are then at most a polynomial times
+\[
+ 2^{[n-(H-\rho)m]/2}\,\frac{C_k}{2^m}
+ \max\{1,2^{B_0|m_1-m/2|-f/2}\}.
+\]
+The first term in the maximum costs at most one after multiplying by $C_k/2^m$. For the second, $B_0\le2(1-2\rho)\lg r$ and the layer relation give $2^{B_0|m_1-m/2|}\le O(1)r^{|2k-m|}$. Binomial expansion gives $C_k r^{|2k-m|}\le(r+r^{-1})^m$. Thus the second term also costs $O(1)$ by $\mu[3/2+\lg((r+r^{-1})/2)]<1/2$. The retained-list exponent is at most $[1-\mu(H-\rho)]/2$.
+\section{Combining the counts}
+The correction's expected record count is strictly below the rate $T$ (Appendix~\ref{sec:cert}). Cap scanned, retained and expanded records at $2^{\lfloor Tn\rfloor}(n+L+2)^{100}$. Sorting and search-tree work is polynomial per record, and Markov bounds the abort probability by $o(1)$. The modular estimate and alias coverage give the exact difference with probability $1-o(1)$; return zero on abort. Exhaustive search handles bounded $n$. The slack below $\generalrate$ absorbs the polynomial factors for polynomial $L$.
+\section{Deterministic counting for distinct sums}\label{sec:distinct}
+For Theorem~\ref{thm:distinct} use a block $P_0$ of size $m=2\lfloor n/5\rfloor$, and write $Q=2^m$. The input promise makes its $Q$ binary sums distinct. We construct a residue map that spreads these sums, then find a small set of residues whose every translate covers every centre in Hamming distance $m/2$.
+
+\step{Spreading the prefix sums.}
+Let $S$ be the list of integer prefix sums. For a dyadic $\theta$ use $H(x)=\lfloor Q\theta x\rfloor\bmod Q$. We can find $\theta$ in $\Ot(Q)$ time such that the bucket sizes $a_r=|\{x\in S:H(x)=r\}|$ satisfy
+\[
+ \sum_r a_r^2\le 17Q.
+\]
+Here and below $m\ge2$; bounded $n$ is handled directly. Start with $[0,1]$. At stage $i$ the surviving interval has length $2^{-i}$. For every unordered pair in $S$ with positive difference $d$ and $j=\lfloor\lg d\rfloor\le i$, use the potential contribution
+\[
+ \frac d{2^j}\Pr_{\theta\ {\rm uniform\ in\ the\ interval}}
+                 \bigl(\|\theta d\|\le 2/Q\bigr),
+\]
+where $\|u\|$ is distance to the nearest integer. Activate pairs with $j=i$ and bisect, taking the child of smaller total potential. A newly active pair traverses a scaled interval of length in $[1,2)$, so contributes at most $16/Q$. Bisection does not increase the potential relative to the activated parent. Stop after all pairs are active and the interval length is at most $1/(Q\max d)$. If two sums collide at the midpoint, their difference is bad throughout the final interval and contributes at least one. Counting both orders and the diagonal proves the bound.
+
+Evaluate the potential through the following antiderivative of $\ind_{\|u\|\le\rho_0}$, with $\rho_0=2/Q$:
+\[
+ V(u)=2\rho_0\lfloor u\rfloor+\min(\{u\},\rho_0)+\max(0,\{u\}-1+\rho_0).
+\]
+On a candidate child $[a,b]$, differences in $[2^j,2^{j+1})$ contribute $[V(bd)-V(ad)]/[2^j(b-a)]$. For an endpoint $\xi$, write $V(u)=2\rho_0u+W(\{u\})$ with $W$ piecewise affine. Sweep $x\in S$ in order, maintaining $y$ with $2^j\le x-y<2^{j+1}$ in a tree keyed by $\{\xi y\}$. The tree stores counts and sums of $y$ and $\{\xi y\}$. For fixed $x$, a constant number of cuts in $\{\xi y\}$ makes $W(\{\xi(x-y)\})$ affine, so range queries give the sum exactly. Each sweep uses $\Ot(Q)$ time; the number of endpoints and scales and all operand lengths are polynomial in the input length.
+
+\step{A cover under every translation.}
+For the cover only, discard buckets with load above $C=\lceil17/\varepsilon\rceil$, where $\varepsilon=1/(100m)$. The energy bound removes at most $\varepsilon Q$ masks. Let $a_0(r)$ count survivors in bucket $r$ and let $a_i(r)$ sum $2x_i-1$ over its survivors for $1\le i\le m$. Write $\mu_i$ for their uniform residue means. Before deletion the counts sum to $Q$ and each signed coordinate sum is zero, so $\mu_0\ge1-\varepsilon$ and $|\mu_i|\le\varepsilon$ for $i>0$.
+
+Choose polynomially many residues $r_1,\ldots,r_D$ whose shifted means $A_i(y)=D^{-1}\sum_j a_i(r_j-y)$ differ from $\mu_i$ by at most $\varepsilon$ for all $i,y$. For any centre $z$, the average Hamming distance of the sampled masks, with repetitions, is
+\[
+ \frac m2+\frac{\sum_{i=1}^m(1-2z_i)A_i(y)}{2A_0(y)}
+ \le \frac m2+\frac{m\varepsilon}{1-2\varepsilon}<\frac m2+1.
+\]
+As $m$ is even, some mask within radius $m/2$ has residue in $R-y$, where $R=\{r_1,\ldots,r_D\}$.
+
+To choose the residues, start each potential $p_{i,y,s}$ at one for $s\in\{-1,1\}$. For a candidate $r$, multiply it by $1+s\tau(a_i(r-y)-\mu_i)/(2C)$, with $\tau=\varepsilon/(4C)$. Choose the candidate minimizing the sum of updated potentials. Averaging over $r$ preserves the sum, so it stays at most $2(m+1)Q$. If a mean misses by more than $\varepsilon$, choose its violating sign. Using $\ln(1+u)\ge u-u^2$ for $|u|\le1/2$, its log-potential exceeds $D\tau^2$; take any polynomial integer $D>\tau^{-2}\ln(2(m+1)Q)$.
+
+All candidate scores are sums of cyclic convolutions of the potential and count arrays, plus a constant. Clear the common denominators, whose bit lengths are polynomial. For integer convolution, use forward radix-two transforms, pointwise products and an inverse transform, then round to integers. The butterfly depth is $O(\log Q)$ and intermediates have polynomial bit length, so the precision argument of Section~\ref{sec:fft} gives error below $1/2$ at polynomial bit precision. The cover therefore costs $\Ot(Q)$.
+\step{Filtered exact join.}
+Partition the remaining positions into blocks $A,D_0$ of sizes $m,r=n-2m$. On the left use binary masks $(x,u)$ on $(P_0,A)$ with integer key $w(x)+w(u)$. On the right use a signed mask $e$ on $P_0$ of support at most $m/2$ and a binary mask $v$ on $D_0$, with key $t-w(e)-w(v)$. The full sizes are $U=2^{2m}$ and $V\le2^{r+3m/2}$. Express a key on either side as two partial keys and label it by the sum of their $H$ values. By the floor identity this label is either the $H$ value of the key or one less. For a common shift $s$ retain left labels in $R+s$ and right labels in $R+s+\{-1,0,1\}$.
+
+The left partial lists enumerate $x$ and $u$ separately. For the right, bisect $P_0$, and stratify by the two support sizes of $e$. Split $D_0$ in each stratum to balance the lengths of the two partial lists, placing bits on the smaller side until balance or an endpoint is reached. Their product is at most $V$, and each initial signed list has length at most $3^{m/2}$. The balanced lengths are therefore $O(3^{m/2}+\sqrt V)$. Cyclic convolution of the partial-label histograms gives both full-label histograms in $\Ot(Q)$ additional time per stratum. For each shift $s$ compute the retained sizes $U_s,V_s$ from these histograms and choose $s$ minimizing $U_s/U+V_s/V$. The average is at most $4|R|/Q$, so $\Ot(U/Q+V/Q)$ records are retained. To enumerate them, index one partial list by residue and probe complementary buckets for each other partial record and each accepted label.
+
+Sort the retained left records by integer key. Each retained right record has at most one exact match, because all sums on $P_0\cup A$ are distinct. Accept a match only when $x+e$ is binary. Every accepted match then yields a solution. Conversely, for a solution $(z,u,v)$, the cover with translate $y=H(w(u))$ supplies a retained $x$ within distance $m/2$ of $z$. With $e=z-x$, its exact right match is retained by the carry rule. Return one for an accepted match and zero if there is none. The deterministic cost is
+\[
+ \Ot\!\left(2^m+2^{n/2-m/4}+2^{n-3m/2}\right)
+ =\Ot(2^{\distinctrate n}).
+\]
+
+
+
+
+\clearpage
+\appendix
+\section{Rate certificate}\label{sec:cert}
+\setlength{\abovedisplayskip}{6pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{6pt plus 1pt minus 1pt}
+All decimals in this appendix are exact rationals. The Fourier analysis uses
+\[
+ (\ell,v_-,v_+,d,d_+,\beta)=(.02,.0137,.0165,.0365,.0366,.043).
+\]
+The join uses $(\mu,\rho,\delta_M,r)=(.31909,.017663,.018,1.3593)$. For the modular count take
+\[
+(T,\eta,\alpha)=(.48237895,.52325745,.323).
+\]
+We require $0<\eta-T<\beta$, $\eta/2<T$, $1/2-\ell<T$,
+\[
+ v_-<2^{C(\alpha)-2C(\alpha/2)}-1<v_+,\qquad
+ (1+\gamma)C(\alpha)-\eta+\gamma(\eta-T)<0 .
+\]
+The shared degree and sketch tests are $d\lg(d/((1-d)v_+))>\beta$ and
+$h(d_+)-d_+\lg v_-<T$. The remaining checks are exactly the costs in Section~\ref{sec:alias}:
+\[
+\begin{array}{ll}
+&
+ 3\mu<1,\quad \mu<\eta,\quad H+\rho<1,\quad \mu(1-H)>\delta_M,\quad
+ \mu[h(2\rho)+2\rho]+\ell<\eta,\\
+&1-H-\rho<2(1-2\rho)\lg r,\quad
+ \mu[3/2+\lg((r+r^{-1})/2)]<1/2,\\
+&\max\{1/2-\delta_M,\,1-2\mu+\delta_M,\,\mu+\delta_M\}<T,
+ \\
+& \max\{[1-\mu(H-\rho)]/2,\,1-\eta+\mu\rho\}<T .
+\end{array}
+\]
+Here $H=h(\rho)$, and $T<\generalrate$. 
+
+\step{Rational enclosures.}
+Scale $x$ by powers of two into $[1,2]$. For $y=(x-1)/(x+1)$ after scaling, sum $2\sum_{j=0}^{25}y^{2j+1}/(2j+1)$ with tail between zero and $2y^{53}/(53(1-y^2))$. This gives $\ln x$ and $\ln2$.
+For $0<a<1$, the log-gamma expansion~\cite{dlmf} gives
+\[
+ C(a)\ln2=\sum_{j\ge2}\frac{(-1)^j a^j E_j}{j},\qquad
+ E_j=\int_0^1\frac{(-\ln t)^{j-1}}{(j-1)!(1+t)}\,dt.
+\]
+The factor $1-2^{1-j}$ in the gamma difference converts $\zeta(j)$ to the alternating series, yielding the integral. Expand $(1+t)^{-1}$ as $\sum_{k\ge0}2^{-k-1}(1-t)^k$. The integral of $(1-t)^k$ against the displayed log density is $\sum_{l=0}^k(-1)^l\binom kl(l+1)^{-j}$. Keeping $k<64$ and $j\le42$ gives error at most $(2^{-64}+a^{43})/(1-a)$. The rational substitutions are in \texttt{anc/verify.py}.
+
+
+\section*{Acknowledgment}
+\noindent The author used OpenAI's GPT-6.3 Astra to develop and review the proofs.
+
+\begin{thebibliography}{9}
+\small\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
+\bibitem{hs} E. Horowitz and S. Sahni.
+Computing partitions with applications to the knapsack problem.
+\emph{Journal of the ACM} 21(2):277--292, 1974.
+\href{https://doi.org/10.1145/321812.321823}{doi:10.1145/321812.321823}.
+\bibitem{liye} B. Li and L. Ye.
+\href{https://arxiv.org/abs/2610.10446}{Subset Sum via partial match}.
+arXiv:2610.10446, 2026.
+\bibitem{oai} OpenAI.
+\href{https://github.com/openai/math/tree/4eaee87548250b2682affda7d05d947c05554bae/preprints/Subset-Sum-in-Time-2-power-0-49n-October-4-2026}{\emph{Subset Sum in Time $O(2^{0.49n})$}}. Manuscript, October 2026.
+\bibitem{archive} Y. Liu (with GPT-6 Astra Pro).
+\href{https://github.com/icekylinx/math-research/blob/96d8506e49b6f2d78ed1f645b22881a5b89b39fa/archive/subset-sum/problems/subset-sum-exact-counting/proof.md}{\emph{Exact counting from random-phase checksums}}. \mbox{Draft, Nov. 2026}.
+\bibitem{kapila} A. Kapila.
+\href{https://hexagonmath.org/2610.00261v1}{Subset Sum in time $O(2^{0.4877n})$}. Hexagon 2610.00261v1, 2026.
+\bibitem{voitle} J. Voitle.
+\href{https://hexagonmath.org/2611.00558v1}{\emph{A self-contained proof of the exponent threshold $0.4875754036$ for worst-case Subset Sum}}. Hexagon 2611.00558v1, 2026.
+\bibitem{salas} J. Salas.
+\href{https://arxiv.org/abs/2612.13445}{A deterministic $O^*(2^{0.432838n})$ algorithm for Subset Sum with distinct subset sums}.
+\mbox{arXiv:2612.13445}, 2026.
+\bibitem{rs} J. B. Rosser and L. Schoenfeld.
+Approximate formulas for some functions of prime numbers.
+\emph{Illinois Journal of Mathematics} 6(1):64--94, 1962.
+\bibitem{dlmf} NIST Digital Library of Mathematical Functions, \S\S\,\href{https://dlmf.nist.gov/5.5}{5.5}, \href{https://dlmf.nist.gov/5.7}{5.7}, \href{https://dlmf.nist.gov/5.12}{5.12} (Gamma and beta).
+\end{thebibliography}
+\end{document}

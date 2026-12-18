@@ -10,12 +10,12 @@ Obtains linear-size sparsifiers with exact linear weight constraints from a self
 
 | Edition | Deposited | PDF | Source | Hexagon | Source archive |
 | --- | --- | --- | --- | --- | --- |
-| **v1** | 2026-11-20 | [PDF](v1/paper.pdf) | [TeX](v1/source/linear_cone_sparsification.tex) | [2611.00696v1](https://hexagonmath.org/2611.00696v1) | [ZIP](https://hexagonmath.org/src/2611.00696v1) |
+| **v1** | 2026-11-20 | [PDF](v1/paper.pdf) | [TeX](v1/source/main.tex) | [2611.00696v1](https://hexagonmath.org/2611.00696v1) | [ZIP](https://hexagonmath.org/src/2611.00696v1) |
 
 ## Build
 
 Run the command from the matching source directory.
 
-- [`v1/source/`](v1/source/) — `latexmk -pdf -outdir=build linear_cone_sparsification.tex`
+- [`v1/source/`](v1/source/) — `latexmk -pdf -outdir=build main.tex`
 
 The published manuscript and its source archive are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

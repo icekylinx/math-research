@@ -1,0 +1,367 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{microtype,xcolor,booktabs,array,needspace}
+\usepackage[unicode,colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\hypersetup{pdftitle={Time and finite control for 3-SAT on multitape Turing machines},pdfauthor={Yilin Liu},pdfkeywords={3-SAT, multitape Turing machines, lower bounds, tensor networks}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\step}[1]{\par\smallskip\Needspace{3\baselineskip}\noindent\textbf{#1}\enspace}
+\newcommand{\Tag}{\operatorname{Tag}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\E}{\mathbb E}
+\newcommand{\TM}{\mathcal M}
+\newcommand{\cl}{\mathcal C}
+\newcommand{\SAT}{\operatorname{SAT}}
+\newcommand{\Tg}{A_h}
+\newcommand{\Ta}{\widehat A_h}
+\newcommand{\cost}{\mathcal S}
+\newcommand{\ov}{\widetilde O}
+\newcommand{\paper}[2]{\href{https://mathcommunity.github.io/oai-math-revised/papers/#1-November-24-2026/paper.pdf}{#2}}
+\setlength{\emergencystretch}{1.5em}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
+\allowdisplaybreaks[1]
+\title{Time and finite control for 3-SAT\\on multitape Turing machines}
+\author{Yilin Liu}
+\date{17 December 2026}
+\begin{document}\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{.12em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\makeatletter
+\begin{center}
+{\fontsize{18}{22}\selectfont\bfseries\@title\par}
+\vspace{.8em}
+{\large\@author\par}
+\vspace{.4em}
+{\small\@date\par}
+\end{center}
+\makeatother
+
+\begin{abstract}
+We prove a superlinear time lower bound for binary 3-SAT on deterministic multitape Turing machines. With $S\ge1$ bits of finite control, satisfiable and unsatisfiable inputs of length $M$ each require worst-case time $\Omega(M(1+\log M/S)^c)$ for an absolute $c>0$. The bound holds with several heads per tape, length-dependent transition rules and advice. It also bounds the total length of accepting computations for nondeterministic recognition of unsatisfiability. We encode tagged permutations by 3-CNF formulas and bound their recognition time using spectral tensor geometry.
+\end{abstract}
+
+\section{Introduction}
+For a list of $m$ clauses put $w=\lceil\log(m+1)\rceil$. Each literal consists of a sign bit and a $w$-bit variable name in $\{1,\ldots,m\}$. Thus the input length is $M=3m(w+1)$ bits. Write $\cl_m$ for the formulas in which all $m$ variables occur, each clause uses three distinct variables and the clauses are distinct up to reordering. All logarithms are binary.
+
+The numbers of linear tapes and heads are fixed, as is the finite tape alphabet. All heads start at the origin and move by at most one cell per step. Heads on the same tape read simultaneously, may sense coincidences and write in a fixed priority order. The input starts at the origin. Auxiliary tapes may contain arbitrary advice depending on the input length. The transition rule may also depend on the length. The finite control has $S=S(M)\ge1$ bits, allowing at most $2^S$ states. Tape space is unrestricted.
+
+\begin{theorem}[Deterministic time]\label{main}
+There is an absolute $c>0$ such that every deterministic multitape machine $\TM$ deciding satisfiability on $\cl_m$ satisfies
+\begin{equation}\label{result}
+ \min_{v\in\{0,1\}}\ \max_{\substack{F\in\cl_m\\\SAT(F)=v}}T_{\TM}(F)
+   =\Omega_{\TM}\left(M\left(1+\frac{\log M}{S}\right)^c\right)
+\end{equation}
+for every sufficiently large $m$.
+\end{theorem}
+
+Fixed control gives $\Omega(M(\log M)^c)$. The bound is superlinear throughout $S=o(\log M)$.
+
+For a nondeterministic machine with a bounded number of labeled choices per step, put
+\[
+ W_{\TM}(F)=\sum_{\pi\ {\rm accepting}}(1+|\pi|),
+\]
+where $|\pi|$ counts steps. Paths are distinguished by their transition labels.
+
+\begin{theorem}[Accepting paths]\label{paths}
+For the same $c$, every nondeterministic multitape machine recognizing unsatisfiability on $\cl_m$ satisfies
+\[
+ \max_{\substack{F\in\cl_m\\\SAT(F)=0}} W_{\TM}(F)
+   =\Omega_{\TM}\left(M\left(1+\frac{\log M}{S}\right)^c\right).
+\]
+In particular, if there are at most $k$ accepting paths per input, each of length at most $t$, then $k(t+1)$ satisfies the same lower bound.
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{main} from Theorem~\ref{paths}]
+Fix a truth value $v$ and let $t_v$ be the maximum running time on that class. Simulate the decider for $t_v$ steps, using an advice tape with a cutoff marker. If the run is unfinished, its answer is $1-v$. Accept precisely the unsatisfiable inputs. The recognizer uses $O(S)$ control bits and its unique accepting path takes at most $t_v+O(1)$ steps. Apply Theorem~\ref{paths} for each $v$.
+\end{proof}
+
+\step{Method.}
+Oblivious simulation can lose a logarithmic factor in passing from circuit size to multitape time \cite{PF}. We work directly with head trajectories. A projection encodes a tagged permutation by a formula in $\cl_m$. The spectral dichotomy of \cite{G} then gives two arguments over $\F$. In the absence of spectral expansion, a restriction to transposition yields a price lower bound as in \cite{T}. In the expanding case we compress networks containing tagged permutation predicates and iterate the compression as in \cite{M} to contradict the batch lower bound of \cite{C}. The word length in the intermediate networks depends on the control budget.
+
+\section{Tagged permutations}
+Let $N=2^h$ and $[N]=\{0,\ldots,N-1\}$. The predicate $\Tg=\Tag(h,h)$ of \cite[Definition 8.1]{G} takes $(p_j)_{j\in[N]}$ followed by $(a_i,q_i)_{i\in[N]}$, with all fields in $[N]$. It equals one if the $a_i$ form a permutation and $q_i=p_{a_i}$ for all $i$.
+
+\begin{lemma}\label{projection}
+For $h=w-5$ and all large $m$ there is a projection $\Phi_m$ into $\cl_m$ satisfying $\SAT(\Phi_m(p,a,q))=1-\Tg(p,a,q)$. A fixed multitape machine given $m$ on an auxiliary tape writes $\Phi_m$ in $O(Nh)$ steps.
+\end{lemma}
+\begin{proof}
+Consider the formula
+\[
+ \left(\bigvee_j Z_j\right)
+ \ \land\ \bigwedge_j(\neg Z_j\vee\neg X_{p_j})
+ \ \land\ \bigwedge_i(\neg Z_{a_i}\vee X_{q_i}).
+\]
+A missing address $j$ allows just $Z_j$ to be true. A mismatch at $i$ allows just $Z_{a_i}$ and $X_{q_i}$ to be true. If $\Tg=1$, every true $Z_j$ forces both values of $X_{p_j}$.
+
+Replace each binary clause $C$ by $(C\vee D)\land(C\vee\neg D)$ with a private variable. Expand the disjunction into the chain
+\[
+ (Z_0\vee Z_1\vee U_1),\qquad
+ (\neg U_{i-1}\vee Z_i\vee U_i)\quad (2\le i\le N-3),\qquad
+ (\neg U_{N-3}\vee Z_{N-2}\vee Z_{N-1}).
+\]
+If all $Z_j$ are false the chain forces a contradiction. Otherwise set $U_i$ true exactly when $Z_0,\ldots,Z_i$ are all false. The resulting $5N-2$ clauses are distinct. Name the five variable families $Z,X,U$ and the two private families by $kN+j$ for $k=1,\ldots,5$.
+
+Since $16N\le m<32N$, name $m$ is free. Order the edges of the cycle $1,\ldots,m-1,1$ by odd starting points followed by even ones. For the first $m-5N+2$ edges add the positive clause on its endpoints and variable $m$. All odd starts fit and cover the cycle. Setting variable $m$ true satisfies the added clauses.
+
+Write the two expanded lists in input order, then the chain and padding. Each identifier has a fixed prefix and $h$ low bits given by constants or copies of input bits. Counters and copying take $O(h)$ steps per record.
+\end{proof}
+
+\step{Circuit size.}
+At $m=2^w-1$ the encoding agrees with \cite{Y}. The projection resolves the ordinary SAT case of \cite[Remark 7.23]{Z}. A size-$s$ circuit over the full binary basis for satisfiability on $\cl_m$ yields an exact trivalent bit network for $\Tg$ over $\F$ of size $O(s+Nh)$. Gate relations, copy trees and an output pin give each evaluation a unique extension. Hence \cite[Lemma 7.20]{Z} gives $s=\Omega(M(\log M)^\sigma)$ for some $\sigma>0$.
+
+\begin{proposition}\label{tagthm}
+There is an absolute $\eta>0$ with the following property. Let $h\to\infty$ and let $u\to\infty$ range over powers of two with $u\le h^{1/4}$. Suppose a multitape machine with $O(h/u)$ control bits has, by time $T$, an odd number of accepting paths on every positive input to $\Tg$ and zero on every negative input. Then $T=\omega(Nh u^\eta)$, provided the numbers of tapes, heads, symbols and transition choices are bounded along the sequence.
+\end{proposition}
+
+\begin{proof}[Proof of Theorem~\ref{paths} from Proposition~\ref{tagthm}]
+Assume the maximum $W_m$ in the theorem is finite. Identity addresses and zero payloads give an unsatisfiable formula. Changing the last $q_i$ to one makes it satisfiable while preserving an initial segment of length $\Omega(M)$. Each accepting path on the first formula must reach a differing bit. Thus $W_m=\Omega(M)$.
+
+Write $\Phi_m$ once and generate a nonempty list of accepting paths in strictly increasing lexicographic order. Simulate each path afresh and compare its labels with the previous string. After each success there is one stop and one continue option. Only stopping accepts. Each nonempty subset of the $r$ accepting paths has a unique listing. Thus $2^r-1$ lists accept, odd for $r>0$ and zero for $r=0$.
+
+Alternate two label tapes. Store writes over an immutable initial track. Mark each visited interval and its origin, return the heads to the origin and clear the interval by sweeping both ways. Resets and comparisons cost linear time in consecutive path lengths plus one. Every accepting list thus takes $O(Nh+W_m)$ steps with $O(S)$ control bits.
+
+Take $c=\eta/4$. If the bound fails, pass to a sequence with $W_m=o(M(1+\log M/S)^c)$. The linear bound implies $h/S\to\infty$. Round $\min\{h^{1/4},h/S\}$ down to a power of two $u$. Then $u\to\infty$, $S\le h/u$ and $u^\eta=\Omega((\log M/S)^c)$. Since $M=\Theta(Nh)$, the list machine has deadline $O(Nh u^\eta)$, contradicting Proposition~\ref{tagthm}.
+\end{proof}
+
+\section{Transposition and the spectral dichotomy}\label{noports}
+We prove Proposition~\ref{tagthm} over $\F$. A field has \emph{ports} if a family of regular symmetric multigraphs of bounded degree and unbounded order satisfies a uniform Poincar\'e inequality in every complete CAT(0) spectral space over the field \cite[Definition 11.1]{G}. The inequality bounds the mean squared distance of two independent uniform vertices by a constant times the mean squared edge length.
+
+Suppose first that $\F$ has no ports. We adapt the transposition argument of \cite[Section 8]{T}. Put $r=2^{\lfloor h/2\rfloor}$, $l=rh$ and $D=r^2h=\Theta(Nh)$. Arrange the first $r^2$ payloads in an $r$ by $r$ array in row order and fix the first $r^2$ addresses to read the array in column order. Fix the remaining addresses to the identity and unused payloads to zero. The restriction is the graph of transposition.
+
+\step{Head trajectories.}
+We show $T=\Omega(D\sqrt{\log r})$, so assume $T\le D\sqrt{\log r}$. Divide time and tapes into epochs and blocks of length $l$. Freeze halted paths uniquely, reject unfinished paths at the deadline and pad the last epoch. Record the block of every head at the epoch boundaries. Each increment lies in $\{-1,0,1\}$, giving $2^{O(1+T/l)}$ records. Each input array has odd count at its transpose for some record. One record therefore has odd count on a set $\mathcal W$ with $\log|\mathcal W|=D-o(D)$.
+
+Fix that record. Each epoch counts paths modulo two between prescribed states, offsets and block contents. On each tape take the union of the three-block neighborhoods of its heads, using each physical block once. Connect successive uses of a block, initialize its contents and sum over its final value. Enforce the initial state, block changes and acceptance. Row and column terminals $x_i,y_k$ occupy $l$ and $2l$ consecutive cells respectively, including fixed addresses. Thus all degrees are bounded, widths are $O(l)$ bits and the number of vertices is $O(r+T/l)$. On each input in $\mathcal W$ the output tensor is the basis vector of its transpose, since an incorrect output has no accepting path.
+
+\step{Prices.}
+Pad the graph to the next power of two $P$, add a fixed-degree expander and regularize by loops. By \cite[Theorem 4.2]{C} there is a spectral placement with $\E d(U,V)^2=1$ for independent uniform vertices and mean squared edge length $O(1/\log P)$. A $q$-bit wire costs $q$ times its length. Prices add on products and are nonincreasing under local linear maps \cite[Sections 2--4]{G}. Cauchy--Schwarz bounds the network price by $J=O(lP/\sqrt{\log P})$.
+
+The expander gives $\operatorname{Var} f(U)=O(1/\log P)$ for every real $1$-Lipschitz $f$. Applying this to $d(\cdot,v)$ and $g(v)=\E_U d(U,v)$ gives $\E g(V)=1-O(1/\log P)$ by total variance. In the decomposition
+\[
+ d(x_i,y_k)-1=(d(x_i,y_k)-g(y_k))+(g(y_k)-1),
+\]
+averaging the first square over rows and the second over columns costs a factor at most $P/r$ in each bound. Hence the mean squared deviation is $O(P/(r\log P))=o(1)$. At the barycenter $o$, the CAT(0) variance inequality gives $2\E d(U,o)^2\le1$. The same restriction to rows for $d(\cdot,o)$ gives mean row radius at most $1/\sqrt2+o(1)$.
+
+\step{Pinning.}
+Order the bits of a uniform $W\in\mathcal W$, writing $i(j),k(j)$ for the row and column of bit $j$. Writing $H$ for entropy in bits, we obtain from the pinning argument of \cite[Lemma 8.3]{T}
+\begin{equation}\label{price}
+ \sum_j H(W_j\mid W_{<j})d(x_{i(j)},y_{k(j)})
+ \le J+l\sum_i d(o,x_i).
+\end{equation}
+Take $t$ copies of joint type $W$, so each array in $\mathcal W$ appears $t/|\mathcal W|$ times. At bit $j$ each compatible prefix admits the same number $M_j$ of next $t$-bit columns. Multinomial counting gives $\log M_j=tH(W_j\mid W_{<j})+O(\log t)$ for fixed $D$. Color the columns independently and uniformly with the largest power of two at most $M_j/t^2$, using at least one color. Some coloring realizes every color after every compatible prefix. Each prefix-color pair fails with probability at most $e^{-t^2}$ and there are at most $2^{t(D+1)}$ pairs per bit.
+
+Extend successively to select one array sequence per color tuple. At $o$ sum the selected basis vectors and send each row its $tl$ bits. Copy them to the network and to fresh outputs. Applying the colors at both ends of each transposed bit gives independent equality wires, each tuple occurring exactly once over $\F$. Divide prices by $t$ and let $t\to\infty$ to obtain \eqref{price}.
+
+Each terminal pair carries $h$ bits of conditional entropy at most one apiece. The chain rule and the two distance estimates give $D-o(D)\le J+D/\sqrt2+o(D)$. Thus $P=\Omega(r\sqrt{\log r})$ and $T=\Omega(Nh^{3/2})$, proving Proposition~\ref{tagthm} in this case for $\eta<2$.
+
+\section{Compression in short words}\label{model}
+Suppose $\F$ has ports. To prove Proposition~\ref{tagthm}, assume along a subsequence that $T=O(Nh u^\eta)$ for the small absolute $\eta$ chosen below. Fix one sufficiently large $h$ in the sequence. Write $\ov(X)$ for $O(X(1+\log u)^C)$ with a fixed $C$. Put
+\[
+ Q=u^3,\qquad b=\lceil h/Q\rceil,\qquad p=u^2,\qquad B=pb.
+\]
+A word has $b\ge h^{1/4}$ bits. A long record of $O(h)$ bits occupies $O(Q)$ words, and a control state fits in $O(B)$ bits since $B=\Theta(h/u)$. Pad each field of $\Tg$ to $Qb$ bits with leading zeros. The resulting predicate $\Ta$ requires zero padding. An advice track marks the bits to retain. Copying them to a fresh tape, checking the padding and rewinding preserves the path conditions in time $O(Nh u^\eta)$.
+
+\step{Networks.}
+An augmented network over $\F$ sums products of factors over paired word indices. Realizations agree on every assignment of exterior words. Its size counts vertices and incident words, including exterior words and $3NQ$ words per $\Ta$ factor. The other factors are word relations of arity at most four. We allow equality, copies, pins, free summation, Boolean and bitwise operations, comparisons, selection, shifts, arithmetic modulo $2^b$ and relations given by circuits of description length at most $b$ bits. All labels take $O(b)$ bits. In particular, a fixed computation on a bounded list of $O(\log h)$-bit integers using $\polylog h$ bit operations costs $O(1)$ factors. Its circuit description fits in a word, and a shift and comparison enforce zero padding.
+
+Each ordinary factor has an exact trivalent bit realization of size $O(h^4)$ by elementary bit circuits. The same bound per incident word holds for $\Ta$ by bitonic sorting on address \cite{Batcher} followed by comparisons of addresses, payloads and padding.
+
+\begin{lemma}[Sorting and traces]\label{sort}
+Stable sorting and simultaneous lookup on $z=N^{O(1)}$ long records cost $O((z+N)Q)$ in augmented size. A deterministic random-access computation of $z$ steps on these records using comparisons, bit operations, shifts, addition and index products has a unique trace verifiable in size $O((z+N)Q^4)$. With ordinary word operations, local addresses and $z=u^{O(1)}$, the trace costs $\ov(z)$ using ordinary factors alone.
+\end{lemma}
+\begin{proof}
+For $N$ records guess the sorted list and a destination tag per input. Use $\Ta$ with common tags on each of constantly many $h$-bit fields. Splitting unaligned fields and comparing adjacent records costs $O(Q)$ per record. Original indices break ties, giving a unique permutation. Pad shorter lists to $N$. For longer lists, \cite[Lemma 14.2]{G} gives $O(1)$ layers using $O(z/N)$ sorts of length $N$. For lookup, sort dictionary entries before requests of the same key, verify presence, propagate the value and restore order.
+
+Guess the trace, verify instructions in time order and sort accesses by address and time. Initial writes and agreement of each read with the last write fix the trace by induction. Count input writes, output reads and canonical padding in $z$. Long instructions cost $O(Q^2)$ each by arithmetic with half-word digits. Apply the long-record sort to the memory accesses. For local traces, bitonic sorting takes $O(\log^2(2+z))$ layers on records of constantly many words.
+\end{proof}
+
+\begin{lemma}[Compression]\label{descent}
+For sufficiently small absolute $\eta>0$ there is a power of two $d=u^{O(1)}$ such that every augmented network $G$ of size at most $m'$ with $N^2\le m'\le N^4$ and $e$ exterior words admits an augmented realization of $G^{\otimes d}$ of size
+\begin{equation}\label{descentresult}
+                     O\bigl(d(m'u^{-\eta}+e\,\polylog u)\bigr).
+\end{equation}
+The word size and the allowed relations are unchanged.
+\end{lemma}
+
+\begin{proof}[Proof of Proposition~\ref{tagthm} in the ports case from Lemma~\ref{descent}]
+Following \cite[Section 4.3]{M}, let $U_\ell$ be the signed path-count tensor on $\ell$ bits of \cite[Section 12]{C}, reduced over $\F$. Summing over the guesses of its polynomial-time verifier with unused guesses pinned to zero gives a polynomial-size trivalent bit network. By \cite[Theorem 12.1]{C}, for some $\delta,\xi>0$ and all large $\ell$, exact trivalent bit networks satisfy
+\begin{equation}\label{batch}
+ \vol_{\F}(U_\ell^{\otimes j})>j\ell^{1+\delta}
+ \qquad (1\le j\le 2^{\ell^\xi}).
+\end{equation}
+
+Choose $\beta>\max\{2/\xi,6/\delta\}$ and $\ell=\lceil h^\beta\rceil$. Encode each bit by a word with zero high bits, including at the exterior. Start with $j=N^2$ copies. For size bound $m'$ put $x=m'/(j\ell)$. There are $j\ell$ exterior words. Lemma~\ref{descent} replaces $j$ by $jd$ and gives, for large $u$,
+\[
+ x'\le C u^{-\eta}x+C(1+\log u)^C
+     \le u^{-\eta/2}x+C(1+\log u)^C.
+\]
+Initially $x\le h^{D_0}$ for a constant $D_0$. After $\lceil 2(D_0+1)\log h/(\eta\log u)\rceil$ rounds, $x=\polylog(2u)$. Throughout, $\log j=2h+O(\log h)$ since $\log d=O(\log u)$, and $x$ stays polynomial in $h$. Thus $N^2\le j\le m'\le N^{2+o(1)}$ and $\log j=o(\ell^\xi)$.
+
+Expand the remaining factors to bits and pin the unused exterior bits. The volume per original exterior bit is $O(h^4\polylog(2u))=o(\ell^\delta)$, contradicting \eqref{batch}.
+\end{proof}
+
+\section{From head trajectories to wire networks}\label{tapes}
+We prove Lemma~\ref{descent} in two steps. First we express $G^{\otimes d}$ as a sum of networks to which the wire identities of \cite{G} apply. Section~\ref{compile} realizes their compressed sum by one augmented network.
+
+\step{Wire identities.}
+Use \cite[Theorems 12.1 and 13.1, Lemmas 13.2--13.3]{G}. The base is a loop-free directed multigraph of fixed in-degree and out-degree $d_0$. Above each vertex $x$ are positions $(x,g)$ indexed by binary strings called lanes. Each base arc has a fixed displacement $\tau$ and induces arcs
+\[
+ (x,g)\longrightarrow(y,g\oplus\tau)
+\]
+with bitwise XOR. Widths may vary by lane and may vanish. On $P$ positions with maximum arc width $O(B)$, $s$ compression blocks consume $b_0s$ lane bits and give an exact sum of networks. In each term the final internal width in bits satisfies
+\begin{equation}\label{width}
+ F\le C\,2^{-s}PB,
+\end{equation}
+since the initial square root of the energy in \cite[Eq.~(13.2)]{G} is $O(PB)$. Every old factor moves intact with its exterior indices. Each local contraction uses $2^{O(s)}$ fields, maps and old factors, with individual field lengths at most $2^{O(s)}(B+1)$. The identities hold on the wires for arbitrary local tensors. Fix the degree, templates and scalars supplied by the theorem.
+
+Set
+\[
+ s=\lceil 3\eta\log u\rceil,\qquad L=2^{b_0s},\qquad
+ R=Q^4,\qquad \lambda=LR,\qquad d=p\lambda .
+\]
+Of the $\log\lambda$ lane bits we reserve the last $\log R$ for grouping. A long interval has $D=db=\lambda B$ steps.
+
+\step{The outer sum.}
+Isolate exterior words and the legs of $\Ta$ by equality vertices. Stack $d$ copies of the ordinary part of $G$ with one base per factor and $p$ copies per lane. Each nonempty bundle has $pb=B$ bits, and a single label specifies the repeated factor.
+
+For each $\Ta$ use $d$ separate runs with common deadline $T'=O(Nh u^\eta)$. Enforce it by a marked advice tape and pad to a multiple of $D$ with unique frozen continuations. Divide each tape into blocks of $D$ cells. Sum over records $\rho$ of head block numbers at long interval boundaries in all runs. Enforce origins, ranges and increments in $\{-1,0,1\}$. States, offsets and tape symbols remain tensor indices.
+
+At fixed $\rho$ take the union of the three-block neighborhoods of all starting heads on each tape. Number the distinct blocks in order of first appearance. Each head now has three local block numbers, shared on overlaps. Connect uses of each physical block chronologically, supplying initial contents and summing over final contents. Include both endpoints even for untouched blocks within a fixed span of $O(Nh+T'+D)$ cells covering the input and reachable neighborhoods. Each block uses $\lambda$ lanes of $B$ symbols. A distinguished lane carries the state and offsets. All inactive fields are fixed to zero.
+
+\begin{lemma}\label{local}
+For fixed block changes and neighborhood incidences, an interval has a bounded-degree realization on $\lambda$ lanes with $O(1+\log^2\lambda)$ bases, width $O(B)$ and $O(\log h)$-bit labels relative to the common machine.
+\end{lemma}
+\begin{proof}
+Divide time into $\lambda$ intervals of $B$ steps and each block into $\lambda$ pieces of $B$ cells. A short transition specifies both boundary states and the head coordinates relative to their middle blocks. For each head display records
+\[
+ (\text{piece},\ \text{time},\ \text{before},\ \text{after})
+\]
+for its starting piece and the two neighbors. The local block and piece numbers identify a physical piece. Among records for the same piece keep the first. Use distinct fixed sentinels for all duplicates and missing neighbors. Check addresses even for unchanged pieces. The local factor counts modulo two all labeled paths with these boundary data on the shared pieces, enforcing coincidences and write priority. In $B$ steps a head stays in its three pieces, and in $D$ steps it stays in its three blocks.
+
+Chain states and coordinates in time order, enforcing initial offsets, block changes and final offsets. Add one initial write and final read per physical piece. Sort on each tape by piece and time, requiring agreement of successive contents for the same piece. The last write fixes every read. Hence local paths glue uniquely to a long path, and every long path fixes all intermediate records. Multiplication and summation count the labeled paths with their multiplicities.
+
+Use a constant power-of-two number of banks of $\lambda$ lanes. Bitonic comparisons use a partner in another bank or at a fixed XOR displacement. Supply both candidates to each output and select locally. Sorting fixed destination indices similarly implements chaining and shifts for neighbor comparisons. These sorts have $O(1+\log^2\lambda)$ layers. Times, roles, local incidences and boundary flags require $O(\log h)$ bits.
+\end{proof}
+
+\step{Aligning copies and blocks.}
+A tile contains $d$ successive words of each of $d$ runs. Initially the base is the word index $i$ and the run is $c=pg+t$ in lane $g$, with $0\le t<p$. Exchange $i$ and $c$ one bit at a time. At bit $k$ use
+\[
+ f=2^k((i_k+c_k)\bmod 2),\qquad
+ (i,c)\longmapsto(i\oplus f,c\oplus f).
+\]
+There are two candidate base targets with displacement zero or $\lfloor 2^k/p\rfloor$. For $2^k<p$, split and interleave the words locally by the bit of $t$. Otherwise forward the entire bundle and pin the unused route to zero. After $O(d\log d)$ bases, each base holds one run and its lanes form one tape block. Pad the last tile uniquely. Advice uses one fixed word pin per input base, replicated across runs. Encode tape symbols locally.
+
+Across the runs for one predicate there are $O(T'/b+d)$ long intervals and $O((Nh+T'+D)/D)$ tiles per tape. Since the predicate contributes $3NQ$ words, $h/b=\Theta(Q)$ and $\log d=O(\log u)$, we can take a common position bound
+\begin{equation}\label{Pcount}
+ \lambda m'\le P=\ov(\lambda m'u^\eta)=\ov(dm'u^\eta/p).
+\end{equation}
+This includes reducing bounded degree by concatenating strings along ternary trees with the original factor at the root. Subdivide loops, add reverse arcs of zero width, duplicate the graph with zero widths and unit factors and fill degree deficits between counterparts \cite[Section 14.2]{G}.
+
+Write $H_\rho$ for the resulting network. Every labeled path has a unique record. Lemma~\ref{local} and the parity condition give, pointwise on the predicate legs and hence under arbitrary contractions,
+\begin{equation}\label{rho}
+ G^{\otimes d}=\sum_\rho H_\rho .
+\end{equation}
+
+\section{Realizing the compressed sum}\label{compile}
+Apply the wire identities separately to each $H_\rho$. For exterior words $x$ this gives
+\begin{equation}\label{identity}
+ G^{\otimes d}(x)=
+ \sum_\rho\ \sum_{\iota\ {\rm admitted}}\ \sum_z
+       \prod_v \mathcal K_{v,\rho,\iota}(x|_v,z|_v),
+\end{equation}
+where $\iota$ lists the motif choices, $z$ assigns the surviving internal bits and $\mathcal K_{v,\rho,\iota}$ is the local contraction at $v$. We realize \eqref{identity} by extending the construction of \cite[Section 14.2]{G} to the varying graphs of \eqref{rho}.
+
+\subsection{Computing the wiring}
+A group consists of the $R$ positions differing only in the reserved bits $r$. Group arcs and motifs by their origins. Guess the common layout bit of each shrinking substep.
+
+\begin{lemma}\label{groups}
+Given $\rho$ and the layout bits, each combinatorial reference between successive stages has the form
+\begin{equation}\label{mask}
+                (x,r)\longmapsto(y,r\oplus\mu)
+\end{equation}
+with a fixed mask $\mu$ per reference. Verifying all lists costs $\ov(P)$.
+\end{lemma}
+\begin{proof}
+Initially all candidate arcs are present independently of comparison results and routing choices. In \cite[Lemma 13.2]{G}, coloring and tag offsets use base incidences. The thick and thin classes use consumed lane bits. Bundle membership, motif assignment and both placements commute with translations of the remaining lane bits. For either layout the same holds for preimage lists. The slot order of \cite[Section 13.6]{G} uses relative origins, roles, subdivisions and dummy identifiers. In a degree refresh \cite[Section 13.4]{G} the port bits are disjoint from the reserved bits, so concatenation in port order preserves the symmetry. Keep zero-width slots and both candidate lists for slice intersections. Widths and intersections are computed separately.
+
+It follows that the target at $r=0$ determines the entire reference. Composition adds masks by XOR. To generate the initial lists, merge duplicate visits within each interval by a bounded number of comparisons, then sort visits, including initial and final ports, by predicate, run, tape, block and time. A scan gives each chronological connection. Each interval has its own bases, and each block port has one long address. Read the original network and pins in base order.
+
+Run the scans of \cite[Section 13.6]{G} on representatives. Greedy colors and offsets use bounded lists of earlier neighbors. Each bundle, placement or subdivision uses a bounded list of immediate references evaluated at $r=0$. Tuple indices fit in $O(h)$ bits. Thus each stage takes $O(P/R)$ long-record operations, and there are $O(\log u)$ stages. By Lemma~\ref{sort} the cost is
+\[
+ \ov\bigl((P/R+N)Q^4\bigr)=\ov(P),
+\]
+since $R=Q^4$ and $P\ge N^2$. The trace is deterministic for the given record and layouts.
+\end{proof}
+
+\subsection{Local contractions}
+Guess one canonical term index per actual motif. By \cite[Theorem 12.1 and Lemma 13.3]{G}, admission, width and slice updates on polynomially bounded widths use bounded lists of $O(\log h)$-bit integers and $\polylog h$ bit operations per update. Each costs $O(1)$ word factors. Verify each layout by summing both scores with the prescribed tie rule. After canceling the common mass and clearing fixed denominators, the summands have $O(\log h)$ bits. A balanced addition tree costs $O(P+Q)$ words, since level $i$ has $O(P/2^i)$ numbers of $O(\log h+i)$ bits. At each substep the terms determine both scores before placement. Induction thus fixes every layout and numerical record.
+
+\step{Descriptions.}
+Unfold the local contractions using local field numbers, recording labels, maps, widths, offsets and ties. Each update joins boundedly many preceding descriptions. A stacked ordinary factor uses one $O(b)$-bit label for $p$ copies. Tape factors use the common machine rule and short local parameters. Each exterior port stores its long name and composed mask once per group.
+
+For a constant $C_0$, put $K=2^{C_0s}$. This bounds the description length in words, the number of references and exterior ports per group, and the operand length at each position in units of $B$ bits. Indeed, unfolding bounded lists for $O(s)$ substeps gives $2^{O(s)}$ occurrences, each field having length $2^{O(s)}(B+1)$ by \cite[Theorem 13.1]{G}. A larger $C_0$ absorbs quadratic work in the lists. The exponential rate depends only on the fixed compressor after degree reduction. Choose $\eta>0$ so small that $K\le u^{1/4}$ for large $u$. A complete evaluation record then occupies $O(K(B+b))=o(h)$ bits.
+
+\step{Communication.}
+For $z$ group references of the form \eqref{mask} carrying $q$ words per position, count the source packets in $z$. Split each packet of $Rq$ words into rows of $Q$ words. Simultaneous lookup by source group, slot and row, followed by a conditional exchange layer for each mask bit, costs
+\[
+ O\bigl(z(Rq+Q)+NQ+zRq\log R\bigr).
+\]
+With $z=O(PK/R)$ and $q=O(K)$, Lemma~\ref{groups} and all local computations together cost $\ov(Pu^{1/2})$, since $PK^2\le Pu^{1/2}$ and $KQ\le R$.
+
+\subsection{Packing the operands}
+For each final group and incident slot concatenate the $R$ fields into a stream in source order. If their lengths are $w_r$, the destination lengths satisfy $w'_{r\oplus\mu}=w_r$. Reading in the order $r\oplus\mu$ therefore aligns all boundaries, including zero lengths. Exterior streams use the accumulated mask and contain $BR$ bits per group port, or $de$ words in total.
+
+Give each group a fixed control area for descriptions and headers, padded to at least $R$ words. Round each stream and control area to whole rows of $Q$ words. Counting both ends of internal streams, the total allocated length in words is bounded by a constant times
+\begin{equation}\label{budget}
+ \cost=Pu^{1/2}+2^{-s}Pp+de .
+\end{equation}
+Indeed \eqref{width} gives $F/b=O(2^{-s}Pp)$, and rounding costs $O((P/R)KQ)$.
+
+\step{One prefix sum.}
+Every group has $R$ positions, $O(K)$ slots and $O(KB/b)$ operand words per position. Fix a power of two $W=u^{O(1)}$ bounding its length. Compute all lengths from the descriptions. If the groups preceding a given group have total length $jW+t$, $0\le t<W$, place the entire group at offset $t$ in array $j$ of length $2W$. The offsets are row-aligned since $Q$ divides $W$ and every group length. Within one array the intervals remain disjoint, and each ends before $2W$. Hence $O(1+\cost/W)$ arrays suffice, of total size $O(\cost)$ since $W\le P$.
+
+The prefix scan costs $O(Q)$ per group. Scatter the fixed control rows by one long-record sort with destination placeholders. Each row address concatenates an array index and a local offset. Guess the operand rows. Label rows by stream, side and ordinal. A second sort pairs the internal rows and matches exterior rows against the prescribed inputs. Verify each occupied row's header and range and pin all gaps and padding to zero. These operations cost $O(\cost+NQ)$.
+
+Within each array scan the groups, maintaining a local offset for each stream. Apply the masks and extract the operands by shifts and bitwise operations in $O(1+t/b)$ steps per $t$-bit field. A long header costs $O(Q)$ per full row. The field count is covered by the descriptions. Lemma~\ref{sort} realizes the local computation in $\ov(W)$ words per array.
+
+\step{A common dictionary.}
+Pack the self-delimiting evaluation records greedily into keys of $\lfloor h/2\rfloor$ bits with canonical padding. Each record has $o(h)$ bits, so every key except the last is at least half full. Since $W\ge R\ge Q$, each array uses $O(W/Q)$ keys. A dictionary of at most $\sqrt N$ entries returns the product of the local contractions in a key, including their internal sums. The common transition table enters only in defining these values. The empty product is one. Its bits are ordinary pins determined by the machine, templates and parameters. One simultaneous lookup realizes all products in size $\ov(\cost)$.
+
+\Needspace{9\baselineskip}
+\begin{proof}[Conclusion of the proof of Lemma~\ref{descent}]
+For fixed $\rho,\iota$ every layout, trace, address and sorting witness is forced. The stream constraints give exactly one assignment per $z$, and the dictionary gives its weight in \eqref{identity}. Conversely every successful verification determines such a triple. Summing the guessed words thus realizes $G^{\otimes d}$ exactly. All new large factors are copies of $\Ta$.
+
+By \eqref{Pcount} and \eqref{budget}, the size is
+\[
+ \ov\left(dm'\left(u^{\eta-3/2}+u^\eta 2^{-s}\right)+de\right).
+\]
+Since $s\ge3\eta\log u$ and $\eta<1/4$, both interior terms absorb the logarithmic factors within $O(u^{-\eta})$. This proves \eqref{descentresult}.
+\end{proof}
+
+\section*{Acknowledgment}
+The author used OpenAI's GPT-6.3 Astra to develop and review the proofs.
+
+\begin{thebibliography}{99}\small\raggedright\setlength{\itemsep}{1pt}
+\bibitem{Batcher} K. E. Batcher.
+\href{https://doi.org/10.1145/1468075.1468121}{Sorting networks and their applications}.
+\emph{AFIPS Spring Joint Computer Conference}, vol.~32, 1968, pp.~307--314.
+\bibitem{C} OpenAI. \paper{Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent}{Circuit lower bounds for Hamiltonian cycle and the permanent}. Community revision, November 2026.
+\bibitem{G} OpenAI. \paper{Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors}{Euclidean geometry in the asymptotic spectrum of tensors}. Community revision, November 2026.
+\bibitem{T} OpenAI. \paper{The-logarithmic-exponent-of-integer-multiplication-on-tapes}{The logarithmic exponent of integer multiplication on tapes}. Community revision, November 2026.
+\bibitem{M} OpenAI. \paper{The-matrix-multiplication-exponent-is-nine-fourths}{The matrix multiplication exponent is nine fourths}. Community revision, November 2026.
+\bibitem{PF} N. Pippenger and M. J. Fischer.
+\href{https://doi.org/10.1145/322123.322138}{Relations among complexity measures}.
+\emph{Journal of the ACM} 26 (1979), 361--381.
+\bibitem{Y} T. Yianni and S. Allahyar.
+\href{https://arxiv.org/abs/2611.30887v1}{A $(17/7-o(1))n$ circuit lower bound for binary-encoded 3-SAT}. arXiv:2611.30887v1, 2026.
+\bibitem{Z} H. Zhou.
+\href{https://arxiv.org/abs/2611.38525v3}{Asymptotic spectral geometry and the complexity of tensors}. arXiv:2611.38525v3, 2026.
+\end{thebibliography}
+\end{document}

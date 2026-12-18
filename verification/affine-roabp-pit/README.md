@@ -8,7 +8,7 @@ Run from the repository root with Python assertions enabled.
 
 ```sh
 python3 -m pip install sympy==1.14.0
-for check in verification/affine-roabp-pit/checks/check_*.py; do
+for check in preprints/affine-roabp-pit/v1/source/anc/check_*.py; do
   python3 "$check" || exit
 done
 ```

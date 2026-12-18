@@ -2,12 +2,13 @@
 
 [Math Research](README.md) · [Research archive](archive/) · [Hexagon author page](https://hexagonmath.org/users/user_c7922ffb-c26e-4d9d-a8c5-11f0391f573c)
 
-[Algorithms and optimization](#algorithms-and-optimization) · [Algebraic complexity](#algebraic-complexity) · [Algebraic geometry and tensor rank](#algebraic-geometry-and-tensor-rank) · [Number theory](#number-theory)
+[Algorithms and optimization](#algorithms-and-optimization) · [Computational complexity](#computational-complexity) · [Algebraic complexity](#algebraic-complexity) · [Algebraic geometry and tensor rank](#algebraic-geometry-and-tensor-rank) · [Number theory](#number-theory)
 
 ## Algorithms and optimization
 
 | Preprint | PDF editions | Verification |
 | --- | --- | --- |
+| [Exact Subset Sum Counting](preprints/exact-subset-sum-counting/) | [v1](preprints/exact-subset-sum-counting/v1/paper.pdf) | [Reproduce](verification/exact-subset-sum-counting/) |
 | [Deterministic Algorithms for 3SUM and Min-Plus Convolution over the Reals](preprints/3sum-min-plus-convolution/) | [v1](preprints/3sum-min-plus-convolution/v1/paper.pdf) | [Reproduce](verification/3sum-min-plus-convolution/) |
 | [Min-plus products via sparse modular listing](preprints/min-plus-sparse-modular-listing/) | [v1](preprints/min-plus-sparse-modular-listing/v1/paper.pdf) | [Reproduce](verification/min-plus-sparse-modular-listing/) |
 | [Deterministic low-space Subset Sum](preprints/deterministic-low-space-subset-sum/) | [v1](preprints/deterministic-low-space-subset-sum/v1/paper.pdf) | [Reproduce](verification/deterministic-low-space-subset-sum/) |
@@ -16,6 +17,12 @@
 | [Deterministic almost-linear time for general matching and network flow](preprints/matching-and-flow/) | [v1](preprints/matching-and-flow/v1/paper.pdf) | — |
 | [Exact minimum-cost arborescences under a single arc failure](preprints/single-failure-arborescences/) | [v1](preprints/single-failure-arborescences/v1/paper.pdf) | — |
 | [Linear-size sparsification from self-concordant barriers](preprints/self-concordant-barrier-sparsification/) | [v1](preprints/self-concordant-barrier-sparsification/v1/paper.pdf) | — |
+
+## Computational complexity
+
+| Preprint | PDF editions | Verification |
+| --- | --- | --- |
+| [Time and finite control for 3-SAT on multitape Turing machines](preprints/multitape-3sat/) | [v1](preprints/multitape-3sat/v1/paper.pdf) | — |
 
 ## Algebraic complexity
 
