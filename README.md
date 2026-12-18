@@ -12,5 +12,4 @@ Preprints by Yilin Liu in algorithms, algebra, and number theory.
 - [Deterministic almost-linear time for general matching and network flow](preprints/matching-and-flow/)
 - [Deterministic Algorithms for 3SUM and Min-Plus Convolution over the Reals](preprints/3sum-min-plus-convolution/)
 - [Min-plus products via sparse modular listing](preprints/min-plus-sparse-modular-listing/)
-- [Four Iterated Logarithms for Undirected Shortest Paths](preprints/undirected-shortest-paths/)
 - [The tensor rank of the permanent](preprints/permanent-tensor-rank/)

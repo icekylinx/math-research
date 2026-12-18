@@ -2,7 +2,7 @@
 
 Yilin Liu
 
-Determines the row-factor tensor rank of the permanent in characteristic other than two and classifies the shortest decompositions for size at least three.
+Over fields of characteristic other than two, the row-factor tensor rank of the permanent doubles with each increase in matrix size. From size three onward, every shortest decomposition is equivalent to Glynn’s sign formula.
 
 [Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2611.01113v1)
 

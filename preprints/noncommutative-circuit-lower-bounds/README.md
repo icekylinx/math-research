@@ -2,7 +2,7 @@
 
 Yilin Liu
 
-Establishes exact and border circuit size 2^(n+o(n)) for the row-ordered permanent and determinant over every field.
+The row-ordered permanent and determinant require exponential noncommutative circuits over every field. Matching bounds determine the leading exponent for both exact and border circuit size.
 
 [Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2611.00994v2)
 

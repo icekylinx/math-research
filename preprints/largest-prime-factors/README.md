@@ -2,7 +2,7 @@
 
 Yilin Liu
 
-Counts consecutive integers whose largest prime factors are nearly equal, with estimates for short intervals.
+Short-interval estimates bound how often consecutive integers have nearly equal largest prime factors. A second bound accounts for how close the product of those factors is to the smaller integer.
 
 [Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2611.00914v1)
 

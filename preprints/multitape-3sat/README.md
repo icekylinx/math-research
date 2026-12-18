@@ -2,7 +2,7 @@
 
 Yilin Liu
 
-Proves a superlinear worst-case time lower bound for binary 3-SAT on deterministic multitape Turing machines. The bound quantifies the tradeoff between running time and the number of bits of finite control on both satisfiable and unsatisfiable inputs.
+The amount of finite control limits how fast a deterministic multitape Turing machine can decide binary 3-SAT. With fixed control, the worst-case time is superlinear on both satisfiable and unsatisfiable inputs.
 
 [Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2612.03277v1)
 

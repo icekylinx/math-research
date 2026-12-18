@@ -2,7 +2,7 @@
 
 Yilin Liu
 
-Computes exact min-plus products with witnesses in $O(n^{2.8543})$ time deterministically for polynomially bounded integers and in the same expected time for real inputs using a Las Vegas algorithm. The deterministic bound for real inputs is $O(n^{2.8549})$. The same bounds apply to directed all-pairs shortest paths without negative cycles.
+Sparse modular listing finds every entry of a min-plus product and an index attaining it. The algorithm is deterministic for polynomially bounded integers and has both deterministic and Las Vegas variants for real inputs.
 
 [Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2612.01673v1) · [Verification](../../verification/min-plus-sparse-modular-listing/)
 

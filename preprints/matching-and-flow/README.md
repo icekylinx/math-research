@@ -2,7 +2,7 @@
 
 Yilin Liu
 
-Gives deterministic almost-linear algorithms for maximum-cardinality matching and integral minimum-cost flow with polynomially bounded integer flow data.
+Deterministic algorithms find maximum-cardinality matchings in general graphs and solve integral minimum-cost flow in almost-linear time. The flow algorithm assumes polynomially bounded integer data.
 
 [Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2611.00652v1)
 

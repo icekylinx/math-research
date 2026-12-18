@@ -2,7 +2,7 @@
 
 Yilin Liu
 
-Finds a witness for signed binary Subset Sum or reports infeasibility in $O^*(2^{n/2})$ deterministic time using $O^*(2^{0.18103n})$ writable bits.
+A deterministic algorithm for signed Subset Sum recovers a solution within the classical meet-in-the-middle time bound. The exponent for working space is 0.18103.
 
 [Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2612.00474v1) · [Verification](../../verification/deterministic-low-space-subset-sum/)
 

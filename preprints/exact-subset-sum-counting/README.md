@@ -2,7 +2,7 @@
 
 Yilin Liu
 
-Counts indexed subsets of signed integers with a prescribed sum in randomized time $O^*(2^{0.48238n})$ with success probability at least $2/3$. For pairwise distinct subset sums, the deterministic algorithm runs in $O^*(2^{0.4n})$ time.
+A randomized algorithm counts indexed subsets of signed integers with a prescribed sum and succeeds with probability at least two thirds. If all subset sums are distinct, a deterministic algorithm reduces the time exponent from 0.48238 to 0.4.
 
 [Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2612.03304v1) · [Verification](../../verification/exact-subset-sum-counting/)
 

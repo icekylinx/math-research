@@ -2,7 +2,7 @@
 
 Yilin Liu
 
-Gives a deterministic O(m + n log^(4) n)-time algorithm for exact single-source shortest paths in undirected multigraphs with nonnegative real edge lengths, where log^(4) denotes four iterations of the logarithm.
+A deterministic algorithm finds all distances from one source and a shortest-path tree in undirected multigraphs with nonnegative real edge lengths. It uses only comparisons and additions on edge lengths and distances.
 
 [Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2612.00310v1) · [Lean development](../../lean/undirected-sssp/)
 

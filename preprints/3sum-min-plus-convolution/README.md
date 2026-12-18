@@ -2,7 +2,7 @@
 
 Yilin Liu
 
-Gives deterministic $O(n^{1.8340})$-time algorithms for 3SUM and min-plus convolution on arbitrary real inputs. The 3SUM algorithm returns a witnessing triple when one exists, including for the single-list variant with distinct positions. The convolution algorithm returns every minimum and the least index attaining it. Both algorithms use sparse modular listing and require only copying, addition and comparison on real registers.
+Sparse modular listing gives deterministic subquadratic algorithms for 3SUM and min-plus convolution over the reals. Both algorithms return witnesses.
 
 [Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2612.02029v1) · [Verification](../../verification/3sum-min-plus-convolution/)
 

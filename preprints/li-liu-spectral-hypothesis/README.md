@@ -2,7 +2,7 @@
 
 Yilin Liu
 
-Disproves the Li–Liu spectral hypothesis R under Dirichlet GRH by constructing many even integers with large normalized operator norm.
+Under the generalized Riemann hypothesis for Dirichlet L-functions, the Li–Liu spectral hypothesis R fails for many even integers in every sufficiently large dyadic interval.
 
 [Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2611.00788v1)
 

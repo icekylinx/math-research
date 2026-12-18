@@ -2,7 +2,7 @@
 
 Yilin Liu
 
-Gives a deterministic O(n^2.991627)-time algorithm for exact min-plus multiplication over the reals and for directed all-pairs shortest paths without negative cycles.
+A deterministic algorithm computes exact min-plus products over the reals in truly subcubic time. The same bound holds for all-pairs shortest paths in directed graphs without negative cycles.
 
 [Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2611.01425v1) · [Verification](../../verification/min-plus-matrix-multiplication/)
 

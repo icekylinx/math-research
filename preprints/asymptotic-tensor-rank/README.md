@@ -2,7 +2,7 @@
 
 Yilin Liu
 
-Gives a uniform asymptotic rank bound for three-tensors in terms of local ranks and the matrix multiplication exponent over the same field.
+A bound on the asymptotic rank of three-tensors improves on Strassen’s bound over every field. It depends on the local ranks and the matrix multiplication exponent over that field.
 
 [Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2611.00972v1)
 

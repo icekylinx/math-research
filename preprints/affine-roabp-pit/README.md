@@ -2,7 +2,7 @@
 
 Yilin Liu
 
-Constructs polynomial-size black-box hitting sets for fixed-width ROABPs in an unknown variable order under an unknown invertible affine change of variables.
+A deterministic black-box test detects whether a fixed-width ROABP computes the zero polynomial, even when both the variable order and the invertible affine change of variables are unknown.
 
 [Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2611.00634v1) · [Verification](../../verification/affine-roabp-pit/)
 

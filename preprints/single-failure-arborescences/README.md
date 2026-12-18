@@ -2,7 +2,7 @@
 
 Yilin Liu
 
-Gives a subgraph with O(n^1.5) arcs that preserves an exact minimum-cost spanning arborescence after any feasible single arc deletion.
+Every rooted weighted digraph has a sparse subgraph that preserves an optimal spanning arborescence after any single arc failure that leaves one feasible. An oracle of the same size reports the optimum or a shortest list of arc replacements.
 
 [Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2611.00665v1)
 

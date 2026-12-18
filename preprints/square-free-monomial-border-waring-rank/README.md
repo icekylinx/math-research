@@ -2,7 +2,7 @@
 
 Yilin Liu
 
-Determines the geometric border Waring rank of powers of square-free monomials in characteristic zero.
+For powers of square-free monomials in characteristic zero, flag-orbit flattenings and digit projections give a sharp lower bound that determines the geometric border Waring rank.
 
 [Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2611.01115v1)
 
