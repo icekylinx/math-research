@@ -28,6 +28,7 @@
 
 | Preprint | PDF editions | Verification |
 | --- | --- | --- |
+| [The universal asymptotic rank exponent in every order](preprints/universal-asymptotic-rank/) | [v1](preprints/universal-asymptotic-rank/v1/paper.pdf) | [Reproduce](verification/universal-asymptotic-rank/) |
 | [Sharp exponential circuit lower bounds for the noncommutative permanent and determinant](preprints/noncommutative-circuit-lower-bounds/) | [v2](preprints/noncommutative-circuit-lower-bounds/v2/paper.pdf) · [v1](preprints/noncommutative-circuit-lower-bounds/v1/paper.pdf) | — |
 | [A uniform exponent bound for asymptotic tensor rank](preprints/asymptotic-tensor-rank/) | [v1](preprints/asymptotic-tensor-rank/v1/paper.pdf) | — |
 | [Black-box identity testing for affine orbits of read-once oblivious algebraic branching programs](preprints/affine-roabp-pit/) | [v1](preprints/affine-roabp-pit/v1/paper.pdf) | [Reproduce](verification/affine-roabp-pit/) |

@@ -6,6 +6,7 @@ Preprints by Yilin Liu in algorithms, algebra, and number theory.
 
 ## Selected preprints
 
+- [The universal asymptotic rank exponent in every order](preprints/universal-asymptotic-rank/)
 - [Exact Subset Sum Counting](preprints/exact-subset-sum-counting/)
 - [Time and finite control for 3-SAT on multitape Turing machines](preprints/multitape-3sat/)
 - [Sharp exponential circuit lower bounds for the noncommutative permanent and determinant](preprints/noncommutative-circuit-lower-bounds/)

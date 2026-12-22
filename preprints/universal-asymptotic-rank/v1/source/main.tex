@@ -1,0 +1,1582 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[letterpaper,hmargin=0.98in,top=0.92in,bottom=0.89in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage{xcolor}
+\definecolor{linkink}{HTML}{214F69}
+\usepackage[colorlinks,allcolors=linkink,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={The universal asymptotic rank exponent in every order},pdfauthor={Yilin Liu},pdflang=en}
+
+% Running heads and first page
+\makeatletter
+\def\ps@paper{%
+  \def\@oddhead{\small\color{black!75}\itshape The universal asymptotic rank exponent in every order\hfil\normalfont\small\thepage}%
+  \let\@evenhead\@oddhead
+  \let\@oddfoot\@empty\let\@evenfoot\@empty
+  \let\sectionmark\@gobble}
+\pagestyle{paper}
+\renewcommand{\@maketitle}{%
+  \begingroup\centering
+    \vspace*{.8em}%
+    {\fontsize{20}{24}\selectfont\@title\par}%
+    \vskip 1em{\large\@author\par}%
+    \vskip .32em{\small\@date\par}%
+    \vskip 1.55em
+  \endgroup}
+\renewenvironment{abstract}
+  {\small\leftskip=1.8em\rightskip=1.8em\parindent=1em
+   \noindent\textbf{Abstract.}\enspace}{\par}
+\renewcommand\section{\@startsection{section}{1}{0pt}%
+  {-3.1ex plus -.7ex minus -.4ex}{1.45ex plus .3ex}%
+  {\normalfont\Large\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}%
+  {-2.8ex plus -.6ex minus -.3ex}{1ex plus .2ex}%
+  {\normalfont\large\bfseries\raggedright}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{0pt}%
+  {2ex plus .5ex minus .3ex}{-.65em}{\normalfont\normalsize\bfseries}}
+\makeatother
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{8.5pt plus 2pt minus 3pt}%
+  \setlength{\belowdisplayskip}{8.5pt plus 2pt minus 3pt}%
+  \setlength{\abovedisplayshortskip}{3pt plus 2pt}%
+  \setlength{\belowdisplayshortskip}{5pt plus 2pt minus 2pt}}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=3000
+\raggedbottom
+\frenchspacing
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\cat}{\operatorname{CAT}(0)}
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\rk}{\widetilde R}
+\newcommand{\med}{\mathcal M}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\title{The universal asymptotic rank exponent in every order}
+\author{Yilin Liu}
+
+\date{22 December 2026}
+\begin{document}
+\maketitle\thispagestyle{empty}
+\begin{abstract}
+For tensors over an arbitrary field, we determine the universal asymptotic rank exponent in
+every order. In odd order \(2m+1\) it equals \(m^2/\sqrt{m^2-1/4}\), matching Zhou's lower
+bound. We also characterize the formats that attain this value. A list of positive integer
+dimension exponents summing to \(2m+1\) is extremal if and only if it admits a partition
+into three groups of weights \(m,m,1\). Every other such format has exponent at most \(m+1/(8m)\).
+
+We study weighted geometric medians at unit spectral price. In odd order, summing
+first-variation inequalities forces a site of multiplicity \(m\) in every extremal
+configuration above a suitable threshold. A transposition argument in complete \(\cat\)
+cones then lets us compare many triangles in a single Euclidean configuration. For all odd
+orders from nine onward, we use triangles sharing an edge and an inequality obtained by
+deleting one entry.
+\end{abstract}
+
+\section{Introduction}
+How fast can the asymptotic rank of a tensor grow with its local dimensions? Grouping
+factors can lower the rank. We determine the largest possible exponent in every order and
+identify exactly which groupings preserve it in odd order.
+
+Let \(R_\K(T)\) be the rank of a tensor \(T\) over a field \(\K\). For a format
+\(a=(a_1,\ldots,a_d)\) of positive dimension exponents, define
+\[
+ \rk_\K(T)=\lim_{h\to\infty}R_\K(T^{\boxtimes h})^{1/h},
+ \qquad
+ \sigma_\K(a)=\sup_{n,T}\log_n\rk_\K(T).
+\]
+The power groups corresponding factors across the \(h\) copies. The supremum runs over
+integers \(n\ge2\) and nonzero tensors \(T\) over \(\K\) whose \(i\)th factor has dimension
+at most \(\lfloor n^{a_i}\rfloor\). We write \(\sigma_k(\K)=\sigma_\K(1^k)\), with
+superscripts in lists denoting repetition.
+
+\begin{theorem}[Universal exponent]\label{thm}
+For every field \(\K\) and integer \(m\ge1\),
+\[
+\sigma_1(\K)=0,\qquad \sigma_{2m}(\K)=m,\qquad
+ \sigma_{2m+1}(\K)=\beta_m:=\frac{m^2}{\sqrt{m^2-1/4}} .
+\]
+\end{theorem}
+The upper bounds hold at every base \(n\). The worst exponent at base \(n\) converges to
+the supremum as \(n\to\infty\). Indeed, take a tensor arbitrarily close to the supremum,
+form the largest power that fits at base \(n\) and pad to the prescribed dimensions.
+
+\begin{theorem}[Extremal formats]\label{format}
+Let \(a=(a_1,\ldots,a_d)\) be a list of positive integers with sum \(2m+1\), where
+\(m\ge1\) and \(d\ge2\). If the indices can be partitioned into three groups of weights
+\(m,m,1\), then \(\sigma_\K(a)=\beta_m\). Otherwise
+\[
+ \sigma_\K(a)\le m+\frac1{8m}<\beta_m .
+\]
+\end{theorem}
+For instance, when \(m\ge5\), the format \((m,m-1,1,1)\) attains \(\beta_m\), whereas
+\((m,m-3,2,2)\) satisfies the strict bound. The difference between the bounds is of order \(m^{-3}\).
+
+\paragraph{Prior work.}
+Zhou~\cite[Section 5]{zhou} proved the even-order formula and the odd-order lower bound. In
+odd order, Zhou~\cite{zhou} and Liu~\cite{liu} gave the upper bound \(m+O(m^{-1/3})\).
+Tomar~\cite[Section 7]{tomar} sharpened the estimate to \(m+\Theta(m^{-1})\).
+The rectangular theorem of Alman, Conner, Micha{\l}ek and Vassilevska
+Williams~\cite[Theorem 1.2]{ac} gives the first equality in
+\begin{equation}\label{split}
+ \beta_m=\sigma_\K(m,m,1)\le\sigma_\K(m,1^{m+1})\le\sigma_{2m+1}(\K).
+\end{equation}
+Indeed, \(\beta_m\) is the diameter of the circumcircle of the acute triangle with sides
+\(m,m,1\). Splitting a factor cannot decrease rank in any power, since regrouping preserves
+simple tensors. We prove equality throughout~\eqref{split}.
+
+\paragraph{Outline of the proof.}
+The spectral formula in Section~\ref{inputs} expresses the exponent as a supremum of the
+ratio of a weighted median cost to a spectral price. The main step is to find a site of
+weight \(m\) in any extremal configuration above a suitable threshold. In
+Section~\ref{extremal} we move all copies of a site together. First variation separates
+distinct sites, and summing the resulting inequalities forces the desired multiplicity.
+
+For three sites this determines the partition. To rule out more sites, we need Euclidean
+comparisons that agree on overlapping triangles. Section~\ref{four} obtains them by
+interchanging the roles of vectors and tests. Appendix~\ref{blocks} shows how to assemble
+such comparisons from the blocks of a bipartite graph.
+
+A single argument handles four sites in orders five and seven (Section~\ref{five}).
+Triangles sharing an edge yield the strict bound in Theorem~\ref{format} without any
+polynomial calculations (Section~\ref{star}). Sections~\ref{large} and~\ref{orderseven}
+settle the remaining cases. Appendices~\ref{small}--\ref{sevenapp} give the arithmetic
+details. The ancillary scripts reproduce the finite checks in exact arithmetic.
+
+\section{Spectral and metric inputs}\label{inputs}
+We begin over an algebraic closure and use Zhou's complete geodesic spectral
+spaces~\cite[Section 3]{zhou}, whose metrics are \(\cat\) and whose logarithmic evaluations
+are jointly convex. For background, see~\cite[Part II]{bh}.
+
+\paragraph{Prices and medians.}
+For a finite nonempty list \(X=(x_i)\), the \emph{price} \(\delta(X)\) is the base-two
+logarithm of the spectral value of the binary diagonal \(\sum_{j=1}^2 e_j^{\otimes |X|}\)
+with its factors at the sites \(x_i\). The price is monotone, ignores repetitions and
+equals \(d(x_1,x_2)\) on a pair. We use
+\begin{align}
+ \sigma_\K(a)&=\sup_{\delta(X)>0}\frac{\med_a(X)}{\delta(X)},
+ &\med_a(X)&=\min_z\sum_i a_i d(x_i,z),\label{cap}\\
+ \sum_{i<j} b_i b_j d(x_i,x_j)&\le\tfrac14\Big(\sum_i b_i\Big)^2\delta(X)
+ &&(b_i\ge0).\label{wire}
+\end{align}
+In~\eqref{cap}, \(a\) is a list of \(d\ge2\) positive integers and \(X\) ranges over lists
+in all complete geodesic spectral spaces. Dividing the logarithmic evaluations by
+\(\delta(X)\) gives a spectral point. Conversely, every spectral point admits such an
+extension. Thus~\eqref{cap} follows from spectral duality and the format
+formula~\cite[Theorem 3.23]{zhou},~\cite[Lemma 3.5]{am}. Dyadic padding costs less than one
+bit before division by the power.
+
+Equation~\eqref{wire} is Zhou's weighted wire inequality~\cite[Lemma 3.2]{zhou}. For \(k\)
+unit weights, averaging the cost over the \(k\) possible centers \(x_i\) gives
+\(\med_{1^k}\le k\delta/2\). A balanced flattening attains this bound in even order.
+
+For a triple \(a\) of positive weights satisfying the triangle inequalities, let \(D(a)\)
+be the diameter of the smallest disk enclosing a triangle with sides \(a_i\). We use
+\(\med_a(X)\le D(a)\delta(X)\). For integer weights this follows from~\cite[Theorem
+1.2]{ac}. Clearing denominators gives the rational case, and approximation from above gives
+the real case by continuity.
+
+Adjoining a point of the closed convex hull leaves the price unchanged. This follows from
+convexity and continuity, starting with repeated sites. For \(x,x'\in X\), intersecting
+submodularity and the triangle price bound~\cite[Lemmas 3.7 and 3.9]{zhou} give
+\begin{equation}\label{insertion}
+ \delta(X\cup\{y\})-\delta(X)\le
+ \tfrac12\big(d(x,y)+d(x',y)-d(x,x')\big).
+\end{equation}
+By first variation, the logarithm map at a median preserves the radii and the minimum cost
+as it takes the list into the complete tangent cone. Tangent prices are homogeneous. Joint
+convexity ensures that this passage can only decrease the price~\cite[Lemma 5.2]{am}.
+
+\paragraph{Descent to the ground field.}
+Let \(T\) have \(k\) factors over \(\K\). A length-\(r\) decomposition of
+\(T^{\boxtimes h}\) over \(\overline{\K}\) is defined over a finite extension of some
+degree \(d\). Hence
+\(R_\K(T^{\boxtimes hs})\le d^{k-1}r^s\).
+Indeed, expand the first \(k-1\) factors in a field basis and apply a \(\K\)-linear
+retraction fixing \(1\) to the last. Take \(hs\)th roots, let \(s\to\infty\) and then take
+the infimum over \(h\). This proves that extension to \(\overline{\K}\) preserves the
+asymptotic rank of \(T\).
+
+Conversely, a tensor \(T\) over \(\overline{\K}\) is defined over a fixed finite extension
+of degree \(d\). Expand \(T^{\boxtimes s}\) in a basis of this extension and stack its
+\(d\) coefficient tensors along one factor. The resulting tensor over \(\K\) restricts to
+\(T^{\boxtimes s}\) after scalar extension. If \(T\) has format \(a\) at base \(n\), the
+stack fits the same format at base \(dn^s\), since \(a_i\ge1\). Thus
+\(\rk_{\overline{\K}}(T)^s\le(dn^s)^{\sigma_\K(a)}\). Let \(s\to\infty\) to conclude.
+
+\paragraph{Cone notation.}
+In a metric cone with root \(o\), write \(|x|=d(o,x)\) and \([ru,sv]=rs\cos\angle(u,v)\)
+for unit directions \(u,v\). This bracket is geodesically concave in each variable by the
+squared-distance inequality and the exact quadratic identity for the squared norm. The
+angular triangle inequality makes \(z\mapsto[y,z]\) \(|y|\)-Lipschitz. Nonopposite rays
+span a flat sector. For a finite list \(y\) and weights \(b\ge0\), set
+\[
+ h_b(z)=\sum_i b_i[y_i,z],\quad
+ F_y(b)=\operatorname*{arg\,max}_z(2h_b(z)-|z|^2),\quad L_y(b)=|F_y(b)|.
+\]
+Completeness, coercivity and strong concavity give a unique maximizer \(Y=F_y(b)\).
+Optimizing along rays gives \(h_b(Y)=|Y|^2\) and \(L_y(b)=\max_{|z|\le1}h_b(z)\). By strong
+concavity, \(2h_b(z)-|z|^2\le |Y|^2-d(Y,z)^2\). Equivalently, \(h_b(z)\le [Y,z]\).
+
+\section{Stationarity and multiplicity}\label{extremal}
+Fix an integer format \(a\) with at least two factors, positive entries and total weight
+\(k=2m+1\), where \(m\ge2\). Write \(C=\sigma_\K(a)\). Represent each weight by that many
+copies of its site. All copies at a given site move together. Throughout this section assume
+\[
+ C>B_m,\qquad B_2=\beta_2,\qquad B_m=m+1/(8m)\quad(m\ge3).
+\]
+\paragraph{An extremal configuration.}
+Normalize a maximizing sequence in~\eqref{cap} to price one and take a pointed metric
+ultralimit based at the first entry. The sites and medians stay bounded. Testing against
+any bounded sequence of centers shows that the limit of the medians still minimizes the
+cost. The ultralimit is complete and \(\cat\).
+
+The spectral structure passes to the limit as in~\cite[Section 5 and Appendix A]{am}. The
+transport inequality bounds the logarithmic evaluation of each fixed nonzero tensor on
+bounded lists and makes its limit independent of the representatives. On noncollapsed
+finite supports the limiting price lies between the diameter and a spanning-tree length, so
+normalization preserves the spectral identities. On collapsed lists the logarithmic
+evaluations of nonzero tensors vanish. For entries that coalesce, transport them to a
+common representative before grouping. Joint convexity passes to the limit.
+
+\pagebreak[3]
+Now pass to the tangent cone at the median. The minimum cost is still \(C\), so~\eqref{cap}
+forces the price to remain one. Merge coincident sites. Each multiplicity is at most \(m\),
+as one sees by evaluating the cost at that site. Let \(l\) count the entries at the root
+\(o\). Call the remaining sites \emph{positive} and write them as \(x_i=r_i u_i\), with
+multiplicities \(n_i\). First variation gives
+\begin{equation}\label{station}
+ S(z):=\sum_i n_i[u_i,z]\le l|z|\qquad\text{for every cone vector }z .
+\end{equation}
+
+\begin{lemma}[Separation]\label{sep}
+For distinct positive sites put \(d_{ij}=d(x_i,x_j)\), \(\theta_{ij}=\angle(u_i,u_j)\), and
+\(s_{ij}=\sin(\theta_{ij}/2)\). Then
+\[
+ r_i-r_j\cos\theta_{ij}\ge (n_i/C)d_{ij},\qquad
+ s_{ij}\ge\frac{n_i+n_j}{2C}.
+\]
+Consequently
+\begin{equation}\label{sepdist}
+ d_{ij}\ge(r_i+r_j)s_{ij},\qquad C d_{ij}\ge n_i r_i+n_j r_j .
+\end{equation}
+\end{lemma}
+\begin{proof}
+For an odd list the median is unique, and every minimizing sequence converges to it.
+Indeed, suppose two sequences of approximate minimizers stay a positive distance apart.
+Pass to a subsequence along which their separation and all distances to the sites converge.
+At the midpoint, convexity of distance must become an equality in the limit at each site.
+The squared-distance inequality then forces the distances to each site to differ in the
+limit by the limiting separation. An odd number of such signed differences cannot sum to zero.
+
+Move the \(n_i\) copies of \(x_i\) at a feasible velocity \(v\) in the sector of the two
+rays. We claim that the derivative of the minimum cost is \(n_i\langle u_i,v\rangle\). The
+new medians converge to the old root by uniform convergence of the cost functions and the
+preceding argument. By the \(\cat\) quadrilateral inequality, the increments in squared
+distance at the two centers differ by at most twice the product of the site and center
+displacements. As \(r_i>0\), we can divide each increment by the corresponding sum of
+distances. Evaluating each cost function at the other median now gives the claimed derivative.
+
+Let \(e\) be the unit vector from \(x_i\) to \(x_j\) and set \(\alpha=n_i/C\). Maximality
+and~\eqref{insertion} give
+\[
+ 2\alpha\langle u_i,v\rangle\le |v|-\langle e,v\rangle .
+\]
+The choice \(v=e+2\alpha u_i\) is feasible for small positive time. It gives
+\(|v|^2\le |v|\), hence \(-\langle e,u_i\rangle\ge\alpha\). Two sites on the same ray are
+impossible, since moving the inner one toward the outer one increases the cost to first
+order at no increase in price by~\eqref{insertion}. Opposite rays satisfy the bound directly.
+
+The cosine law gives \(d_{ij}\ge(r_i+r_j)s_{ij}\). Adding the two endpoint inequalities yields
+\((n_i+n_j)d_{ij}/C\le2(r_i+r_j)s_{ij}^2\le2d_{ij}s_{ij}\).
+Adding them with weights \(r_i,r_j\) proves the last bound.
+\end{proof}
+
+\subsection{A site of maximum multiplicity}
+\begin{proposition}\label{mass}
+Some positive site has multiplicity \(m\).
+\end{proposition}
+\begin{proof}
+Suppose every positive site has multiplicity at most \(m-1\). We compare a lower bound on
+each row sum with an upper bound on their weighted average. Put \(B=B_m\) and set
+\[
+ w_{ij}=\min\{1,Cs_{ij}/B\},\qquad S_i=\sum_{j\ne i}n_jw_{ij}.
+\]
+Then \(w_{ij}\ge(n_i+n_j)/(2B)\) for \(i\ne j\) and
+\(\sum_{j\ne i}n_j w_{ij}^2\ge k/2-l\) by~\eqref{station} at \(u_i\).
+In the row of a site of multiplicity \(n\) write \(a=(n+1)/(2B)\).
+Summing \(w=(w^2+a+(w-a)(1-w))/(1+a)\) gives
+\begin{equation}\label{row}
+ S_i\ge \frac k2-l+\frac{(k/2-n)(n+1)}{2B+n+1}
+ +\sum_{j\ne i}n_j\frac{(w_{ij}-a)(1-w_{ij})}{1+a}.
+\end{equation}
+
+Let \(P=\sum_{i<j}n_i n_jd_{ij}\) over the positive sites. Since
+\(Cd_{ij}\ge B(r_i+r_j)w_{ij}\) and \(\sum_i n_i r_i=C\), the average of the \(S_i\) with
+weights \(n_i r_i\) is at most \(P/B\).
+
+If \(l\ge1\), put \(N=k-l\) and give the root weight \(2C-N\) in~\eqref{wire}. This gives
+\(P\le C(N-C)\le B(N-B)\). Yet the middle fraction in~\eqref{row} is at least
+\(3m/(2(2B+m))>k/2-B\), by minimizing the numerator at an endpoint. Hence every
+\(S_i>N-B\), a contradiction.
+
+Thus \(l=0\) and~\eqref{wire} gives
+\begin{equation}\label{avar}
+ \sum_i n_i r_i(S_i-T)\le0,\qquad T=k^2/(4B).
+\end{equation}
+The case \(m=2\) is proved in Appendix~\ref{small}. For \(m\ge3\) put
+\(\epsilon=(m-1)/(8m^2+1)\le2/73\), so \(T=m+1+\epsilon\).
+By~\eqref{row},
+\[
+ S_i-T\ge
+ \begin{cases}
+ (2m-1)/(2B+m-1)-1/2-\epsilon>1/12,& n\le m-2,\\
+ -1/(24m^2+2)-\epsilon>-1/(8m),& n=m-1 .
+ \end{cases}
+\]
+Again the numerator in~\eqref{row} is minimized at an endpoint. The first fraction is at
+least \(8/13\). Thus only sites of multiplicity \(m-1\) can contribute a deficit to~\eqref{avar}.
+
+Choose a site \(A\) of largest radius among those with \(S_A\le T\). It has multiplicity \(m-1\).
+At least two of the \(m+2\) remaining entries satisfy \(w_{Aj}<3/5\). Indeed
+\(\sum(1-w_{Aj}^2)\le3/2\) counting repetitions. If at most one were this small, use
+\(1-w\le5(1-w^2)/8\) except at the smallest entry, which is at least \(a=m/(2B)\ge36/73\).
+This yields
+\[
+ S_A\ge m+1+a-\tfrac58(1/2+a^2)>T,
+\]
+since \(w-\tfrac58(1/2+w^2)\) has its minimum on \([36/73,1]\) at the left endpoint.
+
+Each such neighbor has \(n_j\le m-2\) since \((m-1)/B>3/5\). In row \(j\), each copy of
+\(A\) contributes at least \(2(m-2)/(5(2B+n_j+1))\) to the last sum of~\eqref{row}. Thus
+\[
+ S_j-T>\frac1{12}+\frac{2(m-1)(m-2)}{15m}\ge\frac{m-1}{12}.
+\]
+Also \(\theta=\theta_{Aj}<2\arcsin(3/5)\), so by Lemma~\ref{sep} and \(d_{Aj}\ge r_A\sin\theta\),
+\[
+ r_j/r_A\ge\cos\theta+\sin\theta/C\ge 7/25+24/(25C)>3/(2m)
+\]
+by minimizing at the endpoints and using \(C\le m+1/2\). Together these two entries
+contribute more than \(2(m-1)r_A/(8m)\) to~\eqref{avar}. Since both have multiplicity at
+most \(m-2\), at most two sites can have multiplicity \(m-1\). The two contributions
+therefore exceed the entire possible deficit.
+\end{proof}
+
+\paragraph{Three sites.}
+The multiplicity bound requires at least three distinct sites. If there are exactly three,
+the two multiplicities \(n_2,n_3\) besides \(m\) sum to \(m+1\). If both were less than
+\(m\), we would have \(n_2^2+n_3^2\le(m-1)^2+4\le m^2\), since this case requires
+\(m\ge3\). The smallest enclosing disk would have diameter \(m\), contradicting \(C>m\)
+by~\cite[Theorem 1.2]{ac}. Thus the multiplicities are \(m,m,1\), giving the required
+partition and \(C\le\beta_m\).
+
+\subsection{Excluding the root}
+Assume henceforth there are at least four distinct sites. Call a site \(A\) of multiplicity
+\(m\) the \emph{heavy site}. Suppose \(l\ge1\) entries are at the root. The \(t=m+1-l\ge2\)
+remaining positive entries form a list \(B\), counted with repetitions. Set
+\(p_i=-[u_A,u_i]\), \(Q=\sum_{i\in B}(1-p_i)\). Then \(S(u_A)=l-1+Q\le l\).
+
+Apply the construction of Section~\ref{inputs} with \(h_b=S\). The maximizer \(Y\)
+satisfies \(S(z)\le[Y,z]\), \(S(Y)=|Y|^2\le l^2\). Move the root entries to a positive site
+\(x_i\). The price cannot increase. At each center \(z\) the new cost is at least
+\[
+ C-S(z)+l d(x_i,z)\ge C-[Y,x_i].
+\]
+Here \(d(x_j,z)\ge r_j-[u_j,z]\), and the last step uses the Lipschitz bound. Thus
+\([Y,u_i]\ge0\) for all positive sites by maximality. In particular
+\(m(l-1+Q)\le m[Y,u_A]\le |Y|^2\le l^2\).
+
+If \(l\ge2\), the angular triangle inequality through \(Y/|Y|\) gives
+\(p_i\le\sqrt{1-((l-1+Q)/l)^2}\). Averaging gives
+\[
+ 1\ge(1-(1-Q)/l)^2+(1-Q/t)^2\ge9/8
+\]
+since \(l,t\ge2\) and \(0\le Q\le1\).
+
+Thus \(l=1,\ t=m,\ Q\le1/m\). Let \(b=\max_{i\in B}r_i\) and let \(P_B\) be the sum of pair
+distances in \(B\). As \(p_i\ge1/2,\ r_A\le1\) and \(d_{Ai}\ge r_A+p_i r_i\),
+\[
+ r_A+r_i-d_{Ai}=\frac{2(1-p_i)r_A r_i}{r_A+r_i+d_{Ai}}
+ \le(1-p_i)\frac{b}{1+3b/4}.
+\]
+Using \(P=m\sum_{i\in B}d_{Ai}+P_B\le C(2m-C)\) as in Proposition~\ref{mass} yields
+\(P_B+C(C-m)\le b/(1+3b/4)\).
+For any two distinct positive sites of radii \(a\le b\), separation at the smaller radius gives
+\begin{equation}\label{smaller}
+ d\ge a/C+\sqrt{b^2-(1-C^{-2})a^2}\ge 2b/C .
+\end{equation}
+Indeed, \(d^2-2ad/C+a^2-b^2\ge0\) by Lemma~\ref{sep}. The smaller root is nonpositive and
+the larger root is concave in \(a\), with minimum \(2b/C\) on \([0,b]\). At least \(m-1\)
+pairs in \(B\) join the site of maximal radius \(b\) to another site, so
+\(P_B\ge2(m-1)b/C\ge4b/5\). This contradicts
+\[
+ \tfrac18<C(C-m)\le \frac{b}{1+3b/4}-\frac45b
+ \le\tfrac43(1-\sqrt{4/5})^2<\tfrac18.
+\]
+We have therefore reduced the problem to the heavy site \(A\) and \(m+1\) positive
+\emph{light entries} at three or more distinct sites.
+
+\section{Euclidean comparison by transposition}\label{four}
+We now seek a single Euclidean configuration that preserves balance and controls the
+lengths of several weighted sums. In a complete \(\cat\) cone, call a list \(y=(y_j)\)
+\emph{stationary} if \(L_y(\mathbf{1})=0\).
+A \emph{balanced Gram matrix} for \(y\) satisfies \(G\succeq0,\ G\mathbf{1}=0,\ G_{jj}=|y_j|^2\).
+It passes a test \(b\ge0\) if
+\begin{equation}\label{dom4}
+ b^T G b\ge L_y(b)^2 .
+\end{equation}
+A \emph{pattern} specifies the allowed entries of a rectangular matrix. It admits \emph{row
+comparison} if, for every nonnegative matrix supported on the pattern and every stationary
+list indexed by its columns, a single balanced Gram matrix passes all rows as tests.
+Transposition defines \emph{column comparison}.
+
+\begin{lemma}[Transposition]\label{transpose}
+Row comparison is invariant under transposition of the pattern.
+\end{lemma}
+\begin{proof}
+Assume column comparison. We first extend it to an arbitrary list \(z=(z_s)\). Let \(c_j\)
+be the columns of a nonnegative matrix supported on the pattern. Given \(a\ge0\) and
+\(Y=F_z(a)\), we claim that there is a real matrix \(E\) whose \(s\)th column has length
+\(|z_s|\) and such that
+\begin{equation}\label{touch}
+ |Ec_j|\ge L_z(c_j),\qquad E^TEa=([z_s,Y])_s .
+\end{equation}
+In particular \(|Ea|=|Y|\), and the bracket bound in Section~\ref{inputs} gives
+\begin{equation}\label{anchor}
+ d(F_z(c_j),Y)\le |E(c_j-a)| .
+\end{equation}
+
+\emph{The tangent construction.}
+For \(Y\ne0\), take the logarithm map at \(Y\) and translate the image of the old root to
+zero along the radial line. The tangent cone splits into this line and a transverse cone,
+as follows by expanding the cone distance formula~\cite[Part II]{bh},~\cite[Section 4]{ac}.
+Write the images as \((\xi_s,z'_s)\), where \(\xi_s=[z_s,Y/|Y|]\). The map is nonexpansive
+and preserves norms by flatness of the sectors through \(Y\), treating opposite rays as a
+line. Brackets can therefore only increase. Applying the map also to the test vector gives
+\[
+ L_z(b)^2\le(\xi^Tb)^2+L_{z'}(b)^2,\qquad
+ \xi^Ta=|Y|,\qquad L_{z'}(a)=0 .
+\]
+For the last identity, first variation in a transverse direction \(w\) gives
+\(2\sum_s a_s[z'_s,w]\le0\), the directional derivative of \(2h_a(x)-|x|^2\) at its
+maximizer \(Y\). This holds first for realized directions and then for all directions by
+continuity. If \(Y=0\), take \(\xi=0\) and \(z'=z\).
+For \(a>0\), apply column comparison to the stationary list \((a_s z'_s)_s\), dividing the
+\(s\)th entry of each test by \(a_s\). Undo the scaling and restore the axial coordinate to
+obtain~\eqref{touch}. Compactness of the Gram matrices extends the result to \(a\ge0\),
+since strong concavity makes \(F_z\) continuous.
+
+We also need~\eqref{touch} when a single column \(c_i\) acquires an extra entry
+\(\lambda>0\), all other columns are padded with zero and \(a\) is the enlarged column
+\(c_i\). After the same tangent construction let \(v\) denote the extra transverse vector
+and \(z'\) the remaining transverse list. Testing stationarity on the unit ball and at
+\(v\), respectively, gives
+\[
+ L_{z'}(c_i)\le\lambda|v|\le\sum_s(c_i)_s|z'_s|
+\]
+with \(c_i\) here denoting the original column. Apply~\eqref{touch} to \(z'\) at this
+\(c_i\) and interpolate the resulting Gram matrix with that of parallel vectors of the same
+lengths. All tests remain valid, and we can make the \(c_i\)-sum have length
+\(\lambda|v|\). Cancel this sum with the extra vector of weight \(\lambda\), then restore
+the axial coordinate.
+
+\emph{Separation.}
+Suppose row comparison fails for a stationary list \(y\). Separate the prescribed diagonal
+and the required row values from the closed convex cone
+\[
+ \left\{\big(\operatorname{diag}G,(b_s^TG b_s-h_s)_s\big):
+ G\succeq0,\ G\mathbf{1}=0,\ h_s\ge0\right\}
+\]
+where \(b_s^T\) are the rows. Closedness follows because bounded diagonals bound all
+entries of \(G\). Absorb the square roots of the nonnegative test multipliers into the rows
+and test the separating inequality at \(G=xx^T\). This gives a matrix \(B\) with rescaled
+rows, still denoted by \(b_s^T\), and a real diagonal matrix \(D\) such that
+\begin{equation}\label{dualcomp}
+ |Bx|^2\le x^TDx\quad(x\perp\mathbf{1}),\qquad
+ \sum_s L_y(b_s)^2>\sum_j D_j|y_j|^2 .
+\end{equation}
+If \(D_i<0\), all other entries are positive by testing \(e_i-e_j\). Append the row
+\(\sqrt{-D_i}\,e_i^T\) to \(B\) and set \(D_i=0\). Both inequalities persist.
+
+\emph{Applying the construction.}
+Choose a probability vector \(p\) with \(Dp\) constant, taking \(p=e_i\) if \(D_i=0\). Set
+\(a=Bp\). Then
+\[
+ B-a\mathbf{1}^T=UD^{1/2},\qquad \|U\|\le1 ,
+\]
+since replacing \(x\) by \(x-p(\mathbf{1}^Tx)\) gives a vector in \(\mathbf{1}^\perp\)
+without increasing \(x^TDx\). Now set \(z_s=F_y(b_s)\) and apply~\eqref{touch} to the
+columns \(c_j\) of \(B\). If we appended a row, then \(p=e_i\) and \(a=c_i\), as required.
+Put \(X_j=F_z(c_j)\). By the bracket bound, stationarity tested at \(Y\), and~\eqref{anchor},
+\[
+\begin{aligned}
+ \sum_s|z_s|^2
+ &=\sum_{s,j}b_{sj}[y_j,z_s]\le\sum_j[y_j,X_j]\\
+ &\le\sum_j|y_j|\,|E(c_j-a)|
+ \le\Big(\sum_jD_j|y_j|^2\Big)^{1/2}\|EU\|_F .
+ \end{aligned}
+\]
+But \(\|EU\|_F^2\le\|E\|_F^2=\sum_s|z_s|^2\), contradicting~\eqref{dualcomp}.
+\end{proof}
+
+\begin{theorem}[Simultaneous comparison]\label{balance4}
+A pattern admits row comparison if repeatedly deleting rows and columns with at most one
+allowed entry leaves at most four rows or at most four columns. Before deletion, one may
+replace any group of rows supported on a common triple of columns by a single row allowing
+all three columns.
+\end{theorem}
+\begin{proof}
+A stationary list of length one consists of the zero vector. Transposition therefore gives
+comparison for any one test on any stationary list. For \(n=3,4\), balanced Gram matrices
+form a compact convex set of affine dimension at most \(n(n-3)/2\), since the \(n\) row
+equations on the off-diagonal entries are independent. For three vectors the unique
+balanced Gram matrix thus passes all tests. Transposing gives comparison for any three
+tests. For four vectors the dimension is at most two, so Helly's theorem and compactness
+give comparison for all tests. Transposing once more gives comparison for any four tests.
+Shorter lists follow by padding. The diagonal fixes tests with one entry, and transposition
+handles columns with one entry.
+
+To justify grouping, suppose comparison fails. Separation and rescaling give tests with
+\(\sum_s(b_s^TG b_s-L_y(b_s)^2)<0\) for every balanced \(G\), after rescaling. Within each
+group write \(P=\sum_s b_sb_s^T\) on the triple. A small perturbation within the triple
+makes all off-diagonal entries positive and preserves strictness by compactness. Choose
+\(d>0\) with \(d_i d_j=P_{ij}\) for \(i\ne j\), using \(d_i^2=P_{ij}P_{ik}/P_{jk}\). On
+these three vectors take \(H=E^TE\) from~\eqref{touch} at \(d\). Since \(G-H\) restricted
+to the triple has zero diagonal,
+\[
+ \sum_s(b_s^TG b_s-L_y(b_s)^2)\ge\operatorname{tr}((G-H)P)=d^TGd-L_y(d)^2.
+\]
+Thus a failure would persist after grouping.
+\end{proof}
+
+\begin{corollary}[Simultaneous comparison of triangles]\label{fourtri}
+Let \(r_i u_i\) be positive sites in a spectral cone whose root is a median for weights
+\(n_i>0\). Choose a set \(I\) of at most four indices and a family of triples such that
+each index outside \(I\) occurs in at most one triple. We refer to \(I\) and the prescribed
+triples as the chosen sets for this comparison.
+
+There are Euclidean unit vectors \(e_i\) with \(\sum n_i e_i=0\) and
+\(e_i\cdot e_j\ge[u_i,u_j]\) whenever \(i,j\) belong to a common chosen set. Every triangle
+of points \(r_i e_i\) from a chosen set has perimeter at most twice the price of the three
+original sites. The same directions work for all positive radii.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{balance4} to \(y_i=n_i u_i\) and the tests supported on chosen sets.
+After grouping the tests on each triple, we may delete all columns outside \(I\).
+Compactness extends the conclusion from finite families to all tests. Realize the resulting
+Gram matrix by \(n_i e_i\).
+Pair tests give the inner product bounds since the cone sum of two vectors is their sector
+sum. For any original center \(z\), on each set there is a common \(w\) with \(|w|\le|z|\)
+and \(e_i\cdot w\ge[u_i,z]\). Otherwise separation would give coefficients \(a_i\ge0\) with
+\(\sum_i a_i[u_i,z]>|z|\,|\sum_i a_i e_i|\), contrary to~\eqref{dom4} with \(b_i=a_i/n_i\).
+Thus \(|r_i e_i-w|\le d(r_i u_i,z)\), so no weighted median cost on a chosen set increases.
+
+For three distinct image points \(x_i\) in cyclic order put
+\(v_i=(x_{i+1}-x_i)/|x_{i+1}-x_i|\) and \(a_i=|v_i-v_{i-1}|/2\). For any \(w\),
+\[
+ \tfrac12\operatorname{perim}
+ =\tfrac12\sum_i(v_{i-1}-v_i)\cdot(x_i-w)
+ \le\sum_i a_i|x_i-w| .
+\]
+The \(a_i\) are the side lengths of the triangle with vertices \(v_i/2\), which lies in a
+disk of diameter one. Minimize over \(w\) and apply the three-site bound of
+Section~\ref{inputs}. For a degenerate triangle the pair bound on its two extreme points suffices.
+\end{proof}
+
+\section{Four sites in orders five and seven}\label{five}
+Suppose there are exactly four sites and \(m\in\{2,3\}\). Three perimeter bounds and one
+additional inequality will suffice in both orders. Write \(A=R u_A\) for the heavy site and
+\(X_i=r_i u_i\) for the light sites, labeled so that their multiplicities are
+\(n=(m-1,1,1)\). Set
+\[
+ \tau=\frac m{B_m},\qquad
+ Y=2\tau\Big(R+\frac1m\sum_i n_i r_i\Big).
+\]
+After any common rescaling, the price \(\delta\) satisfies \(2\delta=(B_m/C)Y<Y\).
+Use Corollary~\ref{fourtri} on all four indices. Write
+\[
+ p_i=-e_A\cdot e_i,\quad z_i=n_i(1-p_i),\quad c_i=1-\frac{2n_i-1}{2m}.
+\]
+Relabel equal-weight sites so that \(z_2\ge z_3\) and, for \(m=2\), also \(z_1\ge z_2\).
+For each cyclic permutation \((j,i,l)\) of \((1,2,3)\), balance gives
+\begin{equation}\label{polygon}
+ \sum_i z_i=1,\qquad 0\le z_j\le c_j,\qquad
+ b_j:=-e_i\cdot e_l=\frac{m(c_j-z_j)}{n_i n_l}-1 .
+\end{equation}
+Indeed, square \(me_A+n_j e_j=-n_i e_i-n_l e_l\) and use \(b_j\ge-1\).
+Define \(L_t(a,b)=\sqrt{a^2+2tab+b^2}\), \(q_i=L_{p_i}(r_i,R)\) and
+\[
+ P_j=q_i+q_l+L_{b_j}(r_i,r_l).
+\]
+The comparison gives \(d(A,X_i)\ge q_i\), and each image triangle has perimeter \(P_j\le2\delta<Y\).
+
+\paragraph{A fourth inequality.}
+In order seven, the wire inequality with weights \(2,1,1\) on \(A,X_1,X_3\) gives
+\(q_1+q_3+d(X_1,X_3)/2\le2\delta\). Multiply by \(C/B_m>1\) and apply~\eqref{sepdist} to
+the last distance to obtain
+\begin{equation}\label{extra7}
+ E_7:=q_1+q_3+\tau(2r_1+r_3)/6<Y .
+\end{equation}
+
+In order five, extend the ray through \(X_3\) to \(t u_3\) with \(t>r_3\). Put
+\(d=d(X_2,X_3)\). Apply~\eqref{insertion} at \(X_2,X_3\) and compare the triangle on
+\(A,X_1,t u_3\) using the same unit vectors. This gives
+\[
+ q_1+L_{p_3}(R,t)+L_{b_2}(r_1,t)
+ \le 2\delta+t-r_3+d(X_2,t u_3)-d .
+\]
+Subtract \(2t\) and let \(t\to\infty\). Since \(L_s(a,t)-t\to sa\), we get
+\[
+ q_1+p_3R+b_2r_1+2r_3+
+ \frac{r_2^2-(d-r_3)^2}{2r_3}\le2\delta .
+\]
+Here the last term equals \(d+r_2[u_2,u_3]-r_3\) by the cone law of cosines.
+If \(d\le r_3+r_2/2\), then \(|d-r_3|\le r_2/2\). Indeed, the chord between the endpoints
+in~\eqref{smaller} gives \(d\ge b-a/5\) for the larger and smaller radii \(b,a\), since \(C\le5/2\).
+Use \(r_2^2/(2r_3)\ge r_2-r_3/2\) in this case. Otherwise use the wire bound on
+\(A,X_2,X_3\). Thus at least one of the two expressions
+\begin{equation}\label{extra5}
+ E_-:=q_1+p_3R+b_2r_1+\tfrac34r_2+\tfrac{13}8r_3,\qquad
+ E_+:=q_2+q_3+\tfrac14r_2+\tfrac12r_3
+\end{equation}
+is strictly less than \(Y\).
+
+\begin{lemma}[Four-site inequality]\label{supports}
+On the ordered polygon~\eqref{polygon}, for all nonnegative radii,
+\[
+ \max\{P_1,P_2,P_3,E\}\ge Y
+\]
+for \(E=E_7\) if \(m=3\), and separately for \(E=E_-,E_+\) if \(m=2\).
+\end{lemma}
+\begin{proof}
+For fixed radii, each expression is concave in \(z\). Divide the polygon by one straight
+cut and choose a fixed convex combination of the four expressions on each side. It suffices
+to bound that combination below at the vertices of the two regions. At each vertex use
+\[
+ L_t(a,b)\ge u a+\big(tu+\sqrt{(1-t^2)(1-u^2)}\big)b
+ \quad (|t|,|u|\le1)
+\]
+by projecting two unit directions onto a line. Choose the projections on the three light
+edges first. Then choose those on \(q_i\) to meet the target coefficient of each \(r_i\).
+The coefficient of \(R\) exceeds its target at every vertex. Appendix~\ref{supports-app}
+gives one projection rule for each region.
+\end{proof}
+This contradicts the four strict inequalities and settles order five. In order seven only
+the case of four distinct light sites remains.
+
+\section{Triangles through a common edge}\label{star}
+Let \(m\ge3\). Fix a light site and apply Corollary~\ref{fourtri} to all triangles sharing
+the edge from \(A\) to that site. Use distinct sites in the comparison, then repeat each
+direction according to its multiplicity. Denote the Euclidean unit vectors by
+\(e_A,e_0,\ldots,e_m\) and their radii by \(R,r_0,\ldots,r_m\). Write \(\delta\) for the
+price after any common rescaling. Put \(x=1/m\) and \(\kappa=m/C\). Then
+\[
+ \delta=\kappa\Big(R+x\sum_{i=0}^m r_i\Big),\qquad \kappa<K_m:=\frac1{1+x^2/8}.
+\]
+Define \(t_i=1+e_A\cdot e_i,\ g_{ij}=1-e_i\cdot e_j\).
+Take inner products in \(m e_A+\sum e_i=0\). Bounding the norm of the remaining sum after
+removing one or two light entries then gives
+\begin{equation}\label{balance}
+ \sum_i t_i=1,\quad 0\le t_i\le1-x/2,\quad
+ \sum_j g_{ij}=1+mt_i,\quad
+ g_{ij}\ge m(t_i+t_j-1)+3/2\quad(i\ne j).
+\end{equation}
+For each light pair \(i,j\) whose triangle with \(A\) is compared we have
+\begin{equation}\label{per}
+ q_i+q_j+\ell_{ij}\le2\delta,\qquad
+ q_i=\sqrt{R^2+2Rr_i(1-t_i)+r_i^2},\quad
+ \ell_{ij}=\sqrt{(r_i-r_j)^2+2r_i r_j g_{ij}} .
+\end{equation}
+This includes coincident entries since \(q_i\le d(A,X_i)\le\delta\). We repeatedly project
+the long edges using
+\begin{equation}\label{projq}
+ q_i\ge pR+r_i f_p(t_i),\qquad
+ f_p(t)=p(1-t)+\sqrt{(1-p^2)t(2-t)}\quad(0\le p\le1).
+\end{equation}
+The Gram matrix may depend on the common edge. The next estimate relates a single light
+radius to the total deficit of the radii, uniformly in that choice.
+
+\begin{lemma}[Deleting one light entry]\label{delete}
+Normalize the largest light radius to one and put \(D=\sum_i(1-r_i)\). For every \(j\) and
+\(0\le T\le t_j\),
+\[
+ (1+x-x^2)r_j\ge
+ \min\{1,T+\tfrac x2\sqrt{1-T^2}\}-x^2-(x-x^2)D .
+\]
+\end{lemma}
+\begin{proof}
+Before deletion the light entries occupy at least three sites, so the \(m\) remaining ones
+occupy at least two. By~\eqref{sepdist} the coefficient of each remaining radius in the
+lower bound for the light pair sum is at least \(n(m-n)/C\ge(m-1)/C\), where \(n\) is its
+residual site multiplicity. Give these entries unit weight and \(A\) weight \(m\)
+in~\eqref{wire}. Divide by \(m\kappa\) and use~\eqref{projq} with \(p=\kappa\) and
+\(\sqrt{\kappa^{-2}-1}>x/2\). With \(h(t)=t-\tfrac x2\sqrt{t(2-t)}\), this gives
+\[
+ (1+x-x^2)\sum_{i\ne j}r_i
+ \le m+1-D+\sum_{i\ne j} r_i h(t_i).
+\]
+The last sum is at most \(h(1-T)_+\), since \(h_+\) is convex, vanishes at zero,
+\(r_i\le1\), and \(\sum_{i\ne j}t_i\le1-T\). Rearrangement proves the claim.
+\end{proof}
+
+\subsection{Choosing a light site of maximal radius}
+Choose the edge from \(A\) to a light site of maximal radius. Normalize \(r_0=1\) and write
+\(u=t_0=1-\cos\alpha\), \(d_j=1-r_j\) and \(t_j=1-\cos\beta_j\) for \(1\le j\le m\). Thus
+\(D=\sum_j d_j\). Choose \(0\le p,q\le1\) with \(\kappa_0=(p+q)/2>\kappa\) and put
+\(s=\sqrt{1-q^2}\). Define
+\[
+ A_0=2\kappa_0(1+x(1-D))-1-f_p(u),\qquad B(t)=1-f_q(t).
+\]
+By~\eqref{per} and~\eqref{projq},
+\begin{equation}\label{shortedge}
+ \sqrt{d_j^2+2r_jg_{0j}}<d_j+A_0+r_j B(t_j).
+\end{equation}
+For the choices below \(q\ge s\ge(m-1)(1-q)\), so
+\(\sum B(t_j)\le m(1-q)+(q-s)(1-u)\le1\).
+Since \(\ell_{0j}\ge d_j+r_jg_{0j}\) by projection,~\eqref{balance} forces \(A_0>0\).
+With \(p=q=1\), summing~\eqref{shortedge} and adding \(D\) gives
+\[
+ \sqrt{1+2m(m+1)u}=|(m+1)e_0+m e_A|
+ \le\sum_{j=1}^m |e_0-e_j|\le 3+(m-1)u .
+\]
+Squaring and canceling \(2-u\) gives \(u\le 4/(m-1)^2\).
+
+\paragraph{Two bounds for one edge.}
+Write \(B=B(t_j)\), \(c=1-B\), \(F=1-c^2\). Squaring~\eqref{shortedge} yields
+\begin{equation}\label{edgecost}
+ 2g_{0j}\le(A_0+B)^2+d_j\left(F+\frac{A_0(2+A_0)}{r_j}\right).
+\end{equation}
+Write \(G(A_0,B,d_j)\) for half the right side. It is increasing in all three variables on
+\(A_0\ge0,\ 0\le B\le1,\ 0\le d_j<1\), and jointly convex in \(A_0,B\), since
+\(2G=((A_0+d_j+(1-d_j)B)^2-d_j^2)/(1-d_j)\).
+
+For \(m\ge4\), a second bound removes the reciprocal radius. Write \(q=\cos\lambda\),
+\(\theta=|\beta_j-\lambda|\), \(\chi=\alpha+\lambda\) and \(W=1+A_0-\cos\chi\). In our
+applications \(\alpha<\pi/3,\ \beta_j<\pi/2,\ \lambda<\pi/8\), so
+\(\theta+\chi\le\alpha+\max\{\beta_j,2\lambda\}<\pi\). Thus
+\(g_{0j}\le G_*:=1-\cos(\theta+\chi)\). In~\eqref{edgecost} we may replace the coefficient
+of \(d_j\) by
+\begin{equation}\label{chord}
+ T(W)+\sin\chi\,s_*+\sqrt{W(2+A_0)}
+\end{equation}
+when \(c\ge c_*\ge0,\ \sin\theta\le s_*\). One can always use \(T(W)=1+W^2/4\). For
+\(W\le2c_*\) we may instead use \(T(W)=1-c_*^2+c_*W\).
+
+To see this, regard the right side of~\eqref{edgecost} as an increasing convex function of
+\(d_j\). Join its value at zero to its first intersection with \(2G_*\) and extend the
+chord beyond this point. If the intercept is already at least \(2G_*\), any nonnegative
+slope suffices. Otherwise the chord has slope
+\(F+S+\sqrt{S^2+A_0(2+A_0)F}\), where
+\[
+ S=G_*+A_0-(1+A_0)B=Wc+\sin\chi\sin\theta,\qquad
+ S^2+A_0(2+A_0)F=W(1+A_0-\cos(2\theta+\chi)).
+\]
+Now \(1-c^2+Wc\le T(W)\), which proves~\eqref{chord}.
+
+\subsection{The strict bound for formats without the partition}\label{nosingleton}
+Assume \(m\ge3\) and the format admits no partition of weights \(m,m,1\). If \(C>B_m\),
+Proposition~\ref{mass} gives a site of multiplicity \(m\). Any singleton would complete the
+partition. Hence all sites have multiplicity at least two. By Section~\ref{extremal} there
+are at least three light sites. Thus \(m+1\ge6\) and \(m\ge5\).
+
+Consequently \(t_i\le1/2\), \(d_i\le D/2\), and at least one edge from the chosen light
+site vanishes. Use \(p=q=1\) in~\eqref{edgecost}. Put \(b=mu/2\), \(a=1+b-D\). Then
+\(0\le b\le 2m/(m-1)^2\le5/8\) and \(A_0=2xa>0\). Omitting one zero edge and using
+\(\sum_{j\ge1}t_j^2\le1/2\) gives
+\[
+ 2+4b\le \frac{16}{25}a^2+\frac45a+\frac12+
+ D\left(\frac34+\frac{(2a/5)(2+2a/5)}{1-D/2}\right)
+\]
+since \(4x(1-x)\le16/25\). Yet the left side minus the right, multiplied by \(200(1-D/2)>0\), is
+\[
+ 12+(36+32a^2)D+27(1-a)^2+b(214+170a-325b)>0
+\]
+by \(a=1+b-D\) and \(b\le5/8\). This contradiction proves the bound.
+
+For \(m=1,2\), every format with all entries at most \(m\) admits the partition. A larger
+entry gives exponent at most \(m\) by expanding in the remaining factors. This proves the
+strict bound in Theorem~\ref{format} without any polynomial coefficient tests.
+
+\section{All odd orders at least nine}\label{large}
+Let \(m\ge4\). We use the balance identity twice. Projection onto \(e_A^\perp\) gives a
+lower bound on a sum of sines. When a single angle is large, the pair bound
+in~\eqref{balance} lets us give that edge extra weight.
+
+\paragraph{The projections.}
+Use the constants \(a,b,v_0\) from Appendix~\ref{outerapp}, where
+\(a^2<1/8\) and \(1/2<b<1\). Put
+\[
+ U(t)=\frac{(1-t^2,2t)}{1+t^2},\qquad
+ (h,g)=U(ax),\qquad v=\frac{\sqrt{u/2}}x\le\frac{\sqrt2}{1-x}.
+\]
+Thus \(\sin\alpha=2xv\sqrt{1-x^2v^2}\). With \((p,q)=(h,1)\),
+positivity of \(A_0\) gives
+\begin{equation}\label{Dstar}
+ D<1+\frac{hu-g\sin\alpha}{(1+h)x}
+ \le 1+x(v^2-2a\ell v)=:D_* ,
+\end{equation}
+where \(\ell\) is a nonnegative lower bound for \(\sqrt{1-x^2v^2}\).
+
+For the second projection use \((p,q)=(1,h)\), except in order nine when \(v\ge v_0\). In
+that range take \(p=q\) equal to the first coordinate of \(U(x/4)\).
+Both choices satisfy \(q\ge s\ge(m-1)(1-q)\) and \(\kappa_0>\kappa\). Indeed,
+\((1+h)/2\ge K_m\). In order nine the five light entries occupy at least three sites, so
+one is a singleton. Together with the heavy site it yields the partition, and~\eqref{split}
+gives \(C\ge\beta_4\). Hence \(\kappa\le4/\beta_4<p\) for the equal projections.
+
+\paragraph{A weighted angular sum.}
+Let \(L=\max\{1/2,t_1,\ldots,t_m\}\) and \(\psi(t)=\sqrt{t(2-t)}\).
+Give each edge weight \(w_j=1\). If \(L>b\), increase the weight
+of the unique edge with \(t_j=L\) by \(\rho\ge0\). Otherwise put
+\(\rho=0\). For \(A\ge A_0\) define the convex functions
+\[
+\begin{aligned}
+ \Phi(t)&=(A+B(t))^2+2sA\psi(t)=A^2+2A(1-q+qt)+B(t)^2,\\
+ J_\rho(t)&=(1+\rho)\Phi(t)+\Phi(1-t)+(m-2)\Phi(0)\\
+ &\quad-2sA\big((2+\rho)\psi(t)-\psi(u)\big)-\rho\big(2m(t+u-1)+3\big).
+\end{aligned}
+\]
+Since \(B(t)\ge B(0)\) for \(t\ge2s^2\) and \(1-L\ge x/2\ge2s^2\), both \(\Phi(L)\) and
+\(\Phi(1-L)\) are
+at least \(\Phi(0)\). Maximizing on \(0\le t_j\le L,\ \sum t_j\le1\)
+gives
+\[
+ \sum_j w_j\Phi(t_j)\le (1+\rho)\Phi(L)+\Phi(1-L)+(m-2)\Phi(0).
+\]
+Indeed, the unweighted sum attains its maximum at \((L,1-L,0,\ldots)\), and only a largest
+entry can carry extra weight.
+
+On the other hand, \(\sum_{j\ge1}w_j\psi(t_j)\ge(2+\rho)\psi(L)-\psi(u)\).
+For \(L>1/2\), project balance onto \(e_A^\perp\) and use the
+triangle inequality at a largest entry. For \(L=1/2\), all entries
+including \(u\le4/9\) are at most \(1/2\) and sum to one, so
+concavity gives \(\sum_{i\ge0}\psi(t_i)\ge2\psi(1/2)\).
+
+Subtract the sine terms and apply the pair bound in~\eqref{balance} to the extra weight.
+Summing~\eqref{edgecost} then gives
+\begin{equation}\label{goal}
+ 2(1+mu)\le J_\rho(L)+D\max_j w_jG_j,
+\end{equation}
+where \(G_j\) bounds the coefficient of \(d_j\). For \(t_j\le b\) we use~\eqref{chord}. For
+\(t_j>b\) we use~\eqref{edgecost} with Lemma~\ref{delete}. By convexity it suffices to
+bound \(J_\rho\) at the endpoints of \([1/2,b]\) and \([b,1-x/2]\). Appendix~\ref{outerapp}
+shows that the right side of~\eqref{goal} is strictly smaller than the left, a contradiction.
+
+\section{Four distinct light sites in order seven}\label{orderseven}
+It remains to treat order seven when the four light sites are distinct. The heavy site and
+any singleton give a partition of weights \(3,3,1\). By~\eqref{split}, \(C\ge\beta_3\), so
+\(\kappa=3/C\le\sqrt{35}/6<K:=71/72\).
+Write the light radii in decreasing order as \(x_1\ge x_2\ge x_3\ge x_4>0\), put
+\(3\mu=\sum_i x_i\), and let \(d_{ij}=d(X_i,X_j)/\kappa\). By~\eqref{smaller}, for \(i<j\),
+\begin{equation}\label{seven-distance}
+ d_{ij}\ge x_j/3+\sqrt{(x_i^2-x_j^2)/K^2+x_j^2/9}\ge x_i-x_j/3 ,
+\end{equation}
+where the last step follows by concavity in \(x_j/x_i\).
+
+\paragraph{A common angular loss.}
+The Euclidean directions depend on the common edge. To combine different comparisons, we
+keep track of the original quantities \(a_i=1+[u_A,u_i]\). They satisfy \(0\le a_i\le t_i\)
+whenever the pair \(A,i\) is compared.
+
+Apply~\eqref{wire} with weight \(\rho n\) at \(A\) and unit weights at the first \(n\)
+light sites. Choose \(\rho>0\) so that \(c=K(1+\rho)^2/(4\rho)\le1\). Divide by \(\rho n\),
+multiply by \(K/\kappa>1\) and use \(\delta=\kappa(R+\mu)\). Dropping the factor
+\(K/\kappa\) on the long edges and projecting as in~\eqref{projq} gives
+\begin{equation}\label{lightwire}
+ \sum_{i\le n}x_i(c-f_c(a_i))\ge
+ c\Big(\sum_{i\le n}x_i-n\mu\Big)+\frac{K}{\rho n}\sum_{i<j\le n}d_{ij}.
+\end{equation}
+This also holds with \(t_i\) in place of \(a_i\) if the comparison covers these long edges,
+by projecting the image edges directly.
+
+\paragraph{Convexity in the angles.}
+For a compared triangle with light radii \(x,w\) and angular variables \(u,v\), put
+\(Q(x,u)=\sqrt{R^2+x^2+2Rx(1-u)}\). By~\eqref{per},
+\begin{equation}\label{convexseven}
+ \begin{aligned}
+ g_{ij}&\le L(x,w;u,v):=\frac{(2\delta-Q(x,u)-Q(w,v))_+^2-(x-w)^2}{2xw}\\
+ &\le W_p(x,w;u,v):=\frac{(2K\mu-x f_p(u)-w f_{2K-p}(v))_+^2-(x-w)^2}{2xw}
+ \end{aligned}
+\end{equation}
+for \(2K-1\le p\le1\). Both bounds are convex in \((u,v)\), since the square of the
+positive part is convex and nondecreasing. We first maximize a sum of the bounds \(L\) over
+the vertices of the angular polytope. We can then choose a projection separately at each
+vertex by the same rule.
+
+Normalize \(\sum_i x_i=4\). Fix \(\rho=17/20\) in~\eqref{lightwire} and write
+\[
+ s_i=x_i(c-f_c(a_i)),\qquad S=s_1+s_2+s_3,\qquad
+ z=1-x_4,\quad r=1+z/3,\quad \Delta=x_1-x_3 .
+\]
+Thus \(r\) is the mean of the three largest radii. We will bound their individual losses
+\(s_i\) from above and their sum \(S\) from below.
+
+\begin{lemma}[Bounds on the three largest radii]\label{losslemma}
+We have \(0\le z<1/3\). There is a constant \(E>0\) common to all three equal subintervals
+of this range. On each subinterval there are \(b>0\) and \(0<\eta\le bE\) such that
+\[
+ x_1-r\le E,\qquad
+ s_i\le\big(\eta+b(r-x_i)\big)_+\quad(i\le3),\qquad
+ S>3\eta+\frac23(b-\eta/E)\Delta .
+\]
+\end{lemma}
+\begin{proof}
+We describe the reductions here and give the estimates in Appendix~\ref{sevenapp}. First
+compare \(A\) and the three light sites of largest radii, keeping the fourth direction in
+the balance equation. If \(x_4\le2/3\), the three triangle bounds in~\eqref{convexseven}
+force the sum of their angular parameters below the minimum allowed by~\eqref{lightwire}. A
+comparison through the light site of largest radius then bounds \(x_1-r\).
+
+To bound \(s_i\), choose the common edge through site \(i\). For a fixed central parameter
+\(u\), the other three angular parameters sum to \(1-u\). The inequalities
+\(g_{ij}\ge3(u+v)-3/2\) and~\eqref{convexseven} yield a common upper bound on them. This
+bound is at least half their sum, so every vertex has one zero entry and one entry at the
+upper bound. The resulting restriction on \(u\) controls \(s_i\), since \(a_i\le u\) and
+\(c-f_c\) is convex and vanishes at zero.
+
+For the lower bound on \(S\), apply~\eqref{lightwire} twice. On the first three light sites
+use separation. On all four use the fact that the sum of the four light directions in a
+common comparison has norm three. Subtracting the upper bound on \(s_4\) gives a second
+estimate for \(S\). Appendix~\ref{seventable} combines them.
+\end{proof}
+
+To finish, put \(d_i=r-x_i\) for \(i\le3\). Taking the chord on \([-E,0]\) gives
+\[
+ (\eta+bd_i)_+\le\eta+bd_i+(b-\eta/E)(-d_i)_+ .
+\]
+Since the three \(d_i\) sum to zero, the sum of their negative parts equals the largest
+absolute deviation, which is at most \(2\Delta/3\). Summing the individual bounds for
+\(s_i\) therefore contradicts the lower bound for \(S\) in Lemma~\ref{losslemma}. This
+settles order seven.
+
+\begin{proof}[Completion of Theorems~\ref{thm} and~\ref{format}]
+Section~\ref{nosingleton} proves the strict bound for formats without the partition. For
+\(m\ge2\), suppose \(C>\beta_m\). Proposition~\ref{mass} gives a heavy site. With three
+sites the rectangular theorem gives \(C\le\beta_m\). With more sites,
+Section~\ref{extremal} excludes the root, and Sections~\ref{five},~\ref{large}
+and~\ref{orderseven} rule out all remaining configurations. Thus \(C\le\beta_m\).
+
+For formats admitting the partition, splitting as in~\eqref{split} gives the reverse
+inequality. When \(m=1\), the partition case is exactly the three-factor theorem. Finally,
+a nonzero vector has rank one, and Section~\ref{inputs} gives the even-order formula.
+\end{proof}
+
+\paragraph{Acknowledgment.}
+OpenAI's GPT-6.3 Astra assisted with the research and preparation of the original manuscript.
+
+\appendix
+
+\section{The five-entry row estimate}\label{small}
+We finish Proposition~\ref{mass} for \(m=2\), when all five multiplicities are one. Each
+row has four entries \(b\le c\le d\le e\) of \(w\), with \(b\ge a=\sqrt{15}/8\) and sum of
+squares at least \(5/2\). For \(1/2\le t\le5/8\) put
+\[
+ f(t)=a+\sqrt{t-a^2}+\sqrt{3/2-t}+1-T,\qquad T=25a/4 .
+\]
+If \(b^2+c^2\ge t\), the row sum is at least \(T+f(t)\). Indeed, the partial sums of the
+four squares dominate those of \(a^2,t-a^2,3/2-t,1\), using \(e\le1\) for the third sum.
+This gives the claim by concavity of the square root, or by summing the truncated squares
+\(\min\{x,u\}\) and integrating against \(du/(4u^{3/2})\).
+
+Every row satisfies the hypothesis for \(t=1/2\), since \(d,e\le1\). Squaring gives
+\[
+ f(4/7)>0,\qquad f(1/2)+\tfrac75 f(5/8)>0.
+\]
+Choose \(A\) with \(S_A\le T\). Call the two entries \(i,j\) corresponding to \(b,c\) near
+and the other two far. Then \(b^2+c^2<4/7\), so \(c^2<p:=4/7-a^2\). By~\eqref{station},
+both far entries have squared half-angle sine from \(A\) greater than \(13/14\). The
+angular triangle inequality therefore bounds the half-angle sine between each near and each
+far entry from below by
+\[
+ \sqrt{13(1-p)/14}-\sqrt{p/14}>5/8.
+\]
+The half-angle sine of \(ij\) also exceeds \(5/8\). Put \(U=(u_A,u_i,u_j)\) and
+\(Y=F_U(\mathbf{1})\). Stationarity of the full list gives \(|Y|\le2\). Summing
+\(h_{\mathbf{1}}(u)\le[Y,u]\) over \(u\in U\) gives \(9-4\sum_{\{v,w\}\subset U}s_{vw}^2\le |Y|^2\),
+so \(s_{ij}^2>5/4-4/7\).
+
+Each other row now has at most one entry below \(5/8\), and \(a^2+(5/8)^2=5/8\). Thus its
+excess is at least \(f(5/8)>0\). As in Proposition~\ref{mass}, each near radius is at least
+\(r_A(1-2p+\tfrac45\sqrt{p(1-p)})>7r_A/10\). The two near rows already offset the entire
+deficit in~\eqref{avar}.
+
+\section{Fixed projections for the four-site inequality}\label{supports-app}
+In each row, normalize the weights \(w\) to sum to one and apply them to
+\((P_1,P_2,P_3,E)\). Use the same projection parameters \(d\) at every vertex of the
+indicated region.
+\[
+\renewcommand{\arraystretch}{1.15}\setlength{\arraycolsep}{.82em}
+\begin{array}{ccccc}
+\toprule
+\text{Order}&\text{Region}& E &\text{Relative weights }w&\text{Projections }d\\
+\midrule
+ 5&z_1\le5/8&\text{either}&(4,6,7,0)&(-2,5,-2)/21\\
+ 5&z_1\ge5/8&E_-&(1,5,6,2)&(0,1,-1)/4\\
+ 5&z_1\ge5/8&E_+&(0,4,5,3)&(0,1,0)/4\\
+\addlinespace[.25em]
+ 7&z_2\le7/10&E_7&(1,2,2,0)&(0,-1,1)/4\\
+ 7&z_2\ge7/10&E_7&(2,1,5,2)&(-1,-1,1)/4\\
+\bottomrule
+\end{array}
+\]
+Using cyclic indices for the light sites, expand the convex combination as
+\[
+ a_0R+\sum_i(a_i r_i+B_i q_i)+\sum_j w_j L_{b_j}(r_{j+1},r_{j+2}).
+\]
+For the last three norms use \(L_{b_j}(x,y)\ge u_jx+v_jy\), where
+\[
+ (u_j,v_j)=\sqrt{(1+b_j)(1-d_j^2)/2}\,(1,1)
+                  +d_j\sqrt{(1-b_j)/2}\,(1,-1).
+\]
+Indeed \(L_{b_j}^2=(1+b_j)(x+y)^2/2+(1-b_j)(x-y)^2/2\).
+On \(q_i\) choose the first projection coefficient to be
+\[
+ h_i=\max\left\{p_i,\,
+ \frac{2\tau n_i/m-a_i-w_{i-1}u_{i-1}-w_{i-2}v_{i-2}}{B_i}\right\}.
+\]
+Only \(w_1,w_2,w_3\) are indexed cyclically. Each \(r_i\) now has at least its required
+coefficient. At every vertex \(h_i\le1\) and the coefficient of \(R\) satisfies
+\[
+ a_0+\sum_i B_i\big(p_i h_i+\sqrt{(1-p_i^2)(1-h_i^2)}\big)>2\tau .
+\]
+To check the vertices, eliminate \(z_3\) and intersect the boundary lines
+from~\eqref{polygon}, the ordering and the cut in pairs. Four feasible vertices remain in
+each row except the fourth, which has five. In order five raise the target \(\tau\) to
+\(96825/10^5\). Round each radical down to a multiple of \(10^{-6}\) and subtract another
+\(10^{-6}|d_j|\) from both light coefficients to allow for either sign. This can only raise
+\(h_i\), and the projection coefficient on \(R\) decreases for \(h_i\ge p_i\). The surplus
+still exceeds \(1/20000\), proving Lemma~\ref{supports}.
+
+\newpage
+\section{Polynomial bounds for the common edge}\label{outerapp}
+
+\paragraph{Bernstein coefficients.}
+Rescale each interval of the box to \([0,1]\). In each variable choose \(n\) at least as
+large as the degree. To compute the coefficient at index \(i\), replace \(t^j\) by
+\(\binom ij/\binom nj\), with \(\binom ij=0\) for \(i<j\), and extend linearly. The
+resulting coefficients bound the polynomial from above and below because
+\[
+ t^j=\sum_{i=0}^n\frac{\binom ij}{\binom nj}\binom ni t^i(1-t)^{n-i}
+\]
+and the basis functions are nonnegative and sum to one. All the checks below use integer
+arithmetic after clearing denominators.
+
+\paragraph{Parameters.}
+In Section~\ref{large} take \(a=6/17\), \(b=31/40\), \(v_0=11/16\).
+For equal projections in order nine,
+\(p=255/257>\sqrt{63}/8=4/\beta_4\).
+Write \(D=yD_*\) in~\eqref{Dstar}. Since
+\(v\le\sqrt2/(1-x)<19/10\), it suffices to test the following
+domains in \((x,v,y)\).
+\[
+\begin{aligned}
+ \mathrm I&=[0,1/5]\times[0,19/10]\times[0,1],\\
+ \mathrm{II}&=\{1/4\}\times[0,11/16]\times[0,1],\\
+ \mathrm{III}&=\{1/4\}\times[11/16,19/10]\times[0,1].
+\end{aligned}
+\]
+Use \((p,q)=(1,h)\) on domains I and II and equal projections on III.
+Let \(X,V\) be the upper endpoints for \(x,v\).
+Write \([\,\cdot\,]_-\) for rounding down to a multiple of
+\(10^{-3}\) and set \(\ell=[\sqrt{1-V^2/16}]_-\).
+Then \(2xv\ell\le\sin\alpha\le2xv\).
+
+Let \(A,w,S\) bound \(A_0,W,\sin\chi\) from above.
+For \(A\) replace \(\sin\alpha\) by its lower bound in \(A_0\).
+For \(w,S\) first expand the exact expressions, then replace
+\(\sin\alpha\) by \(2xv\). Its coefficient in \(W\) is
+\(s-\sqrt{1-p^2}\), nonnegative throughout.
+
+\paragraph{Angular sum.}
+Let \(d=1-x/2\). For the two intervals for \(L\), take
+\[
+ (e,\rho,z)=
+ \begin{cases}
+ (1/2,0,b),& L\le b,\\
+ (d,x(b+x/2),1-b),&L>b.
+ \end{cases}
+\]
+Here \(e\) is the endpoint other than \(b\), and \(z\) bounds all angular parameters
+\(t_j\), \(j\ge1\), except the one carrying extra weight when \(L>b\).
+For \(t=b,e\) obtain \(\widehat J_\rho(t)\) by replacing
+\(\psi(u)\) by \(2xv\), and \(\psi(t),\psi(1-t)\) by their
+rounded lower bounds. At \(t=d\) use instead
+\[
+ [\sqrt{1-X^2/4}]_-,\qquad x[\sqrt{1/X-1/4}]_- ,
+\]
+respectively. These replacements increase the sum, as the formula
+for \(\Phi\) shows for the terms in \(1-t\). Put
+\[
+ \Delta=\widehat J_\rho(b)-\widehat J_\rho(e),\qquad
+ M=2(1+mu)-\widehat J_\rho(b).
+\]
+Thus \(\Delta>0\) gives \(J_\rho(L)\le\widehat J_\rho(b)\).
+
+\paragraph{Radial coefficients.}
+On \([0,z]\), the maximum of \(\theta\) occurs at \(z\), since
+\(\arccos(1-z)\ge2\lambda\). In~\eqref{chord} take
+\[
+ c_*=q(1-z)+s[\psi(z)]_-,\qquad
+ s_*=q\big([\psi(z)]_-+10^{-3}\big)-s(1-z).
+\]
+Use the linear bound \(T(w)\) whenever \(L>b\) or the domain is II. Otherwise use the
+quadratic bound.
+For the exceptional edge use \(F\le f=1-(1-\widehat B(d))^2\),
+where \(\widehat B(d)\) uses the same lower bound for \(\psi(d)\).
+Lemma~\ref{delete} implies
+\[
+ (1+x-x^2)r_j\ge E=b+\tfrac x2[\psi(1-b)]_--x^2-(x-x^2)D.
+\]
+On domain II replace \(E\) by \((2E+3(1+x-x^2)(1-D))/5\), using \(r_j\ge1-D\).
+
+Put \(\nu=7-12x-6v/5\) throughout. Since
+\(\nu>0\), the inequality
+\(2\nu\sqrt{w(2+A)}\le\nu^2w+2+A\)
+allows us to use a single polynomial for the chord.
+In addition to \(\Delta,E\), test positivity of
+\[
+\begin{aligned}
+ Q&=2c_*-w,\\
+ P&=2\nu\big[M-D(T(w)+s_*S)\big]-D(\nu^2w+2+A),\\
+ Z&=(M-D(1+\rho)f)E-D(1+\rho)A(2+A)(1+x-x^2).
+\end{aligned}
+\]
+Use \(Q\) only for linear \(T\), and \(E,Z\) only if \(L>b\).
+Then \(Q>0\) permits the linear bound and \(P>0\) controls the chord.
+For that edge the inequalities \(E,Z>0\) control the weighted radial term.
+Consequently \(D\max_j w_jG_j<M\), contradicting~\eqref{goal}.
+
+\paragraph{Coefficient check.}
+Set \(H=1+\gamma^2x^2\) where \((q,s)=U(\gamma x)\).
+Clear denominators of \(\Delta,Q,P,E,Z\) by
+\(H^2,H,H^2,1,H^2\), respectively. The factors \(1/x\)
+cancel since \(A+B(0)\) and \(\rho\) have a factor \(x\).
+Use the degree in each free variable, with the following exceptions.
+For \(P\) on domain I with \(L\le b\), use degree nine in \(v\). For \(Z\) on domain II,
+use degree eight in \(y\).
+All coefficients exceed \(1/2000\) except for zeros in I when
+\(L>b\). These occur on the face \(x=0\) for \(\Delta\) and on
+\(x=0,y=1\) for \(Z\). Since \(x>0\), the inequalities are strict.
+
+\section{Estimates for order seven}\label{sevenapp}
+We prove Lemma~\ref{losslemma} in the notation of Section~\ref{orderseven}, bounding the
+radii first and then the losses.
+
+\subsection{The smallest radius}
+\begin{lemma}\label{seven-minimum}
+The smallest light radius exceeds two thirds of the mean of all four.
+\end{lemma}
+\begin{proof}
+Suppose otherwise. Temporarily normalize the three largest radii
+\(X\ge Z\ge W\) by \(X+Z+W=3\). Then \(5x_4\le3\), so \(2\mu\le B:=12/5\).
+Compare \(A,1,2,3\) by Corollary~\ref{fourtri}, keeping the fourth light
+direction in the balance equation. Write \(P=KB\), \(M=17/12\) and
+\(f=1-f_{2K-1}\). Direct squaring gives
+\[
+ f(1/2)<5/16,\qquad f(1)<7/9,\qquad f(2/7)<1/7.
+\]
+
+We first show that \(X<M\). Put \(s=t_1+t_2\). For fixed \(s\), concavity of \(Q\) gives a
+lower bound on the sum of the two long edges by placing all of \(s\) at one endpoint. Use
+projection \(2K-1\) there and projection one at the other endpoint. Since \(f\ge0\),
+\[
+ \sqrt{(X-Z)^2+2XZ(3s-3/2)_+}\le P-X-Z+Xf(s).
+\]
+If \(X\ge M\), the right side is below \(X-Z\) for \(s\le1/2\)
+by convexity and \(f(0)<5/16\). At \(s=1\) it is below \(X\) since
+\(2Z\ge3-X\). Between \(1/2\) and \(1\) the left side is concave and
+the right side convex, a contradiction.
+
+Put \(T=t_1+t_2+t_3\). Subtracting the fourth row from the sum over
+all pairs gives \(\sum_{1\le i<j\le3}g_{ij}=3T-1/2\).
+We claim that \(T<2/7\). Subtract \(3T-1/2\) from the sum of the three bounds \(L\)
+in~\eqref{convexseven}. On \(2/7\le T\le1\) the resulting convex function attains its
+maximum at a vertex. Thus we need only consider \(T=2/7\) or \(T=1\) with all of \(T\)
+concentrated at a single radius \(x\). Denote the other radii by \(y,z\) and put
+\(H=P+hx\), with \(h=1/7,7/9\), respectively.
+Use the preceding projections on the incident edges and \(p=K\)
+on the opposite edge. Replacing positive-part squares by squares
+and using \(K\le1\) on the opposite edge, it suffices after
+multiplication by \(2xyz\) to show
+\[
+ (6T-1)xyz-x(B-2y)(B-2z)-(H-2x)\big(H(y+z)-4yz\big)>0 .
+\]
+At fixed \(x\) this is affine in \(yz\) with \(y+z=3-x\).
+The extreme products occur at \(y=z\) or, up to interchange, \(y=M\).
+With \(z=3-x-y\), each of the resulting four cubics in \(x\) has
+negative leading coefficient, negative discriminant and positive
+value at \(M\), by substitution. Each therefore has just one real
+root, to the right of \(M\). This proves the claim.
+
+Finally let \(D=X-W\). Perpendicular balance gives
+\(\sum_{i=1}^3\sqrt{t_i(2-t_i)}\ge\sqrt{1-T^2}\).
+Since \(\sqrt{(1-c^2)(1-4/49)}>1/9\), the left side of
+\eqref{lightwire} for the comparing angles with \(n=3\) and
+\(\rho=17/20\) satisfies
+\[
+ \sum_{i=1}^3x_i(c-f_c(t_i))
+ <\frac{2X}{7}-\frac W9
+ \le\frac{11+25D}{63}
+ <-\frac{3c}{5}+\frac{K}{3\rho}\left(2+\frac{4D}3\right).
+\]
+Here \(X\le1+D\) and \(W\ge1-D\). By~\eqref{seven-distance}, the final expression bounds
+the right side from below. This contradicts~\eqref{lightwire}.
+\end{proof}
+
+\subsection{The six light distances}
+Restore \(\sum x_i=4\). Write \(y=x_4=1-z\), \(F=f_c\) and
+\(c=1369K/1360\) as in Section~\ref{orderseven}.
+
+\begin{lemma}\label{six-light-distances}
+We have \(\sum_i s_i>3/8+(z+5\Delta)/16\).
+\end{lemma}
+\begin{proof}
+Apply Corollary~\ref{fourtri} to the four light indices, retaining \(A\) in the balance
+equation. The sum of the four unit vectors has norm three, so the six quantities
+\(g_{ij}=1-e_i\cdot e_j\) sum to \(7/2\). The sum of any two vectors has norm at least one,
+whence \(g_{ij}\le3/2\).
+
+Put \(a=2K^2/9\), \(h=7/8-1/3\) and \(b=2h/(3/2-a)\). We claim
+\begin{equation}\label{affine-pair7}
+ d_{ij}\ge(x_i+x_j)/3+h(x_i-x_j)+by(g_{ij}-a)\qquad(i<j).
+\end{equation}
+Write \(t=x_j/x_i\), \(g=g_{ij}\) and \(\sigma=K^{-2}-1/9\).
+By separation and pair comparison,
+\[
+ \frac{d_{ij}}{x_i}\ge
+ \max\left\{\ell:=t/3+w,\ K^{-1}\sqrt{(1-t)^2+2tg}\right\},
+ \qquad w=\sqrt{K^{-2}-\sigma t^2}.
+\]
+The terms agree at \(g_0=1-t+K^2\ell/3\in[a,3/2]\), using \(2/3\le\ell\le1/K+1/3\).
+By monotonicity up to \(g_0\) and concavity beyond it, it suffices
+to check \(g_0\) and \(3/2\), replacing \(y/x_i\) by \(t\) at both.
+At \(3/2\) the right side of~\eqref{affine-pair7} after division
+and replacement is \(7(1+t)/8\), below \(\sqrt{3}(1+t)/(2K)\).
+
+At \(g_0\) the claim reduces to
+\[
+ A(w-1/3)\ge (1-t)B,\qquad
+ A=1-bK^2t/3,\quad B=h+bt(1-K^2/9).
+\]
+Cauchy--Schwarz gives \(w+t/2\le K^{-1}\sqrt{1+1/(4\sigma)}<7/6\).
+For \(t<1\) this yields
+\[
+ \frac{w-1/3}{1-t}=\frac{\sigma(1+t)}{w+1/3}>
+ \frac{2\sigma(1+t)}{3-t}\ge\frac BA .
+\]
+Indeed \(2\sigma(1+t)A-(3-t)B\) has three positive coefficients
+in the basis \((1-t)^2,t(1-t),t^2\), as direct substitution shows.
+At \(t=1\) the displayed inequality at \(g_0\) is an equality.
+
+Finally \(\sum_{i<j}(x_i-x_j)=4z+2\Delta\).
+Summing~\eqref{affine-pair7} and applying~\eqref{lightwire} with \(n=4\) gives
+\[
+ \sum_i s_i\ge -\frac{4c}{3}
+ +\frac{K}{4\rho}\big(4+h(4z+2\Delta)+b(1-z)(7/2-6a)\big)
+ >\frac38+\frac{z+5\Delta}{16}
+\]
+by comparing coefficients.
+\end{proof}
+
+\newpage
+\subsection{The largest radius and the angular losses}
+
+Write \(z=1-y\), \(r=1+z/3\), \(H=19/18+z/4\) and \(e=H-r=1/18-z/12\).
+Thus \(0\le z\le1/3\), and the first three radii have mean \(r\).
+Divide the \(z\)-interval into thirds.
+
+\begin{lemma}\label{seven-maximum}
+The largest light radius satisfies \(x_1<H\).
+\end{lemma}
+
+\begin{lemma}\label{smallest-loss}
+For \(0\le z\le 2/9\) we have \(s_4<5/72+z\).
+\end{lemma}
+\begin{lemma}\label{toploss}
+For \(i\le3\) put \(d=r-x_i\). Then \(s_i\le(s+bd)_+\), where
+\((s,b)\) equals \((1/18,5/3)\), \((1/54,5/3)\), \((1/54,11/5)\)
+on the three successive thirds.
+\end{lemma}
+
+\begin{proof}[Proof of Lemmas~\ref{seven-maximum}--\ref{toploss}]
+Choose the edge from \(A\) to the light site \(i\) under consideration. Write \(x=x_i\),
+\(u=t_i\), and let \(v_j=t_j\) and \(g_j=g_{ij}\) for the other three sites.
+By balance and pair comparison,
+\[
+ a_i\le u\le5/6,\qquad \sum v_j=1-u,\qquad
+ \sum g_j=1+3u,\qquad g_j\ge3(u+v_j)-3/2.
+\]
+
+\paragraph{Two tests on a simplex.}
+We will bound every \(v_j\) by \(\nu\in[(1-u)/2,1-u]\).
+By convexity of \(L\) in~\eqref{convexseven}, its sum over the three
+edges is then bounded by the largest sum at a permutation of
+\((\nu,1-u-\nu,0)\). We also use convexity on each interval \(\nu\le v\le1-u\)
+to prove the cap itself.
+
+Use one projection rule for both tests. The arguments \(u,v\)
+will be affine on the indicated intervals or rectangles.
+At each corner choose
+\[
+ p=1-2(1-K)\frac{u}{u+v},\qquad
+ A=f_p(u),\qquad B=f_{2K-p}(v),
+\]
+with \(p=1\) when \(u=v=0\), rounding only the radical in each \(f\) down to a multiple of
+\(10^{-3}\).
+Interpolate \(A,B\) linearly in each coordinate.
+Concavity of \(Q\) gives \(Q(x,u)+Q(w,v)\ge2KR+xA+wB\) throughout
+for any fixed radii \(x,w\). Thus, writing \(P=8K/3\), we have
+\[
+ L(x,w;u,v)\le V_v(x,w):=
+ \frac{(P-xA-wB)^2-(x-w)^2}{2xw}.
+\]
+For \(0<x,w<P/2\) this decreases in each radius. For the three vertex
+arguments in the displayed order, write \(A_j,B_j,V_j\).
+Both coefficient lists are nondecreasing by inspection at the corners.
+The expansion
+\[
+ 2xV_j(x,w)=\frac{(P-A_jx)^2-x^2}{w}
+             +2x-2B_j(P-A_jx)-w(1-B_j^2)
+\]
+shows by rearrangement that pairing the terms with the radii in increasing order maximizes
+their sum. Transferring part of a smaller radius to a larger one can only increase this
+sum. Indeed, the derivative with respect to \(w\) is negative and has larger magnitude for
+the earlier term at the smaller radius. During the transfer keep the assignment fixed, even
+if the two smaller radii change order.
+
+For the choices of radii below, we therefore need two inequalities,
+\[
+\begin{aligned}
+ E_v(x,w)&=2xw\big(3(u+v)-3/2-V_v(x,w)\big)>0
+                   &&(v=\nu,1-u),\\
+ J(x,Y)&=2xY_1Y_2Y_3\Big(1+3u-\sum_j V_j(x,Y_j)\Big)>0 .
+\end{aligned}
+\]
+The first test needs only lower bounds for the two radii.
+The second uses the radii after transfer and contradicts the row sum.
+
+\paragraph{The largest radius.}
+Suppose \(X=x_1\ge H\) and use this site as the center.
+Since \(X\le 4-3y=1+3z\), use \(2/99\le z\le1/3\) throughout this step.
+Keep the original price and balance equations. In the triangle inequalities truncate each
+light radius at \(5/4\). Truncation can only decrease \(Q\), the absolute difference of two
+radii and their product. Thus no image edge increases, and all radii now lie below \(P/2\).
+Set \(h=(2+z)/3\). Each \(v_j<h\), since convexity and \(E_v(H,y)>0\)
+exclude \(v\ge h\) by the three vertices
+\((u,v)=(0,h),(0,1),(1-h,h)\).
+Convexity on the remaining angular polytope leaves three profiles
+up to permutation, given by
+\[
+ (u,\nu)=(0,h),\qquad (1-h,h),\qquad (5/6,1/6).
+\]
+When \(X\ge5/4\) we use \(J(5/4,(2/3,2/3,2/3))>0\), by monotonicity.
+Otherwise transfer radius from the middle of the other sites to the
+largest until the latter has radius \(X\). We use
+\(J(X,(y,3+z-2X,X))>0\) with \(X=H+\lambda(5/4-H)\) on
+\(0\le\lambda\le1\). Both cases contradict the row sum.
+Hence the first three radii lie in \([r-2e,H]\).
+
+\paragraph{The smallest radius.}
+Let \(U\) interpolate the values \((4,9,15)/32\) linearly at
+\(z=0,1/9,2/9\). We show that \(u\ge U\) is impossible.
+Set \(h=5/6+3z/4\) and \(w=r-2e\).
+For \(U\le u\le1/2\) the cap \(\nu=h-u\) follows by convexity in
+\((u,u+v)\) on \([U,1/2]\times[h,1]\), using \(E_v(y,w)>0\)
+at its four corners. Above \(1/2\) discard the cap.
+The angular vertices depend affinely on \(u\), so convexity again
+reduces the sum test to the endpoints. At \(1/2\) use the larger simplex.
+After transferring radius to the upper bound \(H\) we thus need only
+\(J(y,(w,H,H))>0\) at
+\[
+ (u,\nu)=(U,h-U),\qquad (1/2,1/2),\qquad (5/6,1/6).
+\]
+These tests are univariate on each of the first two thirds.
+There we also have
+\[
+ y^2(1-c^2)U(2-U)-(cyU-5/72-z)^2>0.
+\]
+Thus \(y(c-F(U))<5/72+z\). Convexity of \(c-F\), together with \(F(0)=c\)
+and \(0\le a_4\le u<U\), proves the second lemma.
+
+\paragraph{The three largest radii.}
+Suppose \(x(c-F(a_i))>(s+bd)_+\). By convexity,
+\(x(c-F(u))>(s+bd)_+\). Put \(u_*=2(1-c^2)\), \(u_1=3/10\) and \(q=18/25\).
+Rationalization gives \(u>u_*\) and
+\[
+ c-F(u)=\frac{u-u_*}{c+\sqrt{(1-c^2)(2/u-1)}}.
+\]
+For \(u\le u_1\) the arithmetic--geometric mean inequality gives
+\[
+ u-u_*+b\big(c+\sqrt{(1-c^2)(2/u-1)}\big)
+ \ge bc-u_*+3\sqrt[3]{b^2(1-c^2)(2-u_1)/4}
+ > (b+s)/q,
+\]
+the last step by cubing for each of the three pairs. Since \(r\ge1\),
+solving the failed inequality for \(d\) gives
+\[
+ d\le D:=\frac{qr(u-u_*)-s}{b}.
+\]
+Indeed, writing \(l=c+\sqrt{(1-c^2)(2/u-1)}\), the required inequality after clearing the
+positive denominator is \(b+s/r\le q(u-u_*+bl)\). For \(u\ge u_1\) use \(D=2e\).
+
+In each third with right endpoint \(Z\) put \(h=\min(u_1,5/12-Z/2)\).
+Use
+\[
+ \nu=\frac23+\frac{2z-u}{5}\quad(u_*\le u\le h),
+ \qquad \nu=1-u\quad(h\le u\le u_1).
+\]
+Omit the second range when it has zero length. The cap lies between \((1-u)/2\) and \(1-u\)
+by checking the corners. On each lower rectangle it follows from \(E_v(r-D,y)>0\).
+For \(u_1\le u\le5/6\) take \(\nu=1-u\) on the full \(z\)-interval.
+Transferring radius from the middle to the largest of the other
+sites gives \(Y=(y,r+d-e,H)\), even if its middle entry ends below \(y\).
+
+It remains to justify using \(d=D\) in the sum test.
+Put \(x=r-d\), \(w=r+d-e\), \(t=x/w\) and \(a=A_2\). Differentiate the
+expansion above, using \(A_1\le a\). Replacing each \(B_j\) by one
+decreases the derivative since \(x+w<P\). Thus
+\[
+\begin{aligned}
+ 2x^2\partial_d\sum_j V_j(x,Y_j)
+ &\ge P(P/y+P/H-4)+(t-1)\frac{P(2x+2w-P)}w\\
+ &\quad-t^2(1-a)\big(2P-(1+a)(x+w+w^2/y)\big)\\
+ &>2-6(1-t)_+-t^2>0 .
+\end{aligned}
+\]
+Indeed \(-e\le d\le D\le1/8\) by checking corners. Hence
+\(w\ge7/8\) and \(19/10\le x+w\le11/5\). Also \(4/5\le t\le5/4\) since \(r+4e=11/9\ge9D\)
+and \(r\ge14e\).
+Use \(H\le7/6\), \(y\le1\) and \(a\ge3/8\), the last inequality
+again checked at the corners.
+The last concave bound is positive at both endpoints.
+Consequently \(J(r-D,(y,r+D-e,H))>0\) suffices.
+
+\paragraph{Coefficient check.}
+The tests for \(E_v\), \(J\) and the squared loss bound have least Bernstein coefficient
+greater than \(1/4000\), using affine unit coordinates on the stated
+intervals or rectangles and the corner rule above.
+For the largest radius the degrees in \((\lambda,z)\) are at most
+\((4,6)\) and for the smallest the degree is at most six.
+For the last lemma, \(E_\nu,E_{1-u}\) have bidegrees \((4,4),(4,2)\)
+in \((u,z)\). For \(J\) the bidegree is \((5,6)\) on the capped
+rectangles, \((5,4)\) on the uncapped parts below \(u_1\),
+and \((2,4)\) above. This proves the three lemmas.
+\end{proof}
+
+\subsection{Combining the estimates}\label{seventable}
+Use \(\eta=s\) and \(b\) from Lemma~\ref{toploss}.
+Since \(x_1-r\le e=1/18-z/12\), take \(E=1/18\) throughout.
+On the first two thirds Lemmas~\ref{six-light-distances}
+and~\ref{smallest-loss} give
+\begin{equation}\label{global7}
+ S>\frac{11}{36}-\frac{15}{16}z+\frac5{16}\Delta .
+\end{equation}
+The ratio of any smaller to any larger radius
+among the first three is at least \((r-2E)/(r+E)\ge5/6\).
+For \(5/6\le t\le1\), concavity and the endpoints give
+\[
+ \sqrt{(1-t^2)/K^2+t^2/9}\ge1/3+7(1-t)/4 .
+\]
+Hence~\eqref{seven-distance} and~\eqref{lightwire} with \(n=3\) imply
+\begin{equation}\label{local7}
+ S\ge -c(1-z)+\frac{K}{3\rho}\left(2r+\frac72\Delta\right)
+ >-\frac29+\frac54z+\frac43\Delta .
+\end{equation}
+On the middle third, average~\eqref{global7} and~\eqref{local7}
+with weights \(4,3\) to cancel \(z\). Thus on the successive thirds
+\(S\) strictly exceeds, respectively,
+\[
+ \frac15+\frac\Delta4,\qquad
+ \frac5{63}+\frac{3\Delta}4,\qquad
+ \frac1{18}+\frac{4\Delta}3.
+\]
+These dominate \(3\eta+\tfrac23(b-\eta/E)\Delta\), which on the same
+thirds equals
+\[
+ \frac16+\frac{4\Delta}9,\qquad
+ \frac1{18}+\frac{8\Delta}9,\qquad
+ \frac1{18}+\frac{56\Delta}{45},
+\]
+since \(0\le\Delta\le3E\). This proves Lemma~\ref{losslemma}.
+
+\newpage
+\section{Comparison on graph blocks}\label{blocks}
+Join each row to the columns allowed in that row. The \emph{blocks} of this bipartite graph
+are its maximal connected subgraphs without a cut vertex, including bridges and isolated vertices.
+
+\begin{theorem}[Block decomposition]\label{blockthm}
+Row comparison holds for a pattern exactly when it holds on every block. It suffices that
+each block have at most four vertices on one side, which may vary by block. One may first
+group tests on a common triple as in Theorem~\ref{balance4}.
+\end{theorem}
+\begin{proof}
+Padding with zeros gives necessity. For sufficiency, we need only treat disjoint unions and
+gluing at one vertex. By Lemma~\ref{transpose} the shared vertex may be taken to be a column.
+
+Fix a stationary list on the union. On each part consider realizations of the prescribed
+lengths that pass its tests, temporarily omitting balance. Their Gram matrices form a
+compact convex set. For any \(c\ge0\), the construction in~\eqref{touch} gives a weighted
+sum of length \(L_y(c)\) on the sublist \(y\). Placing all images on a ray gives the sum of
+the weighted lengths and passes all tests.
+
+For disjoint parts \(A,B\), the intervals of possible lengths of their sums intersect,
+since stationarity gives \(L_{y_A}(\mathbf{1})\le\sum_{j\in B}|y_j|\) and conversely.
+Choose sums of equal length and rotate them to be opposite. This also handles a shared zero
+vector by deleting it.
+
+Otherwise, rescale the shared vector \(u\) to unit length and write \(e\) for its image.
+Let \(A,B\) denote the unshared columns on either side and \(a,b\) their image sums. We
+need \(a=-e-b\). Put \(P(v)=(e\cdot v,|v|^2)\). The possible values of \(P(a)\) and
+\(P(-e-b)\) form compact convex sets, being linear images of the respective sets of Gram
+matrices. If they intersect, we can align the vectors by an orthogonal transformation
+fixing \(e\), enlarging the space if needed.
+
+To exclude strict separation it suffices to prove for every real \(t\)
+\begin{equation}\label{glue}
+ \min_A |a+t e|\ \le\ \max_B |b+(1-t)e|
+\end{equation}
+and the same with the parts exchanged. Squaring tests the functionals \((2t,1)\).
+Exchanging parts and replacing \(t\) by \(1-t\) gives the reverse comparison. Limits cover
+the first coordinate alone.
+
+For \(t<0\), take \(|a|=L_{y_A}(\mathbf{1})\le1+\sum_{j\in B}|y_j|\) and put all images of
+\(B\) on the ray of \(e\). For \(t\ge0\), by~\eqref{touch} the left side of~\eqref{glue} is
+at most the cone maximum for weights one on \(A\) and \(t\) at \(u\).
+Fix a unit direction \(w\). Map the cone radially to a Euclidean half-plane, preserving
+lengths and sending \(v\) to polar angle \(\angle(v,w)\) from a fixed unit vector \(w'\).
+The angular triangle inequality makes this map \(\Phi\) nonexpansive. Applying \(\Phi\) to
+the test vector as well verifies all tests. Also \(\Phi(x)\cdot w'=[x,w]\).
+Taking \(e=\Phi(u)\) and \(b=\sum_{j\in B}\Phi(y_j)\), stationarity gives
+\[
+ \sum_{j\in A}[y_j,w]+t[u,w]
+ \le(t-1)[u,w]-\sum_{j\in B}[y_j,w]
+ =((t-1)e-b)\cdot w'\le |b+(1-t)e| .
+\]
+Taking the supremum over \(w\) and then the positive part proves~\eqref{glue}.
+\end{proof}
+
+\begin{thebibliography}{9}
+\phantomsection\addcontentsline{toc}{section}{References}
+\small\setlength{\itemsep}{.3em}\setlength{\parskip}{0pt}
+\bibitem{ac} J. Alman, A. Conner, M. Micha{\l}ek and V. Vassilevska Williams.
+\emph{The sharp universal exponent for asymptotic tensor rank}.
+\href{https://hexagonmath.org/pdf/2612.05793v1}{Hexagon 2612.05793v1}, 2026.
+\bibitem{am} J. Alman, M. Micha{\l}ek and V. Vassilevska Williams.
+\emph{Upper and lower bounds for the universal asymptotic rank exponent}.
+\href{https://hexagonmath.org/pdf/2611.01211v1}{Hexagon 2611.01211v1}, 2026.
+\bibitem{bh} M. R. Bridson and A. Haefliger.
+\emph{Metric Spaces of Non-Positive Curvature}. Springer, 1999.
+\bibitem{liu} Y. Liu. \emph{A uniform exponent bound for asymptotic tensor rank}.
+\href{https://hexagonmath.org/pdf/2611.00972v1}{Hexagon 2611.00972v1}, 2026.
+\bibitem{tomar} T. S. Tomar. \emph{Euclidean prices for tensors and graphs}.
+\href{https://hexagonmath.org/pdf/2612.00226v8}{Hexagon 2612.00226v8}, 2026.
+\bibitem{zhou} H. Zhou. \emph{Asymptotic spectral geometry and the complexity of tensors}.
+\href{https://arxiv.org/abs/2611.38525v3}{arXiv:2611.38525v3}, 2026.
+\end{thebibliography}
+\end{document}
