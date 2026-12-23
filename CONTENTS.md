@@ -28,6 +28,8 @@
 
 | Preprint | PDF editions | Verification |
 | --- | --- | --- |
+| [Grid minors and the arithmetic complexity of spanning trees and effective resistances](preprints/grid-minors/) | [v1](preprints/grid-minors/v1/paper.pdf) | — |
+| [Superpolynomial arithmetic lower bounds for subset sum polynomials](preprints/subset-sum-polynomials/) | [v1](preprints/subset-sum-polynomials/v1/paper.pdf) | — |
 | [The universal asymptotic rank exponent in every order](preprints/universal-asymptotic-rank/) | [v1](preprints/universal-asymptotic-rank/v1/paper.pdf) | [Reproduce](verification/universal-asymptotic-rank/) |
 | [Sharp exponential circuit lower bounds for the noncommutative permanent and determinant](preprints/noncommutative-circuit-lower-bounds/) | [v2](preprints/noncommutative-circuit-lower-bounds/v2/paper.pdf) · [v1](preprints/noncommutative-circuit-lower-bounds/v1/paper.pdf) | — |
 | [A uniform exponent bound for asymptotic tensor rank](preprints/asymptotic-tensor-rank/) | [v1](preprints/asymptotic-tensor-rank/v1/paper.pdf) | — |

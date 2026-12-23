@@ -6,11 +6,8 @@ Preprints by Yilin Liu in algorithms, algebra, and number theory.
 
 ## Selected preprints
 
-- [The universal asymptotic rank exponent in every order](preprints/universal-asymptotic-rank/)
-- [Exact Subset Sum Counting](preprints/exact-subset-sum-counting/)
-- [Time and finite control for 3-SAT on multitape Turing machines](preprints/multitape-3sat/)
 - [Sharp exponential circuit lower bounds for the noncommutative permanent and determinant](preprints/noncommutative-circuit-lower-bounds/)
-- [Deterministic almost-linear time for general matching and network flow](preprints/matching-and-flow/)
-- [Deterministic Algorithms for 3SUM and Min-Plus Convolution over the Reals](preprints/3sum-min-plus-convolution/)
-- [Min-plus products via sparse modular listing](preprints/min-plus-sparse-modular-listing/)
 - [The tensor rank of the permanent](preprints/permanent-tensor-rank/)
+- [Min-plus products via sparse modular listing](preprints/min-plus-sparse-modular-listing/)
+- [The universal asymptotic rank exponent in every order](preprints/universal-asymptotic-rank/)
+- [Grid minors and the arithmetic complexity of spanning trees and effective resistances](preprints/grid-minors/)

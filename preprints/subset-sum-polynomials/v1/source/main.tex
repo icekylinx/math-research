@@ -1,0 +1,793 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,hmargin=22mm,vmargin=22mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{185668}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={Superpolynomial arithmetic lower bounds for subset sum polynomials},
+ pdfauthor={Yilin Liu},pdfkeywords={arithmetic circuits, subset sum, random partitions, tensor rank}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\setlength{\emergencystretch}{1.5em}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+\title{Superpolynomial arithmetic lower bounds\\for subset sum polynomials}
+\author{Yilin Liu}
+\date{}
+\makeatletter
+\def\@maketitle{\begin{center}{\LARGE\@title\par}\vskip 0.65em{\large\@author\par}\end{center}}
+\makeatother
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $a_1,\ldots,a_n$ be independent uniform integers in $[M]$ with
+$\log M=\Theta(n)$. Fix $0<\delta<1$. With high probability, every
+coefficient of $z^t$ in $\prod_i(1+X_i z^{a_i})$ with at least
+$2^{n^\delta}$ monomials has arithmetic border size at least
+$\exp(\Omega((\log n)^{3/2}/(\log\log n)^{1/4}))$ over every field.
+The bound holds for each cardinality layer meeting the same threshold
+and for arbitrary nonzero weights on the monomials. We construct
+distinct integers for which the balanced half-sum layer has
+$2^{n-o(n)}$ terms and satisfies the same bound. We also estimate
+the logarithm of one plus the number of solutions to within $O(\log n)$
+simultaneously throughout compact subsets of the feasible interior.
+For constrained integer partitions this gives a sharp threshold for
+perfect partitions, uniqueness of the optimum above the threshold
+and a Gaussian transition at fixed positive limiting bias.
+\end{abstract}
+
+\section{The results}
+
+Write $a(S)=\sum_{i\in S}a_i$, $X^S=\prod_{i\in S}X_i$, and
+\[
+ F_t=\sum_{a(S)=t} c_S X^S,\qquad
+ F_{k,t}=\sum_{\substack{a(S)=t\\|S|=k}} c_S X^S,\qquad c_S\in\FF^\times .
+\]
+The integers $k,t$ specify the cardinality and target. Write $Z_t,Z_{k,t}$
+for the term counts. We allow free preprocessing of the $a_i$ and
+measure the cost of the formal polynomial in the $X_i$. Logarithms
+are binary unless written $\ln$.
+
+Circuits have free affine inputs, binary addition, subtraction and
+multiplication, unrestricted reuse and arbitrary intermediate degrees.
+Border size is the least $s$ for which the polynomial lies in the
+Zariski closure of size-$s$ outputs over $\overline{\FF}$. For a
+degree-$k$ form we allow projection to degree $k$ before taking the
+closure. For an inhomogeneous output we use all coefficients.
+
+\begin{theorem}\label{th:main}
+Let the $a_i$ be independent uniform integers in $[M]=\{1,\ldots,M\}$,
+where $\log n=o(\log M)$. Fix $\eps>0$. With high probability
+the following holds simultaneously over all targets, cardinalities,
+fields and nonzero coefficients. If $Z_{k,t}\ge 2^{\eps n}$, then the
+border size of $F_{k,t}$ is at least
+\begin{equation}\label{eq:rate}
+ 2^{\Omega(\log n\,\sqrt D)},\qquad
+ D=\min\left\{\frac{\log M}{\log n},
+              \frac{\log n}{\sqrt{\log\log n}}\right\}.
+\end{equation}
+The same assertion holds for $F_t$ and the knapsack polynomial
+$\sum_{a(S)\le t}c_S X^S$ if $Z_t\ge 2^{\eps n}$.
+When $\log M=\Omega(n)$ the threshold in all three statements drops
+to $2^{n^\delta}$ for any fixed $0<\delta<1$. More generally in this
+range, for
+$(\log n)^{2/3}(\log\log n)^{1/6}=o(\lambda)$ and $\lambda\le\log n$,
+a threshold of $2^{2^\lambda}$ gives border size at least
+$2^{\Omega(\lambda^{3/2}/(\log\lambda)^{1/4})}$.
+\end{theorem}
+
+For polynomial $M$ the coefficient recurrence has polynomial size
+for unit coefficients. For $M=2^{\alpha n+o(n)}$ with $0<\alpha<1$,
+the layer $k=\lfloor n/2\rfloor$ at either rounding of $a([n])/2$
+has $2^{(1-\alpha+o(1))n}$ terms with high probability by
+Theorem~\ref{th:entropy}. Corollary~\ref{cor:explicit} gives explicit
+balanced instances.
+
+The bounds also hold for the total number $s$ of products of two
+nonconstants and divisions by nonconstants in exact rational circuits.
+Linear combinations of the inputs and earlier outputs between these
+operations cost $O((n+s+1)^2)$ gates in all. Translate to a common
+regular point over $\overline{\FF}$ and expand through degree $n$.
+At divisions solve successively for the homogeneous parts using the
+invertible constant term of the denominator. Translating back recovers
+the polynomial with only polynomial overhead.
+
+\paragraph{An entropy estimate.}
+Set $x_i=a_i/M$, $v(x)=(1,x)$, $f_\theta(x)=\log(1+2^{\theta\cdot v(x)})$. For $y=(\rho,\tau)$ put
+\[
+ H_a(y)=\inf_{\theta\in\mathbb R^2}
+   \left(\sum_{i=1}^n f_\theta(x_i)-n\theta\cdot y\right),\qquad
+ \mathcal R=\{0\le\rho\le1,\quad\rho^2/2\le\tau\le\rho-\rho^2/2\}.
+\]
+Write $\HH(y)$ for the same infimum with the sum replaced by
+$\int_0^1 f_\theta(x)\,dx$ and $n$ by $1$, setting $\HH=0$ outside
+$\mathcal R$. Use $z_+=\max(z,0)$.
+
+\begin{theorem}\label{th:entropy}
+Under the hypotheses of Theorem~\ref{th:main}, fix a compact set
+$\mathcal K\subset\operatorname{int}\mathcal R$ and $0<\delta<1$.
+Except with probability $O_{\mathcal K}(n^{-4})$, uniformly for $y=(k/n,t/(nM))\in\mathcal K$,
+\begin{equation}\label{eq:emp}
+ \log(1+Z_{k,t})=(H_a(y)-\log M)_++O_{\mathcal K}(\log n).
+\end{equation}
+Every such layer with $Z_{k,t}\ge2^{n^\delta}$ satisfies~\eqref{eq:rate}.
+Moreover, over all $0\le k\le n$ and $0\le t\le nM$,
+\[
+ \max_{k,t}\left|\frac{\log(1+Z_{k,t})}{n}-
+    \left(\HH(k/n,t/(nM))-\frac{\log M}{n}\right)_+\right|
+ \ \longrightarrow\ 0\quad\text{in probability}.
+\]
+\end{theorem}
+
+Sasamoto, Toyoizumi and Nishimori~\cite[Section~5]{STN} obtained
+the factor $2^{H_a(y)}$ in a saddle point approximation for fixed
+cardinality. Our estimate controls all the indicated integer coefficients
+at once. To prove it, we round the integers, then group subsets of
+equal rounded sum. Additional pairs convert many attainable sums
+into consecutive integers. We preserve enough information about the
+individual solutions to apply Euclidean tensor prices~\cite{E} and
+the support entropy inequality of Zhu and Ren~\cite{ZR}. Section~\ref{sec:partition}
+addresses questions of Borgs, Chayes, Mertens and Pittel~\cite{Phase}.
+
+\section{Entropy and simultaneous upper bounds}\label{sec:upper}
+
+Write $h(p)=-p\log p-(1-p)\log(1-p)$ by continuity at the endpoints.
+The possible integrals $\int_0^1 p(x)v(x)\,dx$, $0\le p\le1$, fill
+$\mathcal R$, by selecting leftmost and rightmost intervals and mixing.
+For $y$ in its interior,
+\[
+ \HH(y)=\max_{\int pv=y}\int_0^1 h(p(x))\,dx,\qquad
+ p(x)=\frac{2^{\theta\cdot v(x)}}{1+2^{\theta\cdot v(x)}}
+\]
+at the minimizing $\theta$. Indeed $f_\theta(x)$ is the maximum of
+$h(p)+p\theta\cdot v(x)$, and differentiation gives the constraints.
+The minimum exists because $\int (\theta\cdot v)_+ -\theta\cdot y$
+is at least $\|\theta\|$ times the distance to the boundary. On the
+boundary take $\theta$ to infinity along an outward normal. The linear
+form vanishes on a null set, so the infimum is zero by dominated
+convergence. Outside, separation gives infimum $-\infty$ before setting
+the value to zero. Thus $\HH$ is continuous, by concavity in the
+interior and upper semicontinuity at the boundary.
+
+Write $H_{a,A}$ for the minimum restricted to $\|\theta\|\le A$.
+For fixed $A$, dividing by $n$ gives uniform convergence in probability
+to the corresponding population minimum. Indeed, for any fixed
+accuracy a finite net in $\theta$ and Hoeffding's inequality give
+failure $e^{-\Omega(n)}$ since the integral and grid means differ by
+$O_A(1/M)$. On a compact $\mathcal K\subset\operatorname{int}\mathcal R$
+one fixed $A$ suffices for the unrestricted minima, by the distance
+bound on a large sphere and convexity. The positive parts of the
+population minima decrease uniformly to $\HH$ on $[0,1]^2$ by Dini's
+theorem.
+
+For the probabilistic proofs of Theorems~\ref{th:main} and~\ref{th:entropy}
+we may assume $M\le4^n$. Otherwise, with failure probability at most
+$3^n/M$, no nonzero ternary vector annihilates $a$, by exposing one
+entry. All counts are then at most one and $H_a\le n$.
+
+Use $n$ consecutive bins of length $m=\lfloor M/n\rfloor$, starting
+at $1$. The chance of any leftover entry is at most $n^2/M$. Conditional
+on bin labels, the entries are independent and uniform in their bins.
+Let $z_i$ be the midpoint of the bin containing $a_i$, divided by $M$.
+Then $\sum_i|z_i-x_i|\le1/2$.
+
+\begin{lemma}\label{lem:up}
+For fixed $A$, except with probability $O_A(n^{-4})$, for every $y=(k/n,t/(nM))$,
+\[
+            \log(1+Z_{k,t})\le(H_{a,A}(y)-\log M)_++O_A(\log n).
+\]
+\end{lemma}
+\begin{proof}
+Condition on the labels. Replace $x_i$ by $z_i$ in $H_{a,A}$, changing
+it by $O_A(1)$. For fixed $k,t$ let $H$ be the resulting value and
+$\theta$ a minimizer. Call a Boolean row a candidate if its size is $k$
+and its midpoint sum is within one of $t/M$. Under the product law
+with bit probabilities $p(z_i)$ given by $\theta$, each candidate
+has mass $2^{-H+O_A(1)}$. Every hit is a candidate. Any $j$ rows independent over $\mathbb Q$
+hit simultaneously with probability at most $m^{-j}$ by exposing all
+but $j$ pivot entries. Thus the expected number of ordered independent
+hitting tuples is at most $B^j$ for $B=2^{H+O_A(1)}/m$.
+
+Call $j$ linearly independent rows exceptional if a combination using
+at least $s_0$ of them is Boolean. For $j\le l=\lfloor n/2\rfloor$
+the expected count of exceptional hitting tuples is at most
+$2^{-Cn}B^j$ for any prescribed $C$, by choosing $s_0$ large enough.
+Indeed, sample the rows independently from the product law. Guess
+$j$ pivot columns and the Boolean output there, in at most $2^{n+j}$
+ways. Exposing those columns determines the combination. In each
+remaining column it is Boolean with probability $O_A(s_0^{-1/2})$.
+To see this, express each bit as a mixture using a fair bit with
+probability bounded below. Except with exponentially small probability
+there are $\Omega_A(s_0)$ fair bits among the nonzero terms. Flip
+signs by complementing bits. For either output the level set is an
+antichain, so Sperner's bound applies. The remaining columns are
+independent. Converting the product masses back to counts proves
+the estimate.
+
+Set $U=n^{s_0+5}\max(1,B)$. If $Z_{k,t}>U$, sample $l$ rows uniformly
+with replacement from the hits. Until an exceptional prefix occurs,
+the span of an independent prefix contains at most
+$\sum_{i<s_0}\binom li 2^i$ Boolean rows, by injective coordinate
+projection on each span of $i$ rows. Hence with probability at least
+$1/2$ we obtain an exceptional independent prefix or $l$ independent
+rows. Count such prefixes, dividing the counts of length $j$ by $U^j$
+instead of $Z_{k,t}^j$, and take expectations. The probability of
+$Z_{k,t}>U$ is at most
+\[
+         2(B/U)^l+2^{1-Cn}\sum_{j=1}^l(B/U)^j .
+\]
+Taking $C$ large enough to sum over $(n+1)(nM+1)$ tests gives
+failure $O(n^{-4})$, including leftovers.
+\end{proof}
+
+\section{A circuit bound from collisions}\label{sec:price}
+
+Let $d=2r$ and $C\subseteq[q]^d$ be nonempty. For $|I|=r$ set
+$P_I(C)=|\{(x,y)\in C^2:x_I=y_I\}|$. The array on $d$ blocks
+records the coefficients of products of one variable per block.
+For a multilinear target given by a degree-$k$ projection we can fix
+any inclusion and exclusion pattern at polynomial cost. Set excluded
+variables to zero and multiply the prescribed ones by a common marker.
+Extract the power equal to their number. It suffices to keep homogeneous
+parts through degree $k$ at each gate and interpolate over $\overline{\FF}$.
+This works for any fixed number of markers of polynomial degree.
+Extraction is linear on all forms and hence preserves the corresponding
+closure inclusion even when approximating outputs are not multilinear.
+
+\begin{lemma}\label{lem:price}
+Suppose $d\to\infty$, $w=\log q$, $L\ge1$ and
+\[
+ |C|\le L q^r,\qquad \max_{|I|=r}P_I(C)\le L |C|^2/q^r .
+\]
+If $(d+\log L)\sqrt{\log d}\le c w$ for a sufficiently small
+absolute $c>0$, any array supported exactly on $C$ in the closure
+of size-$s$ circuit coefficient arrays satisfies
+$\log s=\Omega(w\sqrt d)$ over every field.
+\end{lemma}
+\begin{proof}
+We apply \cite[Theorem 2.1, Lemmas 2.3 and 3.1,
+Proposition 2.4, Theorem 5.1]{ZR}. All entropies below are in bits. Let $G_i$ be independent standard
+normals, $G_{(1)}\ge\cdots\ge G_{(d)}$ their decreasing order and
+$W=\sqrt{2\pi}\,\E G_{(1)}=O(\sqrt{\log d})$.
+Since $d\ge4$ eventually and the support is nonempty, $s\ge1$.
+The array lies in the closure of sums of matrices indexed by
+$A\subseteq[d]$ with $d/3<|A|\le2d/3$, each of rank at most $s$
+across $A\mid A^c$. For every $m$ the transfer lemma gives a
+prime-field tensor supported on at least half of $C^m$ and nowhere
+else, with the copies grouped by coordinate. At the sites $e_i$ of
+the standard basis its Euclidean price is at most
+\begin{equation}\label{eq:upper}
+ m\left((d-1)w+\frac{3\log s}{\sqrt d}+dW\right)+O(\log(m+1)).
+\end{equation}
+Indeed, in the network comparison of \cite[(11)]{ZR} place the two
+tables of each matrix factorization at the centroids of their groups.
+A group of size $a$ pays $w\sqrt{a(a-1)}\le w(a-1/2)$ for its external
+indices. The internal index of size $s$ travels a distance
+$\sqrt{1/a+1/(d-a)}\le3/\sqrt d$. With at most $2^d$ summands the extra cost is at most $dW$ per copy.
+The implicit constant in~\eqref{eq:upper} may depend on the original
+format, fixed as $m\to\infty$.
+
+Let $X$ be uniform on the transferred support. Its projection onto
+any $r$ positions has collision probability at most
+$4(L/q^r)^m$, by counting pairs before restriction. Hence
+\[
+ H(X_I)\ge mrw-m\log L-2,\qquad H(X)\le mrw+m\log L .
+\]
+The support entropy inequality \cite[(27)]{ZR} bounds the price below
+by $\sqrt{2\pi}$ times the expected sum of the entropy increments of
+$X$ in decreasing Gaussian order, each multiplied by its corresponding
+$G_{(i)}$. Compared with $mw$ for each of the first $r$ increments
+and zero thereafter, the total absolute change is at most
+$3m\log L+4$, since each increment lies in $[0,mw]$ and the first
+$r$ sum to $H(X_I)$ for the corresponding $I$. Thus the price is at least
+\[
+ mw\sqrt{2\pi}\,\E\sum_{i\le r}G_{(i)}
+        -O((m\log L+1)\sqrt{\log d}).
+\]
+
+By \cite[(19)--(20) and Lemma A.1]{ZR} the normalized Gaussian sum
+$\sqrt{2\pi}\,\E\sum_{i\le r}G_{(i)}$ is at least $d-\pi/4$.
+Compare with~\eqref{eq:upper}, divide by $m$ and let $m\to\infty$ to get
+\[
+  \frac{3\log s}{\sqrt d}\ge(1-\pi/4)w-dW-O(\log L\sqrt{\log d}).
+\]
+The right side is $\Omega(w)$ by hypothesis.
+\end{proof}
+
+\begin{corollary}[Explicit balanced instances]\label{cor:explicit}
+For all large even $n$ in the range of Theorem~\ref{th:main} one can
+construct in polynomial time distinct $a_i\in[M]$ with even total
+$2t$ and $Z_{n/2,t}=2^{n-o(n)}$ for which $F_{n/2,t}$ satisfies
+\eqref{eq:rate} over every field for all nonzero coefficients.
+\end{corollary}
+\begin{proof}
+Take a prime $n^{1/3}\le q\le 2n^{1/3}$ and let $d=2r$ be a
+sufficiently small constant times $D$, rounded so $r\equiv n/2\pmod2$.
+Let $H$ be the first $r$ rows of a Vandermonde matrix on $d$ distinct
+points of $\mathbb F_q$, starting with the all-ones row. Every $r$
+columns are independent. Hence $C=\ker H$ has $q^r$ words and every
+$r$ coordinates determine a word, giving $L=1$ in Lemma~\ref{lem:price}.
+
+Use base $n^3$ with one private digit per block and $r$ check digits.
+In block $i\le d$ the $q$ choices have check vector $H_i x\bmod q$
+in least nonnegative residues, where $H_i$ is column $i$ and
+$x\in\mathbb F_q$. Add one block per check $j$, with check vectors
+$hqe_j$ for $0\le h\le d$. Each integer has private digit one in
+its own block and zero in the others. All are distinct, and no subset
+can create a carry. Target one in every private digit and $dq$ in
+each check. The solutions are exactly the words of $C$ with unique
+completions. They use $k_0=d+r$ of $N=dq+r(d+1)$ integers $w_i$.
+
+Fix one solution $S_0$. Use the integers $(N+1)w_i$ and a second
+copy increased by $N-k_0$ on $S_0$ and by $k_0$ elsewhere. In the
+second copy fix the complement of $S_0$. The shifts on the two sides both total
+$k_0(N-k_0)$. Thus a choice in the first copy gives half the total
+with $N$ entries exactly when it solves the original instance. The shifts preserve distinctness.
+
+Pad with two consecutive runs of $h=n/2-N$ larger integers each.
+Here $h$ is even and $N=o(n)$. For two equally summing $h/2$-subsets
+$E,F$ of the first run, select $E$ and the complement of the translate
+of $F$ in the second run. This halves both size and sum. There are
+at least $\binom{h}{h/2}^2/(h^2+1)=2^{n-o(n)}$ choices by
+Cauchy--Schwarz. The bit length is at most $6d\log n+O(\log n)$,
+so all integers fit. Fix the padding and second copy as above and
+set the check-block variables to one. Each word has a unique
+completion, so the visible array has support $C$. Apply
+Lemma~\ref{lem:price}.
+\end{proof}
+
+\section{From projected collisions to consecutive sums}\label{sec:groups}
+
+For counting set $d=r=0$, $q=1$. For circuit bounds use the parameters
+\[
+ q=\lfloor 2^{\lambda/2}\rfloor,\qquad
+ d=2r=2\left\lfloor c_0\min\left\{
+ \frac{\log M}{\lambda},\frac{\lambda}{\sqrt{\log\lambda}}\right\}
+ \right\rfloor.
+\]
+Here $c_0>0$ is a small absolute constant and $\lambda$ is as in
+Theorem~\ref{th:main}, for instance $\lambda=\delta\log n$. Then $dq=o(n)$,
+$d\to\infty$ and $n^{\omega(1)}\le q^r\le\sqrt M$. Indeed
+$\log(q^r)\asymp\min\{\log M,\lambda^2/\sqrt{\log\lambda}\}$.
+Lemma~\ref{lem:price} applies when $\log L\le d+O(\sqrt{\log n})$.
+
+Designate $d$ visible blocks of $q$ entries and $P=\lceil C_0\log n\rceil$
+pairs, for a sufficiently large constant $C_0$. Call the remaining
+$N=n-dq-2P$ entries hidden. Condition only on these entries avoiding
+leftovers and on their bin labels. All other entries remain uniform
+on $[M]$. A type specifies the size of a hidden subset and the sum
+of its labels, so its normalized midpoint sum $u=\sum_{i\in S}z_i$
+is fixed. Split each type in lexicographic order on incidence vectors
+into groups of $B=\lceil M/q^r\rceil$ subsets, ignoring the last
+incomplete group.
+
+\begin{lemma}\label{lem:interval}
+With failure probability $O(n^{-4})$, in every type at least half the
+full groups have the following property. For every integer $t$ with
+\[
+                 |t/M-u-(P+d)/2|\le 1 ,
+\]
+one can choose one entry from each pair so that the words selecting
+one entry per visible block and admitting a completion in the group
+to sum $t$ form a nonempty set satisfying Lemma~\ref{lem:price} when
+$d>0$. For $d=0$ we require only that the group and the pairs attain $t$.
+\end{lemma}
+\begin{proof}
+Fix a group. A configuration is a visible word and a hidden subset
+in this group. There are $Q=q^dB\asymp Mq^r$ configurations. All
+their sums lie in $[M(u-1),M(u+d+1)]$. Let $N_s$ count those of
+sum $s$ and $Y_s$ be the average over $r$-sets $I$ of visible blocks
+of the number of ordered pairs of these configurations agreeing on $I$.
+
+\emph{Two ranks.}
+Fix $I$. Draw two uniform configurations independently
+and condition on agreement on $I$. Let $V$ be the difference of their incidence
+rows and $U$ its visible part. Their maximum atom sizes are respectively
+at most $1/(Bq^r)$ and $1/q^r$, by fixing the first configuration.
+For $\ell=\lceil\sqrt{\log n}\rceil$ draw $\ell$ independent such
+pairs, independently of all entries given the labels. If the matrix
+of visible rows has rational rank $a$ and the full matrix has rank
+$a+b$, the probability of equal sums in all pairs, conditional on
+the rows, is at most $M^{-a}m^{-b}$. Indeed one can extend $a$
+independent visible columns to a basis by $b$ hidden columns and
+expose all entries except these pivots.
+
+Now average this bound over the rows. A $j$-dimensional subspace
+contains at most $3^j$ ternary vectors by projection on independent
+coordinates. Given preceding rows, a new visible rank contributes
+a factor $1/M$. An increase in full rank alone contributes $1/m$
+and has probability at most $3^\ell/q^r$. No rank increase has
+probability at most $3^\ell/(Bq^r)$. These three cases exhaust the
+possibilities, since a visible rank increase forces a full rank
+increase. There are $QBq^r$ ordered pairs agreeing on $I$. Expanding
+the moment for fixed $I$ and using convexity to average over $I$ gives
+\[
+ \E\left(\frac{\sum_sY_s}{Q}\right)^\ell
+ \le\left[Bq^r\left(\frac1M+\frac{3^\ell}{mq^r}
+                         +\frac{3^\ell}{Bq^r}\right)\right]^\ell .
+\]
+Put $T=2^{C_1\ell}(1+n/q^r)$ for large $C_1$. Since $Bq^r\le2M$
+and $M/m\le2n$, Markov's inequality gives $\sum_sY_s\le TQ$ except
+with probability $O(n^{-12})$. Here $\log T=O(\log n)$ in both
+cases and $\log T=O(\sqrt{\log n})$ when $d>0$.
+
+\emph{Many good sums.}
+Remove sums with $Y_s>4TN_s$ or $N_s<q^r/T$. The first test costs
+at most $Q/4$ configurations and the second costs $O(M(d+1)q^r/T)=o(Q)$.
+For each remaining sum let $C_s$ be its visible words.
+Cauchy--Schwarz on the $I$-projections gives $N_s^2/q^r\le Y_s$.
+The sum of squared multiplicities of complete words is also at most
+$Y_s$. Thus
+\[
+ N_s/(4T)\le N_s^2/Y_s\le |C_s|\le N_s\le4Tq^r,\qquad
+ P_I(C_s)\le 2^dY_s.
+\]
+Hence $L=O(2^dT^4)$ suffices. The set $G$ of remaining sums has
+size $\Omega(M/T)$.
+
+\emph{Filling an interval.}
+Each fresh pair allows a choice between a baseline and that baseline
+plus a shift. Until the end we subtract the common total of the
+baselines. The shift can be either sign of the absolute difference
+$A$, whose mass at each integer in $[0,M/2]$ lies between $1/M$ and
+$2/M$. We use successive batches of $O(\log n)$ pairs with failure
+$O(n^{-12})$ per batch. This use of random translates is related to
+the covering argument of \cite{RSS}.
+
+First replace $G$ successively by $G\cup(G+A)$ until an interval
+$[v,v+M/4]$ contains $cM$ points, for small fixed $c>0$. Until then
+$\E|G\cap(G+A)|\le10c|G|$ by counting possible predecessors of
+each point. Thus each step grows the set by a factor at least $3/2$
+with conditional probability at least $1/2$. Only $O(\log n)$
+such increases are possible since the span is $O(M\log n)$ and
+$T$ is polynomially bounded. A binomial tail bound suffices.
+
+Each integer in $J=[v+M/4,v+M/2]$ is now hit by a single positive
+translate with probability at least $c$. With $p=n^{-12}$, take
+enough pairs to leave at most $Mp^4$ holes except with probability
+$p$, by expectation and Markov's inequality. Next collect
+$\lceil\log n\rceil$ pairs of shifts, one of each sign, with magnitudes
+at most $M/16$. Rejection from a fresh batch succeeds by a binomial
+tail bound and the accepted magnitudes have atom sizes $O(1/M)$.
+In each round add both translates, using one shift of each sign.
+For $x$ in the left half of $J$ use the predecessor $x+A_-$ under
+the negative shift, and on the right use $x-A_+$ under the positive
+shift, where $A_\pm$ are the magnitudes. This predecessor stays in
+$J$ and must be missing for a hole to survive. With $\beta M$ holes
+the expected number remaining is $O(\beta^2 M)$.
+Except with probability $O(p^2)$ per step, $\beta$ is therefore
+replaced by at most $\beta^2/p^2$. Iterating from $p^4$ leaves
+fewer than one hole since $M\le4^n$.
+
+A further batch supplies a constant number of positive shifts in
+$[M/32,M/16]$ sufficient to extend $J$ by overlapping translates to
+$M$ consecutive integers. Restore the common translation, choosing
+one entry of every unused pair in these batches. If $P_0$ pairs
+were allocated so far, all sums lie in $M[u-1,u+d+P_0+1]$.
+Take $H=P-P_0\ge5(P_0+d)+20$ with $H\ge C\log n$ for large $C$.
+The sums of the minima and maxima of these last pairs are respectively
+below $2MH/5$ and above $3MH/5$ except with probability $O(p)$ by
+Hoeffding's inequality. These two translates bracket the required
+interval. Switching one pair at a time moves the interval of $M$
+integers by at most $M$, covering every target.
+
+In each type the expected fraction of failing groups is $O(p)$.
+Markov's inequality and a union bound over $O(n^3)$ types prove
+the claim, including the probability of a leftover entry.
+\end{proof}
+
+\paragraph{Extracting the array.}
+For $d>0$ fix a good group, an indicated target and its pair choices.
+Let $k$ be the total cardinality. Restrict $F_{k,t}$ to those pair
+choices. A group is the intersection of its type with an interval
+of Boolean strings. Following the two boundary paths in the binary
+tree splits the interval into at most $2N+1$ disjoint prefix classes.
+For each class enforce its fixed bits as in Section~\ref{sec:price}. On hidden
+indices substitute $\xi_i z w^{b_i}$, with $b_i$ the label, retaining
+these factors also for prescribed inclusions. Extract the powers of
+$z,w$ specifying the type and sum over the classes. Distinct completions
+of a word give distinct monomials in the $\xi_i$ with nonzero
+coefficients. For generic scalars over $\overline{\FF}$ the resulting
+visible array therefore has exactly the desired support. All marker
+degrees are polynomial. Lemma~\ref{lem:price} and the projection
+observation give $\log(s+n)=\Omega(\lambda\sqrt d)$ for initial
+border size $s$.
+
+\section{From entropy to exact coefficients}\label{sec:exact}
+
+\paragraph{An exchange argument.}
+For $z_1,\ldots,z_N\in[0,1]$ write $\sigma(S)=\sum_{i\in S}z_i$
+and $R=\max_i z_i-\min_i z_i$. Suppose the extreme values of
+$\sigma$ on $j$-subsets bracket $\tau$ with margin $cN$ on both
+sides, for fixed $c>0$. We claim that for some $\|\theta\|=O_c(1)$,
+\begin{equation}\label{eq:exchange}
+ \log\#\{S:|S|=j,\ |\sigma(S)-\tau|\le R/2\}
+ \ge\sum_{i=1}^N f_\theta(z_i)-\theta\cdot(j,\tau)-O_c(\log N).
+\end{equation}
+
+Give each $j$-subset probability proportional to $2^{\beta(\sigma(S)-\tau)}$.
+Choose $\beta$ so that $\PP(\sigma(S)\ge\tau)=1/2$. This is possible
+with $|\beta|\le2/c$ by continuity, since at the two endpoints a
+single extreme term outweighs all terms on the opposite side.
+
+Draw $S,T$ independently from this law. Conditional on their intersection
+and symmetric difference, all ordered splits of the difference into
+equal parts are equiprobable. Randomly order $S\setminus T$ and
+$T\setminus S$ independently and concatenate. The resulting permutation
+of the difference is conditionally uniform. Slide a window of half
+its length from the first half to the last, adjoining the intersection
+throughout. Pad the path at $T$ to $N$ steps. Each set on it has
+the original marginal law. With probability $1/2$ exactly one endpoint
+has sum at least $\tau$. At a crossing one of the adjacent sums lies
+within $R/2$ of $\tau$, since an exchange changes the sum by at most
+$R$. A union bound gives the event in~\eqref{eq:exchange} probability
+at least $1/(2N+2)$.
+
+Write $\prod_i(1+u2^{\beta z_i})=\sum_h e_hu^h$. By Newton's
+inequalities the coefficients are log concave, so $u=e_{j-1}/e_j$
+makes $e_ju^j$ a largest term. Counting ways to add an element gives
+$|\log(e_j/e_{j-1})-\log((N-j+1)/j)|\le|\beta|$. Since $j,N-j\ge cN$,
+$\theta=(\log u,\beta)$ is bounded. The normalizing sum
+$2^{-\beta\tau}e_j$ is therefore at least
+$2^{\sum_i f_\theta(z_i)-\theta\cdot(j,\tau)}/(N+1)$, while each
+weight in the event is bounded. This proves~\eqref{eq:exchange}.
+
+\begin{proof}[Proof of Theorem~\ref{th:entropy}]
+Use Section~\ref{sec:groups} and set $j=k-P-d$, $\tau=t/M-(P+d)/2$.
+Uniformly on $\mathcal K$, the hidden midpoints meet the margin
+condition above except with probability $O(n^{-4})$. Indeed, for
+$j/N=\rho'$ the extreme sums divided by $N$ are within any fixed
+accuracy of $\rho'^2/2$ and $\rho'-\rho'^2/2$ with exponentially
+small failure. This follows by summing the order statistics, using
+Hoeffding's inequality on a fixed fine grid for the empirical
+distribution. Rounding costs at most $1/(2n)$ per entry and
+$(j/N,\tau/N)=y+o(1)$.
+
+Compare the right side of~\eqref{eq:exchange} with the original
+objective at the same bounded $\theta$. Rounding costs $O(1)$ and
+the omitted entries and target shift cost $O_{\mathcal K}(P+dq)$.
+Since the midpoint sum is fixed within a type, some type with
+$|u-\tau|\le1/2$ and cardinality $j$ has at least
+\[
+                  2^{H_a(y)-O_{\mathcal K}(\log n+dq)}
+\]
+members, by pigeonholing over the polynomially many types. If
+$H_a(y)-\log M\ge C_{\mathcal K}(\log n+dq)$ for a large enough
+constant, it has at least
+$2^{H_a(y)-\log M-O_{\mathcal K}(\log n+dq)}$ good full groups by
+Lemma~\ref{lem:interval}. Each gives a different solution at $k,t$.
+
+For $d=0$ this is the desired lower bound, with the trivial estimate
+below the cutoff. Together with Lemma~\ref{lem:up} it gives
+\eqref{eq:emp} with failure $O(n^{-4})$. For $d>0$ take
+$\lambda=\delta\log n$. Then $\log n+dq=o(n^\delta)$, so
+\eqref{eq:emp} puts every indicated large layer above the cutoff.
+One good group gives the array of Section~\ref{sec:groups}. Since
+$d=\Theta_\delta(D)$, its lower bound yields~\eqref{eq:rate}.
+For global convergence take $\mathcal K=\{\HH\ge\gamma\}$ for
+arbitrarily small fixed $\gamma>0$. Outside this set use
+Lemma~\ref{lem:up} with a sufficiently large fixed cap and the
+uniform population approximation of Section~\ref{sec:upper}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+By Theorem~\ref{th:entropy} every layer with at least $2^{\eps n}$
+terms lies in $\{\HH\ge\eps/2\}$ with high probability.
+When $\log M\ge cn$ for fixed $c>0$, Lemma~\ref{lem:up} with a
+large fixed cap bounds counts outside $\{\HH\ge c/2\}$ by a polynomial.
+On this compact set the extraction also applies for general $\lambda$,
+since $\log n+dq=o(2^\lambda)$ and
+$\lambda\sqrt d\asymp\lambda^{3/2}/(\log\lambda)^{1/4}$ grows faster
+than $\log n$. For $F_t$ take a homogeneous part with at least
+$Z_t/(n+1)$ terms, halving $\eps$, $\delta$ or $\lambda$ as needed.
+In the knapsack polynomial substitute $z^{-a_i}X_i$ and multiply by
+$z^t$. The resulting polynomial in $z$ specializes at zero to $F_t$.
+For every nonzero $z$ the input rescaling is free, so by Zariski
+closure the specialization increases border size by at most one.
+\end{proof}
+
+\section{Constrained integer partitions}\label{sec:partition}
+
+Let $b_n=2k/n-1\to b\in[0,\sqrt2-1)$ and $T=a([n])$. Define
+\[
+ \Delta=\min_{|S|=k}|2a(S)-T|,\qquad
+ Z_*=\#\{S:|S|=k,\ |2a(S)-T|\le1\}.
+\]
+A partition is perfect if its discrepancy is at most one. Put
+\[
+ \kappa(b)=\HH((1+b)/2,1/4)
+ =\min_{\zeta,\eta}\left(\frac{b\eta}{\ln2}
+      +\int_0^1 g_{\zeta,\eta}(x)\,dx\right),\qquad
+ g_{\zeta,\eta}(x)=\log(2\cosh(\zeta x+\eta)).
+\]
+Taking $\theta=-2(\eta,\zeta)/\ln2$ gives the curve $\kappa_c$ of
+Borgs, Chayes, Mertens and Pittel~\cite[(1.2)--(1.5)]{BCMP}. They
+proved existence below $\kappa_-$ and nonexistence above $\kappa_c$.
+They conjectured that $\kappa_c$ marks both the loss of perfect
+partitions and the onset of uniqueness. They also predicted the
+optimal discrepancy exponent and a window at least of order
+$n^{-1/2}$ in $(\log M)/n$ for positive bias~\cite[Remarks 2.2 and
+2.4, Section~9.1]{Phase}.
+
+For the unconstrained transition see~\cite{BCP}. Bovier and
+Kurkova~\cite{BK} prove Poisson limits for equal group sizes,
+including an integer model for sufficiently large $M$. Pittel~\cite{P}
+studies multiway partitions without prescribed sizes. For numerical
+experiments with prescribed bias see~\cite[Fig.~5]{Wang}.
+
+\begin{corollary}\label{cor:partition}
+Under the sampling assumptions of Theorem~\ref{th:main}, suppose
+$b_n\to b\in[0,\sqrt2-1)$ and $(\log M)/n\to\alpha<\infty$. Put
+$W=H_a(k/n,T/(2nM))$ and $D_*=\log M-W$. With high probability
+\begin{equation}\label{eq:pair}
+ \log(1+Z_*)=(-D_*)_++O(\log n),\qquad
+ \log(1+\Delta)=(D_*)_++O(\log n).
+\end{equation}
+If $\alpha<\kappa(b)$, with high probability
+$Z_*=2^{(\kappa(b)-\alpha+o(1))n}$ and the layers at
+$\lfloor T/2\rfloor,\lceil T/2\rceil$ satisfy~\eqref{eq:rate}.
+If $\alpha>\kappa(b)$, with high probability the optimum is unique
+up to complementation and $\Delta=2^{(\alpha-\kappa(b)+o(1))n}$.
+
+For $b>0$ suppose $\log M=n\kappa(b_n)+z\sqrt n+o(\sqrt n)$.
+At the minimizer for $b$ let $\sigma_b^2$ be the variance of
+$g_{\zeta,\eta}(U)$ for $U$ uniform on $[0,1]$. For
+$Y\sim N(0,\sigma_b^2)$,
+\[
+ \PP(Z_*>0)\longrightarrow\PP(Y>z),\qquad
+ \frac{(\log(1+Z_*),\log(1+\Delta))}{\sqrt n}
+ \ \Longrightarrow\ \big((Y-z)_+,(z-Y)_+\big).
+\]
+In this window, with high probability either both rounded targets
+have at least $2^{n^{1/3}}$ solutions and satisfy~\eqref{eq:rate},
+or $\Delta>1$ and the optimum is unique up to complementation.
+\end{corollary}
+\begin{proof}
+Fix $L=C\log n$ for large $C$. The arguments of $H_a$ converge to
+an interior point. Hence $W/n\to\kappa(b)$ in probability and we may
+use $H_{a,A}$ throughout for large fixed $A$, since the cap is inactive
+with high probability. The count in~\eqref{eq:pair} follows at each
+rounding separately by~\eqref{eq:emp}, as rounding changes the capped
+entropy by $O_A(1/M)$.
+
+Couple all ranges $m$ by $a_i(m)=\lceil mU_i\rceil$ with common
+independent continuous uniforms. Apply~\eqref{eq:emp} at half the
+respective totals simultaneously for the dyadic $m\le M$ with
+$\log m\ge n\kappa(b)/2$. There are $O(n)$ ranges, each with failure
+probability $O(n^{-4})$ by Theorem~\ref{th:entropy}. Hoeffding's
+inequality puts all the arguments in one compact interior neighborhood
+except with exponentially small probability.
+The capped entropies differ from $W$ by $O_A(n/m)$ since each
+normalized entry changes by at most $1/m$. If $D_*\le-L$, both
+original targets are attained. Otherwise take
+$m=2^{\lfloor W-2L\rfloor}$, in the indicated range with high
+probability. A perfect partition there gives
+$\Delta\le(n+1)M/m\le 2^{(D_*)_++3L}$ here.
+
+For the lower bound and uniqueness, condition on the bin labels of
+Section~\ref{sec:upper}. Compute $\widehat W$ at the midpoints and their own half
+total with the same cap. Then $|\widehat W-W|=O_A(1)$. Consider
+labels with $\widehat W\ge n\kappa(b)/2$ and
+$D'=\log M-\widehat W>9L$. Put $V=2^{D'-L}$ and $B=2^{D'+4L}$.
+At most $2^{\widehat W+O_A(1)}$ sign vectors $2\one_S-\one$ with
+$|S|=k$ can have discrepancy at most $B$. Indeed their midpoint sums
+are within $O(1+B/M)=O(1)$ of the normalized midpoint half total,
+so the product mass argument of Lemma~\ref{lem:up} applies.
+
+One pivot bounds the probability of discrepancy at most $V$ for a
+fixed vector by $O(nV/M)$. For two nonproportional vectors, a tie
+at discrepancy at most $B$ has probability $O(n^2B/M^2)$ by two
+pivots and $O(B)$ possible signed value pairs. Summing gives
+$O(n2^{-L}+n^2 2^{-D'+4L})=o(1)$. Thus for $D_*>10L$ the optimum
+is unique up to complementation and $\log\Delta=D_*+O(L)$.
+For smaller $D_*$ the upper bound suffices for~\eqref{eq:pair}.
+This proves the assertions away from the transition.
+
+Finally $W$ is the minimum of $nb_n\eta/\ln2+\sum_i g_{\zeta,\eta}(x_i)$
+on the transformed ball. Evaluating at the population minimizer for
+$b_n$ costs $O_{\PP}(1)$. The gradient there is $O_{\PP}(\sqrt n)$
+and the Hessian is bounded below by $cnI_2$ on the ball with high
+probability, by convergence of the empirical second moments.
+The population minimizers converge by strict convexity. The central
+limit theorem for bounded independent summands gives
+$(W-n\kappa(b_n))/\sqrt n\Rightarrow Y$, since discretization changes
+the means by $O(1/M)$. For $b>0$ the moment equations force
+$\zeta\ne0$, so $\sigma_b>0$. Thus $\PP(|D_*|\le2n^{1/3})\to0$.
+Apply~\eqref{eq:pair}, the count at each rounding and
+Theorem~\ref{th:entropy} to obtain the claims.
+\end{proof}
+
+\paragraph{Optimal vertices of the relaxation.}
+Under the hypotheses of Corollary~\ref{cor:partition} consider the
+linear program of \cite[(8.1), Remark~8.1]{Phase}
+\[
+ \min e,\qquad -e\le a\cdot\sigma\le e,\quad
+ \sum_i\sigma_i=2k-n,\quad -1\le\sigma_i\le1.
+\]
+Call coordinate $i$ interior if $|\sigma_i|<1$. Let $F_n^{\rm LP}$
+be the fraction of vertices of the optimal face at which deleting
+the interior coordinates leaves an optimal integer partition of the
+remaining entries with the same bias $2k-n$. With high probability,
+\[
+          \log F_n^{\rm LP}=-\min\{W,\log M\}+O(\log n).
+\]
+Indeed the relaxed minimum is zero by the interior margin, and the
+entries are distinct with high probability. At a vertex at most two
+coordinates are interior, by the two equations, and parity rules out
+one. Two interior coordinates $i,j$ must sum to zero. A remaining
+sign vector of the prescribed bias extends uniquely to such a vertex
+exactly when its absolute discrepancy is less than $|a_i-a_j|$.
+
+The total number of vertices is $2^{W+O(\log n)}$. For the upper bound,
+replace the two interior coordinates by opposite signs. The resulting
+discrepancy is at most $2M$, so the product mass bound gives at most
+$2^{W+O(1)}$ choices per pair. This bound also covers the integral
+vertices. For the lower bound remove the minimum
+and maximum entries. Apply~\eqref{eq:exchange} to the remaining
+normalized entries at cardinality $k-1$ and half their sum. The margin
+persists, and deleting two entries changes the bounded objective by
+$O(1)$. The resulting discrepancies are at most the range of the
+remaining integers, strictly less than the removed difference.
+
+The number of qualifying vertices is $2^{(W-\log M)_++O(\log n)}$.
+For each deleted pair there are at most two signed optimal values,
+so after replacing the pair by opposite signs use~\eqref{eq:emp} at
+the corresponding full targets, within $O(M)$ of $T/2$. This also
+bounds the integral vertices. If $W-\log M$ exceeds a sufficiently
+large multiple of $\log n$, remove the first two entries instead.
+Their difference exceeds one with high probability, and
+\eqref{eq:emp} on the independent remaining sample gives the required
+number of perfect partitions, all extendible. Otherwise one qualifying
+vertex suffices. The optimum after removing the extremes already
+meets the strict discrepancy test by the preceding construction.
+\paragraph{Acknowledgment.}
+OpenAI's GPT-6.3 Astra assisted with the research and writing.
+
+\begingroup
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\setlength{\parskip}{0pt}
+\bibitem{BCMP} C.~Borgs, J.~T.~Chayes, S.~Mertens and B.~Pittel.
+\href{https://www.microsoft.com/en-us/research/wp-content/uploads/2016/11/Constrained-Integer-Partitions.pdf}{\emph{Constrained integer partitions}}.
+LATIN 2004, LNCS 2976, 59--68, 2004.
+\bibitem{Phase} C.~Borgs, J.~T.~Chayes, S.~Mertens and B.~Pittel.
+\href{https://doi.org/10.1002/rsa.20001}{\emph{Phase diagram for the constrained integer partitioning problem}}.
+Random Struct. Algorithms 24 (2004), 315--380.
+\bibitem{BCP} C.~Borgs, J.~T.~Chayes and B.~Pittel.
+\href{https://doi.org/10.1002/rsa.10004}{\emph{Phase transition and finite-size scaling for the integer partitioning problem}}.
+Random Struct. Algorithms 19 (2001), 247--288.
+\bibitem{BK} A.~Bovier and I.~Kurkova.
+\href{https://doi.org/10.1002/rsa.20128}{\emph{Poisson convergence in the restricted $k$-partitioning problem}}.
+Random Struct. Algorithms 30 (2007), 505--531.
+\bibitem{RSS} A.~C.~W.~Da Cunha, F.~d'Amore, F.~Giroire, H.~Lesfari,
+E.~Natale and L.~Viennot.
+\href{https://doi.org/10.4230/LIPIcs.ESA.2023.37}{\emph{Revisiting the random subset sum problem}}.
+ESA 2023, LIPIcs 274 (2023), 37:1--37:11.
+\bibitem{E} OpenAI.
+\href{https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{\emph{Euclidean geometry in the asymptotic spectrum of tensors}}.
+Preprint, 24 November 2026.
+\bibitem{P} B.~Pittel.
+\href{https://doi.org/10.1017/jpr.2026.10086}{\emph{Perfect partitions of a random set of integers}}.
+J. Appl. Probab. 63 (2026), 1394--1423.
+\bibitem{STN} T.~Sasamoto, T.~Toyoizumi and H.~Nishimori.
+\href{https://doi.org/10.1088/0305-4470/34/44/314}{\emph{Statistical mechanics of an NP-complete problem: subset sum}}.
+J. Phys. A 34 (2001), 9555--9567.
+\bibitem{Wang} R.~Z.~Wang et al.
+\href{https://doi.org/10.1038/s42005-025-01987-5}{\emph{Efficient computation using spatial-photonic Ising machines with low-rank and circulant matrix constraints}}.
+Commun. Phys. 8 (2025), article 86.
+\bibitem{ZR} Z.~Zhu and J.~Ren.
+\href{https://arxiv.org/abs/2612.29936v2}{\emph{General arithmetic circuit lower bounds for the Nisan--Wigderson polynomial}}.
+\mbox{arXiv:2612.29936v2}, 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

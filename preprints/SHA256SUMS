@@ -71,6 +71,8 @@ f577955798fa57a9b54c245e54f0de08a4e1170d4304c3c58b94ede49d520596  five-row-perma
 c0d3198ac3f80fc8d1d010a1b793fd4ee80adca1646b5f36da97680547aa131c  five-row-permanent-border-rank/v1/source/anc/system.py
 2cbaf2d5e27ab41f8908383e175e4382123a990a2cb3ee533ebda6b3f05fbcfc  five-row-permanent-border-rank/v1/source/anc/verify.py
 f92da5e45de11a440dae535266c49bbbb37569e29a4d76a554fc3e6206f4223c  five-row-permanent-border-rank/v1/source/main.tex
+a078cf647ae2f9916b5a70637f7e14e6eb6f538c74612706be9c192f653a2221  grid-minors/v1/paper.pdf
+0bd1a375d0dc762c3ccd685e7568b56fc92570fba836d619638e9eece4f88bf1  grid-minors/v1/source/main.tex
 3e56cd2cd240b1cf56ce8b7e858e8c4399132db3ea32048f27ca1b7dc7c13787  kloosterman-signs/v1/paper.pdf
 4885170155337d76907f176e79ef55dfd903dc178856e4f799944fb9b9138a3c  kloosterman-signs/v1/source/main.tex
 564d8f9ae40517abcdd41bb6d16c85814b5e7d3de8fc103c696aef53a373106d  largest-prime-factors/v1/paper.pdf
@@ -100,6 +102,8 @@ d627ffd9fa6cdfaba2dfee16786854710cc2b092e94713a3bcc674b2ed1b76a5  single-failure
 9a5d75aff2f770362e24fe64892c2beddf2ae04fc484d4e6a3313bb28bc9e2cf  single-failure-arborescences/v1/source/main.tex
 a425f69577a53504c58e8d8edc4486555feb16572a979af163ae631781043d53  square-free-monomial-border-waring-rank/v1/paper.pdf
 7c1ee05afb995fea56bc7865d58c97a4e5a65d41b9ed308d2dab05b6356f30fd  square-free-monomial-border-waring-rank/v1/source/main.tex
+ac71834070bfed10a8641979b10d66f3b83333b1fa2f98d0c633c2d5c1c69ebf  subset-sum-polynomials/v1/paper.pdf
+5a17b69b6c8194c6a76e8a4d285fb6a000eae32b55c4254948b6f7c8aec30162  subset-sum-polynomials/v1/source/main.tex
 27c0efc3f9c1f94cc37b39cd5e1692477289ee038383e9da20a755b9fead7212  undirected-shortest-paths/v1/paper.pdf
 5a67119d591c592de897bc4de2acf61a6e97edfc7a0604085e6c58f70e9ed439  undirected-shortest-paths/v1/source/main.tex
 e361c855bcb54e47f505ced042db159265f0f0b96061579729ff37c599bd2007  universal-asymptotic-rank/v1/paper.pdf

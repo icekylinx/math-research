@@ -1,0 +1,606 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,hmargin=23mm,vmargin=23mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage{tikz}
+\definecolor{ink}{HTML}{175568}
+\definecolor{accent}{HTML}{AE522A}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={Grid minors and the arithmetic complexity of spanning trees and effective resistances},pdfauthor={Yilin Liu},pdfkeywords={arithmetic circuits, spanning trees, effective resistance, grid minors, nested dissection}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\F}{\mathbb F}
+\newcommand{\K}{\mathbb K}
+\newcommand{\br}{\underline{\mathrm R}}
+\newcommand{\MM}{\mathsf M}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\setlength{\emergencystretch}{1.5em}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+\title{Grid minors and the arithmetic complexity of\\spanning trees and effective resistances}
+\author{Yilin Liu}
+\date{23 December 2026}
+\makeatletter
+\def\@maketitle{\begin{center}\vspace*{-.65em}%
+  {\LARGE\@title\par}\vskip .48em
+  {\large\@author\par}\vskip .15em
+  {\small\@date\par}\end{center}\vspace{-.55em}}
+\makeatother
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $\Pi_p(G)$ be the maximum of $\sum_i k_i^p$ over vertex-disjoint
+square grid minors of sides $k_i$, allowing singletons. On each
+connected planar graph the weighted spanning-tree polynomial requires
+$\Omega(\Pi_{9/4}(G))$ nonscalar operations and admits circuits of
+size $O_\varepsilon(\Pi_{9/4+\varepsilon}(G))$. This gives exponent
+$9/8$ on square grids. In characteristic zero the same bounds hold
+for all edge effective resistances together, the Kirchhoff index alone
+and the sum of resistances from any fixed vertex. The tree bounds hold
+outside characteristic two and for directed trees over every field.
+All results extend to every fixed proper minor-closed class. A single
+signed network realizes independent dense matrices on the grids.
+For the upper bound we balance both the interior and the boundary
+in nested dissection.
+\end{abstract}
+
+\section{The result}
+
+Fix a connected simple graph $G$ on $N\ge4$ vertices. A model of a
+$k$ by $k$ grid consists of disjoint connected vertex sets, one per
+grid vertex, with edges between sets for adjacent vertices. Define
+\[
+ \Pi_p(G)=\max\left\{\sum_i k_i^p:
+  \text{the grid models of sides }k_i\text{ are pairwise vertex-disjoint in }G\right\}.
+\]
+A single vertex counts as a grid of side one. In particular,
+$N\le\Pi_p(G)\le N^{p/2}$ for $p\ge2$.
+
+Give the edges independent weights $w_e$. Write $\tau=\sum_T\prod_{e\in T}w_e$
+for the spanning-tree polynomial and $S=(\partial_e\tau/\tau)_e$.
+In the directed version replace each edge by two independently weighted
+arcs and take trees directed towards a specified root. For undirected
+networks write $R_{uv}$ for the effective resistance, with weights
+interpreted as conductances. Then $S_{uv}=R_{uv}$ on edges.
+
+We use formal arithmetic circuits over $\F$, with binary addition,
+subtraction, multiplication and division. A divisor must be a nonzero
+rational function. We count products of two nonconstants and divisions
+by nonconstants for lower bounds, and all gates for upper bounds.
+The graph is fixed and only its weights are inputs.
+
+\begin{theorem}\label{th:main}
+Let $\omega=9/4$. Each task below requires $\Omega(\Pi_\omega(G))$
+counted gates. For fixed $H$ and $\eps>0$, each admits circuits of total
+size $O_{H,\F,\eps}(\Pi_{\omega+\eps}(G))$ on $H$-minor-free graphs.
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item Compute $\tau$ or the whole vector $S$, over any field in the
+directed case and over any field of characteristic different from two
+in the undirected case.
+\item In characteristic zero, compute any one of
+\[
+  \sum_{u<v}R_{uv},\qquad \sum_{v\ne r}R_{rv},\qquad
+  \sum_{uv\in E(G)}R_{uv},\qquad (R_{rv})_{v\ne r}
+\]
+for any fixed vertex $r$. The bounds also hold after multiplying any
+of the three sums by $\tau$.
+\end{itemize}
+\end{theorem}
+
+The first sum is the Kirchhoff index. For an $L$ by $M$ grid,
+$2\le M\le L$, the bounds are
+\[
+       \Omega(LM^{5/4})\qquad\text{and}\qquad
+       O_{\F,\eps}(LM^{5/4+\eps}).
+\]
+Indeed the rectangle contains $\lfloor L/M\rfloor$ disjoint squares
+of side $M$. Conversely, in a grid model of side $k$ each union of a
+row and a column projects onto an interval of columns of the rectangle.
+These intervals intersect pairwise, so some column meets all such
+unions. It must hit every model row or every model column. Hence
+$k\le M$ and $\Pi_p(G)=\Theta_p(LM^{p-1})$ for $p\ge2$.
+The square grid has exponent $9/8$.
+
+For any $G$ with largest grid side $g$, we have
+$\Pi_{\omega+\eps}(G)\le g^\eps\Pi_\omega(G)$. In particular the bounds
+are linear on bounded-treewidth families.
+
+\paragraph{More general resistance sums.}
+Let $J$ be any connected graph on the same vertices, with fixed positive
+rational weights $a_{uv}$, or positive real weights over $\mathbb R$.
+Put
+\[
+              A_J=\sum_{uv\in E(J)} a_{uv}R_{uv},\qquad
+              F_J=\tau A_J.
+\]
+The lower bound in characteristic zero holds for both quantities,
+uniformly in $J$. The upper bound holds if the grounded Laplacian of
+$J$ is a sum of a matrix supported on the diagonal and the edges of
+$G$ and a matrix of bounded rank, with constants allowed to depend
+on this rank bound. The unit complete graph gives $NI-\one\one^{\mathsf T}$
+and a unit star grounded at its centre gives $I$.
+
+\paragraph{Context.}
+Pei~\cite{Pei} proved the same rectangular bounds for the zero-field
+Ising polynomial in characteristic zero and a related lower bound for
+planar perfect matchings. We use the same idea of testing matrix
+multiplication in a cubic term. Here a signed Laplacian makes the
+test work simultaneously on arbitrary disjoint grid minors, including
+for a single scalar resistance sum. For the converse we refine nested
+dissection~\cite{LRT} using the linear grid-minor theorem of Demaine
+and Hajiaghayi~\cite{DH}. For matrix multiplication we use
+the exponent and a direct-sum bound~\cite{AVZ,OpenAI}.
+
+\section{Two algebraic observations}
+
+\paragraph{Tree and forest identities.}
+Ground a vertex $r$, the prescribed root in the directed case. The
+reduced row Laplacian $Q$ is the sum of $w_{uv}e_u(e_u-e_v)^{\mathsf T}$
+over arcs, where $e_r=0$. Equal opposite weights represent an
+undirected edge. Expanding $\det Q$ by multilinearity in the rows
+chooses one outgoing arc at each nonroot vertex. A cycle gives
+dependent rows and every rooted tree gives determinant one after
+ordering by distance to the root. Hence $\tau=\det Q$.
+
+In the symmetric case write $b_{uv}=e_u-e_v$. The voltage drop for
+unit current from $u$ to $v$ is $R_{uv}=b_{uv}^{\mathsf T}Q^{-1}b_{uv}$.
+Differentiating the determinant gives the stated identity for $S$ and,
+with $B$ the grounded Laplacian of $J$,
+\begin{equation}\label{eq:trace}
+ A_J=\tr(BQ^{-1}),\qquad F_J=[z]\det(Q+zB).
+\end{equation}
+A tree using one edge of $J$ leaves a spanning two-forest of $G$
+when that edge is removed. Thus $F_J$ counts each such forest with
+its edge product times the weight in $J$ of the cut between its two
+components.
+
+\paragraph{A circuit test.}
+Work over the algebraic closure $\K$ of $\F$. Write $[ABC]$ for
+the component linear in each of three variable groups, and similarly
+for $[AB]$. A trilinear form or a vector of bilinear forms gives a
+three-way tensor. Its border rank $\br$ is the least $q$ for which
+it lies in the Zariski closure of tensors of rank at most $q$.
+
+\begin{lemma}\label{lem:test}
+After an affine substitution into a circuit with $s$ counted gates,
+a scalar output $f$ and a vector of outputs $h$ satisfy
+\[
+                \br([ABC]f)\le 6s,\qquad
+                \br([AB]h)\le 2s
+\]
+whenever the original outputs are regular at the image of the origin.
+The bounds persist under constant linear maps of the outputs and
+coefficientwise limits of these tensors.
+\end{lemma}
+\begin{proof}
+First choose a translation at which every gate is regular and every
+divisor nonzero. Use subscripts for homogeneous parts. Record the
+quadratic $a_1b_1$ at a counted product $g=ab$ and $b_1g_1$ at a
+counted quotient $g=a/b$. Every quadratic part lies in the span of
+the recorded products, and every cubic part is a linear combination
+of them with linear forms as coefficients. This follows by
+multiplication of series, using for division
+\[
+ b_0g_2=a_2-b_2g_0-b_1g_1,\qquad
+ b_0g_3=a_3-b_3g_0-b_2g_1-b_1g_2.
+\]
+Each triple product contributes at most six simple tensors. For vector
+outputs each recorded product contributes at most two, with its output
+coefficients as third factor. The good translations form a dense open
+set. Taylor coefficients are regular wherever the outputs are regular,
+so closedness gives the result.
+\end{proof}
+
+Let $\MM_m$ be the tensor of $\tr(ABC)$ on three square matrices of
+order $m$. We use
+\begin{equation}\label{eq:rank}
+              \br\left(\bigoplus_i\MM_{m_i}\right)\ge\sum_i m_i^\omega .
+\end{equation}
+The spectral point in \cite[Corollary~11.1]{OpenAI} is additive on
+direct sums, multiplicative on tensor products, bounded by rank and
+takes value $m^\omega$ on $\MM_m$. It is also bounded by border rank.
+Indeed if $T$ has border rank $q$, then $T^{\otimes j}$ belongs to
+the span of $j$th powers of tensors of rank at most $q$, by closedness
+of the inverse image of that span. In fixed ambient dimension $D$ the
+span has dimension at most $\binom{j+D-1}{D-1}$ by monomial expansion.
+Apply the point to the resulting rank bound
+$\binom{j+D-1}{D-1}q^j$ and take $j$th roots.
+
+\section{One network for all the grid minors}\label{sec:network}
+
+We describe a specialization common to the determinant, its logarithmic
+derivatives and the inverse. Limits mean evaluation of rational functions
+at a removable singularity.
+
+\begin{lemma}[Compression]\label{lem:comp}
+Let $P$ be symmetric, let the columns of $V$ be a basis of its kernel
+and put $D=V^{\mathsf T}QV$ for an arbitrary matrix $Q$. For
+$Q_t=t^{-1}P+Q$ and invertible $D$,
+\[
+ \lim_{t\to0} t^{\operatorname{rank}P}\det Q_t=c\det D,\qquad
+ \lim_{t\to0} Q_t^{-1}=VD^{-1}V^{\mathsf T},
+\]
+where $c\ne0$ is independent of $Q$.
+\end{lemma}
+\begin{proof}
+Complete $V$ to a basis $[V\ W]$ and change basis by congruence.
+The lower right block is $t^{-1}W^{\mathsf T}(P+tQ)W$, with
+$W^{\mathsf T}PW$ invertible since $V$ spans the radical. Its inverse
+vanishes at zero, so the Schur complement tends to $D$. Both formulas
+follow by block elimination. This also proves joint regularity in
+$t$ and the entries of $Q$ wherever $D$ is invertible.
+\end{proof}
+
+For a forest of unit edges the kernel of its grounded Laplacian
+consists of potentials constant on each component and zero on the
+grounded one, by removing leaves. Thus the lemma contracts any forest,
+with $V$ copying each potential to its component. Deletions simply
+set weights to zero. We use symmetric weights for these operations
+even in the directed case.
+
+\paragraph{Preparing the squares.}
+Fix a packing of grids of sides $k_i$ larger than an absolute constant.
+Contract a tree in each branch set. Absorb every unused vertex into
+one of these sets along a forest, for example by decreasing distance
+to their union. Keep the grid edges and a tree of links joining the
+squares, deleting other edges. Root this tree at the square containing
+the image of $r$. Mark that image and, in every other square, the
+endpoint of its link to its parent.
+
+In each square keep a corner subsquare of side $3n_i$, with
+$n_i=\lfloor k_i/6\rfloor$, avoiding the mark. Contract the connected
+complement to one vertex and then contract one edge from it to a
+corner of the subsquare. Rotate this corner to the top left.
+The contracted edges form a forest. Links to children
+may occur anywhere.
+
+\paragraph{A crossing on nine vertices.}
+Tile a square of side $3n$ by $n^2$ disjoint cells of side three.
+The four side midpoints of a cell are $W,N,E,S$. In each off-diagonal
+cell give the four spokes from the centre nonzero weights $a_i$ with
+$s=\sum_i a_i\ne0$. For adjacent terminals $i,j$ give the two edges
+via their common corner weights
+\[
+           h_{ij}/\theta,\quad h_{ij}/(1-\theta),
+           \qquad h_{ij}=-a_i a_j/s,\quad \theta\ne0,1 .
+\]
+Order the northwest pair from $W$ to $N$. The corner eliminates to
+conductance $h_{ij}$. Eliminating the centre adds $a_i a_j/s$
+between every two terminals. Thus only the two opposite connections
+remain, both nonzero. Over $\K$ the choices exist in every characteristic.
+In characteristic zero we use spokes of weight $4$ and rim edges of
+weight $-2$, giving unit connections.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+ \draw[ink,thick] (-1,-1) rectangle (1,1) (-1,0)--(1,0) (0,-1)--(0,1);
+ \draw[accent,line width=1.6pt] (-1,0)--(-1,1);
+ \foreach \i in {-1,0,1} \foreach \j in {-1,0,1}
+   \fill[ink] (\i,\j) circle (1.55pt);
+ \node[left] at (-1,0) {$W$};
+ \node[above] at (0,1) {$N$};
+ \node[right] at (1,0) {$E$};
+ \node[below] at (0,-1) {$S$};
+ \node[above left] at (-1,1) {$z$};
+ \draw[->,gray!85!black] (1.68,0)--(3.1,0);
+ \begin{scope}[shift={(4.75,0)}]
+  \draw[ink,thick] (0,-1)--(0,1);
+  \draw[ink,thick,preaction={draw=white,line width=4pt}] (-1,0)--(1,0);
+  \foreach \i/\j in {-1/0,0/1,1/0,0/-1} \fill[ink] (\i,\j) circle (1.55pt);
+  \node[left] at (-1,0) {$u_i$}; \node[right] at (1,0) {$u_i$};
+  \node[above] at (0,1) {$u_j$}; \node[below] at (0,-1) {$u_j$};
+ \end{scope}
+ \draw[->,gray!85!black] (6.45,0)--(7.8,0);
+ \begin{scope}[shift={(8.8,0.93)}]
+  \foreach \i in {0,1,2,3}{
+     \draw[ink,thick] (.62*\i,.25)--(.62*\i,-2.11);
+     \node[above] at (.62*\i,.2) {$u_{\i}$};}
+  \foreach \i in {0,1,2,3}{
+     \draw[ink,thick,preaction={draw=white,line width=3pt}] (-.25,-.62*\i)--(2.11,-.62*\i);
+     \node[left] at (-.2,-.62*\i) {$u_{\i}$};
+     \fill[accent] (.62*\i,-.62*\i) circle (2.4pt);}
+ \end{scope}
+\end{tikzpicture}
+\caption{The marked edge $Wz$ will carry the perturbation. In the
+unperturbed array only diagonal cells join rows to columns.}
+\label{fig:cross}
+\end{figure}
+
+In each diagonal cell retain a unit spanning tree. Between neighbouring
+cells join facing terminals by one unit edge. Keep the links between
+squares at unit weight. This defines a symmetric grounded Laplacian $P$.
+We apply Lemma~\ref{lem:comp} once more, now to $t^{-1}P+Q$ with
+a perturbation $Q$ specified below.
+
+\paragraph{Reading the kernel.}
+Every link has zero current in a kernel vector, by summing the
+Laplacian equations on the side away from the root. Within each
+square, after eliminating the corners and centres of the off-diagonal
+cells, the remaining graph is a forest. Its horizontal and vertical
+paths are joined in pairs by the diagonal trees. Potentials are
+constant on each of these $n$ trees, and extend uniquely to the
+eliminated vertices. Index rows and columns from zero. Write their
+potentials as $\eta+u_i$ with $u_0=0$ (Figure~\ref{fig:cross}). The offset $\eta$ at the mark
+is zero in the root square, and in each child it is the potential at
+the parent endpoint of the link. Thus it depends only on ancestor
+variables. The $n_i-1$ free coordinates in each square give a kernel
+basis $V=[V_1\ \cdots\ V_b]$, rational in characteristic zero.
+
+In cell $(i,j)$ let $z$ be the northwest corner. Its potential is
+$(1-\theta)$ times that of $W$ plus $\theta$ times that of $N$. Hence
+\[
+ V^{\mathsf T}e_W=\lambda+e_i,\qquad
+ V^{\mathsf T}(e_W-e_z)=\theta(e_i-e_j),
+\]
+where $\lambda$ represents $\eta$ on the ancestor coordinates,
+$e_i,e_j$ are local unit vectors and $e_0=0$.
+Adding $x_{ij}/\theta^2$ on the undirected edge $Wz$ for $i<j$
+contributes $x_{ij}(e_i-e_j)(e_i-e_j)^{\mathsf T}$ to $V^{\mathsf T}QV$.
+For directed trees add $x_{ij}/\theta$ on $W\to z$ for $i\ne0$,
+$j\ne i$. This gives $x_{ij}(\lambda+e_i)(e_i-e_j)^{\mathsf T}$,
+so the compression is block upper triangular with parents first.
+
+In either case each diagonal block is the reduced Laplacian of a
+complete graph. To realize a matrix $D_i$ set the weights between
+nonzero indices to the negatives of its off-diagonal entries and
+the weights to index zero to its row sums. Thus the $D_i$ range
+independently over arbitrary matrices in the directed case and
+symmetric matrices in the undirected case. In particular the latter
+compression is block diagonal.
+
+\paragraph{The two limits.}
+Let $V_i$ now include the copying map from the first compression.
+With scalar normalizations of the determinant independent of the
+$D_i$, we have obtained
+\begin{equation}\label{eq:limits}
+  \tau\ \longrightarrow\ c\prod_i\det D_i,\qquad
+  Q_{\rm original}^{-1}\ \longrightarrow\
+         \sum_i V_iD_i^{-1}V_i^{\mathsf T}
+         \quad\text{in the undirected case},
+\end{equation}
+where the determinant formula holds in both cases and $c\ne0$. Take the
+forest limit first. At generic nonzero parameters the edge substitutions
+are affine and the determinant at the chosen base point is nonzero.
+By Lemma~\ref{lem:comp}, near invertible $D_i$ both limits commute with
+taking Taylor coefficients. Thus Lemma~\ref{lem:test} applies before
+specializing and closedness carries the bounds through both limits.
+
+\section{Lower bounds}\label{sec:lower}
+
+In square $i$ take $m_i=\lfloor(n_i-1)/3\rfloor$ and three independent
+matrices $A_i,B_i,C_i$ of order $m_i$. Suppressing the index, put
+\[
+   X=\begin{pmatrix}0&A&0\\0&0&B\\C&0&0\end{pmatrix},
+   \qquad Y=\begin{cases}
+     X &\text{for directed trees},\\
+     X+X^{\mathsf T}&\text{for undirected trees}.
+   \end{cases}
+\]
+Pad $Y$ by zeros to order $n_i-1$. Write $\delta=1$ in the directed
+case and $\delta=2$ otherwise. The determinant of $I+Y$ has no linear
+part and
+\begin{equation}\label{eq:triangle}
+             [ABC]\det(I+Y)=\delta\tr(ABC).
+\end{equation}
+Indeed three selected entries must form a triangle, and the reverse
+orientation is available exactly in the symmetric case.
+
+\paragraph{Trees and edge queries.}
+Take $D_i=I+Y_i$. By~\eqref{eq:limits} and~\eqref{eq:triangle}
+the mixed cubic of the normalized tree polynomial tends to
+$c\delta\sum_i\tr(A_iB_iC_i)$. For the vector $S$ write the edge
+substitution as $w=p+\Lambda u$, with $u$ listing all matrix entries.
+The chain rule gives
+\[
+       \Lambda^{\mathsf T}S(p+\Lambda u)
+         =\frac{\nabla_u\tau(p+\Lambda u)}{\tau(p+\Lambda u)} .
+\]
+Scalar normalization cancels. Take the coordinates for the $C_i$,
+set all $C_i=0$, and extract $[AB]$. The limit is the list
+$\big(\delta(A_iB_i)^{\mathsf T}\big)_i$, since the limiting
+determinant has nonzero constant term and no linear part.
+In both tests the tensor is a nonzero multiple of the direct sum
+in~\eqref{eq:rank}. Lemma~\ref{lem:test} gives
+$6s\ge\sum_i m_i^\omega$.
+
+\paragraph{Scalar queries.}
+Write $B_J$ for the matrix $B$ in~\eqref{eq:trace}. Each
+$V_i^{\mathsf T}B_JV_i$ is positive definite, by connectivity and the
+independence of the columns of $V_i$. For rational weights this
+proves nonsingularity over every characteristic-zero field. Over
+$\K$ factor this matrix as $U_iU_i^{\mathsf T}$ and now use
+$D_i=U_i(I+Y_i)U_i^{\mathsf T}$. By~\eqref{eq:limits},
+\[
+ A_J\ \longrightarrow\ \sum_i\tr((I+Y_i)^{-1}),\qquad
+ \tau\ \longrightarrow\ c'\prod_i\det(I+Y_i)
+\]
+with $c'\ne0$. The inverse trace has no linear part. Its mixed cubic
+is $-6\tr(ABC)$ from $-\tr(Y^3)$, with three starting blocks and
+two orientations. Put $d=\sum_i(n_i-1)$. The limiting mixed cubic
+of $F_J$ is therefore
+\[
+                    c'(2d-6)\sum_i\tr(A_iB_iC_i).
+\]
+For a nonempty packing of sufficiently large squares, $d>3$.
+This proves the same lower bound for $A_J$ and $F_J$. Taking a
+star for $J$ also bounds the vector of resistances from its centre,
+since summation uses no counted gates.
+
+\paragraph{The linear term.}
+Retain a spanning tree, oriented towards the root when appropriate.
+Put $l=N-1$ and give its edges weights $t_i$. The four outputs
+$\tau$, the retained entries of $S$, $A_J$ and $F_J$ specialize to
+\[
+       \prod_i t_i,\qquad (1/t_i)_i,\qquad
+       \sum_i c_i/t_i,\qquad \sum_i c_i\prod_{j\ne i}t_j ,
+\]
+where $c_i>0$ is the query cut weight. At $t_i=1+x_i+y_i$ the mixed
+quadratic of the product has matrix $\one\one^{\mathsf T}-I$ of rank
+at least $l-1$. For the last output use $t_i=c_i(1+x_i+y_i)$ to
+obtain the same matrix times $(l-2)\prod_i c_i$. The original substitution
+gives mixed matrix $2\diag(c_i)$ for the resistance sum. Finally the vector $(1/t_i)_i$ has
+$l$ independent quadratic parts $x_i^2$ at $t_i=1+x_i$, even in
+characteristic two. The common quadratic span in Lemma~\ref{lem:test}
+bounds their dimension by $s$, also a closed condition by minors.
+Thus every task costs $\Omega(N)$. Small grids contribute only
+$O(N)$ to a packing and $m_i=\Omega(k_i)$ on the others, completing
+the lower bounds.
+
+\section{Nested dissection and grid packings}\label{sec:upper}
+
+Fix a graph $H$ excluded as a minor. For nonempty $I\subseteq V(G)$
+let $g(I)$ be the largest grid side in $G[I]$. The linear grid-minor
+theorem~\cite{DH} gives $\operatorname{tw}(G[I])+1=O_H(g(I))$.
+We give the cost analysis since a bound in terms of the largest grid
+alone can overestimate the work on an individual graph.
+
+\paragraph{The recursion.}
+A node has a nonempty interior $I$ and a disjoint boundary $B$
+containing its outside neighbours in the sparsity graph. Start with
+all ungrounded vertices and empty boundary. Put $b=|B|$ and
+$t=1+\operatorname{tw}(G[I\cup B])$. There is a set $S$ of at most
+$2t$ vertices such that each component after its removal contains
+at most half of $I$ and at most half of $B$. Indeed, take a tree
+decomposition of bag size $t$ and assign each vertex to one bag
+containing it. Take the union of two centroid bags, one for each
+weight. The bags meeting a connected set avoiding the chosen bag form a
+connected subtree in one branch.
+
+Partition the components into at most four groups, each containing
+at most two thirds of either set. For each weight separately split
+into two groups. Isolate a component of weight at least one third
+if one exists, or accumulate until reaching one third, taking
+all if necessary. Intersect the two partitions. Recurse on each
+nonempty group interior $I_j$ with boundary consisting of its old
+boundary vertices and all of $S$. Thus
+\begin{equation}\label{eq:shrink}
+ |I_j|\le 2|I|/3,\qquad
+ b_j\le 2b/3+2t,\qquad \sum_j b_j\le b+8t.
+\end{equation}
+
+Each child returns its pivot determinant product and its Schur
+update on the boundary. Add these updates on $B\cup S$, eliminate
+$S\cap I$ and return the resulting update on $B$. Each original
+matrix entry is introduced when its first endpoint is eliminated.
+No edge joins different child interiors. For $p=\omega+\eps/2$ the
+local work is $O_{\F,\eps}((b+t)^p)$ by fast matrix multiplication
+and recursive block inversion~\cite{AVZ,OpenAI}. All principal
+minors of the reduced Laplacian are nonzero. Identifying the complement
+of the chosen vertices to a root gives the corresponding forest
+enumerator, with distinct monomials and at least one forest. Ratios of
+principal minors justify every pivot, including the recursive ones.
+
+\paragraph{The boundary estimate.}
+We claim that the total work is $O(\sum_I g(I)^p)$, with one term
+per recursion node. If $b$ is larger than a sufficiently large
+constant times $t$, then~\eqref{eq:shrink} gives
+\[
+       \sum_j b_j^p\le (2b/3+2t)^{p-1}(b+8t)\le \rho b^p
+\]
+for a fixed $\rho<1$. Otherwise $b=O(t)$ and $t=O_H(g(I))$.
+To see the latter, take a grid model of side $k=\Omega_H(t)$ in
+$G[I\cup B]$. At most $b=O_H(k)$ grid vertices have branch sets
+meeting $B$. Divide the grid into $a^2$ squares of side
+$\lfloor k/a\rfloor$ for a sufficiently large fixed $a$, ignoring
+any remainder. Some square has at most $b/a^2$ marked vertices.
+Discard rows and columns through these marks. The untouched rows and
+columns give a subdivided grid of side $\Omega_H(k)$ entirely in
+$I$. Bounded $k$ is immediate.
+
+Thus in both cases $\sum_j b_j^p\le\rho b^p+O(g(I)^p)$ and
+$t^p=O(b^p+g(I)^p)$. Summing over the recursion proves the claim.
+
+\paragraph{Summation by size.}
+Group the nodes by $u\le |I|<2u$ for dyadic $u$. At a given scale
+the interiors form at most two disjoint families by~\eqref{eq:shrink},
+since two descents reduce size by a factor at most $4/9$. For
+$g=g(I)$ we have
+\[
+           g^p\le \sqrt u+u^{-\eps/(4p)}g^{\omega+\eps},
+\]
+by splitting at $g=u^{1/(2p)}$. The work at this scale is therefore
+$O(N/\sqrt u+u^{-\eps/(4p)}\Pi_{\omega+\eps}(G))$. Both geometric
+series converge and $\Pi_{\omega+\eps}(G)\ge N$.
+
+\paragraph{The outputs.}
+The pivot product gives $\tau$. Reverse differentiation~\cite{BS}
+gives all partial derivatives at constant-factor overhead. Division
+by $\tau$ gives $S$. Forming $Q$ and handling the edge outputs costs
+$O(N+|E(G)|)$, already covered by counting entries at their elimination
+nodes and the edges incident to the ground.
+
+To compute $A_J$, write $B_J$ as a matrix $B_0$ supported on the
+diagonal and the edges, plus a bounded sum of terms $uv^{\mathsf T}$.
+The first part contributes the linear
+coefficient of $\det(Q+zB_0)/\det Q$. Work modulo $z^2$, since all
+pivots have invertible constant terms. Each rank-one term contributes
+$v^{\mathsf T}Q^{-1}u$, obtained by bordering $Q$ with column $u$,
+row $v^{\mathsf T}$ and a zero corner. The last pivot is its negative.
+Keeping one extra vertex to the end increases each boundary by one.
+
+\paragraph{Simultaneous outputs.}
+Two more tasks admit the same bounds. First, the diagonal
+of $K=Q^{-1}$ gives $(R_{rv})_{v\ne r}$ in the undirected case.
+Obtain it by differentiating $\det(Q+\diag(y))$ at zero and dividing
+by $\tau$. Differentiating $v^{\mathsf T}K\one$ in $v$ gives $K\one$.
+Extend $K$ by a zero row and column at $r$. This gives all vertex
+sums at once, since
+\[
+               \sum_u R_{uv}=N K_{vv}+\tr K-2(K\one)_v.
+\]
+
+Second, let $L$ be the full row Laplacian. Adding a sink and arcs
+$v\to\mathrm{sink}$ of weights $y_v$ shows that $Z(y)=\det(L+\diag(y))$
+enumerates rooted spanning forests with a factor $y_v$ per root.
+Eliminate as before, multiplying by the last pivot without inverting
+it. All earlier pivots remain invertible at zero. Differentiation
+gives $\nabla Z(0)$, the tree polynomials for all roots simultaneously,
+also in the directed case. Both this vector and $Z$ inherit the tree
+lower bound, since setting $y_r=1$ and all other $y_v=0$ gives
+the tree polynomial rooted at $r$. The free diagonal also makes $Z$
+an invertible linear reparametrization of the generic determinant
+with sparsity pattern $G$, symmetric in the undirected case.
+
+\paragraph{Positive inputs.}
+Over the reals the lower bounds hold on positive weights, since
+equality on an open box implies rational identity. They also hold in
+worst-case expected cost for measurable real arithmetic algorithms
+with comparisons that return the exact answer with probability at
+least $2/3$ on each input. Fix the random tape. Each finite path
+using fewer counted gates than the lower bound can be correct only
+on a null set, and there are countably many paths. Integrating over
+a box and then over tapes proves the claim.
+
+\paragraph{Acknowledgment.}
+OpenAI's GPT-6.3 Astra assisted with the research and writing.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\raggedright\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{AVZ} A.~Amanov, M.~van den Berg and J.~Zuiddam.
+\href{https://arxiv.org/abs/2610.30054}{\emph{Multiplying matrices via polynomials: exposition and barriers}}.
+\mbox{arXiv:2610.30054}, 2026.
+\bibitem{BS} W.~Baur and V.~Strassen.
+\href{https://doi.org/10.1016/0304-3975(83)90110-X}{\emph{The complexity of partial derivatives}}.
+Theoret. Comput. Sci. 22 (1983), 317--330.
+\bibitem{DH} E.~D.~Demaine and M.~Hajiaghayi.
+\href{https://doi.org/10.1007/s00493-008-2140-4}{\emph{Linearity of grid minors in treewidth with applications through bidimensionality}}.
+Combinatorica 28 (2008), 19--36.
+\bibitem{LRT} R.~J.~Lipton, D.~J.~Rose and R.~E.~Tarjan.
+\href{https://doi.org/10.1137/0716027}{\emph{Generalized nested dissection}}.
+SIAM J. Numer. Anal. 16 (1979), 346--358.
+\bibitem{OpenAI} OpenAI.
+\href{https://github.com/openai/math/tree/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{\emph{The matrix multiplication exponent is nine fourths}}.
+Preprint, 24 November 2026.
+\bibitem{Pei} Y.~R.~Pei.
+\href{https://peabrane.github.io/files/papers/24574792.pdf}{\emph{Planar Ising and perfect-matching polynomials need $n^{9/8}$ operations}}.
+\href{https://hexagonmath.org/2612.05174v1}{Hexagon preprint 2612.05174v1}, 2026.
+\end{thebibliography}
+\endgroup
+\end{document}
