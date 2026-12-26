@@ -47,6 +47,8 @@
 
 | Preprint | PDF editions | Verification |
 | --- | --- | --- |
+| [Ranks and the full BSD formula in radical fields](preprints/bsd-radical-fields/) | [v1](preprints/bsd-radical-fields/v1/paper.pdf) | — |
+| [Full BSD for cubic and quartic twists ordered by conductor](preprints/bsd-cubic-quartic-twists/) | [v1](preprints/bsd-cubic-quartic-twists/v1/paper.pdf) | — |
 | [Chen's theorem for every even integer under GRH](preprints/chen-grh/) | [v1](preprints/chen-grh/v1/paper.pdf) | [Reproduce](verification/chen-grh/) |
 | [Upper bounds for nearly equal largest prime factors of consecutive integers](preprints/largest-prime-factors/) | [v1](preprints/largest-prime-factors/v1/paper.pdf) | — |
 | [Sign changes of Kloosterman sums on moduli with at most three prime factors](preprints/kloosterman-signs/) | [v1](preprints/kloosterman-signs/v1/paper.pdf) | — |
