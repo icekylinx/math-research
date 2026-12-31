@@ -56,6 +56,8 @@ f7352309e3230cc368174522b0ab2e9088d54e502a3f3f7b137dc13abf766618  deterministic-
 66844c79b334aa2032c6e4f972de8b9b935bd069d449092161557a2d6fbad596  deterministic-low-space-subset-sum/v1/source/anc/verification.txt
 74b06e37fbd3538f4b1b249c31496f2efe545c51abda519b07cbf7ce738d45fc  deterministic-low-space-subset-sum/v1/source/anc/verify.py
 9c5dbb02c34c5e250baf1b35ff86b9d0e2aa29e02ba0c57acd26773e0dcbb6e8  deterministic-low-space-subset-sum/v1/source/main.tex
+727c89954854579992f166ce212c9c323750b124d9fb8c334c87d6ada4321b2b  directed-shortest-paths/v1/paper.pdf
+53b61cf9a073c4286c636daa05c0c1eb08114931f3ab11e476e580bd765999fe  directed-shortest-paths/v1/source/main.tex
 87cbf4fcf74ab7a0ca1adf94b5989ad8363da41a44247aef48fd1f77be7c03e8  exact-subset-sum-counting/v1/paper.pdf
 3389f5594f1448b88ca4293a7cf64f0f1a7341e5c95785ffab66a61953659aed  exact-subset-sum-counting/v1/source/anc/verify.py
 91e750e4ebb96ae39f8a3b4374dee30488632b1566bb7e1b718e247d2e1f2f8f  exact-subset-sum-counting/v1/source/main.tex

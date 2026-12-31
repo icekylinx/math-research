@@ -6,8 +6,8 @@ Preprints by Yilin Liu in algorithms, algebra, and number theory.
 
 ## Selected preprints
 
+- [Single-Source Shortest Paths with Arbitrary Real Weights](preprints/directed-shortest-paths/)
 - [Sharp exponential circuit lower bounds for the noncommutative permanent and determinant](preprints/noncommutative-circuit-lower-bounds/)
 - [Full BSD for cubic and quartic twists ordered by conductor](preprints/bsd-cubic-quartic-twists/)
 - [The tensor rank of the permanent](preprints/permanent-tensor-rank/)
 - [Min-plus products via sparse modular listing](preprints/min-plus-sparse-modular-listing/)
-- [The universal asymptotic rank exponent in every order](preprints/universal-asymptotic-rank/)

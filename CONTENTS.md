@@ -8,6 +8,7 @@
 
 | Preprint | PDF editions | Verification |
 | --- | --- | --- |
+| [Single-Source Shortest Paths with Arbitrary Real Weights](preprints/directed-shortest-paths/) | [v1](preprints/directed-shortest-paths/v1/paper.pdf) | — |
 | [Exact Subset Sum Counting](preprints/exact-subset-sum-counting/) | [v1](preprints/exact-subset-sum-counting/v1/paper.pdf) | [Reproduce](verification/exact-subset-sum-counting/) |
 | [Deterministic Algorithms for 3SUM and Min-Plus Convolution over the Reals](preprints/3sum-min-plus-convolution/) | [v1](preprints/3sum-min-plus-convolution/v1/paper.pdf) | [Reproduce](verification/3sum-min-plus-convolution/) |
 | [Min-plus products via sparse modular listing](preprints/min-plus-sparse-modular-listing/) | [v1](preprints/min-plus-sparse-modular-listing/v1/paper.pdf) | [Reproduce](verification/min-plus-sparse-modular-listing/) |
