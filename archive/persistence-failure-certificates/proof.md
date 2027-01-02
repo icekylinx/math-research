@@ -106,6 +106,6 @@ vertex-only streaming implementation.
 
 ## Complete proofs
 
-[Exact persistence, envelopes, and lower bounds](manuscripts/correlated-fault-boundary-and-persistence-sparsifiers.md); [actual feature-rank construction and streamed contractions](manuscripts/feature-rank-construction.md); [separate fixed-weight real spectral theorem](https://github.com/icekylinx/algorithm-frontier/blob/77140c264e7cc9e7d2853a7cc86c76f4a7ad7d28/problems/correlated-spectral-regression/manuscripts/graded-incidence-and-simplicial-spectral-sparsification.md).
+[Exact persistence, envelopes, and lower bounds](manuscripts/correlated-fault-boundary-and-persistence-sparsifiers.md); [actual feature-rank construction and streamed contractions](manuscripts/feature-rank-construction.md); [separate fixed-weight real spectral theorem](https://github.com/icekylinx/math-research/blob/77140c264e7cc9e7d2853a7cc86c76f4a7ad7d28/problems/correlated-spectral-regression/manuscripts/graded-incidence-and-simplicial-spectral-sparsification.md).
 
 **Attribution:** icekylinx and GPT-6 Astra Pro.

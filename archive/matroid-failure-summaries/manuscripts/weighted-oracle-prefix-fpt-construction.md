@@ -72,7 +72,7 @@ One may clip $h$ to the number of occurring labels. Neither construction
 needs to know $r$ or $K$ in advance.
 
 The Bernoulli size factor $\Gamma$ is the previous project prefix bound, already
-recorded in the [arbitrary-matroid comparison](https://github.com/icekylinx/algorithm-frontier/blob/77140c264e7cc9e7d2853a7cc86c76f4a7ad7d28/problems/matroid-failure-summaries/manuscripts/arbitrary-matroid-and-submodular-failure-summaries.md#8-antecedents-and-comparison-to-public-results)
+recorded in the [arbitrary-matroid comparison](https://github.com/icekylinx/math-research/blob/77140c264e7cc9e7d2853a7cc86c76f4a7ad7d28/problems/matroid-failure-summaries/manuscripts/arbitrary-matroid-and-submodular-failure-summaries.md#8-antecedents-and-comparison-to-public-results)
 and the [represented comparison](sharp-represented-matroid-failure-summaries.md#8-baselines-and-attribution-boundaries).
 The contribution here is a complete deterministic FPT construction of
 the canonical prefix summary, together with a one-pass alternative whose
@@ -304,7 +304,7 @@ failure must hit a label on $B$: otherwise all of $B$ survives and still
 spans $e$. Such a label cannot be on $e$. Hence every valid witness has
 a first branch in step 4, and induction on $t$ proves that the search
 returns a witness exactly when one exists. This is the
-[rank-summary witness search](https://github.com/icekylinx/algorithm-frontier/blob/77140c264e7cc9e7d2853a7cc86c76f4a7ad7d28/problems/matroid-failure-summaries/manuscripts/arbitrary-matroid-and-submodular-failure-summaries.md#5-a-deterministic-failure-witness-search)
+[rank-summary witness search](https://github.com/icekylinx/math-research/blob/77140c264e7cc9e7d2853a7cc86c76f4a7ad7d28/problems/matroid-failure-summaries/manuscripts/arbitrary-matroid-and-submodular-failure-summaries.md#5-a-deterministic-failure-witness-search)
 applied to a protected next item and an earlier prefix.
 
 The basis has at most $r$ items, so there are at most $dr$ branches per
@@ -357,7 +357,7 @@ canonical greedy basis that would be obtained on $E_F$.
 ## 6. Sharp endpoints and the obstruction
 
 When $h=1$, the basis tree specializes to the
-[one-failure construction](https://github.com/icekylinx/algorithm-frontier/blob/77140c264e7cc9e7d2853a7cc86c76f4a7ad7d28/problems/matroid-failure-summaries/manuscripts/arbitrary-matroid-and-submodular-failure-summaries.md#7-weighted-oracle-summaries-for-one-label-failure).
+[one-failure construction](https://github.com/icekylinx/math-research/blob/77140c264e7cc9e7d2853a7cc86c76f4a7ad7d28/problems/matroid-failure-summaries/manuscripts/arbitrary-matroid-and-submodular-failure-summaries.md#7-weighted-oracle-summaries-for-one-label-failure).
 It gives the same canonical-basis union, has the sharp size
 $(d+1)r$, and uses at most $(1+dr)N$ independence queries in uniform
 polynomial time. When a linear representation is supplied, the
@@ -398,7 +398,7 @@ $$
 Using nonincreasing profit order now gives no-worse-profit replacements
 for arbitrary many signed profit values. The full original-context
 packing transfer is in the
-[sparse-packing manuscript](https://github.com/icekylinx/algorithm-frontier/blob/77140c264e7cc9e7d2853a7cc86c76f4a7ad7d28/problems/weighted-prefix-quota-frontier/manuscripts/sharp-sparse-packing-fpt-restrictions.md).
+[sparse-packing manuscript](https://github.com/icekylinx/math-research/blob/77140c264e7cc9e7d2853a7cc86c76f4a7ad7d28/problems/weighted-prefix-quota-frontier/manuscripts/sharp-sparse-packing-fpt-restrictions.md).
 The exact-binomial rank-only and equal-profit-class alternatives remain
 useful when their stronger constants or equality requirements apply.
 
@@ -442,7 +442,7 @@ value queries, including the single cached baseline query. It never
 needs to know $R$ in advance.
 
 For the one-pass alternative, use the
-[value-witness search](https://github.com/icekylinx/algorithm-frontier/blob/77140c264e7cc9e7d2853a7cc86c76f4a7ad7d28/problems/matroid-failure-summaries/manuscripts/arbitrary-matroid-and-submodular-failure-summaries.md#9-monotone-submodular-functions):
+[value-witness search](https://github.com/icekylinx/math-research/blob/77140c264e7cc9e7d2853a7cc86c76f4a7ad7d28/problems/matroid-failure-summaries/manuscripts/arbitrary-matroid-and-submodular-failure-summaries.md#9-monotone-submodular-functions):
 at a zero-marginal node choose a value-spanning set $B$ of the earlier
 survivors by keeping only positive marginal items. It has at most $R$
 items. Every successful witness must delete a label on $B$ that is not

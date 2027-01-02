@@ -112,7 +112,7 @@ lineage. In particular:
   comparison points. The [low-space preprint](../../../../preprints/deterministic-low-space-subset-sum/)
   gives the separate writable-space bound.
 
-The [import record](https://github.com/icekylinx/algorithm-frontier/blob/77140c264e7cc9e7d2853a7cc86c76f4a7ad7d28/provenance/README.md) and
+The [import record](https://github.com/icekylinx/math-research/blob/77140c264e7cc9e7d2853a7cc86c76f4a7ad7d28/provenance/README.md) and
 [notice](NOTICE.md) retain source revisions, attribution and applicable
 licenses.
 

@@ -4,7 +4,7 @@ Yilin Liu
 
 Under the generalized Riemann hypothesis for Dirichlet L-functions, every even integer from four onward is the sum of a prime and either a prime or a product of two primes.
 
-[Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2612.00047v1) · [Verification](../../verification/chen-grh/)
+[Abstract](https://if.gripe/research/chen-grh/) · [All preprints](../../CONTENTS.md) · [BibTeX](https://hexagonmath.org/api/bibtex/2612.00047v1) · [Verification](../../verification/chen-grh/)
 
 ## Editions
 

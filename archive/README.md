@@ -1,6 +1,6 @@
 # Research archive
 
-Selected research drafts and reproducibility material from the earlier repository. The [preprint catalogue](../CONTENTS.md) lists the Hexagon publications.
+[Math Research](../README.md) · [All preprints](../CONTENTS.md) · [Research](https://if.gripe/research/)
 
 ## Algorithms
 
@@ -11,4 +11,4 @@ Selected research drafts and reproducibility material from the earlier repositor
 - [Matroid failure summaries](matroid-failure-summaries/). Exact weighted oracle bounds for two failures, including the rank-four threshold and optimal rank-two query complexity.
 - [Persistence under correlated failures](persistence-failure-certificates/). Sparse top-dimensional cell sets that preserve the lower persistence module after every allowed failure of a fixed filtered complex.
 
-Original paths and cited material are available in the [pre-migration snapshot](https://github.com/icekylinx/algorithm-frontier/tree/77140c264e7cc9e7d2853a7cc86c76f4a7ad7d28).
+See the [source snapshot](https://github.com/icekylinx/math-research/tree/77140c264e7cc9e7d2853a7cc86c76f4a7ad7d28).

@@ -1,10 +1,10 @@
-# Exact Subset Sum Counting
+# Exact subset sum counting
 
 Yilin Liu
 
 A randomized algorithm counts indexed subsets of signed integers with a prescribed sum and succeeds with probability at least two thirds. If all subset sums are distinct, a deterministic algorithm reduces the time exponent from 0.48238 to 0.4.
 
-[Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2612.03304v1) · [Verification](../../verification/exact-subset-sum-counting/)
+[Abstract](https://if.gripe/research/exact-subset-sum-counting/) · [All preprints](../../CONTENTS.md) · [BibTeX](https://hexagonmath.org/api/bibtex/2612.03304v1) · [Verification](../../verification/exact-subset-sum-counting/)
 
 ## Editions
 

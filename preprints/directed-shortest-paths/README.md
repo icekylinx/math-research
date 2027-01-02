@@ -1,10 +1,10 @@
-# Single-Source Shortest Paths with Arbitrary Real Weights
+# Single-source shortest paths with arbitrary real weights
 
 Yilin Liu
 
 For directed graphs with arbitrary real weights, a Las Vegas algorithm computes single-source shortest paths or returns a reachable negative cycle in $O(n+m\log^3 n)$ time, improving to $O(m\log n)$ when $m=\Omega(n^2)$. Both bounds hold in expectation and with high probability. A deterministic algorithm runs in almost-linear time at every density.
 
-[Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2612.13142v1)
+[Abstract](https://if.gripe/research/directed-shortest-paths/) · [All preprints](../../CONTENTS.md) · [BibTeX](https://hexagonmath.org/api/bibtex/2612.13142v1)
 
 ## Editions
 

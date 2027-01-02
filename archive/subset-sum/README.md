@@ -10,4 +10,4 @@ Run the verification commands from this directory. To build the PDF, run the fol
 pdflatex -jobname=subset-sum '\def\AFGeneratedPath{problems/subset-sum-fast-deterministic}\input{problems/subset-sum-fast-deterministic/paper.tex}'
 ```
 
-The draft files are preserved from the [original repository snapshot](https://github.com/icekylinx/algorithm-frontier/tree/77140c264e7cc9e7d2853a7cc86c76f4a7ad7d28). See the [license](LICENSE) and [notice](NOTICE), as well as the attribution notes in the draft directory.
+The draft files are preserved from the [source snapshot](https://github.com/icekylinx/math-research/tree/77140c264e7cc9e7d2853a7cc86c76f4a7ad7d28). See the [license](LICENSE) and [notice](NOTICE), as well as the attribution notes in the draft directory.

@@ -16,4 +16,4 @@ python3 -B verify/check_feature_construction.py
 python3 -B verify/check_incidence.py
 ```
 
-The original source, attribution, and bibliography are recorded in the [legacy draft folder](https://github.com/icekylinx/algorithm-frontier/tree/77140c264e7cc9e7d2853a7cc86c76f4a7ad7d28/problems/persistence-failure-certificates).
+The original source, attribution, and bibliography are recorded in the [source snapshot](https://github.com/icekylinx/math-research/tree/77140c264e7cc9e7d2853a7cc86c76f4a7ad7d28/problems/persistence-failure-certificates).

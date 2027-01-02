@@ -4,7 +4,7 @@ Yilin Liu
 
 A bound on the asymptotic rank of three-tensors improves on Strassen’s bound over every field. It depends on the local ranks and the matrix multiplication exponent over that field.
 
-[Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2611.00972v1)
+[Abstract](https://if.gripe/research/asymptotic-tensor-rank/) · [All preprints](../../CONTENTS.md) · [BibTeX](https://hexagonmath.org/api/bibtex/2611.00972v1)
 
 ## Editions
 

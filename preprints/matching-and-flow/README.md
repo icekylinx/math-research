@@ -4,7 +4,7 @@ Yilin Liu
 
 Deterministic algorithms find maximum-cardinality matchings in general graphs and solve integral minimum-cost flow in almost-linear time. The flow algorithm assumes polynomially bounded integer data.
 
-[Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2611.00652v1)
+[Abstract](https://if.gripe/research/matching-and-flow/) · [All preprints](../../CONTENTS.md) · [BibTeX](https://hexagonmath.org/api/bibtex/2611.00652v1)
 
 ## Editions
 

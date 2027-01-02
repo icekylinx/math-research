@@ -4,7 +4,7 @@ Yilin Liu
 
 With high probability over the integer weights, every subset sum polynomial with sufficiently many terms has superpolynomial arithmetic border complexity over every field. An explicit family of distinct integers gives the same bound for subsets of half the size and half the total weight.
 
-[Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2612.06384v1)
+[Abstract](https://if.gripe/research/subset-sum-polynomials/) · [All preprints](../../CONTENTS.md) · [BibTeX](https://hexagonmath.org/api/bibtex/2612.06384v1)
 
 ## Editions
 

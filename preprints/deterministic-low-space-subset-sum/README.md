@@ -1,10 +1,10 @@
-# Deterministic low-space Subset Sum
+# Deterministic low-space subset sum
 
 Yilin Liu
 
 A deterministic algorithm for signed Subset Sum recovers a solution within the classical meet-in-the-middle time bound. The exponent for working space is 0.18103.
 
-[Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2612.00474v1) · [Verification](../../verification/deterministic-low-space-subset-sum/)
+[Abstract](https://if.gripe/research/deterministic-low-space-subset-sum/) · [All preprints](../../CONTENTS.md) · [BibTeX](https://hexagonmath.org/api/bibtex/2612.00474v1) · [Verification](../../verification/deterministic-low-space-subset-sum/)
 
 ## Editions
 

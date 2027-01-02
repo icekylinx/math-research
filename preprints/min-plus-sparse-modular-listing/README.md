@@ -4,7 +4,7 @@ Yilin Liu
 
 Sparse modular listing finds every entry of a min-plus product and an index attaining it. The algorithm is deterministic for polynomially bounded integers and has both deterministic and Las Vegas variants for real inputs.
 
-[Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2612.01673v1) · [Verification](../../verification/min-plus-sparse-modular-listing/)
+[Abstract](https://if.gripe/research/min-plus-sparse-modular-listing/) · [All preprints](../../CONTENTS.md) · [BibTeX](https://hexagonmath.org/api/bibtex/2612.01673v1) · [Verification](../../verification/min-plus-sparse-modular-listing/)
 
 ## Editions
 

@@ -4,7 +4,7 @@ Yilin Liu
 
 The amount of finite control limits how fast a deterministic multitape Turing machine can decide binary 3-SAT. With fixed control, the worst-case time is superlinear on both satisfiable and unsatisfiable inputs.
 
-[Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2612.03277v1)
+[Abstract](https://if.gripe/research/multitape-3sat/) · [All preprints](../../CONTENTS.md) · [BibTeX](https://hexagonmath.org/api/bibtex/2612.03277v1)
 
 ## Editions
 

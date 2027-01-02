@@ -4,7 +4,7 @@ Yilin Liu
 
 Over fields of characteristic other than two, the row-factor tensor rank of the permanent doubles with each increase in matrix size. From size three onward, every shortest decomposition is equivalent to Glynn’s sign formula.
 
-[Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2611.01113v1)
+[Abstract](https://if.gripe/research/permanent-tensor-rank/) · [All preprints](../../CONTENTS.md) · [BibTeX](https://hexagonmath.org/api/bibtex/2611.01113v1)
 
 ## Editions
 

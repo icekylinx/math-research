@@ -4,7 +4,7 @@ Yilin Liu
 
 When ordered by conductor, almost all cubic and quartic twists satisfy the full Birch–Swinnerton-Dyer formula. Ranks zero and one each have density one half. The positive integers $n$ for which both $n$ and $n^2$ are sums of two positive rational cubes have density $9/26$.
 
-[Companion paper](../bsd-radical-fields/) · [Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2612.08395v1)
+[Companion paper](../bsd-radical-fields/) · [Abstract](https://if.gripe/research/bsd-cubic-quartic-twists/) · [All preprints](../../CONTENTS.md) · [BibTeX](https://hexagonmath.org/api/bibtex/2612.08395v1)
 
 ## Editions
 

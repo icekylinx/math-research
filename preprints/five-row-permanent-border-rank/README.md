@@ -4,7 +4,7 @@ Yilin Liu
 
 The five-row permanent has geometric Segre border rank 16 in characteristics zero and two. Finite Boolean certificates establish the lower bound.
 
-[Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2611.01116v1) · [Verification](../../verification/five-row-permanent-border-rank/)
+[Abstract](https://if.gripe/research/five-row-permanent-border-rank/) · [All preprints](../../CONTENTS.md) · [BibTeX](https://hexagonmath.org/api/bibtex/2611.01116v1) · [Verification](../../verification/five-row-permanent-border-rank/)
 
 ## Editions
 

@@ -4,7 +4,7 @@ Yilin Liu
 
 The paper determines the largest possible asymptotic rank exponent for tensors of every order over any field. In odd order, it also characterizes exactly which groupings of the factors preserve this exponent.
 
-[Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2612.05939v1) · [Verification](../../verification/universal-asymptotic-rank/)
+[Abstract](https://if.gripe/research/universal-asymptotic-rank/) · [All preprints](../../CONTENTS.md) · [BibTeX](https://hexagonmath.org/api/bibtex/2612.05939v1) · [Verification](../../verification/universal-asymptotic-rank/)
 
 ## Editions
 

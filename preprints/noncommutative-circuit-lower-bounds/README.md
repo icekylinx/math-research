@@ -4,7 +4,7 @@ Yilin Liu
 
 The row-ordered permanent and determinant require exponential noncommutative circuits over every field. Matching bounds determine the leading exponent for both exact and border circuit size.
 
-[Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2611.00994v2)
+[Abstract](https://if.gripe/research/noncommutative-circuit-lower-bounds/) · [All preprints](../../CONTENTS.md) · [BibTeX](https://hexagonmath.org/api/bibtex/2611.00994v2)
 
 ## Editions
 

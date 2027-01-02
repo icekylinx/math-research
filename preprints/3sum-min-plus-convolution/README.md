@@ -1,10 +1,10 @@
-# Deterministic Algorithms for 3SUM and Min-Plus Convolution over the Reals
+# Deterministic algorithms for 3SUM and min-plus convolution over the reals
 
 Yilin Liu
 
 Sparse modular listing gives deterministic subquadratic algorithms for 3SUM and min-plus convolution over the reals. Both algorithms return witnesses.
 
-[Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2612.02029v1) · [Verification](../../verification/3sum-min-plus-convolution/)
+[Abstract](https://if.gripe/research/3sum-min-plus-convolution/) · [All preprints](../../CONTENTS.md) · [BibTeX](https://hexagonmath.org/api/bibtex/2612.02029v1) · [Verification](../../verification/3sum-min-plus-convolution/)
 
 ## Editions
 

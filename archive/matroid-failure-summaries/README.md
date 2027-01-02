@@ -22,4 +22,4 @@ python3 -B verify/check_rank_loss_contraction.py
 python3 -B verify/check_rank_two_prefix.py
 ```
 
-The original source, attribution, and supporting material are recorded in the [legacy draft folder](https://github.com/icekylinx/algorithm-frontier/tree/77140c264e7cc9e7d2853a7cc86c76f4a7ad7d28/problems/matroid-failure-summaries).
+The original source, attribution, and supporting material are recorded in the [source snapshot](https://github.com/icekylinx/math-research/tree/77140c264e7cc9e7d2853a7cc86c76f4a7ad7d28/problems/matroid-failure-summaries).

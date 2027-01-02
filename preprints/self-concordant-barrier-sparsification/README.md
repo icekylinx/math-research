@@ -4,7 +4,7 @@ Yilin Liu
 
 A self-concordant barrier yields a sparsifier that preserves linear constraints on the weights exactly. At fixed accuracy, its size grows linearly with the barrier parameter and the number of constraints.
 
-[Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2611.00696v1)
+[Abstract](https://if.gripe/research/self-concordant-barrier-sparsification/) · [All preprints](../../CONTENTS.md) · [BibTeX](https://hexagonmath.org/api/bibtex/2611.00696v1)
 
 ## Editions
 

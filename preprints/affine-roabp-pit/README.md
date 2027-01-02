@@ -4,7 +4,7 @@ Yilin Liu
 
 A deterministic black-box test detects whether a fixed-width ROABP computes the zero polynomial, even when both the variable order and the invertible affine change of variables are unknown.
 
-[Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2611.00634v1) · [Verification](../../verification/affine-roabp-pit/)
+[Abstract](https://if.gripe/research/affine-roabp-pit/) · [All preprints](../../CONTENTS.md) · [BibTeX](https://hexagonmath.org/api/bibtex/2611.00634v1) · [Verification](../../verification/affine-roabp-pit/)
 
 ## Editions
 

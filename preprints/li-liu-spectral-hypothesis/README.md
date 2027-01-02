@@ -4,7 +4,7 @@ Yilin Liu
 
 Under the generalized Riemann hypothesis for Dirichlet L-functions, the Li–Liu spectral hypothesis R fails for many even integers in every sufficiently large dyadic interval.
 
-[Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2611.00788v1)
+[Abstract](https://if.gripe/research/li-liu-spectral-hypothesis/) · [All preprints](../../CONTENTS.md) · [BibTeX](https://hexagonmath.org/api/bibtex/2611.00788v1)
 
 ## Editions
 

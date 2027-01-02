@@ -1,10 +1,10 @@
-# Four Iterated Logarithms for Undirected Shortest Paths
+# Four iterated logarithms for undirected shortest paths
 
 Yilin Liu
 
 A deterministic algorithm finds all distances from one source and a shortest-path tree in undirected multigraphs with nonnegative real edge lengths. It uses only comparisons and additions on edge lengths and distances.
 
-[Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2612.00310v1) · [Lean development](../../lean/undirected-sssp/)
+[Abstract](https://if.gripe/research/undirected-shortest-paths/) · [All preprints](../../CONTENTS.md) · [BibTeX](https://hexagonmath.org/api/bibtex/2612.00310v1) · [Lean development](../../lean/undirected-sssp/)
 
 ## Editions
 

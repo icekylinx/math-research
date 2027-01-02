@@ -4,7 +4,7 @@ Yilin Liu
 
 On planar graphs, a packing of disjoint grid minors determines the arithmetic cost of computing the spanning-tree polynomial up to subpolynomial factors. The same measure governs effective resistances and the Kirchhoff index in characteristic zero.
 
-[Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2612.06393v1)
+[Abstract](https://if.gripe/research/grid-minors/) · [All preprints](../../CONTENTS.md) · [BibTeX](https://hexagonmath.org/api/bibtex/2612.06393v1)
 
 ## Editions
 

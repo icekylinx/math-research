@@ -4,7 +4,7 @@ Yilin Liu
 
 Adjoin $h\ge 1$ independent real cube roots of rational numbers to a real quadratic field. The Fermat cubic attains every rank from $0$ to $2\cdot 3^h-1$ in this family. Each rank occurs with positive density by discriminant, with the full Birch–Swinnerton-Dyer formula holding over every subfield of the normal closure.
 
-[Companion paper](../bsd-cubic-quartic-twists/) · [Full catalogue](../../CONTENTS.md) · [BibTeX for latest edition](https://hexagonmath.org/api/bibtex/2612.08396v1)
+[Companion paper](../bsd-cubic-quartic-twists/) · [Abstract](https://if.gripe/research/bsd-radical-fields/) · [All preprints](../../CONTENTS.md) · [BibTeX](https://hexagonmath.org/api/bibtex/2612.08396v1)
 
 ## Editions
 
